@@ -37,16 +37,16 @@ The build splits the original binaries, relinks them, and verifies every output 
 
 ## Status
 
-As of December 2026 (`d8fe76c9`), counting only byte-exact functions and fully matching units:
+As of 2026-12-12 (`f56e8153`), counting only byte-exact functions and fully matching units (data: 58.3% matched):
 
 | Module | Code matched | Functions | Units complete |
 |--------|-------------:|----------:|---------------:|
-| `main.dol` | 77.11% | 3,546 / 3,976 | 370 / 442 |
+| `main.dol` | 78.11% | 3,580 / 3,976 | 370 / 442 |
 | `start.rel` | 83.35% | 265 / 280 | 27 / 33 |
-| `alone.rel` | 71.07% | 8,157 / 9,199 | 489 / 679 |
-| `client.rel` | 61.72% | 3,651 / 4,361 | 240 / 377 |
-| `server.rel` | 74.46% | 6,139 / 6,760 | 346 / 472 |
-| **Total** | **71.87%** | **21,758 / 24,576** | **1,472 / 2,003** |
+| `alone.rel` | 77.03% | 8,471 / 9,199 | 521 / 680 |
+| `client.rel` | 71.80% | 3,921 / 4,361 | 270 / 378 |
+| `server.rel` | 78.16% | 6,267 / 6,760 | 355 / 473 |
+| **Total** | **76.76%** | **22,504 / 24,576** | **1,543 / 2,006** |
 
 - The matching build reproduces all five binaries byte for byte.
 - **Full-source build:** `python3 configure.py --non-matching --link-all && ninja` links every

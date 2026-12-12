@@ -13,6 +13,7 @@ Snapshots taken with uncommitted changes in src/ are flagged "dirty".
 """
 
 import argparse
+import os
 import datetime
 import json
 import subprocess
@@ -178,15 +179,15 @@ def export(out: Path) -> None:
 
 
 def warn_if_stale(report: Path) -> None:
-    """Warn when the report is older than the last commit (the numbers would be out of date)."""
-    try:
-        t = int(subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT,
-                               capture_output=True, text=True).stdout.strip())
-    except ValueError:
-        return
-    if report.stat().st_mtime < t:
-        print(f"WARNING: {report} is older than the last commit; run `ninja` for current numbers.\n",
-              file=sys.stderr)
+    """Warn when a source, header or config file is newer than the report."""
+    t = report.stat().st_mtime
+    for top in ("src", "include", "config"):
+        for dp, _, files in os.walk(ROOT / top):
+            for f in files:
+                if os.path.getmtime(os.path.join(dp, f)) > t:
+                    print(f"WARNING: {os.path.join(dp, f)} is newer than {report}; "
+                          "run `ninja` for current numbers.\n", file=sys.stderr)
+                    return
 
 
 def main() -> None:

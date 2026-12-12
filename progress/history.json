@@ -41638,5 +41638,7838 @@
     "code": 5076
    }
   ]
+ },
+ {
+  "commit": "f56e8153",
+  "subject": "Data symbols synced from our objects for Matching units (data 21.5% -> 58.3%)",
+  "commit_date": "2026-12-12T14:48:13-07:00",
+  "recorded": "2026-12-12T14:48:26-07:00",
+  "dirty": false,
+  "overall": {
+   "total_code": 4070412,
+   "matched_code": 3124316,
+   "fuzzy_match_percent": 98.7493,
+   "total_data": 7529379,
+   "matched_data": 4391639,
+   "total_functions": 24576,
+   "matched_functions": 22504,
+   "total_units": 2006,
+   "complete_units": 1543
+  },
+  "categories": {
+   "dol": {
+    "total_code": 913912,
+    "matched_code": 713852,
+    "fuzzy_match_percent": 98.3894,
+    "total_data": 4162229,
+    "matched_data": 2578577,
+    "total_functions": 3976,
+    "matched_functions": 3580,
+    "total_units": 442,
+    "complete_units": 370
+   },
+   "modules": {
+    "total_code": 3156500,
+    "matched_code": 2410464,
+    "fuzzy_match_percent": 98.8535,
+    "total_data": 3367150,
+    "matched_data": 1813062,
+    "total_functions": 20600,
+    "matched_functions": 18924,
+    "total_units": 1564,
+    "complete_units": 1173
+   },
+   "game": {
+    "total_code": 3405232,
+    "matched_code": 2620096,
+    "fuzzy_match_percent": 98.8769,
+    "total_data": 7131350,
+    "matched_data": 4150954,
+    "total_functions": 22258,
+    "matched_functions": 20498,
+    "total_units": 1736,
+    "complete_units": 1319
+   },
+   "sdk": {
+    "total_code": 665180,
+    "matched_code": 504220,
+    "fuzzy_match_percent": 98.096,
+    "total_data": 244445,
+    "matched_data": 240685,
+    "total_functions": 2318,
+    "matched_functions": 2006,
+    "total_units": 258,
+    "complete_units": 224
+   }
+  },
+  "modules": {
+   "main": {
+    "total_code": 913912,
+    "matched_code": 713852,
+    "total_data": 4162229,
+    "matched_data": 2578577,
+    "total_functions": 3976,
+    "matched_functions": 3580,
+    "total_units": 442,
+    "complete_units": 370
+   },
+   "start": {
+    "total_code": 68692,
+    "matched_code": 57252,
+    "total_data": 67200,
+    "matched_data": 62216,
+    "total_functions": 280,
+    "matched_functions": 265,
+    "total_units": 33,
+    "complete_units": 27
+   },
+   "alone": {
+    "total_code": 1359088,
+    "matched_code": 1046932,
+    "total_data": 1303720,
+    "matched_data": 570076,
+    "total_functions": 9199,
+    "matched_functions": 8471,
+    "total_units": 680,
+    "complete_units": 521
+   },
+   "client": {
+    "total_code": 705324,
+    "matched_code": 506400,
+    "total_data": 855064,
+    "matched_data": 440820,
+    "total_functions": 4361,
+    "matched_functions": 3921,
+    "total_units": 378,
+    "complete_units": 270
+   },
+   "server": {
+    "total_code": 1023396,
+    "matched_code": 799880,
+    "total_data": 1141166,
+    "matched_data": 739950,
+    "total_functions": 6760,
+    "matched_functions": 6267,
+    "total_units": 473,
+    "complete_units": 355
+   }
+  },
+  "complete_units": [
+   {
+    "name": "alone/alone/AliveStateSCreatureHPZero",
+    "functions": 10,
+    "code": 1000
+   },
+   {
+    "name": "alone/alone/AliveStateSCreatureRevive",
+    "functions": 4,
+    "code": 476
+   },
+   {
+    "name": "alone/alone/AmeCreature",
+    "functions": 6,
+    "code": 584
+   },
+   {
+    "name": "alone/alone/AmeInstance_2",
+    "functions": 3,
+    "code": 400
+   },
+   {
+    "name": "alone/alone/AmeInstance_3",
+    "functions": 10,
+    "code": 1004
+   },
+   {
+    "name": "alone/alone/AmeWord",
+    "functions": 6,
+    "code": 656
+   },
+   {
+    "name": "alone/alone/Appearance",
+    "functions": 5,
+    "code": 808
+   },
+   {
+    "name": "alone/alone/AppearanceCNpc",
+    "functions": 9,
+    "code": 804
+   },
+   {
+    "name": "alone/alone/BindCCrIteratorPl",
+    "functions": 8,
+    "code": 768
+   },
+   {
+    "name": "alone/alone/CBackpack",
+    "functions": 9,
+    "code": 1148
+   },
+   {
+    "name": "alone/alone/CCitizen",
+    "functions": 10,
+    "code": 892
+   },
+   {
+    "name": "alone/alone/CEquipment",
+    "functions": 5,
+    "code": 764
+   },
+   {
+    "name": "alone/alone/CManualMsgRecver",
+    "functions": 4,
+    "code": 408
+   },
+   {
+    "name": "alone/alone/CManualMsgSender",
+    "functions": 8,
+    "code": 596
+   },
+   {
+    "name": "alone/alone/CModeGame",
+    "functions": 21,
+    "code": 3036
+   },
+   {
+    "name": "alone/alone/CModeGameInit",
+    "functions": 9,
+    "code": 2304
+   },
+   {
+    "name": "alone/alone/CModeGameMoveZone",
+    "functions": 9,
+    "code": 1140
+   },
+   {
+    "name": "alone/alone/CModeStateInit",
+    "functions": 9,
+    "code": 584
+   },
+   {
+    "name": "alone/alone/CModeStateLoginServer",
+    "functions": 16,
+    "code": 1932
+   },
+   {
+    "name": "alone/alone/CMoneyItem",
+    "functions": 8,
+    "code": 684
+   },
+   {
+    "name": "alone/alone/CMonster",
+    "functions": 38,
+    "code": 5340
+   },
+   {
+    "name": "alone/alone/CNetStartupTask",
+    "functions": 18,
+    "code": 1104
+   },
+   {
+    "name": "alone/alone/CPlayerNetIDArray",
+    "functions": 2,
+    "code": 264
+   },
+   {
+    "name": "alone/alone/CStaticDiscLoader",
+    "functions": 9,
+    "code": 1020
+   },
+   {
+    "name": "alone/alone/CTaskDrawManager",
+    "functions": 6,
+    "code": 672
+   },
+   {
+    "name": "alone/alone/CTaskProcessManager",
+    "functions": 4,
+    "code": 488
+   },
+   {
+    "name": "alone/alone/CThoughtBeing",
+    "functions": 6,
+    "code": 860
+   },
+   {
+    "name": "alone/alone/CToolItem",
+    "functions": 4,
+    "code": 524
+   },
+   {
+    "name": "alone/alone/Creature",
+    "functions": 10,
+    "code": 1040
+   },
+   {
+    "name": "alone/alone/Effect",
+    "functions": 8,
+    "code": 796
+   },
+   {
+    "name": "alone/alone/EffectCCrBeam",
+    "functions": 5,
+    "code": 1152
+   },
+   {
+    "name": "alone/alone/EffectCCrDirForCr",
+    "functions": 4,
+    "code": 600
+   },
+   {
+    "name": "alone/alone/EffectCCrFeatBlockGas",
+    "functions": 7,
+    "code": 1200
+   },
+   {
+    "name": "alone/alone/EffectCCrField",
+    "functions": 4,
+    "code": 760
+   },
+   {
+    "name": "alone/alone/EffectCCrFieldReflectSingle",
+    "functions": 4,
+    "code": 704
+   },
+   {
+    "name": "alone/alone/EffectCCrFireShot",
+    "functions": 7,
+    "code": 1224
+   },
+   {
+    "name": "alone/alone/EffectCCrIceShot",
+    "functions": 7,
+    "code": 1616
+   },
+   {
+    "name": "alone/alone/EffectCCrMeditate",
+    "functions": 6,
+    "code": 584
+   },
+   {
+    "name": "alone/alone/EffectCCrSentinelBeam",
+    "functions": 4,
+    "code": 1208
+   },
+   {
+    "name": "alone/alone/EffectCCrSentinelCounter",
+    "functions": 4,
+    "code": 560
+   },
+   {
+    "name": "alone/alone/EffectCCrShield",
+    "functions": 7,
+    "code": 1072
+   },
+   {
+    "name": "alone/alone/EffectCCrShot",
+    "functions": 6,
+    "code": 1284
+   },
+   {
+    "name": "alone/alone/EffectCCrWarpOut",
+    "functions": 4,
+    "code": 808
+   },
+   {
+    "name": "alone/alone/EffectFlash",
+    "functions": 7,
+    "code": 824
+   },
+   {
+    "name": "alone/alone/EffectScreen",
+    "functions": 10,
+    "code": 2032
+   },
+   {
+    "name": "alone/alone/EventSPlayerLukiTransform",
+    "functions": 3,
+    "code": 360
+   },
+   {
+    "name": "alone/alone/FrameEquipStatChange",
+    "functions": 9,
+    "code": 1300
+   },
+   {
+    "name": "alone/alone/FrameLevelUpTechnique",
+    "functions": 8,
+    "code": 952
+   },
+   {
+    "name": "alone/alone/FrameMenuShopMoney",
+    "functions": 6,
+    "code": 976
+   },
+   {
+    "name": "alone/alone/FrameNetWait",
+    "functions": 2,
+    "code": 244
+   },
+   {
+    "name": "alone/alone/FrameNetWait_2",
+    "functions": 7,
+    "code": 904
+   },
+   {
+    "name": "alone/alone/FrameXButtonCaption",
+    "functions": 3,
+    "code": 504
+   },
+   {
+    "name": "alone/alone/GameObject",
+    "functions": 126,
+    "code": 8028
+   },
+   {
+    "name": "alone/alone/MenuBackpackDropStrategy",
+    "functions": 10,
+    "code": 1184
+   },
+   {
+    "name": "alone/alone/MenuBackpackFeatDuplicateItemStrategy",
+    "functions": 7,
+    "code": 936
+   },
+   {
+    "name": "alone/alone/MenuBackpackFeatImbibeItemStrategy",
+    "functions": 7,
+    "code": 932
+   },
+   {
+    "name": "alone/alone/MenuBackpackTeleTransportStrategy",
+    "functions": 9,
+    "code": 1064
+   },
+   {
+    "name": "alone/alone/MenuBackpackValuablesStrategy",
+    "functions": 13,
+    "code": 1164
+   },
+   {
+    "name": "alone/alone/MenuBondItem_Strategy",
+    "functions": 10,
+    "code": 2568
+   },
+   {
+    "name": "alone/alone/MenuBondSubStrategy",
+    "functions": 10,
+    "code": 1652
+   },
+   {
+    "name": "alone/alone/MenuChargeSheetStrategy",
+    "functions": 8,
+    "code": 1144
+   },
+   {
+    "name": "alone/alone/MenuFrameChargeSheet",
+    "functions": 3,
+    "code": 240
+   },
+   {
+    "name": "alone/alone/MenuFrameChargeSheet_2",
+    "functions": 5,
+    "code": 1296
+   },
+   {
+    "name": "alone/alone/MenuFrameScrollView",
+    "functions": 6,
+    "code": 1224
+   },
+   {
+    "name": "alone/alone/MenuItemKeeperValuablesStrategy",
+    "functions": 15,
+    "code": 2144
+   },
+   {
+    "name": "alone/alone/MenuJintoriMemberStrategy",
+    "functions": 9,
+    "code": 2248
+   },
+   {
+    "name": "alone/alone/MenuJintoriStatus",
+    "functions": 4,
+    "code": 528
+   },
+   {
+    "name": "alone/alone/MenuLevelUp_Strategy",
+    "functions": 6,
+    "code": 2380
+   },
+   {
+    "name": "alone/alone/MenuMap_Strategy",
+    "functions": 7,
+    "code": 1392
+   },
+   {
+    "name": "alone/alone/MenuMasterTechListStrategy",
+    "functions": 8,
+    "code": 1472
+   },
+   {
+    "name": "alone/alone/MenuNumber_Strategy",
+    "functions": 9,
+    "code": 2168
+   },
+   {
+    "name": "alone/alone/MenuRingPC",
+    "functions": 8,
+    "code": 1348
+   },
+   {
+    "name": "alone/alone/MenuShopBuyStrategy",
+    "functions": 22,
+    "code": 3124
+   },
+   {
+    "name": "alone/alone/MenuShopSellStrategy",
+    "functions": 28,
+    "code": 3656
+   },
+   {
+    "name": "alone/alone/MenuShopStrategy",
+    "functions": 23,
+    "code": 2964
+   },
+   {
+    "name": "alone/alone/MenuSpiral",
+    "functions": 3,
+    "code": 524
+   },
+   {
+    "name": "alone/alone/MenuStrategyStatus",
+    "functions": 6,
+    "code": 1116
+   },
+   {
+    "name": "alone/alone/MenuStrategyVariable",
+    "functions": 4,
+    "code": 784
+   },
+   {
+    "name": "alone/alone/MenuTargetSelect_Strategy",
+    "functions": 7,
+    "code": 1092
+   },
+   {
+    "name": "alone/alone/MenuTechniqueSub",
+    "functions": 5,
+    "code": 672
+   },
+   {
+    "name": "alone/alone/MenuTechnique_Strategy",
+    "functions": 17,
+    "code": 2172
+   },
+   {
+    "name": "alone/alone/MenuTeletalkStrategy",
+    "functions": 7,
+    "code": 1272
+   },
+   {
+    "name": "alone/alone/MenuText_Strategy",
+    "functions": 11,
+    "code": 1340
+   },
+   {
+    "name": "alone/alone/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "alone/alone/ModeManager",
+    "functions": 15,
+    "code": 1780
+   },
+   {
+    "name": "alone/alone/ModeReset",
+    "functions": 7,
+    "code": 836
+   },
+   {
+    "name": "alone/alone/ModeState",
+    "functions": 7,
+    "code": 396
+   },
+   {
+    "name": "alone/alone/MotionStateCCAction",
+    "functions": 9,
+    "code": 1212
+   },
+   {
+    "name": "alone/alone/MotionStateCCActionWithMsg",
+    "functions": 4,
+    "code": 416
+   },
+   {
+    "name": "alone/alone/MotionStateCCAttack",
+    "functions": 10,
+    "code": 1168
+   },
+   {
+    "name": "alone/alone/MotionStateCCBlown",
+    "functions": 8,
+    "code": 1156
+   },
+   {
+    "name": "alone/alone/MotionStateCCChangeSize",
+    "functions": 6,
+    "code": 600
+   },
+   {
+    "name": "alone/alone/MotionStateCCCycloneIn",
+    "functions": 6,
+    "code": 896
+   },
+   {
+    "name": "alone/alone/MotionStateCCCycloneOut",
+    "functions": 6,
+    "code": 796
+   },
+   {
+    "name": "alone/alone/MotionStateCCDamaged",
+    "functions": 7,
+    "code": 680
+   },
+   {
+    "name": "alone/alone/MotionStateCCDevilTransform",
+    "functions": 7,
+    "code": 1072
+   },
+   {
+    "name": "alone/alone/MotionStateCCDivideMove",
+    "functions": 5,
+    "code": 740
+   },
+   {
+    "name": "alone/alone/MotionStateCCDroped",
+    "functions": 7,
+    "code": 956
+   },
+   {
+    "name": "alone/alone/MotionStateCCFearsomeBlocked",
+    "functions": 8,
+    "code": 616
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatAttackTwice",
+    "functions": 8,
+    "code": 892
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatBarrage",
+    "functions": 7,
+    "code": 740
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatBlock",
+    "functions": 4,
+    "code": 444
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatBlowAround",
+    "functions": 6,
+    "code": 620
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatColdBreathRemotely",
+    "functions": 5,
+    "code": 824
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatCombo",
+    "functions": 7,
+    "code": 824
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatConceal",
+    "functions": 4,
+    "code": 432
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatDivide",
+    "functions": 6,
+    "code": 624
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatEarthquake",
+    "functions": 6,
+    "code": 872
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatExchangeLife",
+    "functions": 3,
+    "code": 620
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatExploitToRecover",
+    "functions": 3,
+    "code": 600
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatExploitToRecoverLifePow",
+    "functions": 5,
+    "code": 500
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatExploitToRevival",
+    "functions": 5,
+    "code": 500
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatField",
+    "functions": 7,
+    "code": 1424
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatHeal",
+    "functions": 5,
+    "code": 852
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatMeditate",
+    "functions": 6,
+    "code": 624
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatPenetrateGuardAttack",
+    "functions": 6,
+    "code": 804
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatRedirectCreature",
+    "functions": 5,
+    "code": 440
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatRockstoneWidely",
+    "functions": 5,
+    "code": 904
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatSentinelFlash",
+    "functions": 6,
+    "code": 1536
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatSentinelZapWidely",
+    "functions": 5,
+    "code": 1088
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatSlashAround",
+    "functions": 6,
+    "code": 712
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatSpotRadiation",
+    "functions": 6,
+    "code": 1156
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatTeletransport",
+    "functions": 4,
+    "code": 712
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatThroughWall",
+    "functions": 6,
+    "code": 976
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatTransform",
+    "functions": 8,
+    "code": 1584
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatUnfailingAttack",
+    "functions": 6,
+    "code": 596
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatWarp",
+    "functions": 7,
+    "code": 976
+   },
+   {
+    "name": "alone/alone/MotionStateCCFeatZapWidely",
+    "functions": 6,
+    "code": 428
+   },
+   {
+    "name": "alone/alone/MotionStateCCGetouted",
+    "functions": 6,
+    "code": 1028
+   },
+   {
+    "name": "alone/alone/MotionStateCCGetoutedIn",
+    "functions": 6,
+    "code": 860
+   },
+   {
+    "name": "alone/alone/MotionStateCCGolemAceOut",
+    "functions": 7,
+    "code": 1280
+   },
+   {
+    "name": "alone/alone/MotionStateCCGrow",
+    "functions": 7,
+    "code": 844
+   },
+   {
+    "name": "alone/alone/MotionStateCCGuardStart",
+    "functions": 4,
+    "code": 428
+   },
+   {
+    "name": "alone/alone/MotionStateCCHoleIn",
+    "functions": 6,
+    "code": 880
+   },
+   {
+    "name": "alone/alone/MotionStateCCHoleOut",
+    "functions": 6,
+    "code": 952
+   },
+   {
+    "name": "alone/alone/MotionStateCCJump",
+    "functions": 7,
+    "code": 1364
+   },
+   {
+    "name": "alone/alone/MotionStateCCMES",
+    "functions": 6,
+    "code": 516
+   },
+   {
+    "name": "alone/alone/MotionStateCCMissCast",
+    "functions": 6,
+    "code": 616
+   },
+   {
+    "name": "alone/alone/MotionStateCCMotion",
+    "functions": 6,
+    "code": 416
+   },
+   {
+    "name": "alone/alone/MotionStateCCNormal",
+    "functions": 4,
+    "code": 276
+   },
+   {
+    "name": "alone/alone/MotionStateCCPWarp",
+    "functions": 5,
+    "code": 620
+   },
+   {
+    "name": "alone/alone/MotionStateCCParamChanged",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "alone/alone/MotionStateCCParamNotChanged",
+    "functions": 5,
+    "code": 392
+   },
+   {
+    "name": "alone/alone/MotionStateCCPhAddExpMoney",
+    "functions": 4,
+    "code": 628
+   },
+   {
+    "name": "alone/alone/MotionStateCCPhImbibeItem",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "alone/alone/MotionStateCCPhRevealForce",
+    "functions": 4,
+    "code": 720
+   },
+   {
+    "name": "alone/alone/MotionStateCCReflectBySentinelShield",
+    "functions": 6,
+    "code": 1168
+   },
+   {
+    "name": "alone/alone/MotionStateCCRetreat",
+    "functions": 8,
+    "code": 1048
+   },
+   {
+    "name": "alone/alone/MotionStateCCRevive",
+    "functions": 7,
+    "code": 728
+   },
+   {
+    "name": "alone/alone/MotionStateCCSmallJump",
+    "functions": 8,
+    "code": 1208
+   },
+   {
+    "name": "alone/alone/MotionStateCCSpellAbsorb",
+    "functions": 8,
+    "code": 1568
+   },
+   {
+    "name": "alone/alone/MotionStateCCSpellAbsorbReflected",
+    "functions": 4,
+    "code": 360
+   },
+   {
+    "name": "alone/alone/MotionStateCCSpellBlast",
+    "functions": 4,
+    "code": 508
+   },
+   {
+    "name": "alone/alone/MotionStateCCSpellFire",
+    "functions": 4,
+    "code": 824
+   },
+   {
+    "name": "alone/alone/MotionStateCCSpellFrost",
+    "functions": 3,
+    "code": 568
+   },
+   {
+    "name": "alone/alone/MotionStateCCSpellPlasmaDash",
+    "functions": 3,
+    "code": 420
+   },
+   {
+    "name": "alone/alone/MotionStateCCSpellWideDefault",
+    "functions": 4,
+    "code": 448
+   },
+   {
+    "name": "alone/alone/MotionStateCCTechBeam",
+    "functions": 3,
+    "code": 540
+   },
+   {
+    "name": "alone/alone/MotionStateCCTechHealWidely",
+    "functions": 4,
+    "code": 668
+   },
+   {
+    "name": "alone/alone/MotionStateCCTechShot",
+    "functions": 3,
+    "code": 544
+   },
+   {
+    "name": "alone/alone/MotionStateCCTechniqueOpMsg",
+    "functions": 9,
+    "code": 2368
+   },
+   {
+    "name": "alone/alone/MotionStateCCThrow",
+    "functions": 4,
+    "code": 740
+   },
+   {
+    "name": "alone/alone/MotionStateCCUseItem",
+    "functions": 6,
+    "code": 1052
+   },
+   {
+    "name": "alone/alone/MotionStateCCUseItemBigBraveSwordNormal",
+    "functions": 5,
+    "code": 684
+   },
+   {
+    "name": "alone/alone/MotionStateCCUseItemBigBraveSwordToDevil",
+    "functions": 4,
+    "code": 528
+   },
+   {
+    "name": "alone/alone/MotionStateCCUseItemHealWidely",
+    "functions": 5,
+    "code": 720
+   },
+   {
+    "name": "alone/alone/MotionStateCCUseItemShieldBigBrave",
+    "functions": 5,
+    "code": 676
+   },
+   {
+    "name": "alone/alone/MotionStateCCUseToolBoomerang",
+    "functions": 5,
+    "code": 1296
+   },
+   {
+    "name": "alone/alone/MotionStateCCVanish",
+    "functions": 6,
+    "code": 476
+   },
+   {
+    "name": "alone/alone/MotionStateCCWarpIn",
+    "functions": 6,
+    "code": 708
+   },
+   {
+    "name": "alone/alone/MotionStateCCWarpOut",
+    "functions": 6,
+    "code": 740
+   },
+   {
+    "name": "alone/alone/MotionStateCCYMove",
+    "functions": 7,
+    "code": 1172
+   },
+   {
+    "name": "alone/alone/MotionStateCMFakeDead",
+    "functions": 7,
+    "code": 540
+   },
+   {
+    "name": "alone/alone/MotionStateCSPReturn",
+    "functions": 5,
+    "code": 392
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmAttention",
+    "functions": 7,
+    "code": 1212
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmBackTo",
+    "functions": 6,
+    "code": 996
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmMethodTimer",
+    "functions": 6,
+    "code": 512
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmMoveTo",
+    "functions": 6,
+    "code": 872
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmMoveVia",
+    "functions": 6,
+    "code": 836
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmNull",
+    "functions": 4,
+    "code": 308
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmSlide",
+    "functions": 6,
+    "code": 732
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmTowardCreature",
+    "functions": 6,
+    "code": 1740
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmTowardPoint",
+    "functions": 6,
+    "code": 728
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmTroubleStop",
+    "functions": 5,
+    "code": 800
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmWandering",
+    "functions": 11,
+    "code": 3340
+   },
+   {
+    "name": "alone/alone/MoveAlgorithmWatch",
+    "functions": 5,
+    "code": 500
+   },
+   {
+    "name": "alone/alone/NetMsg",
+    "functions": 16,
+    "code": 1060
+   },
+   {
+    "name": "alone/alone/PackDiscLoader",
+    "functions": 10,
+    "code": 976
+   },
+   {
+    "name": "alone/alone/Phenomenon",
+    "functions": 9,
+    "code": 776
+   },
+   {
+    "name": "alone/alone/PhenomenonAbsorbLife",
+    "functions": 8,
+    "code": 1280
+   },
+   {
+    "name": "alone/alone/PhenomenonAbsorbPow",
+    "functions": 8,
+    "code": 1188
+   },
+   {
+    "name": "alone/alone/PhenomenonAddExp",
+    "functions": 6,
+    "code": 772
+   },
+   {
+    "name": "alone/alone/PhenomenonAddExpMoney",
+    "functions": 6,
+    "code": 756
+   },
+   {
+    "name": "alone/alone/PhenomenonBlow",
+    "functions": 6,
+    "code": 1832
+   },
+   {
+    "name": "alone/alone/PhenomenonCallEnemy",
+    "functions": 5,
+    "code": 544
+   },
+   {
+    "name": "alone/alone/PhenomenonCold",
+    "functions": 6,
+    "code": 716
+   },
+   {
+    "name": "alone/alone/PhenomenonCondition",
+    "functions": 15,
+    "code": 5292
+   },
+   {
+    "name": "alone/alone/PhenomenonCopyStatus",
+    "functions": 5,
+    "code": 564
+   },
+   {
+    "name": "alone/alone/PhenomenonCreateGolemAce",
+    "functions": 6,
+    "code": 884
+   },
+   {
+    "name": "alone/alone/PhenomenonDamage",
+    "functions": 12,
+    "code": 3724
+   },
+   {
+    "name": "alone/alone/PhenomenonDamageNormal",
+    "functions": 6,
+    "code": 676
+   },
+   {
+    "name": "alone/alone/PhenomenonDamagePow",
+    "functions": 5,
+    "code": 556
+   },
+   {
+    "name": "alone/alone/PhenomenonDeath",
+    "functions": 5,
+    "code": 864
+   },
+   {
+    "name": "alone/alone/PhenomenonDemilitarize",
+    "functions": 5,
+    "code": 900
+   },
+   {
+    "name": "alone/alone/PhenomenonDevilCurse",
+    "functions": 8,
+    "code": 1524
+   },
+   {
+    "name": "alone/alone/PhenomenonDevilVeil",
+    "functions": 5,
+    "code": 512
+   },
+   {
+    "name": "alone/alone/PhenomenonDivide",
+    "functions": 5,
+    "code": 872
+   },
+   {
+    "name": "alone/alone/PhenomenonDummy",
+    "functions": 7,
+    "code": 928
+   },
+   {
+    "name": "alone/alone/PhenomenonDuplicateItem",
+    "functions": 4,
+    "code": 604
+   },
+   {
+    "name": "alone/alone/PhenomenonExchangeLife",
+    "functions": 5,
+    "code": 568
+   },
+   {
+    "name": "alone/alone/PhenomenonField",
+    "functions": 4,
+    "code": 472
+   },
+   {
+    "name": "alone/alone/PhenomenonFire",
+    "functions": 6,
+    "code": 676
+   },
+   {
+    "name": "alone/alone/PhenomenonHealHp",
+    "functions": 5,
+    "code": 624
+   },
+   {
+    "name": "alone/alone/PhenomenonHealHpComplete",
+    "functions": 4,
+    "code": 560
+   },
+   {
+    "name": "alone/alone/PhenomenonHealHpPowComplete",
+    "functions": 4,
+    "code": 576
+   },
+   {
+    "name": "alone/alone/PhenomenonHealPow",
+    "functions": 6,
+    "code": 532
+   },
+   {
+    "name": "alone/alone/PhenomenonHealPowComplete",
+    "functions": 4,
+    "code": 436
+   },
+   {
+    "name": "alone/alone/PhenomenonImbibeItem",
+    "functions": 4,
+    "code": 420
+   },
+   {
+    "name": "alone/alone/PhenomenonLightning",
+    "functions": 6,
+    "code": 716
+   },
+   {
+    "name": "alone/alone/PhenomenonMoveLocDir",
+    "functions": 6,
+    "code": 712
+   },
+   {
+    "name": "alone/alone/PhenomenonRedirectCreature",
+    "functions": 6,
+    "code": 736
+   },
+   {
+    "name": "alone/alone/PhenomenonRetreat",
+    "functions": 6,
+    "code": 760
+   },
+   {
+    "name": "alone/alone/PhenomenonRevealForce",
+    "functions": 5,
+    "code": 444
+   },
+   {
+    "name": "alone/alone/PhenomenonRevertDisguise",
+    "functions": 5,
+    "code": 676
+   },
+   {
+    "name": "alone/alone/PhenomenonRevival",
+    "functions": 4,
+    "code": 568
+   },
+   {
+    "name": "alone/alone/PhenomenonRevivalAbsolute",
+    "functions": 4,
+    "code": 508
+   },
+   {
+    "name": "alone/alone/PhenomenonSealLetters",
+    "functions": 5,
+    "code": 816
+   },
+   {
+    "name": "alone/alone/PhenomenonStealItem",
+    "functions": 9,
+    "code": 1724
+   },
+   {
+    "name": "alone/alone/PhenomenonStealMoney",
+    "functions": 5,
+    "code": 1048
+   },
+   {
+    "name": "alone/alone/PhenomenonStrokeBlow",
+    "functions": 6,
+    "code": 1280
+   },
+   {
+    "name": "alone/alone/PhenomenonSummonSubPlayer",
+    "functions": 5,
+    "code": 620
+   },
+   {
+    "name": "alone/alone/PhenomenonTeleTransport",
+    "functions": 6,
+    "code": 1948
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporaryAddAgi",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporaryAddInt",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporaryAddParam",
+    "functions": 5,
+    "code": 640
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporaryAddStr",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporarySubAgi",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporarySubAll",
+    "functions": 5,
+    "code": 792
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporarySubInt",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporarySubParam",
+    "functions": 5,
+    "code": 564
+   },
+   {
+    "name": "alone/alone/PhenomenonTemporarySubStr",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "alone/alone/PhenomenonThroughWall",
+    "functions": 5,
+    "code": 548
+   },
+   {
+    "name": "alone/alone/PhenomenonTransfer",
+    "functions": 6,
+    "code": 928
+   },
+   {
+    "name": "alone/alone/PhenomenonWarp",
+    "functions": 5,
+    "code": 532
+   },
+   {
+    "name": "alone/alone/PhenomenonWind",
+    "functions": 6,
+    "code": 728
+   },
+   {
+    "name": "alone/alone/PhenomenonZoneJumpOut",
+    "functions": 7,
+    "code": 1668
+   },
+   {
+    "name": "alone/alone/SAbioBoxStable",
+    "functions": 15,
+    "code": 1264
+   },
+   {
+    "name": "alone/alone/SBondItem",
+    "functions": 3,
+    "code": 392
+   },
+   {
+    "name": "alone/alone/SCondition",
+    "functions": 43,
+    "code": 4504
+   },
+   {
+    "name": "alone/alone/SEquipment",
+    "functions": 8,
+    "code": 1088
+   },
+   {
+    "name": "alone/alone/SItem",
+    "functions": 18,
+    "code": 2580
+   },
+   {
+    "name": "alone/alone/SItemManager",
+    "functions": 16,
+    "code": 2800
+   },
+   {
+    "name": "alone/alone/SManualMsgRecver",
+    "functions": 4,
+    "code": 408
+   },
+   {
+    "name": "alone/alone/SManualMsgSender",
+    "functions": 8,
+    "code": 620
+   },
+   {
+    "name": "alone/alone/SModeStateInit",
+    "functions": 11,
+    "code": 836
+   },
+   {
+    "name": "alone/alone/SModeStateWorldContinue",
+    "functions": 10,
+    "code": 672
+   },
+   {
+    "name": "alone/alone/SMoneyItem",
+    "functions": 5,
+    "code": 512
+   },
+   {
+    "name": "alone/alone/SNecklace",
+    "functions": 4,
+    "code": 500
+   },
+   {
+    "name": "alone/alone/SNetStartupTask",
+    "functions": 14,
+    "code": 908
+   },
+   {
+    "name": "alone/alone/SPlayerNetIDArray",
+    "functions": 2,
+    "code": 268
+   },
+   {
+    "name": "alone/alone/SShield",
+    "functions": 7,
+    "code": 2480
+   },
+   {
+    "name": "alone/alone/STechniqueChangeCondition",
+    "functions": 9,
+    "code": 3688
+   },
+   {
+    "name": "alone/alone/STechniqueFeatAttackTwice",
+    "functions": 7,
+    "code": 992
+   },
+   {
+    "name": "alone/alone/STechniqueFeatBarrage",
+    "functions": 7,
+    "code": 772
+   },
+   {
+    "name": "alone/alone/STechniqueFeatBlock",
+    "functions": 8,
+    "code": 1824
+   },
+   {
+    "name": "alone/alone/STechniqueFeatBlowAway",
+    "functions": 11,
+    "code": 3064
+   },
+   {
+    "name": "alone/alone/STechniqueFeatBlowPunch",
+    "functions": 8,
+    "code": 1568
+   },
+   {
+    "name": "alone/alone/STechniqueFeatBoostHearing",
+    "functions": 4,
+    "code": 572
+   },
+   {
+    "name": "alone/alone/STechniqueFeatBreath",
+    "functions": 8,
+    "code": 1360
+   },
+   {
+    "name": "alone/alone/STechniqueFeatCallEnemy",
+    "functions": 5,
+    "code": 536
+   },
+   {
+    "name": "alone/alone/STechniqueFeatCombo",
+    "functions": 7,
+    "code": 1556
+   },
+   {
+    "name": "alone/alone/STechniqueFeatCountdown",
+    "functions": 8,
+    "code": 1016
+   },
+   {
+    "name": "alone/alone/STechniqueFeatDemilitarize",
+    "functions": 3,
+    "code": 548
+   },
+   {
+    "name": "alone/alone/STechniqueFeatDevilForceVeil",
+    "functions": 6,
+    "code": 772
+   },
+   {
+    "name": "alone/alone/STechniqueFeatDirectAttack",
+    "functions": 5,
+    "code": 1772
+   },
+   {
+    "name": "alone/alone/STechniqueFeatDivide",
+    "functions": 5,
+    "code": 684
+   },
+   {
+    "name": "alone/alone/STechniqueFeatDuplicateItem",
+    "functions": 5,
+    "code": 952
+   },
+   {
+    "name": "alone/alone/STechniqueFeatEarthquake",
+    "functions": 6,
+    "code": 896
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExchange",
+    "functions": 6,
+    "code": 1124
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExchangeLife",
+    "functions": 5,
+    "code": 608
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExploit",
+    "functions": 6,
+    "code": 668
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExploitToBlindness",
+    "functions": 7,
+    "code": 900
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExploitToRecover",
+    "functions": 7,
+    "code": 836
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExploitToRecoverLifePow",
+    "functions": 6,
+    "code": 980
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExploitToRevival",
+    "functions": 6,
+    "code": 888
+   },
+   {
+    "name": "alone/alone/STechniqueFeatExploitToShot",
+    "functions": 5,
+    "code": 736
+   },
+   {
+    "name": "alone/alone/STechniqueFeatFakeAffect",
+    "functions": 3,
+    "code": 544
+   },
+   {
+    "name": "alone/alone/STechniqueFeatField",
+    "functions": 5,
+    "code": 1932
+   },
+   {
+    "name": "alone/alone/STechniqueFeatGetoutOther",
+    "functions": 4,
+    "code": 1180
+   },
+   {
+    "name": "alone/alone/STechniqueFeatGolemPunch",
+    "functions": 4,
+    "code": 1144
+   },
+   {
+    "name": "alone/alone/STechniqueFeatHighJumpKick",
+    "functions": 8,
+    "code": 1400
+   },
+   {
+    "name": "alone/alone/STechniqueFeatImbibeItem",
+    "functions": 5,
+    "code": 1380
+   },
+   {
+    "name": "alone/alone/STechniqueFeatInvalid",
+    "functions": 3,
+    "code": 420
+   },
+   {
+    "name": "alone/alone/STechniqueFeatLeaveWorld",
+    "functions": 2,
+    "code": 344
+   },
+   {
+    "name": "alone/alone/STechniqueFeatMeditate",
+    "functions": 4,
+    "code": 548
+   },
+   {
+    "name": "alone/alone/STechniqueFeatNormalizeBeam",
+    "functions": 4,
+    "code": 500
+   },
+   {
+    "name": "alone/alone/STechniqueFeatPenetrateGuardAttack",
+    "functions": 4,
+    "code": 668
+   },
+   {
+    "name": "alone/alone/STechniqueFeatPhasing",
+    "functions": 4,
+    "code": 532
+   },
+   {
+    "name": "alone/alone/STechniqueFeatProvide",
+    "functions": 3,
+    "code": 768
+   },
+   {
+    "name": "alone/alone/STechniqueFeatProvideExp",
+    "functions": 3,
+    "code": 680
+   },
+   {
+    "name": "alone/alone/STechniqueFeatProvideInt",
+    "functions": 13,
+    "code": 1596
+   },
+   {
+    "name": "alone/alone/STechniqueFeatProvidePow",
+    "functions": 5,
+    "code": 504
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRedirectCreature",
+    "functions": 7,
+    "code": 1064
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRelocatorThrow",
+    "functions": 7,
+    "code": 1232
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRemoteAttack",
+    "functions": 7,
+    "code": 1780
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRemoveField",
+    "functions": 3,
+    "code": 512
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRetreat",
+    "functions": 5,
+    "code": 1176
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRevealInvisible",
+    "functions": 4,
+    "code": 500
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRevertDisguise",
+    "functions": 6,
+    "code": 968
+   },
+   {
+    "name": "alone/alone/STechniqueFeatRockstoneWidely",
+    "functions": 13,
+    "code": 1956
+   },
+   {
+    "name": "alone/alone/STechniqueFeatSealLetters",
+    "functions": 4,
+    "code": 608
+   },
+   {
+    "name": "alone/alone/STechniqueFeatSentinelBeam",
+    "functions": 7,
+    "code": 832
+   },
+   {
+    "name": "alone/alone/STechniqueFeatSentinelFlash",
+    "functions": 4,
+    "code": 792
+   },
+   {
+    "name": "alone/alone/STechniqueFeatSentinelZapWidely",
+    "functions": 7,
+    "code": 824
+   },
+   {
+    "name": "alone/alone/STechniqueFeatSlashAround",
+    "functions": 12,
+    "code": 3180
+   },
+   {
+    "name": "alone/alone/STechniqueFeatSmallJump",
+    "functions": 5,
+    "code": 920
+   },
+   {
+    "name": "alone/alone/STechniqueFeatStealItem",
+    "functions": 3,
+    "code": 648
+   },
+   {
+    "name": "alone/alone/STechniqueFeatStealMoney",
+    "functions": 3,
+    "code": 648
+   },
+   {
+    "name": "alone/alone/STechniqueFeatSubPlayerReturn",
+    "functions": 4,
+    "code": 560
+   },
+   {
+    "name": "alone/alone/STechniqueFeatTeleTransport",
+    "functions": 5,
+    "code": 644
+   },
+   {
+    "name": "alone/alone/STechniqueFeatThroughWall",
+    "functions": 5,
+    "code": 1080
+   },
+   {
+    "name": "alone/alone/STechniqueFeatTransfer",
+    "functions": 4,
+    "code": 948
+   },
+   {
+    "name": "alone/alone/STechniqueFeatTransform",
+    "functions": 5,
+    "code": 924
+   },
+   {
+    "name": "alone/alone/STechniqueFeatUnbindize",
+    "functions": 4,
+    "code": 580
+   },
+   {
+    "name": "alone/alone/STechniqueFeatUnfailingAttack",
+    "functions": 4,
+    "code": 644
+   },
+   {
+    "name": "alone/alone/STechniqueFeatUseItem",
+    "functions": 4,
+    "code": 796
+   },
+   {
+    "name": "alone/alone/STechniqueFeatVomitGel",
+    "functions": 7,
+    "code": 1032
+   },
+   {
+    "name": "alone/alone/STechniqueFeatWarp",
+    "functions": 5,
+    "code": 648
+   },
+   {
+    "name": "alone/alone/STechniqueFeatYell",
+    "functions": 4,
+    "code": 872
+   },
+   {
+    "name": "alone/alone/STechniqueFeatZapWidely",
+    "functions": 8,
+    "code": 1056
+   },
+   {
+    "name": "alone/alone/STechniqueSpellAbsorbLife",
+    "functions": 8,
+    "code": 1200
+   },
+   {
+    "name": "alone/alone/STechniqueSpellAbsorbPow",
+    "functions": 8,
+    "code": 1108
+   },
+   {
+    "name": "alone/alone/STechniqueSpellDevilCurse",
+    "functions": 5,
+    "code": 760
+   },
+   {
+    "name": "alone/alone/STechniqueSpellDoppelganger",
+    "functions": 7,
+    "code": 876
+   },
+   {
+    "name": "alone/alone/STechniqueSpellFire",
+    "functions": 10,
+    "code": 1164
+   },
+   {
+    "name": "alone/alone/STechniqueSpellHealLife",
+    "functions": 8,
+    "code": 1904
+   },
+   {
+    "name": "alone/alone/STechniqueSpellLightning",
+    "functions": 11,
+    "code": 4232
+   },
+   {
+    "name": "alone/alone/STechniqueSpellMove",
+    "functions": 7,
+    "code": 1504
+   },
+   {
+    "name": "alone/alone/STechniqueSpellPlasmaDash",
+    "functions": 4,
+    "code": 924
+   },
+   {
+    "name": "alone/alone/STechniqueSpellRevealForce",
+    "functions": 4,
+    "code": 524
+   },
+   {
+    "name": "alone/alone/STechniqueSpellRevival",
+    "functions": 6,
+    "code": 1152
+   },
+   {
+    "name": "alone/alone/STechniqueSpellSummonGolem",
+    "functions": 4,
+    "code": 812
+   },
+   {
+    "name": "alone/alone/STechniqueSpellTemporaryParam",
+    "functions": 8,
+    "code": 3376
+   },
+   {
+    "name": "alone/alone/SToolBoomerang",
+    "functions": 5,
+    "code": 1384
+   },
+   {
+    "name": "alone/alone/SToolGolemEgg",
+    "functions": 5,
+    "code": 684
+   },
+   {
+    "name": "alone/alone/SToolGolemEggAce",
+    "functions": 5,
+    "code": 652
+   },
+   {
+    "name": "alone/alone/SToolItem",
+    "functions": 10,
+    "code": 2848
+   },
+   {
+    "name": "alone/alone/SToolZoneJumpOut",
+    "functions": 7,
+    "code": 1668
+   },
+   {
+    "name": "alone/alone/SWeapon",
+    "functions": 12,
+    "code": 3084
+   },
+   {
+    "name": "alone/alone/SZone",
+    "functions": 121,
+    "code": 17960
+   },
+   {
+    "name": "alone/alone/SZonePointLoc",
+    "functions": 8,
+    "code": 616
+   },
+   {
+    "name": "alone/alone/SocketBase",
+    "functions": 11,
+    "code": 1016
+   },
+   {
+    "name": "alone/alone/StateCCPBindEscape",
+    "functions": 4,
+    "code": 432
+   },
+   {
+    "name": "alone/alone/StateCCPBindMenu",
+    "functions": 5,
+    "code": 1420
+   },
+   {
+    "name": "alone/alone/StateCCPEscaped",
+    "functions": 4,
+    "code": 304
+   },
+   {
+    "name": "alone/alone/StateCCPEvent",
+    "functions": 6,
+    "code": 780
+   },
+   {
+    "name": "alone/alone/StateCCPHPZero",
+    "functions": 5,
+    "code": 624
+   },
+   {
+    "name": "alone/alone/StateCCPMeditate",
+    "functions": 5,
+    "code": 552
+   },
+   {
+    "name": "alone/alone/StateCCPMenuJintoriStatus",
+    "functions": 8,
+    "code": 544
+   },
+   {
+    "name": "alone/alone/StateCCPNormal",
+    "functions": 5,
+    "code": 860
+   },
+   {
+    "name": "alone/alone/StateCCPShowGift",
+    "functions": 5,
+    "code": 816
+   },
+   {
+    "name": "alone/alone/StateCCPWaitConnectHands",
+    "functions": 5,
+    "code": 552
+   },
+   {
+    "name": "alone/alone/StateCCPWaitMessage",
+    "functions": 5,
+    "code": 248
+   },
+   {
+    "name": "alone/alone/StateCCPWaitTalk",
+    "functions": 9,
+    "code": 1076
+   },
+   {
+    "name": "alone/alone/StateCCPWaitTeleTransport",
+    "functions": 12,
+    "code": 1384
+   },
+   {
+    "name": "alone/alone/StateCCPWindMigration",
+    "functions": 7,
+    "code": 1092
+   },
+   {
+    "name": "alone/alone/StateCMonsterBind",
+    "functions": 5,
+    "code": 296
+   },
+   {
+    "name": "alone/alone/StateCMonsterBindEscape",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "alone/alone/StateCMonsterMove",
+    "functions": 3,
+    "code": 240
+   },
+   {
+    "name": "alone/alone/StateCMonsterPreBind",
+    "functions": 3,
+    "code": 240
+   },
+   {
+    "name": "alone/alone/StateClientNone",
+    "functions": 30,
+    "code": 2108
+   },
+   {
+    "name": "alone/alone/StateSAccountPlayerEquip",
+    "functions": 5,
+    "code": 760
+   },
+   {
+    "name": "alone/alone/StateSCreatureCanNotAction",
+    "functions": 5,
+    "code": 488
+   },
+   {
+    "name": "alone/alone/StateSCreatureDoAction",
+    "functions": 14,
+    "code": 2460
+   },
+   {
+    "name": "alone/alone/StateSCreatureEvent",
+    "functions": 22,
+    "code": 4352
+   },
+   {
+    "name": "alone/alone/StateSCreatureGuardStart",
+    "functions": 5,
+    "code": 556
+   },
+   {
+    "name": "alone/alone/StateSCreatureNormal",
+    "functions": 4,
+    "code": 636
+   },
+   {
+    "name": "alone/alone/StateSCreatureShowGift",
+    "functions": 11,
+    "code": 2616
+   },
+   {
+    "name": "alone/alone/StateSCreatureUseItem",
+    "functions": 8,
+    "code": 1516
+   },
+   {
+    "name": "alone/alone/StateSCreatureUseTechnique",
+    "functions": 10,
+    "code": 1368
+   },
+   {
+    "name": "alone/alone/StateSMonsterMissSwing",
+    "functions": 4,
+    "code": 596
+   },
+   {
+    "name": "alone/alone/StateSPlayerEscaped",
+    "functions": 4,
+    "code": 420
+   },
+   {
+    "name": "alone/alone/StateSPlayerRequestConnectHands",
+    "functions": 6,
+    "code": 2248
+   },
+   {
+    "name": "alone/alone/StateSPlayerWaitConnectHands",
+    "functions": 5,
+    "code": 508
+   },
+   {
+    "name": "alone/alone/StateSPlayerWaitTurn",
+    "functions": 5,
+    "code": 360
+   },
+   {
+    "name": "alone/alone/TargetFilter",
+    "functions": 6,
+    "code": 3260
+   },
+   {
+    "name": "alone/alone/TargetFilterBind",
+    "functions": 5,
+    "code": 592
+   },
+   {
+    "name": "alone/alone/TargetFilterConnectAll",
+    "functions": 3,
+    "code": 568
+   },
+   {
+    "name": "alone/alone/TargetFilterConnectable",
+    "functions": 4,
+    "code": 652
+   },
+   {
+    "name": "alone/alone/TargetFilterGarlic",
+    "functions": 4,
+    "code": 660
+   },
+   {
+    "name": "alone/alone/TargetFilterNear",
+    "functions": 4,
+    "code": 676
+   },
+   {
+    "name": "alone/alone/TargetFilterProvideExp",
+    "functions": 3,
+    "code": 580
+   },
+   {
+    "name": "alone/alone/TargetFilterView",
+    "functions": 3,
+    "code": 828
+   },
+   {
+    "name": "alone/alone/TargetFilterViewIW",
+    "functions": 3,
+    "code": 668
+   },
+   {
+    "name": "alone/alone/TargetFilterZone",
+    "functions": 3,
+    "code": 640
+   },
+   {
+    "name": "alone/alone/TaskManager",
+    "functions": 6,
+    "code": 700
+   },
+   {
+    "name": "alone/alone/mtNetStreamInputBuffer",
+    "functions": 9,
+    "code": 808
+   },
+   {
+    "name": "alone/alone/unk_000000",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "alone/alone/unk_000184",
+    "functions": 3,
+    "code": 344
+   },
+   {
+    "name": "alone/alone/unk_001F0C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_002690",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_002774",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_002858",
+    "functions": 5,
+    "code": 652
+   },
+   {
+    "name": "alone/alone/unk_002AE4",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_002BC8",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_003930",
+    "functions": 3,
+    "code": 616
+   },
+   {
+    "name": "alone/alone/unk_003EF4",
+    "functions": 5,
+    "code": 596
+   },
+   {
+    "name": "alone/alone/unk_00AE94",
+    "functions": 4,
+    "code": 432
+   },
+   {
+    "name": "alone/alone/unk_00B044",
+    "functions": 3,
+    "code": 360
+   },
+   {
+    "name": "alone/alone/unk_00B71C",
+    "functions": 21,
+    "code": 1524
+   },
+   {
+    "name": "alone/alone/unk_00BD10",
+    "functions": 11,
+    "code": 668
+   },
+   {
+    "name": "alone/alone/unk_00BFAC",
+    "functions": 3,
+    "code": 276
+   },
+   {
+    "name": "alone/alone/unk_00C4D0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_00C5B4",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_00C698",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_00C77C",
+    "functions": 8,
+    "code": 700
+   },
+   {
+    "name": "alone/alone/unk_00CA38",
+    "functions": 3,
+    "code": 380
+   },
+   {
+    "name": "alone/alone/unk_00CBB4",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_00CC98",
+    "functions": 2,
+    "code": 344
+   },
+   {
+    "name": "alone/alone/unk_00CDF0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_00CED4",
+    "functions": 3,
+    "code": 396
+   },
+   {
+    "name": "alone/alone/unk_00D060",
+    "functions": 6,
+    "code": 1256
+   },
+   {
+    "name": "alone/alone/unk_00D548",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_013970",
+    "functions": 5,
+    "code": 412
+   },
+   {
+    "name": "alone/alone/unk_01A39C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_01A480",
+    "functions": 6,
+    "code": 1248
+   },
+   {
+    "name": "alone/alone/unk_01B72C",
+    "functions": 4,
+    "code": 384
+   },
+   {
+    "name": "alone/alone/unk_01B8AC",
+    "functions": 7,
+    "code": 928
+   },
+   {
+    "name": "alone/alone/unk_01BC4C",
+    "functions": 1,
+    "code": 296
+   },
+   {
+    "name": "alone/alone/unk_01BD74",
+    "functions": 5,
+    "code": 416
+   },
+   {
+    "name": "alone/alone/unk_01C748",
+    "functions": 5,
+    "code": 484
+   },
+   {
+    "name": "alone/alone/unk_01C748_worlds",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "alone/alone/unk_01C92C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_01CA10",
+    "functions": 7,
+    "code": 696
+   },
+   {
+    "name": "alone/alone/unk_020BBC",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_020CA0",
+    "functions": 4,
+    "code": 404
+   },
+   {
+    "name": "alone/alone/unk_020E34",
+    "functions": 3,
+    "code": 540
+   },
+   {
+    "name": "alone/alone/unk_028180",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_03338C",
+    "functions": 9,
+    "code": 1740
+   },
+   {
+    "name": "alone/alone/unk_034FDC",
+    "functions": 9,
+    "code": 848
+   },
+   {
+    "name": "alone/alone/unk_052DE0",
+    "functions": 9,
+    "code": 992
+   },
+   {
+    "name": "alone/alone/unk_0538FC",
+    "functions": 3,
+    "code": 244
+   },
+   {
+    "name": "alone/alone/unk_053CF0",
+    "functions": 6,
+    "code": 636
+   },
+   {
+    "name": "alone/alone/unk_0749BC",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_074AA0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_074B84",
+    "functions": 2,
+    "code": 300
+   },
+   {
+    "name": "alone/alone/unk_076160",
+    "functions": 6,
+    "code": 1028
+   },
+   {
+    "name": "alone/alone/unk_076564",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_0771B0",
+    "functions": 7,
+    "code": 972
+   },
+   {
+    "name": "alone/alone/unk_077CF4",
+    "functions": 4,
+    "code": 284
+   },
+   {
+    "name": "alone/alone/unk_0782C8",
+    "functions": 1,
+    "code": 320
+   },
+   {
+    "name": "alone/alone/unk_078408",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_0784EC",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_0785D0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_086AD0",
+    "functions": 4,
+    "code": 508
+   },
+   {
+    "name": "alone/alone/unk_08AF28",
+    "functions": 5,
+    "code": 820
+   },
+   {
+    "name": "alone/alone/unk_09F090",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_0A00F8",
+    "functions": 23,
+    "code": 1784
+   },
+   {
+    "name": "alone/alone/unk_0A07F0",
+    "functions": 15,
+    "code": 1568
+   },
+   {
+    "name": "alone/alone/unk_0A4454",
+    "functions": 12,
+    "code": 832
+   },
+   {
+    "name": "alone/alone/unk_0A4794",
+    "functions": 2,
+    "code": 264
+   },
+   {
+    "name": "alone/alone/unk_0A5180",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_0BDC7C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_0BDFB8",
+    "functions": 4,
+    "code": 528
+   },
+   {
+    "name": "alone/alone/unk_0C8F48",
+    "functions": 37,
+    "code": 4468
+   },
+   {
+    "name": "alone/alone/unk_0CA778",
+    "functions": 5,
+    "code": 536
+   },
+   {
+    "name": "alone/alone/unk_0CB23C",
+    "functions": 5,
+    "code": 260
+   },
+   {
+    "name": "alone/alone/unk_0D9EF4",
+    "functions": 3,
+    "code": 384
+   },
+   {
+    "name": "alone/alone/unk_0DA074",
+    "functions": 3,
+    "code": 384
+   },
+   {
+    "name": "alone/alone/unk_106A78",
+    "functions": 11,
+    "code": 1700
+   },
+   {
+    "name": "alone/alone/unk_10711C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_10C0D4",
+    "functions": 5,
+    "code": 424
+   },
+   {
+    "name": "alone/alone/unk_10C27C",
+    "functions": 6,
+    "code": 676
+   },
+   {
+    "name": "alone/alone/unk_10C520",
+    "functions": 17,
+    "code": 1760
+   },
+   {
+    "name": "alone/alone/unk_10CC00",
+    "functions": 5,
+    "code": 336
+   },
+   {
+    "name": "alone/alone/unk_10CD50",
+    "functions": 6,
+    "code": 528
+   },
+   {
+    "name": "alone/alone/unk_10D340",
+    "functions": 3,
+    "code": 332
+   },
+   {
+    "name": "alone/alone/unk_10E210",
+    "functions": 4,
+    "code": 448
+   },
+   {
+    "name": "alone/alone/unk_1134CC",
+    "functions": 2,
+    "code": 296
+   },
+   {
+    "name": "alone/alone/unk_114FBC",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_1150A0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_115184",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_115268",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_11534C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_115C54",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_115D38",
+    "functions": 28,
+    "code": 3696
+   },
+   {
+    "name": "alone/alone/unk_119730",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "alone/alone/unk_119814",
+    "functions": 2,
+    "code": 476
+   },
+   {
+    "name": "alone/alone/unk_1199F0",
+    "functions": 7,
+    "code": 556
+   },
+   {
+    "name": "alone/alone/unk_11A3EC",
+    "functions": 5,
+    "code": 484
+   },
+   {
+    "name": "alone/alone/unk_11DA24",
+    "functions": 17,
+    "code": 1784
+   },
+   {
+    "name": "alone/alone/unk_11E11C",
+    "functions": 9,
+    "code": 1484
+   },
+   {
+    "name": "alone/alone/unk_11F16C",
+    "functions": 22,
+    "code": 4924
+   },
+   {
+    "name": "alone/alone/unk_1204A8",
+    "functions": 12,
+    "code": 1256
+   },
+   {
+    "name": "alone/alone/unk_120990",
+    "functions": 877,
+    "code": 70108
+   },
+   {
+    "name": "alone/alone/unk_131B6C",
+    "functions": 11,
+    "code": 284
+   },
+   {
+    "name": "alone/alone/unk_131C88",
+    "functions": 9,
+    "code": 456
+   },
+   {
+    "name": "alone/alone/unk_131E50",
+    "functions": 27,
+    "code": 1536
+   },
+   {
+    "name": "alone/alone/unk_13C158",
+    "functions": 2,
+    "code": 296
+   },
+   {
+    "name": "alone/alone/unk_13C280",
+    "functions": 3,
+    "code": 332
+   },
+   {
+    "name": "alone/alone/unk_13C3CC",
+    "functions": 13,
+    "code": 1944
+   },
+   {
+    "name": "alone/alone/unk_13CB64",
+    "functions": 123,
+    "code": 12148
+   },
+   {
+    "name": "alone/alone/unk_13FAD8",
+    "functions": 4,
+    "code": 460
+   },
+   {
+    "name": "alone/alone/unk_13FCA4",
+    "functions": 13,
+    "code": 1540
+   },
+   {
+    "name": "alone/alone/unk_1408A8",
+    "functions": 7,
+    "code": 708
+   },
+   {
+    "name": "alone/alone/unk_140B6C",
+    "functions": 9,
+    "code": 556
+   },
+   {
+    "name": "alone/alone/unk_140D98",
+    "functions": 6,
+    "code": 396
+   },
+   {
+    "name": "alone/alone/unk_141660",
+    "functions": 58,
+    "code": 4204
+   },
+   {
+    "name": "alone/alone/unk_1426CC",
+    "functions": 3,
+    "code": 320
+   },
+   {
+    "name": "alone/alone/unk_14280C",
+    "functions": 27,
+    "code": 2232
+   },
+   {
+    "name": "alone/alone/unk_1430C4",
+    "functions": 2,
+    "code": 260
+   },
+   {
+    "name": "alone/alone/unk_1447D4",
+    "functions": 15,
+    "code": 764
+   },
+   {
+    "name": "alone/alone/unk_144AD0",
+    "functions": 19,
+    "code": 1324
+   },
+   {
+    "name": "alone/alone/unk_144FFC",
+    "functions": 15,
+    "code": 1424
+   },
+   {
+    "name": "alone/alone/unk_14558C",
+    "functions": 10,
+    "code": 956
+   },
+   {
+    "name": "alone/alone/unk_146C7C",
+    "functions": 15,
+    "code": 896
+   },
+   {
+    "name": "alone/alone/unk_146FFC",
+    "functions": 3,
+    "code": 244
+   },
+   {
+    "name": "alone/alone/unk_1470F0",
+    "functions": 4,
+    "code": 352
+   },
+   {
+    "name": "alone/alone/unk_147250",
+    "functions": 7,
+    "code": 1304
+   },
+   {
+    "name": "alone/alone/unk_14A140",
+    "functions": 5,
+    "code": 712
+   },
+   {
+    "name": "alone/alone/unk_14B41C",
+    "functions": 12,
+    "code": 2260
+   },
+   {
+    "name": "client/client/Appearance",
+    "functions": 5,
+    "code": 808
+   },
+   {
+    "name": "client/client/AppearanceCNpc",
+    "functions": 9,
+    "code": 804
+   },
+   {
+    "name": "client/client/BindCCrIteratorPl",
+    "functions": 8,
+    "code": 768
+   },
+   {
+    "name": "client/client/CAbio",
+    "functions": 9,
+    "code": 936
+   },
+   {
+    "name": "client/client/CBackpack",
+    "functions": 9,
+    "code": 1148
+   },
+   {
+    "name": "client/client/CCitizen",
+    "functions": 10,
+    "code": 892
+   },
+   {
+    "name": "client/client/CEquipment",
+    "functions": 5,
+    "code": 764
+   },
+   {
+    "name": "client/client/CManualMsgRecver",
+    "functions": 4,
+    "code": 408
+   },
+   {
+    "name": "client/client/CManualMsgSender",
+    "functions": 8,
+    "code": 596
+   },
+   {
+    "name": "client/client/CModeGameInit",
+    "functions": 10,
+    "code": 2960
+   },
+   {
+    "name": "client/client/CModeGameMoveZone",
+    "functions": 12,
+    "code": 1496
+   },
+   {
+    "name": "client/client/CModeStateInit",
+    "functions": 9,
+    "code": 584
+   },
+   {
+    "name": "client/client/CModeStateLoginServer",
+    "functions": 16,
+    "code": 1956
+   },
+   {
+    "name": "client/client/CMoneyItem",
+    "functions": 8,
+    "code": 684
+   },
+   {
+    "name": "client/client/CMonster",
+    "functions": 38,
+    "code": 5348
+   },
+   {
+    "name": "client/client/CPlayerNetIDArray",
+    "functions": 2,
+    "code": 264
+   },
+   {
+    "name": "client/client/CSocketMS",
+    "functions": 35,
+    "code": 4684
+   },
+   {
+    "name": "client/client/CSocketMS_2",
+    "functions": 9,
+    "code": 960
+   },
+   {
+    "name": "client/client/CStaticDiscLoader",
+    "functions": 9,
+    "code": 1020
+   },
+   {
+    "name": "client/client/CTaskDrawManager",
+    "functions": 6,
+    "code": 672
+   },
+   {
+    "name": "client/client/CTaskProcessManager",
+    "functions": 4,
+    "code": 488
+   },
+   {
+    "name": "client/client/CThoughtBeing",
+    "functions": 6,
+    "code": 860
+   },
+   {
+    "name": "client/client/CToolItem",
+    "functions": 4,
+    "code": 524
+   },
+   {
+    "name": "client/client/Effect",
+    "functions": 8,
+    "code": 796
+   },
+   {
+    "name": "client/client/EffectCCrBeam",
+    "functions": 5,
+    "code": 1152
+   },
+   {
+    "name": "client/client/EffectCCrDirForCr",
+    "functions": 4,
+    "code": 600
+   },
+   {
+    "name": "client/client/EffectCCrFeatBlockGas",
+    "functions": 7,
+    "code": 1200
+   },
+   {
+    "name": "client/client/EffectCCrField",
+    "functions": 4,
+    "code": 760
+   },
+   {
+    "name": "client/client/EffectCCrFieldReflectSingle",
+    "functions": 4,
+    "code": 704
+   },
+   {
+    "name": "client/client/EffectCCrFireShot",
+    "functions": 7,
+    "code": 1224
+   },
+   {
+    "name": "client/client/EffectCCrIceShot",
+    "functions": 7,
+    "code": 1616
+   },
+   {
+    "name": "client/client/EffectCCrMeditate",
+    "functions": 4,
+    "code": 568
+   },
+   {
+    "name": "client/client/EffectCCrSentinelBeam",
+    "functions": 4,
+    "code": 1208
+   },
+   {
+    "name": "client/client/EffectCCrSentinelCounter",
+    "functions": 4,
+    "code": 560
+   },
+   {
+    "name": "client/client/EffectCCrShield",
+    "functions": 7,
+    "code": 1072
+   },
+   {
+    "name": "client/client/EffectCCrShot",
+    "functions": 6,
+    "code": 1284
+   },
+   {
+    "name": "client/client/EffectCCrWarpOut",
+    "functions": 4,
+    "code": 808
+   },
+   {
+    "name": "client/client/EffectFlash",
+    "functions": 7,
+    "code": 824
+   },
+   {
+    "name": "client/client/EffectScreen",
+    "functions": 10,
+    "code": 2032
+   },
+   {
+    "name": "client/client/FrameAccountID",
+    "functions": 5,
+    "code": 584
+   },
+   {
+    "name": "client/client/FrameDialog",
+    "functions": 11,
+    "code": 2028
+   },
+   {
+    "name": "client/client/FrameEquipStatChange",
+    "functions": 9,
+    "code": 1300
+   },
+   {
+    "name": "client/client/FrameLevelUpTechnique",
+    "functions": 8,
+    "code": 952
+   },
+   {
+    "name": "client/client/FrameMenuShopMoney",
+    "functions": 6,
+    "code": 976
+   },
+   {
+    "name": "client/client/FrameNetWait",
+    "functions": 7,
+    "code": 904
+   },
+   {
+    "name": "client/client/FrameXButtonCaption",
+    "functions": 3,
+    "code": 504
+   },
+   {
+    "name": "client/client/MenuBackpackDropStrategy",
+    "functions": 10,
+    "code": 1184
+   },
+   {
+    "name": "client/client/MenuBackpackFeatDuplicateItemStrategy",
+    "functions": 7,
+    "code": 936
+   },
+   {
+    "name": "client/client/MenuBackpackFeatImbibeItemStrategy",
+    "functions": 7,
+    "code": 932
+   },
+   {
+    "name": "client/client/MenuBackpackTeleTransportStrategy",
+    "functions": 9,
+    "code": 1064
+   },
+   {
+    "name": "client/client/MenuBackpackValuablesStrategy",
+    "functions": 13,
+    "code": 1164
+   },
+   {
+    "name": "client/client/MenuBondItem_Strategy",
+    "functions": 10,
+    "code": 2568
+   },
+   {
+    "name": "client/client/MenuBondSubStrategy",
+    "functions": 10,
+    "code": 1652
+   },
+   {
+    "name": "client/client/MenuChargeSheetStrategy",
+    "functions": 8,
+    "code": 1144
+   },
+   {
+    "name": "client/client/MenuFrameChargeSheet",
+    "functions": 3,
+    "code": 240
+   },
+   {
+    "name": "client/client/MenuFrameChargeSheet_2",
+    "functions": 5,
+    "code": 1296
+   },
+   {
+    "name": "client/client/MenuFrameScrollView",
+    "functions": 6,
+    "code": 1224
+   },
+   {
+    "name": "client/client/MenuItemKeeperValuablesStrategy",
+    "functions": 15,
+    "code": 2144
+   },
+   {
+    "name": "client/client/MenuItemShortcut",
+    "functions": 9,
+    "code": 992
+   },
+   {
+    "name": "client/client/MenuJintoriMemberStrategy",
+    "functions": 9,
+    "code": 2248
+   },
+   {
+    "name": "client/client/MenuJintoriStatus",
+    "functions": 4,
+    "code": 528
+   },
+   {
+    "name": "client/client/MenuLevelUp_Strategy",
+    "functions": 6,
+    "code": 2380
+   },
+   {
+    "name": "client/client/MenuMap_Strategy",
+    "functions": 7,
+    "code": 1392
+   },
+   {
+    "name": "client/client/MenuMasterTechListStrategy",
+    "functions": 8,
+    "code": 1472
+   },
+   {
+    "name": "client/client/MenuNumber_Strategy",
+    "functions": 9,
+    "code": 2168
+   },
+   {
+    "name": "client/client/MenuRingPC",
+    "functions": 8,
+    "code": 1348
+   },
+   {
+    "name": "client/client/MenuShopBuyStrategy",
+    "functions": 22,
+    "code": 3124
+   },
+   {
+    "name": "client/client/MenuShopSellStrategy",
+    "functions": 28,
+    "code": 3656
+   },
+   {
+    "name": "client/client/MenuShopStrategy",
+    "functions": 23,
+    "code": 2964
+   },
+   {
+    "name": "client/client/MenuSpiral",
+    "functions": 3,
+    "code": 524
+   },
+   {
+    "name": "client/client/MenuStrategyStatus",
+    "functions": 6,
+    "code": 1116
+   },
+   {
+    "name": "client/client/MenuStrategyVariable",
+    "functions": 4,
+    "code": 784
+   },
+   {
+    "name": "client/client/MenuSwitchScroll",
+    "functions": 3,
+    "code": 636
+   },
+   {
+    "name": "client/client/MenuTargetSelect_Strategy",
+    "functions": 7,
+    "code": 1092
+   },
+   {
+    "name": "client/client/MenuTechniqueSub",
+    "functions": 5,
+    "code": 672
+   },
+   {
+    "name": "client/client/MenuTechnique_Strategy",
+    "functions": 17,
+    "code": 2172
+   },
+   {
+    "name": "client/client/MenuTeletalkStrategy",
+    "functions": 7,
+    "code": 1272
+   },
+   {
+    "name": "client/client/MenuText_Strategy",
+    "functions": 11,
+    "code": 1340
+   },
+   {
+    "name": "client/client/MenuWorldChargeSheetStrategy",
+    "functions": 7,
+    "code": 1088
+   },
+   {
+    "name": "client/client/MenuWorldFilterStrategy",
+    "functions": 18,
+    "code": 3272
+   },
+   {
+    "name": "client/client/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "client/client/ModeManager",
+    "functions": 10,
+    "code": 1280
+   },
+   {
+    "name": "client/client/ModeReset",
+    "functions": 7,
+    "code": 840
+   },
+   {
+    "name": "client/client/ModeState",
+    "functions": 7,
+    "code": 396
+   },
+   {
+    "name": "client/client/MotionStateCCAction",
+    "functions": 9,
+    "code": 1212
+   },
+   {
+    "name": "client/client/MotionStateCCActionWithMsg",
+    "functions": 4,
+    "code": 416
+   },
+   {
+    "name": "client/client/MotionStateCCAttack",
+    "functions": 10,
+    "code": 1168
+   },
+   {
+    "name": "client/client/MotionStateCCBlown",
+    "functions": 8,
+    "code": 1156
+   },
+   {
+    "name": "client/client/MotionStateCCChangeSize",
+    "functions": 6,
+    "code": 600
+   },
+   {
+    "name": "client/client/MotionStateCCCycloneIn",
+    "functions": 6,
+    "code": 896
+   },
+   {
+    "name": "client/client/MotionStateCCCycloneOut",
+    "functions": 6,
+    "code": 796
+   },
+   {
+    "name": "client/client/MotionStateCCDamaged",
+    "functions": 7,
+    "code": 680
+   },
+   {
+    "name": "client/client/MotionStateCCDevilTransform",
+    "functions": 7,
+    "code": 1072
+   },
+   {
+    "name": "client/client/MotionStateCCDivideMove",
+    "functions": 5,
+    "code": 740
+   },
+   {
+    "name": "client/client/MotionStateCCDroped",
+    "functions": 7,
+    "code": 956
+   },
+   {
+    "name": "client/client/MotionStateCCFearsomeBlocked",
+    "functions": 8,
+    "code": 616
+   },
+   {
+    "name": "client/client/MotionStateCCFeatAttackTwice",
+    "functions": 8,
+    "code": 892
+   },
+   {
+    "name": "client/client/MotionStateCCFeatBarrage",
+    "functions": 7,
+    "code": 740
+   },
+   {
+    "name": "client/client/MotionStateCCFeatBlock",
+    "functions": 4,
+    "code": 444
+   },
+   {
+    "name": "client/client/MotionStateCCFeatBlowAround",
+    "functions": 6,
+    "code": 620
+   },
+   {
+    "name": "client/client/MotionStateCCFeatColdBreathRemotely",
+    "functions": 5,
+    "code": 824
+   },
+   {
+    "name": "client/client/MotionStateCCFeatCombo",
+    "functions": 7,
+    "code": 824
+   },
+   {
+    "name": "client/client/MotionStateCCFeatConceal",
+    "functions": 4,
+    "code": 432
+   },
+   {
+    "name": "client/client/MotionStateCCFeatDivide",
+    "functions": 6,
+    "code": 624
+   },
+   {
+    "name": "client/client/MotionStateCCFeatEarthquake",
+    "functions": 6,
+    "code": 872
+   },
+   {
+    "name": "client/client/MotionStateCCFeatExchangeLife",
+    "functions": 3,
+    "code": 620
+   },
+   {
+    "name": "client/client/MotionStateCCFeatExploitToRecover",
+    "functions": 3,
+    "code": 600
+   },
+   {
+    "name": "client/client/MotionStateCCFeatExploitToRecoverLifePow",
+    "functions": 5,
+    "code": 500
+   },
+   {
+    "name": "client/client/MotionStateCCFeatExploitToRevival",
+    "functions": 5,
+    "code": 500
+   },
+   {
+    "name": "client/client/MotionStateCCFeatField",
+    "functions": 8,
+    "code": 1460
+   },
+   {
+    "name": "client/client/MotionStateCCFeatHeal",
+    "functions": 5,
+    "code": 852
+   },
+   {
+    "name": "client/client/MotionStateCCFeatMeditate",
+    "functions": 6,
+    "code": 624
+   },
+   {
+    "name": "client/client/MotionStateCCFeatPenetrateGuardAttack",
+    "functions": 6,
+    "code": 804
+   },
+   {
+    "name": "client/client/MotionStateCCFeatRedirectCreature",
+    "functions": 5,
+    "code": 440
+   },
+   {
+    "name": "client/client/MotionStateCCFeatRockstoneWidely",
+    "functions": 5,
+    "code": 904
+   },
+   {
+    "name": "client/client/MotionStateCCFeatSentinelFlash",
+    "functions": 6,
+    "code": 1536
+   },
+   {
+    "name": "client/client/MotionStateCCFeatSentinelZapWidely",
+    "functions": 5,
+    "code": 1088
+   },
+   {
+    "name": "client/client/MotionStateCCFeatSlashAround",
+    "functions": 6,
+    "code": 712
+   },
+   {
+    "name": "client/client/MotionStateCCFeatSpotRadiation",
+    "functions": 6,
+    "code": 1156
+   },
+   {
+    "name": "client/client/MotionStateCCFeatTeletransport",
+    "functions": 4,
+    "code": 712
+   },
+   {
+    "name": "client/client/MotionStateCCFeatThroughWall",
+    "functions": 6,
+    "code": 976
+   },
+   {
+    "name": "client/client/MotionStateCCFeatTransform",
+    "functions": 8,
+    "code": 1584
+   },
+   {
+    "name": "client/client/MotionStateCCFeatUnfailingAttack",
+    "functions": 6,
+    "code": 596
+   },
+   {
+    "name": "client/client/MotionStateCCFeatWarp",
+    "functions": 7,
+    "code": 976
+   },
+   {
+    "name": "client/client/MotionStateCCFeatZapWidely",
+    "functions": 6,
+    "code": 428
+   },
+   {
+    "name": "client/client/MotionStateCCGetouted",
+    "functions": 6,
+    "code": 1028
+   },
+   {
+    "name": "client/client/MotionStateCCGetoutedIn",
+    "functions": 6,
+    "code": 860
+   },
+   {
+    "name": "client/client/MotionStateCCGolemAceOut",
+    "functions": 7,
+    "code": 1280
+   },
+   {
+    "name": "client/client/MotionStateCCGrow",
+    "functions": 7,
+    "code": 844
+   },
+   {
+    "name": "client/client/MotionStateCCGuardStart",
+    "functions": 4,
+    "code": 428
+   },
+   {
+    "name": "client/client/MotionStateCCHoleIn",
+    "functions": 6,
+    "code": 880
+   },
+   {
+    "name": "client/client/MotionStateCCHoleOut",
+    "functions": 6,
+    "code": 952
+   },
+   {
+    "name": "client/client/MotionStateCCJump",
+    "functions": 7,
+    "code": 1364
+   },
+   {
+    "name": "client/client/MotionStateCCMES",
+    "functions": 6,
+    "code": 516
+   },
+   {
+    "name": "client/client/MotionStateCCMissCast",
+    "functions": 6,
+    "code": 616
+   },
+   {
+    "name": "client/client/MotionStateCCMotion",
+    "functions": 6,
+    "code": 416
+   },
+   {
+    "name": "client/client/MotionStateCCNormal",
+    "functions": 4,
+    "code": 276
+   },
+   {
+    "name": "client/client/MotionStateCCPWarp",
+    "functions": 5,
+    "code": 620
+   },
+   {
+    "name": "client/client/MotionStateCCParamChanged",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "client/client/MotionStateCCParamNotChanged",
+    "functions": 5,
+    "code": 392
+   },
+   {
+    "name": "client/client/MotionStateCCPhAddExpMoney",
+    "functions": 4,
+    "code": 628
+   },
+   {
+    "name": "client/client/MotionStateCCPhImbibeItem",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "client/client/MotionStateCCPhRevealForce",
+    "functions": 4,
+    "code": 720
+   },
+   {
+    "name": "client/client/MotionStateCCReflectBySentinelShield",
+    "functions": 6,
+    "code": 1168
+   },
+   {
+    "name": "client/client/MotionStateCCRetreat",
+    "functions": 8,
+    "code": 1048
+   },
+   {
+    "name": "client/client/MotionStateCCRevive",
+    "functions": 7,
+    "code": 728
+   },
+   {
+    "name": "client/client/MotionStateCCSmallJump",
+    "functions": 8,
+    "code": 1208
+   },
+   {
+    "name": "client/client/MotionStateCCSpellAbsorb",
+    "functions": 8,
+    "code": 1568
+   },
+   {
+    "name": "client/client/MotionStateCCSpellAbsorbReflected",
+    "functions": 4,
+    "code": 360
+   },
+   {
+    "name": "client/client/MotionStateCCSpellBlast",
+    "functions": 4,
+    "code": 508
+   },
+   {
+    "name": "client/client/MotionStateCCSpellFire",
+    "functions": 4,
+    "code": 824
+   },
+   {
+    "name": "client/client/MotionStateCCSpellFrost",
+    "functions": 3,
+    "code": 568
+   },
+   {
+    "name": "client/client/MotionStateCCSpellPlasmaDash",
+    "functions": 3,
+    "code": 420
+   },
+   {
+    "name": "client/client/MotionStateCCSpellWideDefault",
+    "functions": 4,
+    "code": 448
+   },
+   {
+    "name": "client/client/MotionStateCCTechBeam",
+    "functions": 3,
+    "code": 540
+   },
+   {
+    "name": "client/client/MotionStateCCTechHealWidely",
+    "functions": 4,
+    "code": 668
+   },
+   {
+    "name": "client/client/MotionStateCCTechShot",
+    "functions": 3,
+    "code": 544
+   },
+   {
+    "name": "client/client/MotionStateCCTechniqueOpMsg",
+    "functions": 9,
+    "code": 2368
+   },
+   {
+    "name": "client/client/MotionStateCCThrow",
+    "functions": 4,
+    "code": 740
+   },
+   {
+    "name": "client/client/MotionStateCCUseItem",
+    "functions": 6,
+    "code": 1052
+   },
+   {
+    "name": "client/client/MotionStateCCUseItemBigBraveSwordNormal",
+    "functions": 5,
+    "code": 684
+   },
+   {
+    "name": "client/client/MotionStateCCUseItemBigBraveSwordToDevil",
+    "functions": 4,
+    "code": 528
+   },
+   {
+    "name": "client/client/MotionStateCCUseItemHealWidely",
+    "functions": 5,
+    "code": 720
+   },
+   {
+    "name": "client/client/MotionStateCCUseItemShieldBigBrave",
+    "functions": 5,
+    "code": 676
+   },
+   {
+    "name": "client/client/MotionStateCCUseToolBoomerang",
+    "functions": 5,
+    "code": 1296
+   },
+   {
+    "name": "client/client/MotionStateCCVanish",
+    "functions": 6,
+    "code": 476
+   },
+   {
+    "name": "client/client/MotionStateCCWarpIn",
+    "functions": 6,
+    "code": 708
+   },
+   {
+    "name": "client/client/MotionStateCCWarpOut",
+    "functions": 6,
+    "code": 740
+   },
+   {
+    "name": "client/client/MotionStateCCYMove",
+    "functions": 7,
+    "code": 1172
+   },
+   {
+    "name": "client/client/MotionStateCMFakeDead",
+    "functions": 7,
+    "code": 540
+   },
+   {
+    "name": "client/client/MotionStateCSPReturn",
+    "functions": 5,
+    "code": 392
+   },
+   {
+    "name": "client/client/NetMsg",
+    "functions": 16,
+    "code": 1060
+   },
+   {
+    "name": "client/client/PackDiscLoader",
+    "functions": 10,
+    "code": 976
+   },
+   {
+    "name": "client/client/SocketBase",
+    "functions": 12,
+    "code": 1220
+   },
+   {
+    "name": "client/client/StateCCPBindEscape",
+    "functions": 4,
+    "code": 432
+   },
+   {
+    "name": "client/client/StateCCPBindMenu",
+    "functions": 5,
+    "code": 1420
+   },
+   {
+    "name": "client/client/StateCCPEscaped",
+    "functions": 4,
+    "code": 304
+   },
+   {
+    "name": "client/client/StateCCPEvent",
+    "functions": 6,
+    "code": 780
+   },
+   {
+    "name": "client/client/StateCCPHPZero",
+    "functions": 5,
+    "code": 624
+   },
+   {
+    "name": "client/client/StateCCPMeditate",
+    "functions": 5,
+    "code": 552
+   },
+   {
+    "name": "client/client/StateCCPMenuJintoriStatus",
+    "functions": 8,
+    "code": 544
+   },
+   {
+    "name": "client/client/StateCCPNormal",
+    "functions": 5,
+    "code": 860
+   },
+   {
+    "name": "client/client/StateCCPShowGift",
+    "functions": 5,
+    "code": 816
+   },
+   {
+    "name": "client/client/StateCCPWaitConnectHands",
+    "functions": 5,
+    "code": 552
+   },
+   {
+    "name": "client/client/StateCCPWaitMessage",
+    "functions": 5,
+    "code": 248
+   },
+   {
+    "name": "client/client/StateCCPWaitTalk",
+    "functions": 9,
+    "code": 1076
+   },
+   {
+    "name": "client/client/StateCCPWaitTeleTransport",
+    "functions": 12,
+    "code": 1384
+   },
+   {
+    "name": "client/client/StateCCPWindMigration",
+    "functions": 7,
+    "code": 1092
+   },
+   {
+    "name": "client/client/StateCMonsterBind",
+    "functions": 5,
+    "code": 296
+   },
+   {
+    "name": "client/client/StateCMonsterBindEscape",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "client/client/StateCMonsterMove",
+    "functions": 3,
+    "code": 240
+   },
+   {
+    "name": "client/client/StateCMonsterPreBind",
+    "functions": 3,
+    "code": 240
+   },
+   {
+    "name": "client/client/TargetFilter",
+    "functions": 5,
+    "code": 2780
+   },
+   {
+    "name": "client/client/TargetFilterBind",
+    "functions": 5,
+    "code": 592
+   },
+   {
+    "name": "client/client/TargetFilterConnectAll",
+    "functions": 3,
+    "code": 480
+   },
+   {
+    "name": "client/client/TargetFilterConnectable",
+    "functions": 4,
+    "code": 576
+   },
+   {
+    "name": "client/client/TargetFilterGarlic",
+    "functions": 4,
+    "code": 660
+   },
+   {
+    "name": "client/client/TargetFilterNear",
+    "functions": 3,
+    "code": 592
+   },
+   {
+    "name": "client/client/TargetFilterProvideExp",
+    "functions": 3,
+    "code": 580
+   },
+   {
+    "name": "client/client/TargetFilterView",
+    "functions": 3,
+    "code": 752
+   },
+   {
+    "name": "client/client/TargetFilterViewIW",
+    "functions": 3,
+    "code": 592
+   },
+   {
+    "name": "client/client/TargetFilterZone",
+    "functions": 3,
+    "code": 564
+   },
+   {
+    "name": "client/client/TaskManager",
+    "functions": 6,
+    "code": 700
+   },
+   {
+    "name": "client/client/WorldChargeSheet",
+    "functions": 11,
+    "code": 764
+   },
+   {
+    "name": "client/client/mpsMessage",
+    "functions": 1,
+    "code": 148
+   },
+   {
+    "name": "client/client/mtCipherModule",
+    "functions": 6,
+    "code": 848
+   },
+   {
+    "name": "client/client/mtDynamicMemoryManager",
+    "functions": 2,
+    "code": 96
+   },
+   {
+    "name": "client/client/mtNetStreamInputBuffer",
+    "functions": 10,
+    "code": 1176
+   },
+   {
+    "name": "client/client/mtNetStreamOutputBuffer",
+    "functions": 11,
+    "code": 1188
+   },
+   {
+    "name": "client/client/mtStaticMemoryManager",
+    "functions": 9,
+    "code": 464
+   },
+   {
+    "name": "client/client/unk_000000",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "client/client/unk_000184",
+    "functions": 3,
+    "code": 344
+   },
+   {
+    "name": "client/client/unk_001C90",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_0023A0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_002484",
+    "functions": 3,
+    "code": 444
+   },
+   {
+    "name": "client/client/unk_002640",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_002724",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_003308",
+    "functions": 4,
+    "code": 776
+   },
+   {
+    "name": "client/client/unk_00396C",
+    "functions": 5,
+    "code": 596
+   },
+   {
+    "name": "client/client/unk_00BF88",
+    "functions": 11,
+    "code": 792
+   },
+   {
+    "name": "client/client/unk_00C2A0",
+    "functions": 5,
+    "code": 292
+   },
+   {
+    "name": "client/client/unk_00C3C4",
+    "functions": 3,
+    "code": 276
+   },
+   {
+    "name": "client/client/unk_00C880",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_00C964",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_00CA48",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_00CB2C",
+    "functions": 3,
+    "code": 380
+   },
+   {
+    "name": "client/client/unk_00CCA8",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_00CD8C",
+    "functions": 2,
+    "code": 344
+   },
+   {
+    "name": "client/client/unk_00CEE4",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_00CFC8",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_00D0AC",
+    "functions": 4,
+    "code": 764
+   },
+   {
+    "name": "client/client/unk_00D3A8",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_0130C4",
+    "functions": 2,
+    "code": 268
+   },
+   {
+    "name": "client/client/unk_018E70",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_018F54",
+    "functions": 6,
+    "code": 1248
+   },
+   {
+    "name": "client/client/unk_0385AC",
+    "functions": 3,
+    "code": 244
+   },
+   {
+    "name": "client/client/unk_0389A0",
+    "functions": 6,
+    "code": 636
+   },
+   {
+    "name": "client/client/unk_057FFC",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_0580E0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_05A508",
+    "functions": 6,
+    "code": 1028
+   },
+   {
+    "name": "client/client/unk_05A90C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_05B558",
+    "functions": 7,
+    "code": 972
+   },
+   {
+    "name": "client/client/unk_05C09C",
+    "functions": 4,
+    "code": 284
+   },
+   {
+    "name": "client/client/unk_05C670",
+    "functions": 1,
+    "code": 320
+   },
+   {
+    "name": "client/client/unk_05C7B0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_05C894",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_05C978",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_06F7C0",
+    "functions": 4,
+    "code": 508
+   },
+   {
+    "name": "client/client/unk_072D60",
+    "functions": 7,
+    "code": 868
+   },
+   {
+    "name": "client/client/unk_0730C4",
+    "functions": 5,
+    "code": 812
+   },
+   {
+    "name": "client/client/unk_07FB04",
+    "functions": 7,
+    "code": 652
+   },
+   {
+    "name": "client/client/unk_083008",
+    "functions": 15,
+    "code": 1432
+   },
+   {
+    "name": "client/client/unk_083738",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_084644",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "client/client/unk_084644_worlds",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "client/client/unk_084904",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_0849E8",
+    "functions": 6,
+    "code": 648
+   },
+   {
+    "name": "client/client/unk_087960",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_087A44",
+    "functions": 2,
+    "code": 312
+   },
+   {
+    "name": "client/client/unk_087B7C",
+    "functions": 2,
+    "code": 368
+   },
+   {
+    "name": "client/client/unk_087CEC",
+    "functions": 4,
+    "code": 544
+   },
+   {
+    "name": "client/client/unk_088DC8",
+    "functions": 8,
+    "code": 824
+   },
+   {
+    "name": "client/client/unk_08B8F4",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_08B9D8",
+    "functions": 3,
+    "code": 404
+   },
+   {
+    "name": "client/client/unk_08BB6C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_08BC50",
+    "functions": 4,
+    "code": 372
+   },
+   {
+    "name": "client/client/unk_08BDC4",
+    "functions": 12,
+    "code": 1312
+   },
+   {
+    "name": "client/client/unk_091E90",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "client/client/unk_09D08C",
+    "functions": 9,
+    "code": 1740
+   },
+   {
+    "name": "client/client/unk_09ECDC",
+    "functions": 9,
+    "code": 848
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/FILE_POS",
+    "functions": 3,
+    "code": 848
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/alloc",
+    "functions": 4,
+    "code": 1204
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/ansi_files",
+    "functions": 2,
+    "code": 280
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/arith",
+    "functions": 2,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/buffer_io",
+    "functions": 2,
+    "code": 248
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/ctype",
+    "functions": 3,
+    "code": 96
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/direct_io",
+    "functions": 2,
+    "code": 904
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/errno",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/file_io",
+    "functions": 2,
+    "code": 756
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/float",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/locale",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/mbstring",
+    "functions": 3,
+    "code": 804
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/mem",
+    "functions": 4,
+    "code": 368
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/mem_funcs",
+    "functions": 4,
+    "code": 720
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/misc_io",
+    "functions": 1,
+    "code": 16
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/printf",
+    "functions": 14,
+    "code": 8668
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/qsort",
+    "functions": 1,
+    "code": 364
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/rand",
+    "functions": 2,
+    "code": 40
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/scanf",
+    "functions": 4,
+    "code": 4168
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/signal",
+    "functions": 1,
+    "code": 192
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/string",
+    "functions": 7,
+    "code": 732
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/strtold",
+    "functions": 1,
+    "code": 4108
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/strtoul",
+    "functions": 3,
+    "code": 2116
+   },
+   {
+    "name": "main/MSL_C/MSL_Common/wchar_io",
+    "functions": 1,
+    "code": 136
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_acos",
+    "functions": 1,
+    "code": 784
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin",
+    "functions": 1,
+    "code": 612
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2",
+    "functions": 1,
+    "code": 656
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_exp",
+    "functions": 1,
+    "code": 548
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_fmod",
+    "functions": 1,
+    "code": 828
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log",
+    "functions": 1,
+    "code": 636
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_log10",
+    "functions": 1,
+    "code": 272
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_pow",
+    "functions": 1,
+    "code": 2228
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2",
+    "functions": 1,
+    "code": 928
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_cos",
+    "functions": 1,
+    "code": 244
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2",
+    "functions": 1,
+    "code": 3668
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin",
+    "functions": 1,
+    "code": 160
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_tan",
+    "functions": 1,
+    "code": 532
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_atan",
+    "functions": 1,
+    "code": 536
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ceil",
+    "functions": 1,
+    "code": 324
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_copysign",
+    "functions": 1,
+    "code": 40
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_cos",
+    "functions": 1,
+    "code": 212
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_floor",
+    "functions": 1,
+    "code": 328
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_frexp",
+    "functions": 1,
+    "code": 140
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_ldexp",
+    "functions": 1,
+    "code": 452
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_modf",
+    "functions": 1,
+    "code": 252
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_sin",
+    "functions": 1,
+    "code": 216
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/s_tan",
+    "functions": 1,
+    "code": 120
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_acos",
+    "functions": 1,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_asin",
+    "functions": 1,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_atan2",
+    "functions": 1,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_exp",
+    "functions": 1,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_fmod",
+    "functions": 1,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_log10",
+    "functions": 1,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_pow",
+    "functions": 1,
+    "code": 32
+   },
+   {
+    "name": "main/MSL_C/MSL_Common_Embedded/ansi_fp",
+    "functions": 7,
+    "code": 13788
+   },
+   {
+    "name": "main/MSL_C/PPC_EABI/abort_exit",
+    "functions": 2,
+    "code": 396
+   },
+   {
+    "name": "main/MSL_C/PPC_EABI/critical_regions.gamecube",
+    "functions": 3,
+    "code": 12
+   },
+   {
+    "name": "main/MSL_C/PPC_EABI/math_ppc",
+    "functions": 3,
+    "code": 108
+   },
+   {
+    "name": "main/MSL_C/PPC_EABI/uart_console_io_gcn",
+    "functions": 2,
+    "code": 216
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/CPlusLibPPC",
+    "functions": 1,
+    "code": 48
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/GCN_mem_alloc",
+    "functions": 1,
+    "code": 184
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/Gecko_ExceptionPPC",
+    "functions": 2,
+    "code": 104
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/Gecko_setjmp",
+    "functions": 1,
+    "code": 260
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/NMWException",
+    "functions": 3,
+    "code": 556
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/__init_cpp_exceptions",
+    "functions": 3,
+    "code": 124
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/__mem",
+    "functions": 3,
+    "code": 312
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/__va_arg",
+    "functions": 1,
+    "code": 200
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/global_destructor_chain",
+    "functions": 2,
+    "code": 96
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/ptmf",
+    "functions": 4,
+    "code": 188
+   },
+   {
+    "name": "main/Runtime.PPCEABI.H/runtime",
+    "functions": 13,
+    "code": 1756
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/CircleBuffer",
+    "functions": 4,
+    "code": 616
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/MWCriticalSection_gc",
+    "functions": 3,
+    "code": 88
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/MWTrace",
+    "functions": 1,
+    "code": 80
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/UDP_Stubs",
+    "functions": 9,
+    "code": 72
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/__exception",
+    "functions": 1,
+    "code": 7988
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/ddh/main",
+    "functions": 10,
+    "code": 836
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/dispatch",
+    "functions": 2,
+    "code": 376
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/dolphin_trk",
+    "functions": 7,
+    "code": 840
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/dolphin_trk_glue",
+    "functions": 13,
+    "code": 1368
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/flush_cache",
+    "functions": 1,
+    "code": 56
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/gdev/main",
+    "functions": 10,
+    "code": 844
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/main_TRK",
+    "functions": 1,
+    "code": 88
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/mainloop",
+    "functions": 1,
+    "code": 248
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/mem_TRK",
+    "functions": 3,
+    "code": 268
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/mpc_7xx_603e",
+    "functions": 2,
+    "code": 880
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/msg",
+    "functions": 1,
+    "code": 68
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/msgbuf",
+    "functions": 14,
+    "code": 2108
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/msghndlr",
+    "functions": 17,
+    "code": 4048
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/mslsupp",
+    "functions": 2,
+    "code": 376
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/mutex_TRK",
+    "functions": 3,
+    "code": 24
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/notify",
+    "functions": 1,
+    "code": 152
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/nubevent",
+    "functions": 5,
+    "code": 552
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/nubinit",
+    "functions": 3,
+    "code": 408
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/serpoll",
+    "functions": 5,
+    "code": 696
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/support",
+    "functions": 5,
+    "code": 1844
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/targcont",
+    "functions": 1,
+    "code": 52
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/target_options",
+    "functions": 2,
+    "code": 28
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/targimpl",
+    "functions": 26,
+    "code": 6720
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/targsupp",
+    "functions": 4,
+    "code": 32
+   },
+   {
+    "name": "main/TRK_MINNOW_DOLPHIN/usr_put",
+    "functions": 2,
+    "code": 140
+   },
+   {
+    "name": "main/avetcp/unk_80071F20",
+    "functions": 4,
+    "code": 124
+   },
+   {
+    "name": "main/avetcp/unk_80071F9C",
+    "functions": 17,
+    "code": 1128
+   },
+   {
+    "name": "main/avetcp/unk_80072EFC",
+    "functions": 33,
+    "code": 1988
+   },
+   {
+    "name": "main/avetcp/unk_8009A4D0",
+    "functions": 2,
+    "code": 1144
+   },
+   {
+    "name": "main/dolphin/OdemuExi2/DebuggerDriver",
+    "functions": 14,
+    "code": 2688
+   },
+   {
+    "name": "main/dolphin/ai/ai",
+    "functions": 19,
+    "code": 2276
+   },
+   {
+    "name": "main/dolphin/amcstubs/AmcExi2Stubs",
+    "functions": 8,
+    "code": 48
+   },
+   {
+    "name": "main/dolphin/ar/ar",
+    "functions": 8,
+    "code": 6784
+   },
+   {
+    "name": "main/dolphin/ar/arq",
+    "functions": 7,
+    "code": 944
+   },
+   {
+    "name": "main/dolphin/ax/AXComp",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "main/dolphin/base/PPCArch",
+    "functions": 22,
+    "code": 276
+   },
+   {
+    "name": "main/dolphin/card/CARDBios",
+    "functions": 28,
+    "code": 5544
+   },
+   {
+    "name": "main/dolphin/card/CARDBlock",
+    "functions": 6,
+    "code": 1028
+   },
+   {
+    "name": "main/dolphin/card/CARDCheck",
+    "functions": 7,
+    "code": 3900
+   },
+   {
+    "name": "main/dolphin/card/CARDCreate",
+    "functions": 2,
+    "code": 848
+   },
+   {
+    "name": "main/dolphin/card/CARDDelete",
+    "functions": 3,
+    "code": 508
+   },
+   {
+    "name": "main/dolphin/card/CARDDir",
+    "functions": 4,
+    "code": 612
+   },
+   {
+    "name": "main/dolphin/card/CARDFormat",
+    "functions": 3,
+    "code": 2020
+   },
+   {
+    "name": "main/dolphin/card/CARDMount",
+    "functions": 7,
+    "code": 2748
+   },
+   {
+    "name": "main/dolphin/card/CARDNet",
+    "functions": 3,
+    "code": 488
+   },
+   {
+    "name": "main/dolphin/card/CARDOpen",
+    "functions": 9,
+    "code": 1776
+   },
+   {
+    "name": "main/dolphin/card/CARDRdwr",
+    "functions": 4,
+    "code": 656
+   },
+   {
+    "name": "main/dolphin/card/CARDRead",
+    "functions": 3,
+    "code": 1068
+   },
+   {
+    "name": "main/dolphin/card/CARDStat",
+    "functions": 3,
+    "code": 1152
+   },
+   {
+    "name": "main/dolphin/card/CARDStatEx",
+    "functions": 2,
+    "code": 832
+   },
+   {
+    "name": "main/dolphin/card/CARDUnlock",
+    "functions": 6,
+    "code": 4704
+   },
+   {
+    "name": "main/dolphin/card/CARDWrite",
+    "functions": 3,
+    "code": 820
+   },
+   {
+    "name": "main/dolphin/db/db",
+    "functions": 5,
+    "code": 236
+   },
+   {
+    "name": "main/dolphin/dsp/dsp",
+    "functions": 7,
+    "code": 448
+   },
+   {
+    "name": "main/dolphin/dsp/dsp_debug",
+    "functions": 1,
+    "code": 80
+   },
+   {
+    "name": "main/dolphin/dsp/dsp_task",
+    "functions": 5,
+    "code": 2180
+   },
+   {
+    "name": "main/dolphin/dvd/dvd",
+    "functions": 49,
+    "code": 10476
+   },
+   {
+    "name": "main/dolphin/dvd/dvdFatal",
+    "functions": 1,
+    "code": 48
+   },
+   {
+    "name": "main/dolphin/dvd/dvderror",
+    "functions": 2,
+    "code": 408
+   },
+   {
+    "name": "main/dolphin/dvd/dvdfs",
+    "functions": 8,
+    "code": 1836
+   },
+   {
+    "name": "main/dolphin/dvd/dvdidutils",
+    "functions": 1,
+    "code": 248
+   },
+   {
+    "name": "main/dolphin/dvd/dvdlow",
+    "functions": 21,
+    "code": 3708
+   },
+   {
+    "name": "main/dolphin/dvd/dvdqueue",
+    "functions": 5,
+    "code": 504
+   },
+   {
+    "name": "main/dolphin/dvd/fstload",
+    "functions": 2,
+    "code": 576
+   },
+   {
+    "name": "main/dolphin/exi/EXIBios",
+    "functions": 24,
+    "code": 6900
+   },
+   {
+    "name": "main/dolphin/exi/EXIUart",
+    "functions": 4,
+    "code": 1464
+   },
+   {
+    "name": "main/dolphin/gx/GXAttr",
+    "functions": 12,
+    "code": 3968
+   },
+   {
+    "name": "main/dolphin/gx/GXBump",
+    "functions": 7,
+    "code": 628
+   },
+   {
+    "name": "main/dolphin/gx/GXDisplayList",
+    "functions": 1,
+    "code": 112
+   },
+   {
+    "name": "main/dolphin/gx/GXFifo",
+    "functions": 14,
+    "code": 1624
+   },
+   {
+    "name": "main/dolphin/gx/GXFrameBuf",
+    "functions": 15,
+    "code": 3296
+   },
+   {
+    "name": "main/dolphin/gx/GXGeometry",
+    "functions": 9,
+    "code": 800
+   },
+   {
+    "name": "main/dolphin/gx/GXInit",
+    "functions": 6,
+    "code": 5004
+   },
+   {
+    "name": "main/dolphin/gx/GXLight",
+    "functions": 13,
+    "code": 1816
+   },
+   {
+    "name": "main/dolphin/gx/GXMisc",
+    "functions": 18,
+    "code": 1576
+   },
+   {
+    "name": "main/dolphin/gx/GXPerf",
+    "functions": 2,
+    "code": 2136
+   },
+   {
+    "name": "main/dolphin/gx/GXPixel",
+    "functions": 12,
+    "code": 1592
+   },
+   {
+    "name": "main/dolphin/gx/GXTev",
+    "functions": 16,
+    "code": 1824
+   },
+   {
+    "name": "main/dolphin/gx/GXTexture",
+    "functions": 23,
+    "code": 4124
+   },
+   {
+    "name": "main/dolphin/gx/GXTransform",
+    "functions": 16,
+    "code": 1796
+   },
+   {
+    "name": "main/dolphin/mtx/mtx",
+    "functions": 12,
+    "code": 1740
+   },
+   {
+    "name": "main/dolphin/mtx/mtx44",
+    "functions": 2,
+    "code": 360
+   },
+   {
+    "name": "main/dolphin/mtx/mtx44vec",
+    "functions": 1,
+    "code": 120
+   },
+   {
+    "name": "main/dolphin/mtx/mtxvec",
+    "functions": 3,
+    "code": 308
+   },
+   {
+    "name": "main/dolphin/mtx/vec",
+    "functions": 5,
+    "code": 260
+   },
+   {
+    "name": "main/dolphin/odenotstub/odenotstub",
+    "functions": 1,
+    "code": 8
+   },
+   {
+    "name": "main/dolphin/os/OS",
+    "functions": 14,
+    "code": 2764
+   },
+   {
+    "name": "main/dolphin/os/OSAlarm",
+    "functions": 9,
+    "code": 2008
+   },
+   {
+    "name": "main/dolphin/os/OSArena",
+    "functions": 5,
+    "code": 76
+   },
+   {
+    "name": "main/dolphin/os/OSAudioSystem",
+    "functions": 2,
+    "code": 660
+   },
+   {
+    "name": "main/dolphin/os/OSCache",
+    "functions": 13,
+    "code": 1124
+   },
+   {
+    "name": "main/dolphin/os/OSContext",
+    "functions": 13,
+    "code": 2160
+   },
+   {
+    "name": "main/dolphin/os/OSError",
+    "functions": 4,
+    "code": 1708
+   },
+   {
+    "name": "main/dolphin/os/OSExec",
+    "functions": 9,
+    "code": 2544
+   },
+   {
+    "name": "main/dolphin/os/OSFont",
+    "functions": 8,
+    "code": 3796
+   },
+   {
+    "name": "main/dolphin/os/OSInterrupt",
+    "functions": 11,
+    "code": 2156
+   },
+   {
+    "name": "main/dolphin/os/OSLink",
+    "functions": 8,
+    "code": 2540
+   },
+   {
+    "name": "main/dolphin/os/OSMemory",
+    "functions": 6,
+    "code": 728
+   },
+   {
+    "name": "main/dolphin/os/OSMessage",
+    "functions": 3,
+    "code": 516
+   },
+   {
+    "name": "main/dolphin/os/OSMutex",
+    "functions": 4,
+    "code": 588
+   },
+   {
+    "name": "main/dolphin/os/OSReboot",
+    "functions": 2,
+    "code": 132
+   },
+   {
+    "name": "main/dolphin/os/OSReset",
+    "functions": 8,
+    "code": 1588
+   },
+   {
+    "name": "main/dolphin/os/OSResetSW",
+    "functions": 2,
+    "code": 908
+   },
+   {
+    "name": "main/dolphin/os/OSRtc",
+    "functions": 15,
+    "code": 2812
+   },
+   {
+    "name": "main/dolphin/os/OSSync",
+    "functions": 2,
+    "code": 132
+   },
+   {
+    "name": "main/dolphin/os/OSThread",
+    "functions": 24,
+    "code": 5100
+   },
+   {
+    "name": "main/dolphin/os/OSTime",
+    "functions": 4,
+    "code": 220
+   },
+   {
+    "name": "main/dolphin/os/__ppc_eabi_init",
+    "functions": 3,
+    "code": 148
+   },
+   {
+    "name": "main/dolphin/os/__start",
+    "functions": 8,
+    "code": 856
+   },
+   {
+    "name": "main/dolphin/pad/Pad",
+    "functions": 19,
+    "code": 6472
+   },
+   {
+    "name": "main/dolphin/si/SIBios",
+    "functions": 22,
+    "code": 5872
+   },
+   {
+    "name": "main/dolphin/si/SISamplingRate",
+    "functions": 2,
+    "code": 264
+   },
+   {
+    "name": "main/dolphin/texPalette/texPalette",
+    "functions": 3,
+    "code": 492
+   },
+   {
+    "name": "main/dolphin/vi/vi",
+    "functions": 19,
+    "code": 7608
+   },
+   {
+    "name": "main/eth/eth",
+    "functions": 20,
+    "code": 17932
+   },
+   {
+    "name": "main/game/OSAlloc",
+    "functions": 12,
+    "code": 1264
+   },
+   {
+    "name": "main/game/TFHFCurve",
+    "functions": 13,
+    "code": 2476
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialColor",
+    "functions": 7,
+    "code": 612
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialColorA",
+    "functions": 3,
+    "code": 424
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialColorB",
+    "functions": 3,
+    "code": 424
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialColorG",
+    "functions": 3,
+    "code": 424
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialColorR",
+    "functions": 3,
+    "code": 424
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialTexture",
+    "functions": 4,
+    "code": 488
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialTextureIndex",
+    "functions": 3,
+    "code": 416
+   },
+   {
+    "name": "main/game/TFHFCurveMaterialTextureRotation",
+    "functions": 3,
+    "code": 396
+   },
+   {
+    "name": "main/game/TFHFCurveObjectLightColA",
+    "functions": 3,
+    "code": 376
+   },
+   {
+    "name": "main/game/TFHFCurveObjectLightColB",
+    "functions": 3,
+    "code": 376
+   },
+   {
+    "name": "main/game/TFHFCurveObjectLightColG",
+    "functions": 3,
+    "code": 376
+   },
+   {
+    "name": "main/game/TFHFCurveObjectLightColR",
+    "functions": 3,
+    "code": 376
+   },
+   {
+    "name": "main/game/TFHFCurveObjectLightPointCutoff",
+    "functions": 3,
+    "code": 400
+   },
+   {
+    "name": "main/game/TFHFCurveObjectPolygonBlendWeight",
+    "functions": 5,
+    "code": 584
+   },
+   {
+    "name": "main/game/TFHFCurveStandard",
+    "functions": 4,
+    "code": 476
+   },
+   {
+    "name": "main/game/TFHFCurveTransformPosX",
+    "functions": 3,
+    "code": 408
+   },
+   {
+    "name": "main/game/TFHFCurveTransformPosY",
+    "functions": 3,
+    "code": 408
+   },
+   {
+    "name": "main/game/TFHFCurveTransformPosZ",
+    "functions": 3,
+    "code": 408
+   },
+   {
+    "name": "main/game/TFHFCurveTransformRotationX",
+    "functions": 3,
+    "code": 564
+   },
+   {
+    "name": "main/game/TFHFCurveTransformRotationY",
+    "functions": 3,
+    "code": 564
+   },
+   {
+    "name": "main/game/TFHFCurveTransformRotationZ",
+    "functions": 3,
+    "code": 564
+   },
+   {
+    "name": "main/game/TFHFCurveTransformScaleX",
+    "functions": 3,
+    "code": 408
+   },
+   {
+    "name": "main/game/TFHFCurveTransformScaleY",
+    "functions": 3,
+    "code": 408
+   },
+   {
+    "name": "main/game/TFHFCurveTransformScaleZ",
+    "functions": 3,
+    "code": 408
+   },
+   {
+    "name": "main/game/TFHFCurveTransformVisibility",
+    "functions": 3,
+    "code": 404
+   },
+   {
+    "name": "main/game/angle",
+    "functions": 11,
+    "code": 1156
+   },
+   {
+    "name": "main/game/main",
+    "functions": 2,
+    "code": 244
+   },
+   {
+    "name": "main/game/unk_80005794",
+    "functions": 9,
+    "code": 1224
+   },
+   {
+    "name": "main/game/unk_80005C5C",
+    "functions": 3,
+    "code": 220
+   },
+   {
+    "name": "main/game/unk_80005D38",
+    "functions": 41,
+    "code": 5124
+   },
+   {
+    "name": "main/game/unk_8000713C",
+    "functions": 4,
+    "code": 596
+   },
+   {
+    "name": "main/game/unk_80007390",
+    "functions": 5,
+    "code": 400
+   },
+   {
+    "name": "main/game/unk_80007520",
+    "functions": 5,
+    "code": 492
+   },
+   {
+    "name": "main/game/unk_8000770C",
+    "functions": 8,
+    "code": 1044
+   },
+   {
+    "name": "main/game/unk_80007B20",
+    "functions": 6,
+    "code": 468
+   },
+   {
+    "name": "main/game/unk_800081BC",
+    "functions": 3,
+    "code": 248
+   },
+   {
+    "name": "main/game/unk_80008738",
+    "functions": 10,
+    "code": 1868
+   },
+   {
+    "name": "main/game/unk_80008E84",
+    "functions": 7,
+    "code": 828
+   },
+   {
+    "name": "main/game/unk_80009558",
+    "functions": 15,
+    "code": 2196
+   },
+   {
+    "name": "main/game/unk_80009DEC",
+    "functions": 20,
+    "code": 2860
+   },
+   {
+    "name": "main/game/unk_8000A918",
+    "functions": 23,
+    "code": 3616
+   },
+   {
+    "name": "main/game/unk_8000B738",
+    "functions": 13,
+    "code": 2112
+   },
+   {
+    "name": "main/game/unk_8000BF78",
+    "functions": 3,
+    "code": 392
+   },
+   {
+    "name": "main/game/unk_8000C100",
+    "functions": 8,
+    "code": 776
+   },
+   {
+    "name": "main/game/unk_8000D380",
+    "functions": 6,
+    "code": 536
+   },
+   {
+    "name": "main/game/unk_8000D598",
+    "functions": 10,
+    "code": 1368
+   },
+   {
+    "name": "main/game/unk_8000E38C",
+    "functions": 15,
+    "code": 3728
+   },
+   {
+    "name": "main/game/unk_8000FBE4",
+    "functions": 5,
+    "code": 1636
+   },
+   {
+    "name": "main/game/unk_80012F64",
+    "functions": 3,
+    "code": 444
+   },
+   {
+    "name": "main/game/unk_80013120",
+    "functions": 5,
+    "code": 1184
+   },
+   {
+    "name": "main/game/unk_800135C0",
+    "functions": 13,
+    "code": 1076
+   },
+   {
+    "name": "main/game/unk_800139F4",
+    "functions": 7,
+    "code": 1020
+   },
+   {
+    "name": "main/game/unk_80013DF0",
+    "functions": 9,
+    "code": 1348
+   },
+   {
+    "name": "main/game/unk_80014334",
+    "functions": 8,
+    "code": 1968
+   },
+   {
+    "name": "main/game/unk_80014AE4",
+    "functions": 6,
+    "code": 1024
+   },
+   {
+    "name": "main/game/unk_80014EE4",
+    "functions": 9,
+    "code": 1332
+   },
+   {
+    "name": "main/game/unk_80015FB8",
+    "functions": 3,
+    "code": 532
+   },
+   {
+    "name": "main/game/unk_800161CC",
+    "functions": 10,
+    "code": 1792
+   },
+   {
+    "name": "main/game/unk_800168CC",
+    "functions": 5,
+    "code": 568
+   },
+   {
+    "name": "main/game/unk_80016DDC",
+    "functions": 12,
+    "code": 2324
+   },
+   {
+    "name": "main/game/unk_800176F0",
+    "functions": 8,
+    "code": 420
+   },
+   {
+    "name": "main/game/unk_80017D84",
+    "functions": 18,
+    "code": 2244
+   },
+   {
+    "name": "main/game/unk_80018648",
+    "functions": 14,
+    "code": 900
+   },
+   {
+    "name": "main/game/unk_800189CC",
+    "functions": 13,
+    "code": 804
+   },
+   {
+    "name": "main/game/unk_80018CF0",
+    "functions": 16,
+    "code": 1620
+   },
+   {
+    "name": "main/game/unk_80019344",
+    "functions": 7,
+    "code": 480
+   },
+   {
+    "name": "main/game/unk_80019524",
+    "functions": 12,
+    "code": 1240
+   },
+   {
+    "name": "main/game/unk_800199FC",
+    "functions": 8,
+    "code": 656
+   },
+   {
+    "name": "main/game/unk_80019C8C",
+    "functions": 7,
+    "code": 796
+   },
+   {
+    "name": "main/game/unk_80019FA8",
+    "functions": 3,
+    "code": 508
+   },
+   {
+    "name": "main/game/unk_8001A1A4",
+    "functions": 3,
+    "code": 432
+   },
+   {
+    "name": "main/game/unk_8001A354",
+    "functions": 4,
+    "code": 692
+   },
+   {
+    "name": "main/game/unk_8001A608",
+    "functions": 21,
+    "code": 1904
+   },
+   {
+    "name": "main/game/unk_8001AD78",
+    "functions": 2,
+    "code": 304
+   },
+   {
+    "name": "main/game/unk_8001AEA8",
+    "functions": 8,
+    "code": 1212
+   },
+   {
+    "name": "main/game/unk_8001B364",
+    "functions": 3,
+    "code": 328
+   },
+   {
+    "name": "main/game/unk_8001B4AC",
+    "functions": 10,
+    "code": 1880
+   },
+   {
+    "name": "main/game/unk_800203F4",
+    "functions": 5,
+    "code": 580
+   },
+   {
+    "name": "main/game/unk_80020638",
+    "functions": 4,
+    "code": 396
+   },
+   {
+    "name": "main/game/unk_800207C4",
+    "functions": 4,
+    "code": 396
+   },
+   {
+    "name": "main/game/unk_80020950",
+    "functions": 6,
+    "code": 488
+   },
+   {
+    "name": "main/game/unk_80020D54",
+    "functions": 7,
+    "code": 848
+   },
+   {
+    "name": "main/game/unk_80021170",
+    "functions": 8,
+    "code": 824
+   },
+   {
+    "name": "main/game/unk_800214A8",
+    "functions": 3,
+    "code": 296
+   },
+   {
+    "name": "main/game/unk_8002169C",
+    "functions": 1,
+    "code": 204
+   },
+   {
+    "name": "main/game/unk_80021768",
+    "functions": 1,
+    "code": 204
+   },
+   {
+    "name": "main/game/unk_80021834",
+    "functions": 1,
+    "code": 204
+   },
+   {
+    "name": "main/game/unk_80021900",
+    "functions": 27,
+    "code": 5804
+   },
+   {
+    "name": "main/game/unk_80022FAC",
+    "functions": 11,
+    "code": 516
+   },
+   {
+    "name": "main/game/unk_800231B0",
+    "functions": 1,
+    "code": 204
+   },
+   {
+    "name": "main/game/unk_8002327C",
+    "functions": 36,
+    "code": 3932
+   },
+   {
+    "name": "main/game/unk_800241D8",
+    "functions": 13,
+    "code": 1064
+   },
+   {
+    "name": "main/game/unk_80024A3C",
+    "functions": 10,
+    "code": 1144
+   },
+   {
+    "name": "main/game/unk_80024EB4",
+    "functions": 1,
+    "code": 204
+   },
+   {
+    "name": "main/game/unk_80024F80",
+    "functions": 19,
+    "code": 1588
+   },
+   {
+    "name": "main/game/unk_800265A4",
+    "functions": 6,
+    "code": 564
+   },
+   {
+    "name": "main/game/unk_800267D8",
+    "functions": 6,
+    "code": 1100
+   },
+   {
+    "name": "main/game/unk_80026C24",
+    "functions": 5,
+    "code": 900
+   },
+   {
+    "name": "main/game/unk_80026FA8",
+    "functions": 5,
+    "code": 716
+   },
+   {
+    "name": "main/game/unk_80027274",
+    "functions": 5,
+    "code": 992
+   },
+   {
+    "name": "main/game/unk_80027654",
+    "functions": 5,
+    "code": 1348
+   },
+   {
+    "name": "main/game/unk_80027B98",
+    "functions": 8,
+    "code": 1064
+   },
+   {
+    "name": "main/game/unk_80027FC0",
+    "functions": 5,
+    "code": 916
+   },
+   {
+    "name": "main/game/unk_80028354",
+    "functions": 8,
+    "code": 232
+   },
+   {
+    "name": "main/game/unk_8002843C",
+    "functions": 10,
+    "code": 900
+   },
+   {
+    "name": "main/game/unk_8002A3E4",
+    "functions": 2,
+    "code": 728
+   },
+   {
+    "name": "main/game/unk_8002A6D0",
+    "functions": 6,
+    "code": 508
+   },
+   {
+    "name": "main/game/unk_8002A8CC",
+    "functions": 15,
+    "code": 2300
+   },
+   {
+    "name": "main/game/unk_8002B1C8",
+    "functions": 25,
+    "code": 3492
+   },
+   {
+    "name": "main/game/unk_8002BF6C",
+    "functions": 22,
+    "code": 2804
+   },
+   {
+    "name": "main/game/unk_8002CA60",
+    "functions": 3,
+    "code": 320
+   },
+   {
+    "name": "main/game/unk_8002E8E8",
+    "functions": 15,
+    "code": 1804
+   },
+   {
+    "name": "main/game/unk_800308CC",
+    "functions": 31,
+    "code": 3840
+   },
+   {
+    "name": "main/game/unk_800321D4",
+    "functions": 15,
+    "code": 2204
+   },
+   {
+    "name": "main/game/unk_80032A70",
+    "functions": 2,
+    "code": 236
+   },
+   {
+    "name": "main/game/unk_80032B5C",
+    "functions": 1,
+    "code": 204
+   },
+   {
+    "name": "main/game/unk_8003A200",
+    "functions": 24,
+    "code": 2652
+   },
+   {
+    "name": "main/game/unk_8003AC5C",
+    "functions": 11,
+    "code": 2784
+   },
+   {
+    "name": "main/game/unk_8003B73C",
+    "functions": 3,
+    "code": 320
+   },
+   {
+    "name": "main/game/unk_8003B87C",
+    "functions": 7,
+    "code": 5020
+   },
+   {
+    "name": "main/game/unk_8003CC18",
+    "functions": 9,
+    "code": 940
+   },
+   {
+    "name": "main/game/unk_8003CFC4",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "main/game/unk_8003D284",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "main/game/unk_8003D544",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "main/game/unk_8003D804",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "main/game/unk_8003DAC4",
+    "functions": 3,
+    "code": 380
+   },
+   {
+    "name": "main/game/unk_8003DC40",
+    "functions": 11,
+    "code": 2680
+   },
+   {
+    "name": "main/game/unk_8003E6B8",
+    "functions": 9,
+    "code": 2704
+   },
+   {
+    "name": "main/game/unk_8003F148",
+    "functions": 7,
+    "code": 704
+   },
+   {
+    "name": "main/game/unk_8003F408",
+    "functions": 4,
+    "code": 436
+   },
+   {
+    "name": "main/game/unk_8003F5BC",
+    "functions": 11,
+    "code": 908
+   },
+   {
+    "name": "main/game/unk_8003F948",
+    "functions": 7,
+    "code": 824
+   },
+   {
+    "name": "main/game/unk_8003FC80",
+    "functions": 8,
+    "code": 4684
+   },
+   {
+    "name": "main/game/unk_80040ECC",
+    "functions": 8,
+    "code": 1820
+   },
+   {
+    "name": "main/game/unk_800415E8",
+    "functions": 7,
+    "code": 1636
+   },
+   {
+    "name": "main/game/unk_80041C4C",
+    "functions": 7,
+    "code": 1092
+   },
+   {
+    "name": "main/game/unk_80042090",
+    "functions": 5,
+    "code": 1264
+   },
+   {
+    "name": "main/game/unk_80042580",
+    "functions": 4,
+    "code": 440
+   },
+   {
+    "name": "main/game/unk_80042738",
+    "functions": 6,
+    "code": 700
+   },
+   {
+    "name": "main/game/unk_800429F4",
+    "functions": 9,
+    "code": 1564
+   },
+   {
+    "name": "main/game/unk_80043010",
+    "functions": 11,
+    "code": 2112
+   },
+   {
+    "name": "main/game/unk_80043850",
+    "functions": 10,
+    "code": 716
+   },
+   {
+    "name": "main/game/unk_80043B1C",
+    "functions": 10,
+    "code": 1196
+   },
+   {
+    "name": "main/game/unk_80043FC8",
+    "functions": 10,
+    "code": 816
+   },
+   {
+    "name": "main/game/unk_800442F8",
+    "functions": 10,
+    "code": 996
+   },
+   {
+    "name": "main/game/unk_800476E8",
+    "functions": 9,
+    "code": 1224
+   },
+   {
+    "name": "main/game/unk_80047BB0",
+    "functions": 5,
+    "code": 268
+   },
+   {
+    "name": "main/game/unk_80047CBC",
+    "functions": 7,
+    "code": 1208
+   },
+   {
+    "name": "main/game/unk_80049388",
+    "functions": 4,
+    "code": 664
+   },
+   {
+    "name": "main/game/unk_8004AB40",
+    "functions": 4,
+    "code": 676
+   },
+   {
+    "name": "main/game/unk_8004ADE4",
+    "functions": 5,
+    "code": 744
+   },
+   {
+    "name": "main/musyx/runtime/dsp_import",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "main/musyx/runtime/hardware",
+    "functions": 45,
+    "code": 4280
+   },
+   {
+    "name": "main/musyx/runtime/hw_aramdma",
+    "functions": 15,
+    "code": 3464
+   },
+   {
+    "name": "main/musyx/runtime/hw_dolphin",
+    "functions": 18,
+    "code": 1360
+   },
+   {
+    "name": "main/musyx/runtime/hw_dspctrl",
+    "functions": 15,
+    "code": 13936
+   },
+   {
+    "name": "main/musyx/runtime/hw_memory",
+    "functions": 3,
+    "code": 140
+   },
+   {
+    "name": "main/musyx/runtime/hw_volconv",
+    "functions": 1,
+    "code": 1776
+   },
+   {
+    "name": "main/musyx/runtime/s_data",
+    "functions": 8,
+    "code": 3088
+   },
+   {
+    "name": "main/musyx/runtime/seq",
+    "functions": 16,
+    "code": 16228
+   },
+   {
+    "name": "main/musyx/runtime/seq_api",
+    "functions": 6,
+    "code": 512
+   },
+   {
+    "name": "main/musyx/runtime/snd3d",
+    "functions": 7,
+    "code": 6436
+   },
+   {
+    "name": "main/musyx/runtime/snd_init",
+    "functions": 2,
+    "code": 364
+   },
+   {
+    "name": "main/musyx/runtime/snd_math",
+    "functions": 2,
+    "code": 352
+   },
+   {
+    "name": "main/musyx/runtime/snd_midictrl",
+    "functions": 35,
+    "code": 8976
+   },
+   {
+    "name": "main/musyx/runtime/snd_service",
+    "functions": 8,
+    "code": 724
+   },
+   {
+    "name": "main/musyx/runtime/snd_synthapi",
+    "functions": 7,
+    "code": 852
+   },
+   {
+    "name": "main/musyx/runtime/stream",
+    "functions": 20,
+    "code": 17700
+   },
+   {
+    "name": "main/musyx/runtime/synth",
+    "functions": 26,
+    "code": 13432
+   },
+   {
+    "name": "main/musyx/runtime/synth_ac",
+    "functions": 2,
+    "code": 288
+   },
+   {
+    "name": "main/musyx/runtime/synth_adsr",
+    "functions": 7,
+    "code": 1984
+   },
+   {
+    "name": "main/musyx/runtime/synth_dbtab",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "main/musyx/runtime/synth_vsamples",
+    "functions": 5,
+    "code": 2456
+   },
+   {
+    "name": "main/musyx/runtime/synthdata",
+    "functions": 27,
+    "code": 7436
+   },
+   {
+    "name": "main/musyx/runtime/synthmacros",
+    "functions": 51,
+    "code": 20200
+   },
+   {
+    "name": "main/musyx/runtime/synthvoice",
+    "functions": 22,
+    "code": 7648
+   },
+   {
+    "name": "main/netcfg/NETCFG",
+    "functions": 2,
+    "code": 1072
+   },
+   {
+    "name": "main/netcfg/NETCFGBba",
+    "functions": 10,
+    "code": 780
+   },
+   {
+    "name": "server/server/AliveStateSCreatureHPZero",
+    "functions": 10,
+    "code": 1008
+   },
+   {
+    "name": "server/server/AliveStateSCreatureRevive",
+    "functions": 4,
+    "code": 476
+   },
+   {
+    "name": "server/server/AmeCreature",
+    "functions": 6,
+    "code": 584
+   },
+   {
+    "name": "server/server/AmeInstance_2",
+    "functions": 3,
+    "code": 400
+   },
+   {
+    "name": "server/server/AmeInstance_3",
+    "functions": 10,
+    "code": 1004
+   },
+   {
+    "name": "server/server/AmeWord",
+    "functions": 6,
+    "code": 656
+   },
+   {
+    "name": "server/server/CellArray_2",
+    "functions": 7,
+    "code": 812
+   },
+   {
+    "name": "server/server/EventSPlayerLukiTransform",
+    "functions": 3,
+    "code": 360
+   },
+   {
+    "name": "server/server/FrameAccountID",
+    "functions": 5,
+    "code": 584
+   },
+   {
+    "name": "server/server/FrameDialog",
+    "functions": 13,
+    "code": 2276
+   },
+   {
+    "name": "server/server/FrameGodNameText",
+    "functions": 5,
+    "code": 904
+   },
+   {
+    "name": "server/server/FrameNetWait",
+    "functions": 7,
+    "code": 904
+   },
+   {
+    "name": "server/server/GameObject",
+    "functions": 137,
+    "code": 10088
+   },
+   {
+    "name": "server/server/GodChargeSheet",
+    "functions": 7,
+    "code": 404
+   },
+   {
+    "name": "server/server/GodCmiRingChase",
+    "functions": 36,
+    "code": 3692
+   },
+   {
+    "name": "server/server/GodCreature",
+    "functions": 21,
+    "code": 1984
+   },
+   {
+    "name": "server/server/GodPanel",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "server/server/GodStateDungeonView",
+    "functions": 8,
+    "code": 828
+   },
+   {
+    "name": "server/server/GodStateHandler",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/GodStateWorldView",
+    "functions": 8,
+    "code": 720
+   },
+   {
+    "name": "server/server/MenuChargeSheetStrategy",
+    "functions": 9,
+    "code": 1384
+   },
+   {
+    "name": "server/server/MenuFrameChargeSheet",
+    "functions": 3,
+    "code": 240
+   },
+   {
+    "name": "server/server/MenuFrameChargeSheet_2",
+    "functions": 5,
+    "code": 1296
+   },
+   {
+    "name": "server/server/MenuGodGame",
+    "functions": 30,
+    "code": 4072
+   },
+   {
+    "name": "server/server/MenuGodTargetSelectStrategy",
+    "functions": 6,
+    "code": 1096
+   },
+   {
+    "name": "server/server/MenuScroll",
+    "functions": 7,
+    "code": 1064
+   },
+   {
+    "name": "server/server/MenuSpiral",
+    "functions": 3,
+    "code": 524
+   },
+   {
+    "name": "server/server/MenuText_Strategy",
+    "functions": 11,
+    "code": 1340
+   },
+   {
+    "name": "server/server/Mode",
+    "functions": 6,
+    "code": 452
+   },
+   {
+    "name": "server/server/ModeManager",
+    "functions": 12,
+    "code": 1368
+   },
+   {
+    "name": "server/server/ModeReset",
+    "functions": 8,
+    "code": 844
+   },
+   {
+    "name": "server/server/ModeState",
+    "functions": 6,
+    "code": 340
+   },
+   {
+    "name": "server/server/MoveAlgorithmAttention",
+    "functions": 7,
+    "code": 1320
+   },
+   {
+    "name": "server/server/MoveAlgorithmBackTo",
+    "functions": 6,
+    "code": 1092
+   },
+   {
+    "name": "server/server/MoveAlgorithmMethodTimer",
+    "functions": 6,
+    "code": 512
+   },
+   {
+    "name": "server/server/MoveAlgorithmMoveTo",
+    "functions": 6,
+    "code": 872
+   },
+   {
+    "name": "server/server/MoveAlgorithmMoveVia",
+    "functions": 6,
+    "code": 836
+   },
+   {
+    "name": "server/server/MoveAlgorithmNull",
+    "functions": 4,
+    "code": 308
+   },
+   {
+    "name": "server/server/MoveAlgorithmSlide",
+    "functions": 6,
+    "code": 780
+   },
+   {
+    "name": "server/server/MoveAlgorithmTowardCreature",
+    "functions": 6,
+    "code": 1740
+   },
+   {
+    "name": "server/server/MoveAlgorithmTowardPoint",
+    "functions": 6,
+    "code": 728
+   },
+   {
+    "name": "server/server/MoveAlgorithmTroubleStop",
+    "functions": 5,
+    "code": 800
+   },
+   {
+    "name": "server/server/MoveAlgorithmWandering",
+    "functions": 11,
+    "code": 3400
+   },
+   {
+    "name": "server/server/MoveAlgorithmWatch",
+    "functions": 5,
+    "code": 500
+   },
+   {
+    "name": "server/server/Phenomenon",
+    "functions": 9,
+    "code": 776
+   },
+   {
+    "name": "server/server/PhenomenonAbsorbLife",
+    "functions": 8,
+    "code": 1280
+   },
+   {
+    "name": "server/server/PhenomenonAbsorbPow",
+    "functions": 8,
+    "code": 1188
+   },
+   {
+    "name": "server/server/PhenomenonAddExp",
+    "functions": 6,
+    "code": 772
+   },
+   {
+    "name": "server/server/PhenomenonAddExpMoney",
+    "functions": 6,
+    "code": 756
+   },
+   {
+    "name": "server/server/PhenomenonBlow",
+    "functions": 6,
+    "code": 1832
+   },
+   {
+    "name": "server/server/PhenomenonCallEnemy",
+    "functions": 5,
+    "code": 544
+   },
+   {
+    "name": "server/server/PhenomenonCold",
+    "functions": 6,
+    "code": 716
+   },
+   {
+    "name": "server/server/PhenomenonCondition",
+    "functions": 15,
+    "code": 5292
+   },
+   {
+    "name": "server/server/PhenomenonCopyStatus",
+    "functions": 5,
+    "code": 564
+   },
+   {
+    "name": "server/server/PhenomenonCreateGolemAce",
+    "functions": 6,
+    "code": 884
+   },
+   {
+    "name": "server/server/PhenomenonDamage",
+    "functions": 12,
+    "code": 3724
+   },
+   {
+    "name": "server/server/PhenomenonDamageNormal",
+    "functions": 6,
+    "code": 676
+   },
+   {
+    "name": "server/server/PhenomenonDamagePow",
+    "functions": 5,
+    "code": 556
+   },
+   {
+    "name": "server/server/PhenomenonDeath",
+    "functions": 5,
+    "code": 864
+   },
+   {
+    "name": "server/server/PhenomenonDemilitarize",
+    "functions": 5,
+    "code": 900
+   },
+   {
+    "name": "server/server/PhenomenonDevilCurse",
+    "functions": 8,
+    "code": 1548
+   },
+   {
+    "name": "server/server/PhenomenonDevilVeil",
+    "functions": 5,
+    "code": 512
+   },
+   {
+    "name": "server/server/PhenomenonDivide",
+    "functions": 5,
+    "code": 896
+   },
+   {
+    "name": "server/server/PhenomenonDummy",
+    "functions": 7,
+    "code": 928
+   },
+   {
+    "name": "server/server/PhenomenonDuplicateItem",
+    "functions": 4,
+    "code": 604
+   },
+   {
+    "name": "server/server/PhenomenonExchangeLife",
+    "functions": 5,
+    "code": 568
+   },
+   {
+    "name": "server/server/PhenomenonField",
+    "functions": 4,
+    "code": 472
+   },
+   {
+    "name": "server/server/PhenomenonFire",
+    "functions": 6,
+    "code": 676
+   },
+   {
+    "name": "server/server/PhenomenonHealHp",
+    "functions": 5,
+    "code": 624
+   },
+   {
+    "name": "server/server/PhenomenonHealHpComplete",
+    "functions": 4,
+    "code": 560
+   },
+   {
+    "name": "server/server/PhenomenonHealHpPowComplete",
+    "functions": 4,
+    "code": 576
+   },
+   {
+    "name": "server/server/PhenomenonHealPow",
+    "functions": 6,
+    "code": 532
+   },
+   {
+    "name": "server/server/PhenomenonHealPowComplete",
+    "functions": 4,
+    "code": 436
+   },
+   {
+    "name": "server/server/PhenomenonImbibeItem",
+    "functions": 4,
+    "code": 420
+   },
+   {
+    "name": "server/server/PhenomenonLightning",
+    "functions": 6,
+    "code": 716
+   },
+   {
+    "name": "server/server/PhenomenonMoveLocDir",
+    "functions": 6,
+    "code": 712
+   },
+   {
+    "name": "server/server/PhenomenonRedirectCreature",
+    "functions": 6,
+    "code": 736
+   },
+   {
+    "name": "server/server/PhenomenonRetreat",
+    "functions": 6,
+    "code": 760
+   },
+   {
+    "name": "server/server/PhenomenonRevealForce",
+    "functions": 5,
+    "code": 444
+   },
+   {
+    "name": "server/server/PhenomenonRevertDisguise",
+    "functions": 5,
+    "code": 676
+   },
+   {
+    "name": "server/server/PhenomenonRevival",
+    "functions": 4,
+    "code": 568
+   },
+   {
+    "name": "server/server/PhenomenonRevivalAbsolute",
+    "functions": 4,
+    "code": 508
+   },
+   {
+    "name": "server/server/PhenomenonSealLetters",
+    "functions": 5,
+    "code": 816
+   },
+   {
+    "name": "server/server/PhenomenonStealItem",
+    "functions": 9,
+    "code": 1724
+   },
+   {
+    "name": "server/server/PhenomenonStealMoney",
+    "functions": 5,
+    "code": 1048
+   },
+   {
+    "name": "server/server/PhenomenonStrokeBlow",
+    "functions": 6,
+    "code": 1280
+   },
+   {
+    "name": "server/server/PhenomenonSummonSubPlayer",
+    "functions": 5,
+    "code": 620
+   },
+   {
+    "name": "server/server/PhenomenonTeleTransport",
+    "functions": 6,
+    "code": 2140
+   },
+   {
+    "name": "server/server/PhenomenonTemporaryAddAgi",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "server/server/PhenomenonTemporaryAddInt",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "server/server/PhenomenonTemporaryAddParam",
+    "functions": 5,
+    "code": 640
+   },
+   {
+    "name": "server/server/PhenomenonTemporaryAddStr",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "server/server/PhenomenonTemporarySubAgi",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "server/server/PhenomenonTemporarySubAll",
+    "functions": 5,
+    "code": 792
+   },
+   {
+    "name": "server/server/PhenomenonTemporarySubInt",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "server/server/PhenomenonTemporarySubParam",
+    "functions": 5,
+    "code": 564
+   },
+   {
+    "name": "server/server/PhenomenonTemporarySubStr",
+    "functions": 5,
+    "code": 456
+   },
+   {
+    "name": "server/server/PhenomenonThroughWall",
+    "functions": 5,
+    "code": 548
+   },
+   {
+    "name": "server/server/PhenomenonTransfer",
+    "functions": 6,
+    "code": 928
+   },
+   {
+    "name": "server/server/PhenomenonWarp",
+    "functions": 5,
+    "code": 532
+   },
+   {
+    "name": "server/server/PhenomenonWind",
+    "functions": 6,
+    "code": 728
+   },
+   {
+    "name": "server/server/PhenomenonZoneJumpOut",
+    "functions": 7,
+    "code": 1668
+   },
+   {
+    "name": "server/server/SAbio",
+    "functions": 8,
+    "code": 936
+   },
+   {
+    "name": "server/server/SAbioBoxStable",
+    "functions": 15,
+    "code": 1264
+   },
+   {
+    "name": "server/server/SBondItem",
+    "functions": 3,
+    "code": 392
+   },
+   {
+    "name": "server/server/SCondition",
+    "functions": 43,
+    "code": 4624
+   },
+   {
+    "name": "server/server/SEquipment",
+    "functions": 8,
+    "code": 1088
+   },
+   {
+    "name": "server/server/SItem",
+    "functions": 18,
+    "code": 2580
+   },
+   {
+    "name": "server/server/SItemManager",
+    "functions": 16,
+    "code": 2800
+   },
+   {
+    "name": "server/server/SManualMsgRecver",
+    "functions": 4,
+    "code": 444
+   },
+   {
+    "name": "server/server/SManualMsgSender",
+    "functions": 8,
+    "code": 648
+   },
+   {
+    "name": "server/server/SModeGameInit",
+    "functions": 12,
+    "code": 2552
+   },
+   {
+    "name": "server/server/SModeStateInit",
+    "functions": 11,
+    "code": 860
+   },
+   {
+    "name": "server/server/SModeStateServerWorldCreate",
+    "functions": 17,
+    "code": 1508
+   },
+   {
+    "name": "server/server/SModeStateWorldContinue",
+    "functions": 12,
+    "code": 920
+   },
+   {
+    "name": "server/server/SModeStateWorldDestroy",
+    "functions": 9,
+    "code": 744
+   },
+   {
+    "name": "server/server/SMoneyItem",
+    "functions": 5,
+    "code": 512
+   },
+   {
+    "name": "server/server/SNecklace",
+    "functions": 4,
+    "code": 500
+   },
+   {
+    "name": "server/server/SPlayer",
+    "functions": 37,
+    "code": 4476
+   },
+   {
+    "name": "server/server/SPlayerNetIDArray",
+    "functions": 2,
+    "code": 268
+   },
+   {
+    "name": "server/server/SSocketMS",
+    "functions": 29,
+    "code": 3808
+   },
+   {
+    "name": "server/server/SSocketMS_2",
+    "functions": 72,
+    "code": 10512
+   },
+   {
+    "name": "server/server/SSocketMS_3",
+    "functions": 9,
+    "code": 968
+   },
+   {
+    "name": "server/server/STaskDrawManager",
+    "functions": 5,
+    "code": 588
+   },
+   {
+    "name": "server/server/STaskProcessManager",
+    "functions": 4,
+    "code": 460
+   },
+   {
+    "name": "server/server/STechniqueChangeCondition",
+    "functions": 9,
+    "code": 3688
+   },
+   {
+    "name": "server/server/STechniqueFeatAttackTwice",
+    "functions": 7,
+    "code": 992
+   },
+   {
+    "name": "server/server/STechniqueFeatBarrage",
+    "functions": 7,
+    "code": 772
+   },
+   {
+    "name": "server/server/STechniqueFeatBlock",
+    "functions": 8,
+    "code": 1880
+   },
+   {
+    "name": "server/server/STechniqueFeatBlowAway",
+    "functions": 11,
+    "code": 3064
+   },
+   {
+    "name": "server/server/STechniqueFeatBlowPunch",
+    "functions": 8,
+    "code": 1568
+   },
+   {
+    "name": "server/server/STechniqueFeatBoostHearing",
+    "functions": 4,
+    "code": 572
+   },
+   {
+    "name": "server/server/STechniqueFeatBreath",
+    "functions": 8,
+    "code": 1360
+   },
+   {
+    "name": "server/server/STechniqueFeatCallEnemy",
+    "functions": 5,
+    "code": 536
+   },
+   {
+    "name": "server/server/STechniqueFeatCombo",
+    "functions": 7,
+    "code": 1556
+   },
+   {
+    "name": "server/server/STechniqueFeatCountdown",
+    "functions": 8,
+    "code": 1016
+   },
+   {
+    "name": "server/server/STechniqueFeatDemilitarize",
+    "functions": 3,
+    "code": 548
+   },
+   {
+    "name": "server/server/STechniqueFeatDevilForceVeil",
+    "functions": 6,
+    "code": 772
+   },
+   {
+    "name": "server/server/STechniqueFeatDirectAttack",
+    "functions": 5,
+    "code": 1772
+   },
+   {
+    "name": "server/server/STechniqueFeatDivide",
+    "functions": 5,
+    "code": 684
+   },
+   {
+    "name": "server/server/STechniqueFeatDuplicateItem",
+    "functions": 5,
+    "code": 952
+   },
+   {
+    "name": "server/server/STechniqueFeatEarthquake",
+    "functions": 6,
+    "code": 896
+   },
+   {
+    "name": "server/server/STechniqueFeatExchange",
+    "functions": 6,
+    "code": 1124
+   },
+   {
+    "name": "server/server/STechniqueFeatExchangeLife",
+    "functions": 5,
+    "code": 608
+   },
+   {
+    "name": "server/server/STechniqueFeatExploit",
+    "functions": 6,
+    "code": 668
+   },
+   {
+    "name": "server/server/STechniqueFeatExploitToBlindness",
+    "functions": 7,
+    "code": 900
+   },
+   {
+    "name": "server/server/STechniqueFeatExploitToRecover",
+    "functions": 7,
+    "code": 836
+   },
+   {
+    "name": "server/server/STechniqueFeatExploitToRecoverLifePow",
+    "functions": 6,
+    "code": 980
+   },
+   {
+    "name": "server/server/STechniqueFeatExploitToRevival",
+    "functions": 6,
+    "code": 888
+   },
+   {
+    "name": "server/server/STechniqueFeatExploitToShot",
+    "functions": 5,
+    "code": 736
+   },
+   {
+    "name": "server/server/STechniqueFeatFakeAffect",
+    "functions": 3,
+    "code": 568
+   },
+   {
+    "name": "server/server/STechniqueFeatField",
+    "functions": 5,
+    "code": 1932
+   },
+   {
+    "name": "server/server/STechniqueFeatGetoutOther",
+    "functions": 4,
+    "code": 1180
+   },
+   {
+    "name": "server/server/STechniqueFeatGolemPunch",
+    "functions": 4,
+    "code": 1144
+   },
+   {
+    "name": "server/server/STechniqueFeatHighJumpKick",
+    "functions": 8,
+    "code": 1400
+   },
+   {
+    "name": "server/server/STechniqueFeatImbibeItem",
+    "functions": 5,
+    "code": 1380
+   },
+   {
+    "name": "server/server/STechniqueFeatInvalid",
+    "functions": 3,
+    "code": 420
+   },
+   {
+    "name": "server/server/STechniqueFeatLeaveWorld",
+    "functions": 2,
+    "code": 356
+   },
+   {
+    "name": "server/server/STechniqueFeatMeditate",
+    "functions": 4,
+    "code": 560
+   },
+   {
+    "name": "server/server/STechniqueFeatNormalizeBeam",
+    "functions": 4,
+    "code": 500
+   },
+   {
+    "name": "server/server/STechniqueFeatPenetrateGuardAttack",
+    "functions": 4,
+    "code": 668
+   },
+   {
+    "name": "server/server/STechniqueFeatPhasing",
+    "functions": 4,
+    "code": 532
+   },
+   {
+    "name": "server/server/STechniqueFeatProvide",
+    "functions": 3,
+    "code": 768
+   },
+   {
+    "name": "server/server/STechniqueFeatProvideExp",
+    "functions": 3,
+    "code": 680
+   },
+   {
+    "name": "server/server/STechniqueFeatProvideInt",
+    "functions": 13,
+    "code": 1596
+   },
+   {
+    "name": "server/server/STechniqueFeatProvidePow",
+    "functions": 5,
+    "code": 504
+   },
+   {
+    "name": "server/server/STechniqueFeatRedirectCreature",
+    "functions": 7,
+    "code": 1064
+   },
+   {
+    "name": "server/server/STechniqueFeatRelocatorThrow",
+    "functions": 7,
+    "code": 1232
+   },
+   {
+    "name": "server/server/STechniqueFeatRemoteAttack",
+    "functions": 7,
+    "code": 1780
+   },
+   {
+    "name": "server/server/STechniqueFeatRemoveField",
+    "functions": 3,
+    "code": 512
+   },
+   {
+    "name": "server/server/STechniqueFeatRetreat",
+    "functions": 5,
+    "code": 1176
+   },
+   {
+    "name": "server/server/STechniqueFeatRevealInvisible",
+    "functions": 4,
+    "code": 500
+   },
+   {
+    "name": "server/server/STechniqueFeatRevertDisguise",
+    "functions": 6,
+    "code": 968
+   },
+   {
+    "name": "server/server/STechniqueFeatRockstoneWidely",
+    "functions": 13,
+    "code": 1956
+   },
+   {
+    "name": "server/server/STechniqueFeatSealLetters",
+    "functions": 4,
+    "code": 608
+   },
+   {
+    "name": "server/server/STechniqueFeatSentinelBeam",
+    "functions": 7,
+    "code": 832
+   },
+   {
+    "name": "server/server/STechniqueFeatSentinelFlash",
+    "functions": 4,
+    "code": 792
+   },
+   {
+    "name": "server/server/STechniqueFeatSentinelZapWidely",
+    "functions": 7,
+    "code": 824
+   },
+   {
+    "name": "server/server/STechniqueFeatSlashAround",
+    "functions": 12,
+    "code": 3180
+   },
+   {
+    "name": "server/server/STechniqueFeatSmallJump",
+    "functions": 5,
+    "code": 920
+   },
+   {
+    "name": "server/server/STechniqueFeatStealItem",
+    "functions": 3,
+    "code": 648
+   },
+   {
+    "name": "server/server/STechniqueFeatStealMoney",
+    "functions": 3,
+    "code": 648
+   },
+   {
+    "name": "server/server/STechniqueFeatSubPlayerReturn",
+    "functions": 4,
+    "code": 584
+   },
+   {
+    "name": "server/server/STechniqueFeatTeleTransport",
+    "functions": 5,
+    "code": 644
+   },
+   {
+    "name": "server/server/STechniqueFeatThroughWall",
+    "functions": 5,
+    "code": 1080
+   },
+   {
+    "name": "server/server/STechniqueFeatTransfer",
+    "functions": 4,
+    "code": 948
+   },
+   {
+    "name": "server/server/STechniqueFeatTransform",
+    "functions": 5,
+    "code": 924
+   },
+   {
+    "name": "server/server/STechniqueFeatUnbindize",
+    "functions": 4,
+    "code": 580
+   },
+   {
+    "name": "server/server/STechniqueFeatUnfailingAttack",
+    "functions": 4,
+    "code": 644
+   },
+   {
+    "name": "server/server/STechniqueFeatUseItem",
+    "functions": 4,
+    "code": 796
+   },
+   {
+    "name": "server/server/STechniqueFeatVomitGel",
+    "functions": 7,
+    "code": 1032
+   },
+   {
+    "name": "server/server/STechniqueFeatWarp",
+    "functions": 5,
+    "code": 648
+   },
+   {
+    "name": "server/server/STechniqueFeatYell",
+    "functions": 4,
+    "code": 872
+   },
+   {
+    "name": "server/server/STechniqueFeatZapWidely",
+    "functions": 8,
+    "code": 1056
+   },
+   {
+    "name": "server/server/STechniqueSpellAbsorbLife",
+    "functions": 8,
+    "code": 1200
+   },
+   {
+    "name": "server/server/STechniqueSpellAbsorbPow",
+    "functions": 8,
+    "code": 1108
+   },
+   {
+    "name": "server/server/STechniqueSpellDevilCurse",
+    "functions": 5,
+    "code": 760
+   },
+   {
+    "name": "server/server/STechniqueSpellDoppelganger",
+    "functions": 7,
+    "code": 876
+   },
+   {
+    "name": "server/server/STechniqueSpellFire",
+    "functions": 10,
+    "code": 1164
+   },
+   {
+    "name": "server/server/STechniqueSpellHealLife",
+    "functions": 8,
+    "code": 1904
+   },
+   {
+    "name": "server/server/STechniqueSpellLightning",
+    "functions": 11,
+    "code": 4248
+   },
+   {
+    "name": "server/server/STechniqueSpellMove",
+    "functions": 7,
+    "code": 1504
+   },
+   {
+    "name": "server/server/STechniqueSpellPlasmaDash",
+    "functions": 4,
+    "code": 924
+   },
+   {
+    "name": "server/server/STechniqueSpellRevealForce",
+    "functions": 4,
+    "code": 524
+   },
+   {
+    "name": "server/server/STechniqueSpellRevival",
+    "functions": 6,
+    "code": 1152
+   },
+   {
+    "name": "server/server/STechniqueSpellSummonGolem",
+    "functions": 4,
+    "code": 812
+   },
+   {
+    "name": "server/server/STechniqueSpellTemporaryParam",
+    "functions": 8,
+    "code": 3376
+   },
+   {
+    "name": "server/server/SToolBoomerang",
+    "functions": 5,
+    "code": 1384
+   },
+   {
+    "name": "server/server/SToolGolemEgg",
+    "functions": 5,
+    "code": 684
+   },
+   {
+    "name": "server/server/SToolGolemEggAce",
+    "functions": 5,
+    "code": 652
+   },
+   {
+    "name": "server/server/SToolItem",
+    "functions": 10,
+    "code": 2944
+   },
+   {
+    "name": "server/server/SToolZoneJumpOut",
+    "functions": 7,
+    "code": 1668
+   },
+   {
+    "name": "server/server/SWeapon",
+    "functions": 12,
+    "code": 3108
+   },
+   {
+    "name": "server/server/SZonePointLoc",
+    "functions": 8,
+    "code": 616
+   },
+   {
+    "name": "server/server/SocketBase",
+    "functions": 11,
+    "code": 1072
+   },
+   {
+    "name": "server/server/StateSAccountPlayerEquip",
+    "functions": 5,
+    "code": 760
+   },
+   {
+    "name": "server/server/StateSCreatureCanNotAction",
+    "functions": 5,
+    "code": 512
+   },
+   {
+    "name": "server/server/StateSCreatureDoAction",
+    "functions": 14,
+    "code": 2520
+   },
+   {
+    "name": "server/server/StateSCreatureEvent",
+    "functions": 22,
+    "code": 4444
+   },
+   {
+    "name": "server/server/StateSCreatureGuardStart",
+    "functions": 5,
+    "code": 568
+   },
+   {
+    "name": "server/server/StateSCreatureNormal",
+    "functions": 4,
+    "code": 636
+   },
+   {
+    "name": "server/server/StateSCreatureShowGift",
+    "functions": 11,
+    "code": 2764
+   },
+   {
+    "name": "server/server/StateSCreatureUseItem",
+    "functions": 8,
+    "code": 1516
+   },
+   {
+    "name": "server/server/StateSCreatureUseTechnique",
+    "functions": 10,
+    "code": 1464
+   },
+   {
+    "name": "server/server/StateSMonsterMissSwing",
+    "functions": 4,
+    "code": 620
+   },
+   {
+    "name": "server/server/StateSPlayerEscaped",
+    "functions": 4,
+    "code": 432
+   },
+   {
+    "name": "server/server/StateSPlayerRequestConnectHands",
+    "functions": 6,
+    "code": 2296
+   },
+   {
+    "name": "server/server/StateSPlayerWaitConnectHands",
+    "functions": 5,
+    "code": 556
+   },
+   {
+    "name": "server/server/StateSPlayerWaitTurn",
+    "functions": 5,
+    "code": 360
+   },
+   {
+    "name": "server/server/TargetFilter",
+    "functions": 5,
+    "code": 2976
+   },
+   {
+    "name": "server/server/TargetFilterBind",
+    "functions": 5,
+    "code": 592
+   },
+   {
+    "name": "server/server/TargetFilterConnectAll",
+    "functions": 3,
+    "code": 568
+   },
+   {
+    "name": "server/server/TargetFilterConnectable",
+    "functions": 4,
+    "code": 652
+   },
+   {
+    "name": "server/server/TargetFilterGarlic",
+    "functions": 4,
+    "code": 660
+   },
+   {
+    "name": "server/server/TargetFilterNear",
+    "functions": 4,
+    "code": 676
+   },
+   {
+    "name": "server/server/TargetFilterView",
+    "functions": 3,
+    "code": 828
+   },
+   {
+    "name": "server/server/TargetFilterViewIW",
+    "functions": 3,
+    "code": 668
+   },
+   {
+    "name": "server/server/TargetFilterZone",
+    "functions": 3,
+    "code": 640
+   },
+   {
+    "name": "server/server/TaskManager",
+    "functions": 6,
+    "code": 700
+   },
+   {
+    "name": "server/server/mpsGameObject",
+    "functions": 2,
+    "code": 128
+   },
+   {
+    "name": "server/server/mpsMultiCipherManager",
+    "functions": 8,
+    "code": 836
+   },
+   {
+    "name": "server/server/mtCipherModule",
+    "functions": 6,
+    "code": 848
+   },
+   {
+    "name": "server/server/mtDynamicMemoryManager",
+    "functions": 2,
+    "code": 96
+   },
+   {
+    "name": "server/server/mtNetStreamInputBuffer",
+    "functions": 9,
+    "code": 1080
+   },
+   {
+    "name": "server/server/mtNetStreamOutputBuffer",
+    "functions": 10,
+    "code": 1092
+   },
+   {
+    "name": "server/server/mtStaticMemoryManager",
+    "functions": 9,
+    "code": 464
+   },
+   {
+    "name": "server/server/unk_000000",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "server/server/unk_000184",
+    "functions": 3,
+    "code": 344
+   },
+   {
+    "name": "server/server/unk_001920",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_001F78",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_00205C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_002140",
+    "functions": 5,
+    "code": 652
+   },
+   {
+    "name": "server/server/unk_0023CC",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_0024B0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_003250",
+    "functions": 4,
+    "code": 776
+   },
+   {
+    "name": "server/server/unk_0038B4",
+    "functions": 5,
+    "code": 596
+   },
+   {
+    "name": "server/server/unk_009B48",
+    "functions": 4,
+    "code": 432
+   },
+   {
+    "name": "server/server/unk_009CF8",
+    "functions": 3,
+    "code": 360
+   },
+   {
+    "name": "server/server/unk_00A2E4",
+    "functions": 21,
+    "code": 1524
+   },
+   {
+    "name": "server/server/unk_00A8D8",
+    "functions": 10,
+    "code": 660
+   },
+   {
+    "name": "server/server/unk_00AB6C",
+    "functions": 3,
+    "code": 276
+   },
+   {
+    "name": "server/server/unk_00B028",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_00B10C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_00B1F0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_00B2D4",
+    "functions": 8,
+    "code": 700
+   },
+   {
+    "name": "server/server/unk_00B590",
+    "functions": 3,
+    "code": 380
+   },
+   {
+    "name": "server/server/unk_00B70C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_00B7F0",
+    "functions": 2,
+    "code": 344
+   },
+   {
+    "name": "server/server/unk_00B948",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_00BA2C",
+    "functions": 3,
+    "code": 396
+   },
+   {
+    "name": "server/server/unk_00BBB8",
+    "functions": 5,
+    "code": 1220
+   },
+   {
+    "name": "server/server/unk_00C07C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_00EC54",
+    "functions": 5,
+    "code": 412
+   },
+   {
+    "name": "server/server/unk_013160",
+    "functions": 22,
+    "code": 1700
+   },
+   {
+    "name": "server/server/unk_013804",
+    "functions": 15,
+    "code": 1848
+   },
+   {
+    "name": "server/server/unk_015020",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_02F50C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_02F954",
+    "functions": 4,
+    "code": 528
+   },
+   {
+    "name": "server/server/unk_0369DC",
+    "functions": 7,
+    "code": 724
+   },
+   {
+    "name": "server/server/unk_03BA20",
+    "functions": 5,
+    "code": 536
+   },
+   {
+    "name": "server/server/unk_03C5FC",
+    "functions": 5,
+    "code": 260
+   },
+   {
+    "name": "server/server/unk_04B818",
+    "functions": 3,
+    "code": 384
+   },
+   {
+    "name": "server/server/unk_04B998",
+    "functions": 3,
+    "code": 384
+   },
+   {
+    "name": "server/server/unk_05D7D4",
+    "functions": 11,
+    "code": 1740
+   },
+   {
+    "name": "server/server/unk_05DEA0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_0631A8",
+    "functions": 5,
+    "code": 424
+   },
+   {
+    "name": "server/server/unk_063350",
+    "functions": 6,
+    "code": 676
+   },
+   {
+    "name": "server/server/unk_0635F4",
+    "functions": 17,
+    "code": 1760
+   },
+   {
+    "name": "server/server/unk_063CD4",
+    "functions": 5,
+    "code": 336
+   },
+   {
+    "name": "server/server/unk_063E24",
+    "functions": 6,
+    "code": 528
+   },
+   {
+    "name": "server/server/unk_064414",
+    "functions": 3,
+    "code": 332
+   },
+   {
+    "name": "server/server/unk_0706EC",
+    "functions": 9,
+    "code": 908
+   },
+   {
+    "name": "server/server/unk_071734",
+    "functions": 12,
+    "code": 832
+   },
+   {
+    "name": "server/server/unk_071A74",
+    "functions": 2,
+    "code": 264
+   },
+   {
+    "name": "server/server/unk_072EC8",
+    "functions": 5,
+    "code": 648
+   },
+   {
+    "name": "server/server/unk_077764",
+    "functions": 2,
+    "code": 296
+   },
+   {
+    "name": "server/server/unk_094BFC",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_094CE0",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_094DC4",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_094EA8",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_094F8C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_095070",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_096D84",
+    "functions": 5,
+    "code": 452
+   },
+   {
+    "name": "server/server/unk_097D98",
+    "functions": 22,
+    "code": 2280
+   },
+   {
+    "name": "server/server/unk_09863C",
+    "functions": 6,
+    "code": 584
+   },
+   {
+    "name": "server/server/unk_098BB0",
+    "functions": 2,
+    "code": 336
+   },
+   {
+    "name": "server/server/unk_09D27C",
+    "functions": 4,
+    "code": 1132
+   },
+   {
+    "name": "server/server/unk_09E444",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_0A6020",
+    "functions": 7,
+    "code": 15420
+   },
+   {
+    "name": "server/server/unk_0A9C5C",
+    "functions": 29,
+    "code": 4428
+   },
+   {
+    "name": "server/server/unk_0AD988",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_0ADA6C",
+    "functions": 2,
+    "code": 476
+   },
+   {
+    "name": "server/server/unk_0ADC48",
+    "functions": 7,
+    "code": 556
+   },
+   {
+    "name": "server/server/unk_0AE644",
+    "functions": 5,
+    "code": 484
+   },
+   {
+    "name": "server/server/unk_0B1BA4",
+    "functions": 17,
+    "code": 1784
+   },
+   {
+    "name": "server/server/unk_0B229C",
+    "functions": 9,
+    "code": 1484
+   },
+   {
+    "name": "server/server/unk_0B32EC",
+    "functions": 22,
+    "code": 4924
+   },
+   {
+    "name": "server/server/unk_0B4628",
+    "functions": 12,
+    "code": 1256
+   },
+   {
+    "name": "server/server/unk_0B4B10",
+    "functions": 877,
+    "code": 70108
+   },
+   {
+    "name": "server/server/unk_0C608C",
+    "functions": 8,
+    "code": 376
+   },
+   {
+    "name": "server/server/unk_0C6204",
+    "functions": 27,
+    "code": 1636
+   },
+   {
+    "name": "server/server/unk_0D0AB8",
+    "functions": 2,
+    "code": 296
+   },
+   {
+    "name": "server/server/unk_0D0BE0",
+    "functions": 3,
+    "code": 332
+   },
+   {
+    "name": "server/server/unk_0D0D2C",
+    "functions": 13,
+    "code": 2124
+   },
+   {
+    "name": "server/server/unk_0D1578",
+    "functions": 123,
+    "code": 12944
+   },
+   {
+    "name": "server/server/unk_0D4808",
+    "functions": 4,
+    "code": 460
+   },
+   {
+    "name": "server/server/unk_0D49D4",
+    "functions": 13,
+    "code": 1540
+   },
+   {
+    "name": "server/server/unk_0D55D8",
+    "functions": 7,
+    "code": 708
+   },
+   {
+    "name": "server/server/unk_0D589C",
+    "functions": 9,
+    "code": 556
+   },
+   {
+    "name": "server/server/unk_0D5AC8",
+    "functions": 6,
+    "code": 396
+   },
+   {
+    "name": "server/server/unk_0D6390",
+    "functions": 58,
+    "code": 4204
+   },
+   {
+    "name": "server/server/unk_0D73FC",
+    "functions": 3,
+    "code": 320
+   },
+   {
+    "name": "server/server/unk_0D753C",
+    "functions": 27,
+    "code": 2232
+   },
+   {
+    "name": "server/server/unk_0D7DF4",
+    "functions": 2,
+    "code": 260
+   },
+   {
+    "name": "server/server/unk_0D84F8",
+    "functions": 15,
+    "code": 764
+   },
+   {
+    "name": "server/server/unk_0D87F4",
+    "functions": 19,
+    "code": 1324
+   },
+   {
+    "name": "server/server/unk_0D8D20",
+    "functions": 15,
+    "code": 1424
+   },
+   {
+    "name": "server/server/unk_0D92B0",
+    "functions": 18,
+    "code": 500
+   },
+   {
+    "name": "server/server/unk_0D9D04",
+    "functions": 10,
+    "code": 956
+   },
+   {
+    "name": "server/server/unk_0DB1CC",
+    "functions": 15,
+    "code": 924
+   },
+   {
+    "name": "server/server/unk_0DB568",
+    "functions": 3,
+    "code": 244
+   },
+   {
+    "name": "server/server/unk_0DB65C",
+    "functions": 4,
+    "code": 352
+   },
+   {
+    "name": "server/server/unk_0DB7BC",
+    "functions": 7,
+    "code": 1148
+   },
+   {
+    "name": "server/server/unk_0DE9F0",
+    "functions": 5,
+    "code": 712
+   },
+   {
+    "name": "server/server/unk_0DFBB8",
+    "functions": 10,
+    "code": 1624
+   },
+   {
+    "name": "server/server/unk_0E0210",
+    "functions": 6,
+    "code": 588
+   },
+   {
+    "name": "server/server/unk_0E0210_worlds",
+    "functions": 0,
+    "code": 0
+   },
+   {
+    "name": "server/server/unk_0E045C",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_0E0540",
+    "functions": 7,
+    "code": 684
+   },
+   {
+    "name": "server/server/unk_0E0F4C",
+    "functions": 9,
+    "code": 860
+   },
+   {
+    "name": "server/server/unk_0E3084",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_0E6B44",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "server/server/unk_0E6C28",
+    "functions": 5,
+    "code": 452
+   },
+   {
+    "name": "server/server/unk_0E6DEC",
+    "functions": 2,
+    "code": 400
+   },
+   {
+    "name": "server/server/unk_0E6F7C",
+    "functions": 3,
+    "code": 404
+   },
+   {
+    "name": "start/hvqm4/HVQM4Bufa",
+    "functions": 8,
+    "code": 824
+   },
+   {
+    "name": "start/hvqm4/HVQM4Bufv",
+    "functions": 8,
+    "code": 992
+   },
+   {
+    "name": "start/hvqm4/HVQM4DecSnd",
+    "functions": 3,
+    "code": 480
+   },
+   {
+    "name": "start/hvqm4/HVQM4Dvd",
+    "functions": 11,
+    "code": 3416
+   },
+   {
+    "name": "start/hvqm4/HVQM4Mem",
+    "functions": 4,
+    "code": 168
+   },
+   {
+    "name": "start/hvqm4/HVQM4Pcm16",
+    "functions": 2,
+    "code": 424
+   },
+   {
+    "name": "start/hvqm4/HVQM4PlayerEx",
+    "functions": 26,
+    "code": 6324
+   },
+   {
+    "name": "start/start/FramePlayDataInfo",
+    "functions": 2,
+    "code": 244
+   },
+   {
+    "name": "start/start/MModeMovie",
+    "functions": 9,
+    "code": 1796
+   },
+   {
+    "name": "start/start/MenuSelectPlayData",
+    "functions": 2,
+    "code": 236
+   },
+   {
+    "name": "start/start/MenuSelectPlayData_Strategy",
+    "functions": 7,
+    "code": 1264
+   },
+   {
+    "name": "start/start/Mode",
+    "functions": 5,
+    "code": 448
+   },
+   {
+    "name": "start/start/ModeManager",
+    "functions": 10,
+    "code": 1400
+   },
+   {
+    "name": "start/start/ModeReset",
+    "functions": 7,
+    "code": 852
+   },
+   {
+    "name": "start/start/ModeStartLoadPlayData",
+    "functions": 16,
+    "code": 1596
+   },
+   {
+    "name": "start/start/ModeStartSelectPlayData",
+    "functions": 25,
+    "code": 4428
+   },
+   {
+    "name": "start/start/PackDiscLoader",
+    "functions": 10,
+    "code": 976
+   },
+   {
+    "name": "start/start/SerLoader",
+    "functions": 2,
+    "code": 300
+   },
+   {
+    "name": "start/start/StartTaskDrawManager",
+    "functions": 5,
+    "code": 544
+   },
+   {
+    "name": "start/start/StartTaskProcessManager",
+    "functions": 4,
+    "code": 504
+   },
+   {
+    "name": "start/start/TaskManager",
+    "functions": 6,
+    "code": 700
+   },
+   {
+    "name": "start/start/unk_000000",
+    "functions": 4,
+    "code": 388
+   },
+   {
+    "name": "start/start/unk_000184",
+    "functions": 2,
+    "code": 316
+   },
+   {
+    "name": "start/start/unk_0015B8",
+    "functions": 1,
+    "code": 228
+   },
+   {
+    "name": "start/start/unk_0017C8",
+    "functions": 6,
+    "code": 648
+   },
+   {
+    "name": "start/start/unk_001A50",
+    "functions": 3,
+    "code": 384
+   },
+   {
+    "name": "start/start/unk_0062EC",
+    "functions": 19,
+    "code": 5076
+   }
+  ]
  }
 ]
