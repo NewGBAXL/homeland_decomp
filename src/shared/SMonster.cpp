@@ -793,6 +793,7 @@ u8 SMonster::V130(SCreature* other) {
 }
 
 // A player challenges it (0x26C): they fight from now on.
+static inline SPlayer* FirstPlayer(SCreature* c) { return WorldKeyB(ResolveFirst(c)); }
 extern "C" u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force) {
     if (m->HasQueuedAction()) {
         return 0;
@@ -801,7 +802,7 @@ extern "C" u8 fn_2_C6D84(SMonster* m, SCreature* player, u8 force) {
         HANG();
     }
     u8 near = m->V70();
-    SPlayer* p = WorldKeyB(ResolveFirst(player));
+    SPlayer* p = FirstPlayer(player);
     if (!m->InReach(p)) {
         return 0;
     }

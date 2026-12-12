@@ -722,6 +722,7 @@ void mpsPlayerServerSystem::StateLinkRun() {
     }
 }
 
+static inline mpsMessage* NewLinkMessage(mpsUniMessageFactory<mpsMessage>& f) { return f.Create(0); }
 void mpsPlayerServerSystem::StateLinkPlain() {
     RunModule(&mLink);
     NetMessage* in;
@@ -753,7 +754,7 @@ void mpsPlayerServerSystem::StateLinkPlain() {
         }
     }
     if (mKeepAlive && mTimer.Expired(mKeepAliveTimer)) {
-        mpsMessage* msg = mLinkMessages.Create(0);
+        mpsMessage* msg = NewLinkMessage(mLinkMessages);
         msg->mId = 2;
         fn_4_EB40C(this, msg);
         mLinkMessages.Release(msg);

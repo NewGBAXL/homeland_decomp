@@ -340,10 +340,12 @@ u8 CPlayer::VA0() {
 }
 
 // A random creature binding the player from near.
+// A random index into the binders.
+static inline u8 PickBinder(u8 count) { return fn_8001A830(lbl_801ACAA4, 0, count - 1); }
 CCreature* FindBindEscape(CControllablePlayer* player) {
     u8 count = player->VA0();
     if (count) {
-        u8 pick = fn_8001A830(lbl_801ACAA4, 0, count - 1);
+        u8 pick = PickBinder(count);
         NearBindCCrIteratorPl it = NearBindCCrIteratorPl(player);
         for (; !it.Done(); it.Next()) {
             if (!pick) {
