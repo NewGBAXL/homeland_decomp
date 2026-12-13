@@ -46,6 +46,8 @@ s32 fn_8007D5B0(u8 *p);
 u8 *fn_8007D5DC(u8 *p, u16 v);
 u8 *fn_8007D5F0(u8 *p, u32 v);
 
+#pragma push
+#pragma opt_lifetimes off
 s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *st;
     s32 left;
@@ -79,6 +81,7 @@ s32 fn_8007B768(u8 *arg0, u8 *arg1, s32 arg2) {
     }
     return 0;
 }
+#pragma pop
 
 s32 fn_8007B8C4(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *st;

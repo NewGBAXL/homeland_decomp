@@ -278,6 +278,9 @@ const char* Item::GetName() {
     return gItemNames[mId];
 }
 
+#pragma push
+#pragma optimization_level 0
 u8 Item::IsFlag0() const {
     return mFlags & 1;
 }
+#pragma pop

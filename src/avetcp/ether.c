@@ -568,6 +568,8 @@ s32 fn_800A2BFC(s16 unit, u8* addr) {
 }
 
 /* Unregisters an ethertype. */
+#pragma push
+#pragma opt_propagation off
 s32 fn_800A2D00(s16 unit, u16 type) {
     EtherIf* e;
     EtherProto* p;
@@ -595,6 +597,7 @@ done:
     }
     return 0;
 }
+#pragma pop
 
 /* Registers an IP ethertype. */
 s32 fn_800A2D80(s16 unit, u16 type) {

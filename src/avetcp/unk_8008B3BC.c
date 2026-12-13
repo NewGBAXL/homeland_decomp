@@ -638,6 +638,8 @@ typedef struct SendInfo {
     /* 0x27 */ s8 mNext;
 } SendInfo;
 
+#pragma push
+#pragma optimization_level 1
 s16 fn_8008BF48(s32 arg0, u8 *dst, u8 *src, u8 *opts, s8 next) {
     u8 local[0xC];
     SendInfo info;
@@ -668,6 +670,7 @@ s16 fn_8008BF48(s32 arg0, u8 *dst, u8 *src, u8 *opts, s8 next) {
     }
     return fn_8008C058((IoList *)arg0, (struct Ip6SendOpt *)&info, FIELD(route, s16 *, 6), 0);
 }
+#pragma pop
 
 /* An IPv6 header (0x28 bytes). */
 typedef struct Ip6Hdr {

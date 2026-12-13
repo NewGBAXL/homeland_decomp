@@ -463,11 +463,33 @@ def ft_ret_type(text, spans):
     return out
 
 
+_PRAGMAS = ['optimization_level 0', 'optimization_level 1', 'optimization_level 2', 'optimization_level 3',
+            'opt_common_subs off', 'opt_propagation off', 'opt_dead_assignments off', 'opt_loop_invariants off',
+            'opt_lifetimes off', 'scheduling off', 'peephole off']
+
+
+def ft_pragma(text, spans):
+    # wrap a non-exact function that has no pragma block in `#pragma push / <one optimizer
+    # pragma> / ... / #pragma pop` (pragma_audit.py: 182 of 209 existing blocks are needed,
+    # so the original was built with per-function optimizer settings)
+    out = []
+    for a, e in spans:
+        before = text[:a].rstrip('\n').rsplit('\n', 3)
+        if any(l.strip().startswith('#pragma') for l in before[1:]):
+            continue
+        pre = text.rfind('\n#pragma push', 0, a)
+        if pre >= 0 and text.rfind('\n#pragma pop', 0, a) < pre:
+            continue  # inside an open block
+        for pr in _PRAGMAS:
+            out.append(text[:a] + '#pragma push\n#pragma %s\n' % pr + text[a:e] + '#pragma pop\n' + text[e:])
+    return out
+
+
 SDK_PREFIX = r'(?:GX|OS|DVD|PAD|VI|AI|AR|ARQ|CARD|DSP|EXI|SI|MTX|PSMTX|C_MTX|PSVEC|VEC|SO|IP|DC|IC|LC|THP|mem|str|sprintf|printf|sin|cos|tan|sqrt|atan|fabs|floor|ceil)'
-FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type)]
+FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type), ('pragma', ft_pragma)]
 # tricks that change a declaration's meaning: accepted only when they make a function exact,
 # even with --keep-gains
-EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local'}
+EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local', 'pragma'}
 
 
 def t_ternary_if(b):

@@ -354,6 +354,8 @@ void SModeStateWorldClear::OnDeleted(int result) {
 }
 
 // Waits until every client has confirmed (OnClientDone).
+#pragma push
+#pragma opt_propagation off
 void SModeStateWorldClear::WaitClients() {
     for (PoolIter it = PoolIter(gNetObjects, 0, 0x23, 0x8011); it.mIndex < it.mEnd; it.Next()) {
         SAccountPlayer* p = (SAccountPlayer*)it.Get();
@@ -367,6 +369,7 @@ void SModeStateWorldClear::WaitClients() {
     fn_4_654F8();
     mStep = 7;
 }
+#pragma pop
 
 void SModeStateWorldClear::OnClientDone(void* msg) {
     mDone.Set(gCurClient->mId, 1);

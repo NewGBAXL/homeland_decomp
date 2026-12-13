@@ -3634,6 +3634,8 @@ s32 fn_800995A0(s16 arg0) {
     return 0;
 }
 
+#pragma push
+#pragma opt_propagation off
 s16 fn_8009964C(s16 arg0) {
     TcpState *st;
     u8 *t;
@@ -3671,6 +3673,7 @@ s16 fn_8009964C(s16 arg0) {
     }
     return fn_80095930(t);
 }
+#pragma pop
 
 s16 fn_8009976C(s16 arg0) {
     s16 var_r0;
@@ -4028,6 +4031,8 @@ struct TcpPorts {
     u16 mMax;
 };
 
+#pragma push
+#pragma optimization_level 3
 u16 fn_8009A158(void) {
     u16 *port;
     u8 *st;
@@ -4053,6 +4058,7 @@ u16 fn_8009A158(void) {
     }
     return *port;
 }
+#pragma pop
 
 s32 fn_8009A268(s16 arg0) {
     if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {

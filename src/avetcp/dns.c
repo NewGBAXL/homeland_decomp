@@ -854,6 +854,8 @@ s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
 }
 
 /* The same for type A. */
+#pragma push
+#pragma opt_propagation off
 s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
     u16 tail[2];
     u8* qd;
@@ -882,6 +884,7 @@ s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
     q->mBuf->mLen = total + 4;
     return 0;
 }
+#pragma pop
 
 /* Encodes a dotted name as DNS labels (a length byte before each part):
  * the encoded length, or -2 for an empty or over-long label. */
