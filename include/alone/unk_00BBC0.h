@@ -6,7 +6,4 @@
 #define fn_3_BCE4 fn_2_B2D0
 #define fn_3_BD2C fn_2_B318
 #define fn_3_BDB8 fn_2_B3A4
-#define lbl_3_bss_2150 lbl_2_bss_1AC8
-#define lbl_3_rodata_9750 lbl_2_rodata_9D30
-#define lbl_3_rodata_9754 lbl_2_rodata_9D34
 #define sPlaceNames lbl_2_data_5930

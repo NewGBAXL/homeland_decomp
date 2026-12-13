@@ -17,7 +17,6 @@
 #define fn_3_9D33C fn_2_3363C
 #define fn_3_9D3B8 fn_2_336B8
 #define fn_3_9D5EC fn_2_338EC
-#define lbl_3_bss_5F508 lbl_2_bss_98A8
 #define lbl_3_bss_5F55C lbl_2_bss_98FC
 #define lbl_3_bss_5F560 lbl_2_bss_9900
 #define lbl_3_bss_5F564 lbl_2_bss_9904
@@ -27,5 +26,3 @@
 #define lbl_3_bss_5F5B1 lbl_2_bss_9951
 #define lbl_3_bss_5F5B4 lbl_2_bss_9954
 #define lbl_3_bss_5F5B8 lbl_2_bss_9958
-#define lbl_3_data_1F660 lbl_2_data_D778
-#define lbl_3_rodata_4FAF0 lbl_2_rodata_36A60

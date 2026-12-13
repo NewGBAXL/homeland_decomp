@@ -18,12 +18,3 @@
 #define fn_3_186E4 fn_2_19C10
 #define fn_3_187EC fn_2_19D18
 #define fn_3_188F4 fn_2_19E20
-#define lbl_3_bss_2CF0 lbl_2_bss_26C0
-#define lbl_3_rodata_17628 lbl_2_rodata_181C0
-#define lbl_3_rodata_17660 lbl_2_rodata_181F8
-#define lbl_3_rodata_1766C lbl_2_rodata_18204
-#define lbl_3_rodata_17670 lbl_2_rodata_18208
-#define lbl_3_rodata_1767C lbl_2_rodata_18214
-#define lbl_3_rodata_17680 lbl_2_rodata_18218
-#define lbl_3_rodata_1769C lbl_2_rodata_18234
-#define lbl_3_rodata_176A0 lbl_2_rodata_18238

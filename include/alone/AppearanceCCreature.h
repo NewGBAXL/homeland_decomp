@@ -9,14 +9,4 @@
 #define fn_3_9ED94 fn_2_35094
 #define fn_3_9EE00 fn_2_35100
 #define lbl_3_bss_5B78C lbl_2_bss_49378
-#define lbl_3_bss_5D040 lbl_2_bss_73E0
-#define lbl_3_data_1E188 lbl_2_data_C2A0
-#define lbl_3_data_1E7B0 lbl_2_data_C8C8
-#define lbl_3_data_71B4 lbl_2_data_9484
-#define lbl_3_rodata_4ACC0 lbl_2_rodata_31C30
-#define lbl_3_rodata_4AD24 lbl_2_rodata_31C94
-#define lbl_3_rodata_4AD28 lbl_2_rodata_31C98
-#define lbl_3_rodata_4AD30 lbl_2_rodata_31CA0
-#define lbl_3_rodata_4AD88 lbl_2_rodata_31CF8
-#define lbl_3_rodata_4ADD8 lbl_2_rodata_31D48
 #define fn_3_875A0 ResolveFirst__FP9SCreature // (by hand: not paired by the generator)

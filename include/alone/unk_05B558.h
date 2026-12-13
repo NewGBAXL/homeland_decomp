@@ -4,6 +4,3 @@
 #define fn_3_5B594 fn_2_771EC
 #define fn_3_5B5C0 fn_2_77218
 #define fn_3_5B640 fn_2_77298
-#define lbl_3_bss_49C30 lbl_2_bss_45258
-#define lbl_3_data_14578 lbl_2_data_1B0A8
-#define lbl_3_rodata_34FB0 lbl_2_rodata_48AC8

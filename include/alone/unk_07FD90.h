@@ -119,7 +119,6 @@
 #define fn_3_BCE4 fn_2_B2D0
 #define fn_3_BD2C fn_2_B318
 #define lbl_3_bss_20F1 lbl_2_bss_19B9
-#define lbl_3_bss_5B1D0 lbl_2_bss_48E00
 #define lbl_3_bss_5B748 lbl_2_bss_49334
 #define lbl_3_bss_5B754 lbl_2_bss_49340
 #define lbl_3_bss_5B784 lbl_2_bss_49370
@@ -133,21 +132,5 @@
 #define lbl_3_bss_5F5B0 lbl_2_bss_9950
 #define lbl_3_data_1452C lbl_2_data_1B05C
 #define lbl_3_data_1B0F0 lbl_2_data_218C8
-#define lbl_3_data_1B120 lbl_2_data_218F8
 #define lbl_3_data_5000 lbl_2_data_4E28
-#define lbl_3_rodata_36888 lbl_2_rodata_4A668
-#define lbl_3_rodata_3688C lbl_2_rodata_4A66C
-#define lbl_3_rodata_36890 lbl_2_rodata_4A670
-#define lbl_3_rodata_36894 lbl_2_rodata_4A674
-#define lbl_3_rodata_368A0 lbl_2_rodata_4A680
-#define lbl_3_rodata_368AC lbl_2_rodata_4A68C
-#define lbl_3_rodata_368B0 lbl_2_rodata_4A690
-#define lbl_3_rodata_368B4 lbl_2_rodata_4A694
-#define lbl_3_rodata_368B8 lbl_2_rodata_4A698
-#define lbl_3_rodata_368BC lbl_2_rodata_4A69C
-#define lbl_3_rodata_368E0 lbl_2_rodata_4A6C0
-#define lbl_3_rodata_36904 lbl_2_rodata_4A6E4
-#define lbl_3_rodata_36910 lbl_2_rodata_4A6F0
-#define lbl_3_rodata_36918 lbl_2_rodata_4A6F8
-#define lbl_3_rodata_36920 lbl_2_rodata_4A700
 #define fn_3_15764 fn_2_162B8 // (by hand: not paired by the generator)

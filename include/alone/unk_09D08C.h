@@ -9,7 +9,3 @@
 #define fn_3_9D5EC fn_2_338EC
 #define fn_3_9D610 fn_2_33910
 #define lbl_3_bss_5F598 lbl_2_bss_9938
-#define lbl_3_bss_5F5C0 lbl_2_bss_9960
-#define lbl_3_bss_5F5E8 lbl_2_bss_9988
-#define lbl_3_rodata_4FB38 lbl_2_rodata_36AA8
-#define lbl_3_rodata_4FB3C lbl_2_rodata_36AAC

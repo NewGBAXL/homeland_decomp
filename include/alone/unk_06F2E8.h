@@ -8,6 +8,3 @@
 #define fn_3_6F614 fn_2_86924
 #define fn_3_6F644 fn_2_86954
 #define fn_3_6F6AC fn_2_869BC
-#define lbl_3_bss_4CE70 lbl_2_bss_46030
-#define lbl_3_rodata_365A8 lbl_2_rodata_4A058
-#define lbl_3_rodata_365AC lbl_2_rodata_4A05C

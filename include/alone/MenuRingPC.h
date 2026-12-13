@@ -3,10 +3,4 @@
 #define fn_3_2C5B0 fn_2_47C80
 #define fn_3_2E6F4 fn_2_49CEC
 #define fn_3_2E758 fn_2_49D50
-#define lbl_3_bss_4CBB0 lbl_2_bss_45D70
 #define lbl_3_data_14804 lbl_2_data_1B334
-#define lbl_3_data_16370 lbl_2_data_1C618
-#define lbl_3_data_16398 lbl_2_data_1C640
-#define lbl_3_rodata_364F0 lbl_2_rodata_49FA0
-#define lbl_3_rodata_364FC lbl_2_rodata_49FAC
-#define lbl_3_rodata_36500 lbl_2_rodata_49FB0

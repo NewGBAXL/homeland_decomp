@@ -27,16 +27,4 @@
 #define fn_3_2A51C fn_2_45D14
 #define fn_3_55D5C fn_2_71044
 #define fn_3_59D98 fn_2_759F0
-#define lbl_3_bss_27E24 lbl_2_bss_250FC
-#define lbl_3_bss_2D98C lbl_2_bss_2947C
-#define lbl_3_bss_2E1AC lbl_2_bss_29A7C
-#define lbl_3_bss_3090 lbl_2_bss_9D78
-#define lbl_3_bss_3114 lbl_2_bss_9DFC
 #define lbl_3_bss_5BB68 lbl_2_bss_49750
-#define lbl_3_data_8140 lbl_2_data_E790
-#define lbl_3_data_8154 lbl_2_data_E7A4
-#define lbl_3_data_8158 lbl_2_data_E7A8
-#define lbl_3_data_81C4 lbl_2_data_E814
-#define lbl_3_rodata_24440 lbl_2_rodata_37F00
-#define lbl_3_rodata_24A94 lbl_2_rodata_38554
-#define lbl_3_rodata_24AD8 lbl_2_rodata_38598

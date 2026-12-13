@@ -6,8 +6,3 @@
 #define fn_3_37C64 fn_2_52FB4
 #define fn_3_37D34 fn_2_53084
 #define fn_3_55370 fn_2_70660
-#define lbl_3_bss_2FA60 lbl_2_bss_2B2C0
-#define lbl_3_bss_2FAC0 lbl_2_bss_2B320
-#define lbl_3_bss_45DC0 lbl_2_bss_415E0
-#define lbl_3_bss_45DCC lbl_2_bss_415EC
-#define lbl_3_rodata_25530 lbl_2_rodata_38FE8

@@ -12,9 +12,4 @@
 #define fn_3_9EEF8 fn_2_351F8
 #define lbl_3_bss_5B789 lbl_2_bss_49375
 #define lbl_3_bss_5B78C lbl_2_bss_49378
-#define lbl_3_bss_5F6C8 lbl_2_bss_9A68
 #define lbl_3_bss_5F728 lbl_2_bss_9AC8
-#define lbl_3_data_1F6D0 lbl_2_data_D7E8
-#define lbl_3_data_1F718 lbl_2_data_D830
-#define lbl_3_rodata_4FBC0 lbl_2_rodata_36B30
-#define lbl_3_rodata_4FBF4 lbl_2_rodata_36B64

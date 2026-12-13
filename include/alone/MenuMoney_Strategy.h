@@ -8,11 +8,3 @@
 #define fn_3_6FD54 fn_2_87064
 #define fn_3_6FE80 fn_2_87190
 #define fn_3_6FEE0 fn_2_871F0
-#define lbl_3_bss_4CF20 lbl_2_bss_460E0
-#define lbl_3_data_19168 lbl_2_data_1F410
-#define lbl_3_data_191A0 lbl_2_data_1F448
-#define lbl_3_data_191F4 lbl_2_data_1F49C
-#define lbl_3_rodata_365B8 lbl_2_rodata_4A068
-#define lbl_3_rodata_365C0 lbl_2_rodata_4A070
-#define lbl_3_rodata_365C8 lbl_2_rodata_4A078
-#define lbl_3_rodata_365D0 lbl_2_rodata_4A080

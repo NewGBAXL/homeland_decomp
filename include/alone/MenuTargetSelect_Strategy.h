@@ -3,5 +3,3 @@
 #define fn_3_553C4 fn_2_706B4
 #define fn_3_55784 fn_2_70A74
 #define fn_3_5599C fn_2_70C8C
-#define lbl_3_bss_4CC90 lbl_2_bss_45E50
-#define lbl_3_rodata_36530 lbl_2_rodata_49FE0

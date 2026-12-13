@@ -18,17 +18,7 @@
 #define fn_3_57558 fn_2_72840
 #define fn_3_575A0 fn_2_72888
 #define fn_3_575A4 fn_2_7288C
-#define lbl_3_bss_49738 lbl_2_bss_44C78
-#define lbl_3_bss_49760 lbl_2_bss_44CA0
-#define lbl_3_bss_4978C lbl_2_bss_44CCC
-#define lbl_3_data_11928 lbl_2_data_17ED0
-#define lbl_3_data_11948 lbl_2_data_17EF0
 #define lbl_3_data_11968 lbl_2_data_17F10
 #define lbl_3_data_1196C lbl_2_data_17F14
-#define lbl_3_rodata_26818 lbl_2_rodata_3A2D0
-#define lbl_3_rodata_26830 lbl_2_rodata_3A2E8
-#define lbl_3_rodata_26834 lbl_2_rodata_3A2EC
-#define lbl_3_rodata_2685C lbl_2_rodata_3A314
-#define lbl_3_rodata_26888 lbl_2_rodata_3A340
 #define fn_3_84D7C TechniqueFilterKind__Fi // (by hand: not paired by the generator)
 #define lbl_3_rodata_367D4 lbl_2_rodata_4A13C // (by hand: the float text colour, unk_08A318)

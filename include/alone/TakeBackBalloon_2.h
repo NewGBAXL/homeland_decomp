@@ -18,7 +18,3 @@
 #define fn_3_88C24 fn_2_22214
 #define fn_3_88CB4 fn_2_222A4
 #define fn_3_88CE4 fn_2_222D4
-#define lbl_3_bss_5C4A0 lbl_2_bss_7280
-#define lbl_3_data_1DB80 lbl_2_data_C0A8
-#define lbl_3_rodata_4A668 lbl_2_rodata_31BA8
-#define lbl_3_rodata_4A66C lbl_2_rodata_31BAC

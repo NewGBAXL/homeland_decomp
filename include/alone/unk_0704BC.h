@@ -2,9 +2,4 @@
 // client address names the shared source uses. Include under MODULE_ALONE.
 #define fn_3_705E8 fn_2_878F8
 #define fn_3_706FC fn_2_87A0C
-#define lbl_3_bss_4CFD0 lbl_2_bss_46190
-#define lbl_3_bss_4D060 lbl_2_bss_46220
-#define lbl_3_bss_4D064 lbl_2_bss_46224
-#define lbl_3_data_192A8 lbl_2_data_1F550
 #define lbl_3_rodata_26F60 lbl_2_rodata_3AA80
-#define lbl_3_rodata_365E0 lbl_2_rodata_4A090

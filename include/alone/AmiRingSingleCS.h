@@ -6,7 +6,6 @@
 #define fn_3_39544 fn_2_54894
 #define lbl_3_bss_5B78A lbl_2_bss_49376
 #define lbl_3_data_1452C lbl_2_data_1B05C
-#define lbl_3_data_93D8 lbl_2_data_F9C0
 #define lbl_3_rodata_26DF8 lbl_2_rodata_3A930
 #define lbl_3_rodata_26DFC lbl_2_rodata_3A934
 #define lbl_3_rodata_26E00 lbl_2_rodata_3A938

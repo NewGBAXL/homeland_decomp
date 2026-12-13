@@ -39,4 +39,3 @@
 #define fn_3_844CC fn_2_9FF80
 #define fn_3_84514 fn_2_9FFC8
 #define fn_3_22EC0 fn_2_3E974
-#define lbl_3_bss_5BCD8 lbl_2_bss_49838

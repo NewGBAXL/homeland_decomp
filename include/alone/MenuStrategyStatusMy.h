@@ -25,19 +25,7 @@
 #define fn_3_6DB3C fn_2_84E4C
 #define fn_3_6DCA8 fn_2_84FB8
 #define fn_3_6DE50 fn_2_85160
-#define lbl_3_bss_4CD48 lbl_2_bss_45F08
-#define lbl_3_bss_4CD60 lbl_2_bss_45F20
-#define lbl_3_bss_4CDB0 lbl_2_bss_45F70
 #define lbl_3_bss_5B78D lbl_2_bss_49379
-#define lbl_3_data_16658 lbl_2_data_1C900
-#define lbl_3_data_16678 lbl_2_data_1C920
-#define lbl_3_data_167AC lbl_2_data_1CA54
-#define lbl_3_data_168EC lbl_2_data_1CB94
-#define lbl_3_data_169F0 lbl_2_data_1CC98
-#define lbl_3_data_16A08 lbl_2_data_1CCB0
-#define lbl_3_data_16A10 lbl_2_data_1CCB8
-#define lbl_3_data_16A1C lbl_2_data_1CCC4
-#define lbl_3_data_16A20 lbl_2_data_1CCC8
 #define lbl_3_rodata_26EB4 lbl_2_rodata_3A9EC
 #define lbl_3_rodata_26EB8 lbl_2_rodata_3A9F0
 #define lbl_3_rodata_26EBC lbl_2_rodata_3A9F4
@@ -46,8 +34,4 @@
 #define lbl_3_rodata_26EC8 lbl_2_rodata_3AA00
 #define lbl_3_rodata_26ECC lbl_2_rodata_3AA04
 #define lbl_3_rodata_26ED0 lbl_2_rodata_3AA08
-#define lbl_3_rodata_36540 lbl_2_rodata_49FF0
-#define lbl_3_rodata_36544 lbl_2_rodata_49FF4
-#define lbl_3_rodata_36548 lbl_2_rodata_49FF8
-#define lbl_3_rodata_36568 lbl_2_rodata_4A018
 #define fn_3_85644 ConditionKind__FP9SCreature // (by hand: not paired by the generator)

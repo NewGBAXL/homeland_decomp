@@ -5,7 +5,3 @@
 #define fn_3_19160 fn_2_1A68C
 #define fn_3_191C8 fn_2_1A6F4
 #define fn_3_19254 fn_2_1A780
-#define lbl_3_bss_2DF8 lbl_2_bss_27C8
-#define lbl_3_rodata_230D8 lbl_2_rodata_23C70
-#define lbl_3_rodata_230E0 lbl_2_rodata_23C78
-#define lbl_3_rodata_230E8 lbl_2_rodata_23C80

@@ -4,9 +4,5 @@
 #define fn_3_5AA10 fn_2_76668
 #define fn_3_5AAD4 fn_2_7672C
 #define fn_3_5AEEC fn_2_76B44
-#define lbl_3_bss_49B80 lbl_2_bss_451A8
-#define lbl_3_bss_49BA8 lbl_2_bss_451D0
 #define lbl_3_rodata_27090 lbl_2_rodata_3ABA8
 #define lbl_3_rodata_27790 lbl_2_rodata_3B2A8
-#define lbl_3_rodata_34F98 lbl_2_rodata_48AB0
-#define lbl_3_rodata_34FA0 lbl_2_rodata_48AB8

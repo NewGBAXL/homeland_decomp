@@ -19,7 +19,4 @@
 #define fn_3_35B14 fn_2_50B08
 #define fn_3_85440 fn_2_1D610
 #define fn_3_AE54 fn_2_A11C
-#define lbl_3_bss_2F880 lbl_2_bss_2B0D0
-#define lbl_3_data_8AA8 lbl_2_data_F090
 #define lbl_3_data_8F20 lbl_2_data_F3C8
-#define lbl_3_rodata_25468 lbl_2_rodata_38F20

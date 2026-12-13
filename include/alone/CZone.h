@@ -26,9 +26,7 @@
 #define fn_3_82DF0 fn_2_9ECE0
 #define fn_3_82E70 fn_2_9ED60
 #define lbl_3_bss_5B78A lbl_2_bss_49376
-#define lbl_3_bss_5BB10 lbl_2_bss_496F8
 #define lbl_3_bss_5BB68 lbl_2_bss_49750
 #define lbl_3_bss_5BBB8 lbl_2_bss_4977C
 #define lbl_3_bss_5BBBC lbl_2_bss_49780
 #define lbl_3_data_1452C lbl_2_data_1B05C
-#define lbl_3_rodata_36928 lbl_2_rodata_4A708
