@@ -390,9 +390,10 @@ void ClearCreatures(int mode) {
     }
 }
 
-static u8 sMotionBuffers[0x41][0x910];
-static u8 sReflectBuffers[0x41][0x168];
-static u8 sStateBuffers[0x41][0x20];
+// One buffer per object-table slot (0x30 in the single-player module, 0x41 online).
+static u8 sMotionBuffers[CAMERA_SLOTS][0x910];
+static u8 sReflectBuffers[CAMERA_SLOTS][0x168];
+static u8 sStateBuffers[CAMERA_SLOTS][0x20];
 
 // Gives a creature its motion state buffers.
 #pragma push
