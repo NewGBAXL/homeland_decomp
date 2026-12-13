@@ -931,8 +931,6 @@ extern "C" u8 fn_2_1FE1C(CCreature* c, const Vec2* at, f32 distance) {
 // Free spots at a distance around a direction, trying angles either side:
 // how many it found (up to want), or -1 if none and some were outside the
 // cell.
-#pragma push
-#pragma opt_lifetimes off
 extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const Vec2* from, const f32* angle,
                           u32 count, int mode, f32 range, f32 step, u16 cell) {
     int found = 0;
@@ -970,7 +968,6 @@ extern "C" int fn_3_86D94(CCreature* c, Vec2* out, int want, Camera* area, const
     }
     return found;
 }
-#pragma pop
 
 #ifdef CREATURE_HOST
 // Where a spot search stands (kept by the caller between frames).

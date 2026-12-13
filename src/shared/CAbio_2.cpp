@@ -362,8 +362,6 @@ static inline void TakeDamage(ActionTarget* t, CCreature* target, CCreature* act
 }
 
 // Kind 1: a creature knocked down (the 0x33 technique also shows its effect).
-#pragma push
-#pragma optimization_level 2
 static inline void StartBound(CCreature* target, int frame) {
     EffectParam e;
     e.unk4 = frame;
@@ -394,7 +392,6 @@ extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const Ac
         fn_3_1F928(target, 0, frame);
     }
 }
-#pragma pop
 
 // The damage shown for a hit (or a miss, a dodge or a guard).
 extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
@@ -1283,8 +1280,6 @@ struct MoveEffect {
 };
 
 // Kind 0x29: moved to a point, or blocked (1, 2).
-#pragma push
-#pragma optimization_level 1
 extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
     u32 result = TD(t, u8, 0x15);
@@ -1313,7 +1308,6 @@ extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const Ac
     }
     target->StartEffect(&e);
 }
-#pragma pop
 
 // Kind 0x2A: moved to a point (0x1F), unless blocked.
 extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {

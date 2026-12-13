@@ -659,8 +659,6 @@ int MessageBoxList(Request* r, u32 a4, u32 a5, int a6, ScriptObject* list) {
     return SendMessageBox(r, 0, 0, 0, a4, a5, a6, GetScriptSlot(list, 0).ToInt(), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
 }
 
-#pragma push
-#pragma peephole off
 // Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
 template <class T> static inline T PassValue(T v) { return v; }
 int MessageBoxListText(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5, int a6, ScriptObject* list) {
@@ -670,7 +668,6 @@ int MessageBoxListText(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32
     }
     return SendMessageBox(r, a1, a2, text, a4, a5, a6, PassValue(GetScriptSlot(list, 0).ToInt()), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
 }
-#pragma pop
 
 // Sends an object's 0x30-byte record and waits.
 int AskRecord(Request* r, void* obj) {

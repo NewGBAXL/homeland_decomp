@@ -106,8 +106,6 @@ void PhenomenonDevilCurse::Cure(PhenomenonResult* out) {
     delete heal;
 }
 
-#pragma push
-#pragma optimization_level 2
 // The mind through an inline (it keeps the creature and the mind apart).
 static inline int MindOf(SCreature* c) {
     return c->Base()->GetMind();
@@ -121,6 +119,5 @@ int BestOfMindAgility(SCreature* c) {
     }
     return (u8)best;
 }
-#pragma pop
 
 PHENOMENON_DEFINE(PhenomenonDevilCurse, 0x37)

@@ -822,8 +822,6 @@ static inline bool CanBind(CCreature* c) {
     return big;
 }
 
-#pragma push
-#pragma opt_common_subs off
 u8 CControllablePlayer::CanReach(CCreature* monster) {
     if (V74()) {
         while (true) {
@@ -847,7 +845,6 @@ u8 CControllablePlayer::CanReach(CCreature* monster) {
     }
     return 0;
 }
-#pragma pop
 
 // A monster binds the player.
 void CControllablePlayer::VF0(CCreature* monster) {

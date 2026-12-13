@@ -3333,8 +3333,6 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
 
 // A hit of a kind (2-6): the attacker's effect and motion, the flying
 // effect, then the target's damage when it lands.
-#pragma push
-#pragma optimization_level 2
 extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
     EffectParam param;
     int kind = msg[2];
@@ -3399,7 +3397,6 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
     hit.b = msg[2];
     target.Apply(c, (s16)(*(const s16*)(msg + 4) + length), &hit);
 }
-#pragma pop
 
 // A guard broken by the host.
 extern "C" void fn_3_26D60(CCreature* c, const u8* msg) {

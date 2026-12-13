@@ -2027,8 +2027,6 @@ extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
 }
 
 // Puts the picked item (or an amount of money) into the creature pointed at.
-#pragma push
-#pragma optimization_level 2
 extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
     int amount = 0;
     if (menu) {
@@ -2058,7 +2056,6 @@ extern "C" int fn_3_2F3F8(MenuMoney* menu, CMyPlayer* p) {
     }
     return 1;
 }
-#pragma pop
 
 extern "C" int fn_3_2F51C() {
     return 1;

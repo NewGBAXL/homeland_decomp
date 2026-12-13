@@ -392,8 +392,6 @@ int OnKick(void* user, int choice, MenuRingYesNo* menu) {
     }
 }
 
-#pragma push
-#pragma opt_dead_assignments off
 static inline void OnCommentDone(int result) {
     // Declared here: the original addresses it by symbol, not from the
     // .bss base like the other comment globals.
@@ -413,7 +411,6 @@ static inline void OnCommentDone(int result) {
     }
     fn_8001BF98(lbl_4_rodata_29E70.mPort);
 }
-#pragma pop
 
 static inline void OnCommentChange() {
     gCommentInput->SetWrappedText(fn_8001C28C(), 0x33);

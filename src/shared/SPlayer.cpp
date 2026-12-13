@@ -2102,10 +2102,6 @@ static inline FollowerRingIter BeginFollowers(SCreatureRing4* ring) {
 }
 
 // Whether its turn must still wait (a follower or the queue holds one).
-#pragma push
-#pragma optimization_level 2
-#pragma push
-#pragma opt_propagation off
 u8 SPlayer::IsTurnWaitDone() {
     if (mFollowers.mCount > 0 && m5AD) {
         if (!NoFollowerTurn()) {
@@ -2123,8 +2119,6 @@ u8 SPlayer::IsTurnWaitDone() {
     }
     return 0;
 }
-#pragma pop
-#pragma pop
 
 // Its turn is over (0x25F while it has m4EC).
 void SPlayer::EndTurnWait() {
@@ -3408,8 +3402,6 @@ static inline void SetScriptCount(ScriptObject* list, int n) {
     SetScriptSlot(list, 0, ScriptValue::Make((n << 2) | 1));
 }
 
-#pragma push
-#pragma opt_common_subs off
 void SPlayer::NearChain(ScriptObject* list, u8 withSelf, f32 range) {
     NearEntry e[6];
     int k;
@@ -3434,7 +3426,6 @@ void SPlayer::NearChain(ScriptObject* list, u8 withSelf, f32 range) {
         }
     }
 }
-#pragma pop
 
 void SPlayer::ChainByKind(ScriptObject* list, u8 withSelf) {
     NearEntry e[6];

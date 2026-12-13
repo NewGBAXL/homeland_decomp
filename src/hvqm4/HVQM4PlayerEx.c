@@ -291,8 +291,6 @@ void HVQM4PlayerExSetLoop(HVQM4PlayerEx* player, s32 loop)
 
 #pragma push
 #pragma dont_inline on
-#pragma push
-#pragma optimization_level 3
 HVQM4PlayerEx* HVQM4PlayerExCreate(const char* filename, s32 buffers, s32 priority,
                                    u32 stackSize, s32 field, SeqFileCallback callback,
                                    s32 callbackArgument, s32* error)
@@ -477,7 +475,6 @@ HVQM4PlayerEx* HVQM4PlayerExCreate(const char* filename, s32 buffers, s32 priori
   player->buffering = 1;
   return player;
 }
-#pragma pop
 #pragma pop
 
 static s32 _HVQM4PlayerExClose(HVQM4PlayerEx* player, s32* error)

@@ -379,8 +379,6 @@ void CPlayer::VEC(CCreature* monster) {
 }
 
 // The creatures binding the player by any of the kinds in flags.
-#pragma push
-#pragma opt_propagation off
 BinderList CPlayer::VA4(int flags) {
     BinderList list;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
@@ -392,7 +390,6 @@ BinderList CPlayer::VA4(int flags) {
     }
     return list;
 }
-#pragma pop
 
 u8 HasBinderKind(CPlayer* player, int mask) {
     for (BindCursor it(&player->mBinders); !it.IsEnd(); ++it) {
@@ -798,8 +795,6 @@ struct MsgPosition {
     Vec2 mPos;
     f32 mAngle;
 };
-#pragma push
-#pragma optimization_level 1
 extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
     player->mPos = msg->mPos;
     if (!(player->mFlags23 & 0x10)) {
@@ -826,7 +821,6 @@ extern "C" void fn_3_35B80(CPlayer* player, const MsgPosition* msg) {
         fn_3_176C0(follow);
     }
 }
-#pragma pop
 
 // A technique learned or forgotten (message 0x204).
 struct MsgTechnique {

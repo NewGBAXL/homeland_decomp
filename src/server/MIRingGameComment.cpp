@@ -249,8 +249,6 @@ int ConfirmSettings(MenuSwitch* menu, void* user, int sel) {
     return 1;
 }
 
-#pragma push
-#pragma opt_propagation off
 int CancelSettings(MenuSwitch* menu, void* user) {
     sAccount->mFlags |= sFrameHidden[0];
     fn_80028DB4(sOldVolume);
@@ -264,7 +262,6 @@ int CancelSettings(MenuSwitch* menu, void* user) {
     }
     return 1;
 }
-#pragma pop
 
 #pragma push
 #pragma optimization_level 1

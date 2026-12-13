@@ -64,8 +64,6 @@ extern "C" void fn_3_3325C(CNetPlayer* p, const char* name) {
 }
 
 // Puts on an item.
-#pragma push
-#pragma optimization_level 1
 extern "C" void fn_3_332B4(CNetPlayer* p, int item, s16 frames) {
     if (!item) {
         while (true) {
@@ -75,7 +73,6 @@ extern "C" void fn_3_332B4(CNetPlayer* p, int item, s16 frames) {
     p->mEquips[slot] = item;
     ((AppearanceCPlayer*)p->mModel)->SetSlotTimer(slot, frames);
 }
-#pragma pop
 
 // Takes off an item.
 extern "C" void fn_3_33318(CNetPlayer* p, int item, s16 frames) {
