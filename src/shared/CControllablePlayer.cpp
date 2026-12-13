@@ -603,8 +603,8 @@ u8 CControllablePlayer::CanWalk() {
                 f32 speed = WalkSpeed(mWalkMode);
                 int level = VCC();
                 if (mBlocked <= 3 || mBlockedFacing == mFacing) {
-                    f32 turn;
                     f32 distance;
+                    f32 turn;
                     if (V54(&gCamera, speed, &facing, &turn, &distance, 1, level)) {
                         mWalkFlag = (int)(0.19634955f + 16.0f * turn / 6.2831855f) % 16;
                         fn_800088D0(&to, &turn, distance);

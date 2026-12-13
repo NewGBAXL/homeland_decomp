@@ -951,8 +951,8 @@ s32 DHCP_request_nb(s32 unused, s32 a, u32 lease, s32 b, u32* addr, u32* mask, u
     }
     lbl_804D8C34 = addr;
     lbl_804D8C38 = mask;
-    lbl_804D6AEC = 1;
     lbl_804D8C3C = bcast;
+    lbl_804D6AEC = 1;
     lbl_804D8C48 = a;
     lbl_804D8C4C = lease;
     lbl_804D8C74 = timeout * 1000;
@@ -1086,8 +1086,8 @@ s32 fn_800A13E0(s32 up) {
                 if_down(lbl_804D6AE8, 4);
                 cfg2.mFamily = 4;
                 cfg2.mAddr = 0;
-                cfg2.mMask = -1;
                 cfg2.mGateway = -1;
+                cfg2.mMask = -1;
                 if (if_config(lbl_804D6AE8, &cfg2) != 0) {
                     lbl_804D8CAC = 3;
                     lbl_804D8C00 = -1;

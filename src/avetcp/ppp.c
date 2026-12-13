@@ -602,8 +602,8 @@ s32 fn_800762BC(void) {
     PppCb *cfg = (PppCb *)lbl_804A0748;
     s32 unused; /* the original left one */
 
-    lbl_804D8B5E = 0;
     lbl_804D8B60 = 2;
+    lbl_804D8B5E = 0;
     fn_80073DF8(&lbl_804D8B6C);
     lbl_804D8B5A = 1;
     if ((fn_8007E6FC(0, 0, cfg) != 0) || ((s16) lbl_804D8B5C != 0)) {
@@ -2498,8 +2498,8 @@ u16 fn_80079494(u8 *p, u8 *pkt, u16 len) {
 s32 fn_80079558(s32 sum, u8 *buf, u16 len) {
     u16 n = FIELD(buf, u16 *, 4);
     u8 *d = FIELD(buf, u8 **, 0);
-    s32 odd;
     u16 last;
+    s32 odd;
     s16 m;
 
     if (n < len) {

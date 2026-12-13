@@ -508,8 +508,8 @@ void fn_80094154(void) {
     ReasmState *st = (ReasmState *)lbl_804A2360;
     ReasmEntry *e;
     ReasmEntry *prev;
-    ReasmEntry *dead;
     s16 i;
+    ReasmEntry *dead;
     s16 k;
     ReasmFrag *f;
     ReasmFrag *fd;
@@ -2154,8 +2154,8 @@ s32 fn_80096910(u8 *arg0, u8 *src, u8 *dst) {
     m = (TcpInPkt *)arg0;
     optp = (u8 *)m + 0x18;
     needoutput = 0;
-    iss = 0;
     drop = 0;
+    iss = 0;
     m->mLen = m->mLen - m->mHdrLen;
     m->mHdrLen = 0;
     {
@@ -2352,8 +2352,8 @@ findpcb:
             if (!(tiflags & 1) || todrop != tlen + 1) {
                 goto dropafterack;
             }
-            todrop = tlen;
             tiflags &= ~1;
+            todrop = tlen;
             t->mTFlags |= 1;
         }
         drop += todrop;

@@ -1007,8 +1007,8 @@ void AppearanceCCreature::V14() {
     // blinking
     if (*(u8*)&mPose48 == 0 || *(u8*)&mPose48 == 1) {
         TFHSubstNodeMaterial* eye0;
-        TFHSubstNodeMaterial* eye1;
         TFHSubstNodeMaterial* eye2;
+        TFHSubstNodeMaterial* eye1;
         if (mOwner->mFlags23 & 4) {
             mBC6E = 1;
             mBC5E = 0;
@@ -1208,8 +1208,8 @@ void AppearanceCCreature::V18() {
                 fn_8003A9B4(other, 2, target);
                 size = 0.0f;
             }
-            Vec pos;
             Vec d;
+            Vec pos;
             d.y = target[1][3] - hand[1][3];
             d.z = target[2][3] - hand[2][3];
             d.x = target[0][3] - hand[0][3];

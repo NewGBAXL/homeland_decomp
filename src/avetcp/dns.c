@@ -929,9 +929,9 @@ s16 fn_8008695C(DnsQuery* q) {
     s32 unused1; /* frame filler */
     DnsBuf* b;
     u8* m;
-    u8* p;
-    s16 left;
     u16 qd;
+    s16 left;
+    u8* p;
     u16 an;
     s16 k;
     s16 j;

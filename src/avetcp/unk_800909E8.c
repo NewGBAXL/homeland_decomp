@@ -1232,8 +1232,8 @@ s16 fn_800928A0(u8 *arg0, u8 *target, s32 flags, u8 *hdr, s32 ifno) {
     Nce *e;
     Pending *pend;
     u8 *data;
-    u32 i;
     IoVec *v;
+    u32 i;
     s16 n;
     s16 ret;
     u8 *found;

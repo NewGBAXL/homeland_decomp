@@ -122,9 +122,9 @@ s32 fn_8009C47C(u16 port, u8 code) {
 s32 fn_8009C528(IoList* list, AveAddr* from, AveAddr* to, s32 a) {
     BufCursor c;
     UdpHdr hdr;
+    s16 i;
     IoVec* v;
     Ucb* u;
-    s16 i;
 
     v = &list->mVecs[1];
     fn_800818FC(&c, (u32)&hdr);

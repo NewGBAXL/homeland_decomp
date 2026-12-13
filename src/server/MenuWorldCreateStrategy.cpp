@@ -314,8 +314,8 @@ int MenuWorldCreateStrategy::Choose(int sel) {
     MenuPoint yes;
     int y = frame->mY + (sel * frame->mItemHeight + 8);
     int x = frame->mX + ((frame->mFontSize - 2) * 7 + 8);
-    yes.y = y;
     yes.x = x;
+    yes.y = y;
     switch (sel) {
     case 0: {
         MenuStack* stack = fn_80015538(0);

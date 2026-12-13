@@ -672,8 +672,8 @@ u8 mpsWriteData(NetMessage* msg, const void* data, u16 size) {
 void mpsNetGetDefaults(mpsNetDefaults* out) {
     if (!sDefaultsSet) {
         memset(&sDefaults, 0, 0x20);
-        sDefaultsSet = 1;
         sDefaults.mTableMode = 0;
+        sDefaultsSet = 1;
         sDefaults.mTable2Size = 0;
     }
     struct {
@@ -1340,8 +1340,8 @@ int mpsConnectPpp(mpsNetSettings* s) {
             return 4;
         }
     } while (waiting);
-    sNetmask = 0;
     sAddress = p.mAddress;
+    sNetmask = 0;
     sBroadcast = 0;
     u32 dns1 = s->mDns1;
     if (!dns1) {

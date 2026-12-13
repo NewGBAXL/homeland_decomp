@@ -175,12 +175,12 @@ void fn_800A1790(void* data) {
 }
 
 void* fn_800A19BC(u32 size) {
-    int level;
     s32 l;
+    int level;
     Block* left;
     Block* right;
-    Block* found = 0;
     Block* b;
+    Block* found = 0;
     s32 i;
     FreeList* fl = sFree;
 

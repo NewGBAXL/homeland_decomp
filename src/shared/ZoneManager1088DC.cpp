@@ -1496,8 +1496,8 @@ void PlaceNode(ListNode10C* node) {
         break;
     }
     case 1: {
-        Vec2 from;
         Vec2 to;
+        Vec2 from;
         SBC_16D98(field, point, &from, &to);
         f32 angle;
         fn_800087E0(&angle, &from, &to);

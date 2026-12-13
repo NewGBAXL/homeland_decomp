@@ -92,8 +92,8 @@ SCitizen::~SCitizen() {
 
 // Tells the clients about it, then its name.
 void SCitizen::V90(int noWarp) {
-    u16 m24;
     u16 kind;
+    u16 m24;
     u8 m44;
     s8 d;
     s8 c;

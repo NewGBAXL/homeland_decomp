@@ -1336,7 +1336,8 @@ void ScriptObj::FillArray(ScriptValue v) {
     u8 n = *mPc++;
     SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
     for (u32 i = 0; i < n; i++) {
-        SetScriptElement(obj, i, ScriptValue::Make(Read32()));
+        int value = Read32();
+        SetScriptElement(obj, i, ScriptValue::Make(value));
     }
 }
 

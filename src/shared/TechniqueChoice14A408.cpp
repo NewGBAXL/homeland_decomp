@@ -137,8 +137,8 @@ void TechniqueChoice::Choose() {
             break;
         }
         weights[i] = mCandidates[i].mWeight;
-        count++;
         total += weights[i];
+        count++;
     }
     if (count <= 1) {
         mChosen = 0;

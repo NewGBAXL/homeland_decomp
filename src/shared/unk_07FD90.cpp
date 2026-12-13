@@ -625,8 +625,8 @@ extern "C" void fn_3_81014(const void* msg) {
 
 extern "C" void fn_3_81058(const void* msg) {
     u16 v = M(u16, 0);
-    lbl_804D7DA6 = v;
     lbl_804D7D95 = 1;
+    lbl_804D7DA6 = v;
     lbl_804D7DB2 = v;
 }
 

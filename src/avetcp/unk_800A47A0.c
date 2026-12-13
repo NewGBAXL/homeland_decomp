@@ -100,8 +100,8 @@ s16 fn_800A47A0(u8 *arg0, u8 *arg1) {
     s16 nnum;
     u8 *p;
     s16 i;
-    s16 cmd;
     s16 ret;
+    s16 cmd;
     s16 w;
     s16 more;
     u8 *line;

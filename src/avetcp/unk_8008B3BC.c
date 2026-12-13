@@ -1812,8 +1812,8 @@ s32 fn_8008D6C0(s16 idx) {
         if (r->mState == 1 && r->mIf == idx) {
             r->mState = 0;
         }
-        n--;
         r++;
+        n--;
     }
     fn_8008FC14(grp, ifp->mAddr);
     fn_80084CC8(idx, ifp->mIf, 2, grp);

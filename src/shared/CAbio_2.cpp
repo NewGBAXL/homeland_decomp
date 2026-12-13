@@ -140,13 +140,13 @@ void ActionTarget::Apply(CCreature* actor, int frame, const ActionParam* param) 
         EffectParam e;
         e.mId = 0x63;
         e.unk4 = frame;
-        e.unk8 = 0xAE;
         e.unkC = 0;
+        e.unk8 = 0xAE;
         e.unk10 = 0;
         e.unk14 = 0x21;
         e.unk18 = 0;
-        e.unk8 = 0xAF;
         e.unkC = (int)"";
+        e.unk8 = 0xAF;
         target->StartEffect(&e);
     }
     if (mFlags & 1) {
@@ -551,8 +551,8 @@ extern "C" void fn_3_DFF8(ActionTarget* t, CCreature* actor, int frame, const Ac
     CCreature* target = FindCreature(t->mId);
     EffectParam e;
     if (type == 4) {
-        e.mId = 0x69;
         e.unk4 = frame;
+        e.mId = 0x69;
         e.unk8 = 0x9E;
         e.unkC = 0;
         e.unk10 = 0x21;
@@ -754,9 +754,9 @@ extern "C" void fn_3_E848(ActionTarget* t, CCreature* actor, int frame, const Ac
 
 extern "C" {
 void fn_3_2C568(CMyPlayer* p, int amount, int delay); // sets the money (CMyPlayer_2.cpp)
-void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames); // takes an item off (CMyPlayer_2.cpp)
+void fn_3_2CF58(CMyPlayer* p, Item* item, int frames); // takes an item off (CMyPlayer_2.cpp)
 CNetPlayer* fn_3_33654(CCreature* c);                  // as a remote player (CNetPlayer.cpp)
-void fn_3_33318(CNetPlayer* p, int item, s16 frames);  // takes an item off (CNetPlayer.cpp)
+void fn_3_33318(CNetPlayer* p, int item, int frames);  // takes an item off (CNetPlayer.cpp)
 }
 CMyPlayer* ToMyPlayer(CControllablePlayer* player);
 
@@ -810,7 +810,8 @@ extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const Ac
         }
         if (target->mType == 0x4011) {
             CMyPlayer* me = ToMyPlayer((CControllablePlayer*)target);
-            fn_3_2CF58(me, me->GetEquipped(TD(t, u8, 0x8)), frame);
+            Item* item = me->GetEquipped(TD(t, u8, 0x8));
+            fn_3_2CF58(me, item, frame);
         } else if (target->mType == 0x4013) {
             CNetPlayer* other = fn_3_33654(target);
             fn_3_33318(other, ((u16*)((CCreature*)other)->GetWeapon())[TD(t, u8, 0x8)], frame);
@@ -820,8 +821,8 @@ extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const Ac
         }
         e.unk8 = 0xBC;
     } else {
-        e.unk8 = 0xBD;
         e.unkC = (int)"";
+        e.unk8 = 0xBD;
     }
     e.unk4 = frame;
     target->StartEffect(&e);

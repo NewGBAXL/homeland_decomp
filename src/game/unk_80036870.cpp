@@ -951,8 +951,8 @@ TFHModule* fn_80036B6C(u32 id, DataStream* stream, void* buffer, u32 size, int h
         u8* p = (u8*)fn_800182A8(heap, total);
         mem[0] = (u32)p;
         owned = 1;
-        mem[1] = (u32)(p + sizes[0]);
         lbl_804D73E1 = 0;
+        mem[1] = (u32)(p + sizes[0]);
     } else {
         if (total > size) {
             while (true) {
@@ -1517,8 +1517,8 @@ u32 fn_8003880C(u8 mask) {
         for (u32 i = 0; i < lbl_804D8208; i++) {
             if (lbl_80486698[i].mLight->mKind & lbl_804D8214) {
                 GXLoadLightObjIndx(i, bit);
-                lbl_804D821C++;
                 lbl_804D8218 |= bit;
+                lbl_804D821C++;
                 if (lbl_804D821C >= 4) {
                     break;
                 }

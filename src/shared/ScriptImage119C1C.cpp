@@ -88,8 +88,8 @@ void ScriptImage::Load(u8* data) {
     mNames = (char*)mBuffer;
     fn_8001878C(&reader, mNames, mNameBytes);
     int used = mNameBytes;
-    mNameHashes = mBuffer + used;
     u32 hashBytes = (mNameCount + 3) & ~3;
+    mNameHashes = mBuffer + used;
     fn_800187B8(&reader, mNameHashes, hashBytes);
     used += hashBytes;
     mNameOffsets = (u32*)(mBuffer + used);

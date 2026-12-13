@@ -271,8 +271,8 @@ typedef struct SleepSlot {
 /* Shut down: wake every sleeping thread, then close the pools. */
 s32 fn_80073924(void) {
     SleepSlot *slot;
-    s32 level;
     s32 i;
+    s32 level;
 
     level = OSDisableInterrupts();
     slot = (SleepSlot *)lbl_8049F250;

@@ -384,8 +384,8 @@ void GodDrawCreature(SCreature* c, ScreenPos* at) {
         color.b = 0x80;
         color.a = 0x60;
     } else if (c->mHitTimer != 0) {
-        c->mHitTimer--;
         color.r = 0xFF;
+        c->mHitTimer--;
         color.b = 0x40;
         color.g = 0x40;
         color.a = 0xFF;

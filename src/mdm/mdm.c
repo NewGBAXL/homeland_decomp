@@ -754,8 +754,8 @@ static void fn_800A78A0(void) {
     start = OSRoundUp32B(p);
     end = OSRoundDown32B(last);
     Send.tail = NULL;
-    Send.dma = NULL;
     Send.head = NULL;
+    Send.dma = NULL;
     Send.tailLen = 0;
     Send.dmaLen = 0;
     Send.headLen = 0;

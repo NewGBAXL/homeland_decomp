@@ -717,8 +717,8 @@ static inline void CheckText(const char* text) {
 extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     MenuStrategyStatus* base = (MenuStrategyStatus*)s;
     MenuPoint line;
-    line.x = pos.x;
     line.y = pos.y + 0x49;
+    line.x = pos.x;
     base->DrawLine(line, 0x122);
     fn_8002FFD4();
     lbl_804D7CDC = 0x140;
@@ -803,8 +803,8 @@ extern "C" void fn_2_8488C(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     MenuStrategyStatus* base = (MenuStrategyStatus*)s;
     MenuPoint line;
-    line.x = pos.x;
     line.y = pos.y + 0x49;
+    line.x = pos.x;
     base->DrawLine(line, 0x122);
     fn_8002FFD4();
     base->SetColor(lbl_804D5C8C);
@@ -829,13 +829,13 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x32, 0, text);
     CheckText(text);
     MenuPoint at;
-    at.x = pos.x;
     at.y = pos.y + 0x50;
+    at.x = pos.x;
     fn_3_6D830(s, at);
     if (lbl_3_bss_5B78D) {
         MenuPoint more;
-        more.x = pos.x;
         more.y = pos.y + 0x50;
+        more.x = pos.x;
         fn_3_6DAA0(s, more);
     }
 }

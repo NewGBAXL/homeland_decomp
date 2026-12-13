@@ -209,8 +209,8 @@ static inline void ArpClose(ArpCacheGlob *g, s16 n) {
  * then waits for the answer; reports to lbl_804D8BD8. */
 void fn_80081DA0(void) {
     ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
-    u8 zero[6];
     ArpParts pk;
+    u8 zero[6];
     s16 id;
     s16 n;
     ArpEnt *e;
@@ -256,8 +256,8 @@ void fn_80081DA0(void) {
                 }
             }
             FIELD(lbl_804D8BE8, s16 *, 2) = g->mTimeoutB;
-            lbl_804D8BE0 = 2;
             lbl_804D8BEC = lbl_804D8BDC;
+            lbl_804D8BE0 = 2;
             return;
         }
         lbl_804D8BEC -= 0xC8;

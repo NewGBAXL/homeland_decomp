@@ -601,8 +601,8 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     }
     f32 x = f->mX + reach * (160.0f * (f32)sin(angle));
     f32 y = f->mY + reach * (60.0f * (f32)cos(angle));
-    f32 sx = 116.0f * (size - 1.0f);
     f32 wx;
+    f32 sx = 116.0f * (size - 1.0f);
     if (Between(slot, 1, 3)) {
         wx = 1.0f;
     } else if (Between(slot, 5, 7)) {
@@ -611,8 +611,8 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         wx = 0.0f;
     }
     x += sx * wx;
-    f32 sy = 20.0f * (size - 1.0f);
     f32 wy;
+    f32 sy = 20.0f * (size - 1.0f);
     bool u = slot <= 1 || slot >= 7;
     if (u) {
         wy = 1.0f;
@@ -631,8 +631,8 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     box[3] = top + 40.0f * size;
     box[2] = box[0] + 200.0f * size;
     int font = size * f->mFontSize;
-    lbl_804D7CE6 = 2;
     lbl_804D7CDC = (s16)font << 4;
+    lbl_804D7CE6 = 2;
     fn_8002F108();
     GXSetBlendMode(1, 4, 5, 0);
     GXSetChanMatColor(4, *(Color*)&plate);

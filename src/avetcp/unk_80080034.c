@@ -647,8 +647,8 @@ s16 fn_8008100C(PppRxFrame *frame) {
     s32 accm;
     s32 hdr;
     u32 proto;
-    s32 isLcp;
     s32 pfc;
+    s32 isLcp;
     s32 full;
     s32 acfc;
     s32 n;

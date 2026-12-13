@@ -591,8 +591,8 @@ s16 fn_80089A10(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
                 if (i == 0) {
                     rem = list->mVecs[i].mLen;
                     last = 1;
-                    j--;
                     i--;
+                    j--;
                 } else {
                     i--;
                     list->mCount--;

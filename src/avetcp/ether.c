@@ -317,8 +317,8 @@ void fn_800A254C(EtherIf* e) {
         fn_800A1790(d->mFrame);
     }
     fn_800A1C18();
-    lbl_804D8CC8 = 0;
     lbl_804D6B00 = -1;
+    lbl_804D8CC8 = 0;
     lbl_804D8CCC = 0;
     lbl_804D8CB8 = 0;
 }

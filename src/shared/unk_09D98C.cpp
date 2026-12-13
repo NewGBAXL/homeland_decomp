@@ -350,8 +350,8 @@ void fn_3_9E208(BindView* v) {
         fn_8002FF78();
         fn_8002F36C();
         if (!lbl_3_bss_5F6C4) {
-            lbl_3_bss_5F6C4 = 1;
             lbl_3_bss_5F6C2 = 400;
+            lbl_3_bss_5F6C4 = 1;
         }
         u32 top = v->mTop;
         u32 middle = v->mMiddle;

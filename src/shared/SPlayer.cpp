@@ -1585,7 +1585,8 @@ extern "C" void fn_2_B5D20(SCreature* a, SCreature* b) {
             GatherAllies(b, &withB, freeB, 0);
         }
         for (int i = 0; i < withA.mCount; i++) {
-            fn_2_BCD7C((SPlayer*)a, CreatureCallC7BAC(withA[i]->Base()));
+            SMonster* monster = CreatureCallC7BAC(withA[i]->Base());
+            fn_2_BCD7C((SPlayer*)a, monster);
         }
         for (int i = 0; i < withB.mCount; i++) {
             fn_2_BCD7C(WorldKeyB(withB[i]), (SMonster*)b);

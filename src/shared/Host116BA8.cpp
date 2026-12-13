@@ -872,7 +872,8 @@ int TeamCall117D8C(s8 team) {
             list.Add(p);
         }
     }
-    SBC_109954((int*)list.mItems, TeamCall117304(team), 0, 1, 1, TeamZone(team));
+    int count = TeamCall117304(team);
+    SBC_109954((int*)list.mItems, count, 0, 1, 1, TeamZone(team));
     for (int i = 0; i < zones.mCount; i++) {
         void* z = (void*)SBC_1017EC((void*)zones.At(i));
         if (z != 0) {

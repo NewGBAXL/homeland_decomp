@@ -87,7 +87,8 @@ void MotionPlayer::Start(int motion, CCreature* creature) {
     mMotion = motion;
     mIndex = fn_3_5AA10(motion, KindOf(creature));
     mCurFrame = 0;
-    memcpy(Def(), fn_3_5A9F0(mIndex), 0x80);
+    const MotionDef* def = fn_3_5A9F0(mIndex);
+    memcpy(Def(), def, 0x80);
     mCreature = creature;
     CCreature* c = mCreature;
     if (c->mType & 0x10) {

@@ -264,8 +264,8 @@ void SMonster::V90(int noWarp) {
     s16 hp = mHp;
     f32 b = m5C;
     f32 a = m58;
-    s8 c = m162;
     u32 lookWord;
+    s8 c = m162;
     s8 d = m161;
     lookWord = look;
     u16 kind = unk2;

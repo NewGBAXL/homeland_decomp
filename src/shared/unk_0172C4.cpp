@@ -639,8 +639,8 @@ extern "C" u8 fn_3_18478(CameraFollow* f) {
         } else {
             f32 k = Ease(f->mMoveFrames, f->mMoveTotal, f->mMoveEase);
             f32 dx = f->mMoveStep.x * k;
-            f32 dy = f->mMoveStep.y * k;
             f32 dz = f->mMoveStep.z * k;
+            f32 dy = f->mMoveStep.y * k;
             f->mCur.mTarget.x = f->mCur.mTarget.x + dx;
             f->mCur.mTarget.y = f->mCur.mTarget.y + dy;
             f->mCur.mTarget.z = f->mCur.mTarget.z + dz;
