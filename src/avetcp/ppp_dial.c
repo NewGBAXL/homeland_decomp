@@ -6,7 +6,7 @@
 #define PPPOE_MAX 1
 
 extern PppoeSession lbl_804A82F0[]; /* the sessions */
-extern u8 lbl_804A9118[];
+extern u8 AT_PppDialParam[];
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 s32 pppoendi_ethSend(void* frame, u16 len);                   /* sends a frame */
@@ -30,12 +30,12 @@ s16 discoveryRecv(u8* frame, u16 len);          /* a discovery frame */
 s16 pppoendi_initEthernet(u8* mac); /* the adapter's MAC */
 
 void AT_PPP_DIAL_Term(void) {
-    AT_PPP_DIAL_UnAssign(lbl_804A9118);
+    AT_PPP_DIAL_UnAssign(AT_PppDialParam);
 }
 
 
 
 s32 AT_PPP_DIAL_Init(void) {
-    AT_PPP_DIAL_Assign(lbl_804A9118);
+    AT_PPP_DIAL_Assign(AT_PppDialParam);
     return 0;
 }

@@ -6,9 +6,9 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B50;
+extern s16 PPP_pppoeFlag;
 extern u8 lbl_800F5468[];
-extern u8 lbl_800F5478[];
+extern u8 PADDING[];
 extern u8 lbl_804A0C90[];
 extern u8 lbl_804D8B88;
 extern u8 lbl_804D8B8C;
@@ -74,7 +74,7 @@ void MD5Final(u8 *digest, u8 *ctx) {
     bits[7] = FIELD(ctx, u32 *, 0x14) >> 24;
     index = (FIELD(ctx, u32 *, 0x10) >> 3) & 0x3F;
     pad = index < 0x38 ? 0x38 - index : 0x78 - index;
-    MD5Update(ctx, (u8 *)lbl_800F5478, pad);
+    MD5Update(ctx, (u8 *)PADDING, pad);
     MD5Update(ctx, bits, 8);
     digest[0] = FIELD(ctx, u32 *, 0);
     digest[1] = FIELD(ctx, u32 *, 0) >> 8;

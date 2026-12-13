@@ -6,8 +6,8 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_804A22B8[];
-extern u8 lbl_804A22F8[];
+extern u8 AT_Ip6Param[];
+extern u8 AT_Ip6RouteParam[];
 
 s32 AT_IP6_Unassign();
 s32 AT_IP6_Assign();
@@ -151,7 +151,7 @@ typedef struct Ip6InBuf {
     /* 0xC */ Ip6InPiece mPieces[1];
 } Ip6InBuf;
 
-/* A raw IPv6 socket (0x34 bytes) and their table (lbl_804A22B8). */
+/* A raw IPv6 socket (0x34 bytes) and their table (AT_Ip6Param). */
 typedef struct Ip6InRaw {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ u16 mUsed;
@@ -331,21 +331,21 @@ typedef struct Nd6Prefix {
 __declspec(section ".data") static s32 sIp6Pad = 0; /* the zero word between two jump tables in the original .data */
 #pragma explicit_zero_data off
 
-/* a 0x16-byte entry of the table at lbl_804A22F8 + 0x24 */
+/* a 0x16-byte entry of the table at AT_Ip6RouteParam + 0x24 */
 typedef struct AgeEntry {
     /* 0x00 */ s16 mState;
     /* 0x02 */ u8 unk2[0x12];
     /* 0x14 */ s16 mTimer;
 } AgeEntry;
 
-/* the state at lbl_804A22F8 (only the fields named so far) */
+/* the state at AT_Ip6RouteParam (only the fields named so far) */
 typedef struct NdState {
     /* 0x00 */ u8 unk0[0x14];
     /* 0x14 */ s16 mAgeCount;
     /* 0x16 */ u8 unk16[0xE];
     /* 0x24 */ AgeEntry* mAges;
 } NdState;
-#define gNdState (*(NdState*)lbl_804A22F8)
+#define gNdState (*(NdState*)AT_Ip6RouteParam)
 
 static inline s16 Ip6IsLinkLocalMtu(u8 *a) {
     if (a[0] != 0xFE) {
@@ -455,7 +455,7 @@ typedef struct Nd6Route {
     /* 0x28 */ s16 mPrefix;
 } Nd6Route;
 
-/* The IPv6 state (lbl_804A22F8) as AT_IP6_IfDown sees it. */
+/* The IPv6 state (AT_Ip6RouteParam) as AT_IP6_IfDown sees it. */
 typedef struct Nd6State {
     /* 0x00 */ s16 mRouteCount;
     /* 0x02 */ s16 mIfCount;
@@ -470,7 +470,7 @@ static __inline s16 AddrCmp(void *a, void *b) {
     return r < 0 ? -1 : (r > 0 ? 1 : 0);
 }
 
-/* The IPv6 route table (0x2A-byte entries at lbl_804A22F8 + 0x18). */
+/* The IPv6 route table (0x2A-byte entries at AT_Ip6RouteParam + 0x18). */
 typedef struct {
     s16 mUsed;      /* 0x00 */
     s16 mType;      /* 0x02: 1 on-link, 2 router, 3 host */
@@ -593,14 +593,14 @@ s32 AT_MP_Free(u8 *arg0) {
     if (((s16) temp_r0 < 0) || ((s16) temp_r6 < 0)) {
         return -1;
     }
-    if ((s16) temp_r0 > (s16) FIELD(&lbl_804A2320, s16 *, 0)) {
+    if ((s16) temp_r0 > (s16) FIELD(&AT_MpParam, s16 *, 0)) {
         return -1;
     }
     if ((s16) temp_r6 > 8) {
         return -1;
     }
     temp_r4 = (s16) temp_r6 * 6;
-    temp_r8 = (u8 *) (FIELD(&lbl_804A2320, s32 *, 4) + ((s16) temp_r0 * 0x3C));
+    temp_r8 = (u8 *) (FIELD(&AT_MpParam, s32 *, 4) + ((s16) temp_r0 * 0x3C));
     temp_r3_2 = temp_r8 + temp_r4;
     if ((s16) FIELD(temp_r3_2, s16 *, 0xC) == -1) {
         return -1;

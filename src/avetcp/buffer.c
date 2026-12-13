@@ -31,8 +31,8 @@ typedef struct PoolConfig {
 
 extern FreeList lbl_804A39C8[];   /* by level */
 extern u8 lbl_804D6AF8[8];        /* each level's size in 32-byte units */
-extern u32 lbl_804D8CB0;          /* the pool's size in units */
-extern u8* lbl_804D8CB4;          /* the pool */
+extern u32 BlockNum;          /* the pool's size in units */
+extern u8* PacketBuffer;          /* the pool */
 
 #define sFree lbl_804A39C8
 #define sBlockUnits lbl_804D6AF8
@@ -96,13 +96,13 @@ u8* AT_SetGCBufferBuff(PoolConfig* cfg, u32 base, u32 end) {
     if ((u32)p > end) {
         return 0;
     }
-    lbl_804D8CB4 = p;
+    PacketBuffer = p;
     p += n << 5;
     if ((u32)p > end) {
-        lbl_804D8CB4 = 0;
+        PacketBuffer = 0;
         return 0;
     }
-    lbl_804D8CB0 = n;
+    BlockNum = n;
     return p;
 }
 
@@ -264,7 +264,7 @@ s32 AT_GC_BufferInit(void) {
     u32 step;
     u32 bytes;
 
-    if (lbl_804D8CB4 == 0 || lbl_804D8CB0 == 0) {
+    if (PacketBuffer == 0 || BlockNum == 0) {
         return -1;
     }
     for (i = 0; i < 6; i++) {
@@ -274,11 +274,11 @@ s32 AT_GC_BufferInit(void) {
     off = 0;
     step = sBlockUnits[5];
     bytes = step << 5;
-    for (i = 0; i < lbl_804D8CB0; i += step) {
-        b = (Block*)(lbl_804D8CB4 + off);
+    for (i = 0; i < BlockNum; i += step) {
+        b = (Block*)(PacketBuffer + off);
         b->mLevel = 5;
         b->mSplits = 0;
-        b->mData = lbl_804D8CB4 + ((i + 1) << 5);
+        b->mData = PacketBuffer + ((i + 1) << 5);
         FL_APPEND(list, b, b->mLevel);
         off += bytes;
         b->mUsed = 0;

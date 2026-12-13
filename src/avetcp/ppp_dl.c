@@ -6,21 +6,21 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B50;
-extern s16 lbl_804D8B52;
-extern s16 lbl_804D8B54;
-extern s16 lbl_804D8B56;
-extern s16 lbl_804D8B58;
-extern s16 lbl_804D8B5A;
-extern s16 lbl_804D8B5C;
-extern s16 lbl_804D8B5E;
-extern s16 lbl_804D8B60;
-extern s32 lbl_804D8B64;
-extern s32 lbl_804D8B68;
-extern s32 lbl_804D8B6C;
+extern s16 PPP_pppoeFlag;
+extern s16 PPP_iptype;
+extern s16 PPP_ComUsing;
+extern s16 PPP_AuthErr;
+extern s16 PPP_LastError;
+extern s16 PPP_Executing;
+extern s16 PPP_CloseRequest;
+extern s16 PPP_OpenRequest;
+extern s16 PPP_ConnectionStatus;
+extern s32 PPPConnectNotifyCall;
+extern s32 ppp_open_mode;
+extern s32 ppp_interval_time;
 extern s32 lbl_804D8B78;
-extern s32 lbl_804D8CF0;
-extern s32 lbl_804D8CF4;
+extern s32 PP_ConnectCarrier;
+extern s32 PP_ConnectRate;
 extern s32 lbl_804D9F10;
 extern u16 lbl_804D8B72;
 extern u16 lbl_804D9F14;
@@ -32,16 +32,16 @@ extern u8 ipcp_makereq[];
 extern u8 lbl_800F53E0[];
 extern u8 lbl_800F53F0[];
 extern u8 lbl_800F5408[];
-extern u8 lbl_800F5418[];
+extern u8 ipcp_default[];
 extern u8 lbl_804A0748[];
 extern u8 lbl_804A0820[];
 extern u8 lbl_804A0968[];
-extern u8 lbl_804A0AB8[];
-extern u8 lbl_804A0AF8[];
+extern u8 AT_PppChapParam[];
+extern u8 AT_PppDlParam[];
 extern u8 lbl_804A0B10[];
 extern u8 lbl_804A0C90[];
 extern void *lbl_804A1FE8[]; /* the PPP lock */
-extern u8 lbl_804A9118[];
+extern u8 AT_PppDialParam[];
 extern u8 lbl_804D8B70;
 extern u8 lbl_804D9F16;
 extern u8 lbl_804D9F18[5];
@@ -311,7 +311,7 @@ static inline u16 PppStrSize(void* s) {
 }
 
 void AT_PPP_DL_Term(void) {
-    u8 *st = lbl_804A0AF8;
+    u8 *st = AT_PppDlParam;
 
     dl_del(FIELD(st, s16 *, 0));
     FIELD(st, s16 *, 0) = -1;
@@ -328,11 +328,11 @@ s16 AT_PPP_DL_Init(void) {
     s16 *used;
     void *ops[11];
 
-    p = lbl_804A0AF8;
+    p = AT_PppDlParam;
     if (AT_GC_CheckPppCfgFlag() != 0) {
         return -9;
     }
-    AT_PPP_DL_Assign(lbl_804A0AF8);
+    AT_PPP_DL_Assign(AT_PppDlParam);
     ops[0] = (void *)AT_PPP_GetEUI64;
     ops[1] = (void *)AT_PPP_Open;
     ops[2] = (void *)AT_PPP_Close;
@@ -372,16 +372,16 @@ s32 AT_PPP_RawSend(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     temp_r31 = FIELD(lbl_804A0C90, u8 **, 0x14);
     temp_r3 = getrevbufflen(arg3);
-    if ((s16) FIELD(lbl_804A0AF8, s16 *, 0x14) < temp_r3) {
+    if ((s16) FIELD(AT_PppDlParam, s16 *, 0x14) < temp_r3) {
         return -0x112;
     }
     AT_WaitSemaphore(lbl_804A1FE8[0]);
-    if ((s16) lbl_804D8B60 == 4) {
+    if ((s16) PPP_ConnectionStatus == 4) {
         u8 *buf = FIELD(lbl_804A0C90, u8 **, 0x14);
         FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
         FIELD(temp_r31, s16 *, 4) = temp_r3;
         copyrevbufftoflat(FIELD(temp_r31, s32 *, 0), arg3, buf);
-        ppp_send(temp_r31, FIELD((lbl_804A0AF8 + (arg0 * 4)), s16 *, 4));
+        ppp_send(temp_r31, FIELD((AT_PppDlParam + (arg0 * 4)), s16 *, 4));
     }
     AT_SignalSemaphore(lbl_804A1FE8[0]);
     return 0;
@@ -399,16 +399,16 @@ s32 AT_PPP_Send(s16 arg0, s32 arg1, s32 arg2) {
     }
     temp_r31 = FIELD(lbl_804A0C90, u8 **, 0x14);
     temp_r3 = getrevbufflen(arg2);
-    if ((s16) FIELD(lbl_804A0AF8, s16 *, 0x14) < temp_r3) {
+    if ((s16) FIELD(AT_PppDlParam, s16 *, 0x14) < temp_r3) {
         return -0x112;
     }
     AT_WaitSemaphore(lbl_804A1FE8[0]);
-    if ((s16) lbl_804D8B60 == 4) {
+    if ((s16) PPP_ConnectionStatus == 4) {
         u8 *buf = FIELD(lbl_804A0C90, u8 **, 0x14);
         FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
         FIELD(temp_r31, s16 *, 4) = temp_r3;
         copyrevbufftoflat(FIELD(temp_r31, s32 *, 0), arg2, buf);
-        ppp_send(temp_r31, FIELD((lbl_804A0AF8 + (arg0 * 4)), s16 *, 4));
+        ppp_send(temp_r31, FIELD((AT_PppDlParam + (arg0 * 4)), s16 *, 4));
     }
     AT_SignalSemaphore(lbl_804A1FE8[0]);
     return 0;
@@ -419,7 +419,7 @@ s32 AT_PPP_Send(s16 arg0, s32 arg1, s32 arg2) {
 s32 AT_PPP_FreeBuff(s16 kind, u32 addr) {
     s16 i;
     s16 *used;
-    PppBufPool *pool = (PppBufPool *)lbl_804A0AF8;
+    PppBufPool *pool = (PppBufPool *)AT_PppDlParam;
     u32 a;
 
     if (kind != 0 && kind != 1) {
@@ -461,7 +461,7 @@ s32 AT_PPP_Get_MacAddress(s16 arg0) {
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    if ((s16) lbl_804D8B50 != 0) {
+    if ((s16) PPP_pppoeFlag != 0) {
         dixif_get_macaddress(0);
     }
     return 0;
@@ -473,7 +473,7 @@ s32 AT_PPP_Get_MacAddressLen(s16 arg0) {
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    if ((s16) lbl_804D8B50 != 0) {
+    if ((s16) PPP_pppoeFlag != 0) {
         return 6;
     }
     return 0;
@@ -493,7 +493,7 @@ s16 AT_PPP_Get_MTU(s16 arg0) {
         return -0x112;
     }
     mru = FIELD(FIELD(lbl_804A0820, u8 **, 0x34), s16 *, 0x52);
-    mru = (s16)lbl_804D8B50 != 0 ? (s16)PPP_MIN(mru, 0x5AE) : (s16)PPP_MIN(mru, 0x5DC);
+    mru = (s16)PPP_pppoeFlag != 0 ? (s16)PPP_MIN(mru, 0x5AE) : (s16)PPP_MIN(mru, 0x5DC);
     return PPP_MAX(mru, 0x240);
 }
 
@@ -505,7 +505,7 @@ s32 AT_PPP_Close(s16 arg0) {
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    temp_r4 = lbl_804A0AF8;
+    temp_r4 = AT_PppDlParam;
     temp_r4 += arg0 * 4;
     FIELD(temp_r4, s16 *, 2) = 0;
     FIELD(temp_r4, s16 *, 4) = 0;
@@ -515,7 +515,7 @@ s32 AT_PPP_Close(s16 arg0) {
 
 
 s16 AT_PPP_Open(s16 id, s16 val) {
-    u8 *p = lbl_804A0AF8;
+    u8 *p = AT_PppDlParam;
     s16 slot;
 
     if (id != *(s16 *)p) {
@@ -543,7 +543,7 @@ s32 AT_PPP_GetEUI64(s16 id, u8 *out) {
     u32 mine;
     u32 his;
 
-    if (id != *(s16 *)lbl_804A0AF8) {
+    if (id != *(s16 *)AT_PppDlParam) {
         return -0x112;
     }
     fsm = lbl_804A0820 + 0xD4;

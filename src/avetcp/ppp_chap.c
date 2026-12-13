@@ -6,21 +6,21 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B50;
-extern s16 lbl_804D8B52;
-extern s16 lbl_804D8B54;
-extern s16 lbl_804D8B56;
-extern s16 lbl_804D8B58;
-extern s16 lbl_804D8B5A;
-extern s16 lbl_804D8B5C;
-extern s16 lbl_804D8B5E;
-extern s16 lbl_804D8B60;
-extern s32 lbl_804D8B64;
-extern s32 lbl_804D8B68;
-extern s32 lbl_804D8B6C;
+extern s16 PPP_pppoeFlag;
+extern s16 PPP_iptype;
+extern s16 PPP_ComUsing;
+extern s16 PPP_AuthErr;
+extern s16 PPP_LastError;
+extern s16 PPP_Executing;
+extern s16 PPP_CloseRequest;
+extern s16 PPP_OpenRequest;
+extern s16 PPP_ConnectionStatus;
+extern s32 PPPConnectNotifyCall;
+extern s32 ppp_open_mode;
+extern s32 ppp_interval_time;
 extern s32 lbl_804D8B78;
-extern s32 lbl_804D8CF0;
-extern s32 lbl_804D8CF4;
+extern s32 PP_ConnectCarrier;
+extern s32 PP_ConnectRate;
 extern s32 lbl_804D9F10;
 extern u16 lbl_804D8B72;
 extern u16 lbl_804D9F14;
@@ -32,16 +32,16 @@ extern u8 ipcp_makereq[];
 extern u8 lbl_800F53E0[];
 extern u8 lbl_800F53F0[];
 extern u8 lbl_800F5408[];
-extern u8 lbl_800F5418[];
+extern u8 ipcp_default[];
 extern u8 lbl_804A0748[];
 extern u8 lbl_804A0820[];
 extern u8 lbl_804A0968[];
-extern u8 lbl_804A0AB8[];
-extern u8 lbl_804A0AF8[];
+extern u8 AT_PppChapParam[];
+extern u8 AT_PppDlParam[];
 extern u8 lbl_804A0B10[];
 extern u8 lbl_804A0C90[];
 extern void *lbl_804A1FE8[]; /* the PPP lock */
-extern u8 lbl_804A9118[];
+extern u8 AT_PppDialParam[];
 extern u8 lbl_804D8B70;
 extern u8 lbl_804D9F16;
 extern u8 lbl_804D9F18[5];
@@ -298,13 +298,13 @@ typedef struct PppCb {
 } PppCb;
 
 void AT_PPP_CHAP_Term(void) {
-    AT_PPP_CHAP_UnAssign(lbl_804A0AB8);
+    AT_PPP_CHAP_UnAssign(AT_PppChapParam);
 }
 
 
 
 s32 AT_PPP_CHAP_Init(void) {
-    AT_PPP_CHAP_Assign(lbl_804A0AB8);
+    AT_PPP_CHAP_Assign(AT_PppChapParam);
     return 0;
 }
 
@@ -324,7 +324,7 @@ typedef struct PppFsmHead {
 s32 PP_chap_monitor(PppFsmHead *fsm) {
     u8 *peer = fsm->mPeer;
 
-    if (lbl_804D8B68 & 2) {
+    if (ppp_open_mode & 2) {
         PP_fsm_timer((s32)fsm);
         PP_fsm_send((u8 *)fsm, 1, 0, chap_makereq((u8 *)fsm));
     }
@@ -332,12 +332,12 @@ s32 PP_chap_monitor(PppFsmHead *fsm) {
     while (fsm->mState != 5) {
         if (ppp_is_abort() != 0 || fsm->mFailed != 0 || *peer == 4) {
             fsm->mFailed = 0;
-            if (lbl_804D8B56 != 0) {
-                lbl_804D8B58 = 6;
+            if (PPP_AuthErr != 0) {
+                PPP_LastError = 6;
             } else {
-                lbl_804D8B58 = 5;
+                PPP_LastError = 5;
             }
-            lbl_804D8B60 = 8;
+            PPP_ConnectionStatus = 8;
             return -0x11;
         }
         if (lbl_804A0820[4] != 5) {
@@ -445,7 +445,7 @@ void PP_chap_proc(u8 *arg0, s32 arg1) {
             return;
         case 2:
             if (chap_check((u8 *)(arg0), (u8 *)((u8*)&sp10), (u8 *)(spC)) == 0) {
-                if (lbl_804D8B68 & 2) {
+                if (ppp_open_mode & 2) {
                     temp_r30 = FIELD(arg0, u8 **, 0xC);
                     PP_stop_timer(arg0 + 0x10);
                     temp_r0 = FIELD(arg0, u8 *, 2) & 0xFFFFFFEF;
@@ -504,7 +504,7 @@ void PP_chap_proc(u8 *arg0, s32 arg1) {
             PP_fsm_close(temp_r30_4 + 0xA0, arg1 /* arity */);
             PP_fsm_close(temp_r30_4 + 4, arg1 /* arity */);
             FIELD(arg0, s16 *, 8) = 1;
-            lbl_804D8B56 = 1;
+            PPP_AuthErr = 1;
             break;
         }
     }
@@ -562,7 +562,7 @@ void chap_timeout(u8 *arg0) {
         return;
     }
     if ((u8) FIELD(arg0, u8 *, 3) != 0) {
-        PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r30, u8 *, 0xE)), (u8 *)(PP_qdata(FIELD(lbl_804A0AB8, s32 *, 0x1C), FIELD(temp_r30, u16 *, 0x10))));
+        PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r30, u8 *, 0xE)), (u8 *)(PP_qdata(FIELD(AT_PppChapParam, s32 *, 0x1C), FIELD(temp_r30, u16 *, 0x10))));
         PP_start_timer(arg0 + 0x10);
         FIELD(arg0, u8 *, 3) -= 1;
         return;
@@ -683,7 +683,7 @@ loop_38:
         }
         *var_r22_2 = 0;
     }
-    if (lbl_804D8B68 & 2) {
+    if (ppp_open_mode & 2) {
         var_r23_2 = AT_PPP_AUTH_GetPassword(var_r26);
         if (var_r23_2 == NULL) {
             AT_strcpy(FIELD(lbl_804A0968, s32 **, 0x170), lbl_804D9F20);
@@ -692,12 +692,12 @@ loop_38:
         }
     }
     *FIELD(lbl_804A0968, u8 **, 0x168) = FIELD(arg1, u8 *, 1);
-    if (lbl_804D8B68 & 2) {
+    if (ppp_open_mode & 2) {
         AT_strcpy(FIELD(lbl_804A0968, u8 **, 0x168) + 1, var_r23_2);
     } else {
         AT_strcpy(FIELD(lbl_804A0968, u8 **, 0x168) + 1, FIELD(temp_r27, s32 **, 4));
     }
-    if (lbl_804D8B68 & 2) {
+    if (ppp_open_mode & 2) {
         var_r22_3 = AT_strlen(var_r23_2);
     } else {
         var_r22_3 = AT_strlen(FIELD(temp_r27, s32 **, 4));
@@ -710,7 +710,7 @@ loop_38:
         AT_strcpy(FIELD(lbl_804A0968, s32 **, 0x170), lbl_800F5408);
         var_r22_4 = 3;
         var_r23 = 0;
-    } else if (lbl_804D8B68 & 2) {
+    } else if (ppp_open_mode & 2) {
         AT_strcpy(FIELD(lbl_804A0968, s32 **, 0x170), lbl_804D9F20);
         var_r22_4 = 4;
         var_r23 = -1;
@@ -895,9 +895,9 @@ u8 *chap_makereq(u8 *arg0) {
     AT_strcpy(p, &name);
     pkt->mLen = lbl_804D8B72 + PppStrSize(&name) + pkt->mLen;
     n = pkt->mLen;
-    if (n > FIELD(lbl_804A0AB8, s16 *, 0x2C)) {
-        n = FIELD(lbl_804A0AB8, s16 *, 0x2C);
+    if (n > FIELD(AT_PppChapParam, s16 *, 0x2C)) {
+        n = FIELD(AT_PppChapParam, s16 *, 0x2C);
     }
-    AT_memcpy((void*)FIELD(lbl_804A0AB8, s32 *, 8), (const void*)pkt->mData, (u32)n);
+    AT_memcpy((void*)FIELD(AT_PppChapParam, s32 *, 8), (const void*)pkt->mData, (u32)n);
     return (u8*)pkt;
 }

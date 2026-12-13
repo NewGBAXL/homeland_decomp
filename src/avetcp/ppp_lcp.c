@@ -6,7 +6,7 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s32 lbl_804D8B68;
+extern s32 ppp_open_mode;
 extern u8 lcp_reject[];
 extern u8 lcp_nak[];
 extern u8 lcp_ack[];
@@ -298,7 +298,7 @@ s32 PP_dolcp_open(u8 *arg0, u8 *arg1) {
         temp_r4_2 = FIELD(arg1, u16 *, 6);
         if ((temp_r4_2 & 0x80) || (temp_r4_2 == 4)) {
             dolcp_auth(temp_r3 + 0x34, temp_r4_2 & 0x7F);
-            if (lbl_804D8B68 & 2) {
+            if (ppp_open_mode & 2) {
                 dolcp_auth(temp_r3, FIELD(arg1, u16 *, 6) & 0x7F);
             }
         } else {

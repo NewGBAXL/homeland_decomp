@@ -7,7 +7,7 @@ typedef struct NamedEntry {
     void* value;
 } NamedEntry;
 
-extern NamedEntry lbl_80175F38[];
+extern NamedEntry at_ppp_auth_db[];
 int AT_strcmp(const char* a, const char* b); /* compares two names (0: equal) */
 
 void AT_PPP_AUTH_Term(void) {
@@ -22,7 +22,7 @@ int AT_PPP_AUTH_Init(void) {
 
 
 void* AT_PPP_AUTH_GetPassword(const char* key) {
-    NamedEntry* p = lbl_80175F38;
+    NamedEntry* p = at_ppp_auth_db;
     while (p->name) {
         if (AT_strcmp(key, p->name) == 0) {
             return p->value;

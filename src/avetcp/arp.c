@@ -6,16 +6,16 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8BD0;
-extern s16 lbl_804D8BDC;
-extern s16 lbl_804D8BDE;
-extern s16 lbl_804D8BE0;
+extern s16 ArpProbeIfn;
+extern s16 ArpProbeTimeout;
+extern s16 ArpProbeAh;
+extern s16 ArpProbePhase;
 extern s16 lbl_804D8BEC;
 extern u8 * lbl_804D8BE4;
 extern u8 * lbl_804D8BE8;
-extern u8 lbl_804A21F8[];
-extern u8 lbl_804D8BD4[4];
-extern void (*lbl_804D8BD8)(s32 status, u8 *info); /* the link-up callback */
+extern u8 AT_ArpParam[];
+extern u8 ArpProbeAddress[4];
+extern void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */
 
 s16 AT_LinkUpStatus();
 s32 AT_DIX_Init();
@@ -70,26 +70,26 @@ s32 AT_ARP_ProbeCancel(s16 arg0) {
     s16 var_r0;
     u8 *var_r4;
 
-    if ((s16) lbl_804D8BE0 == 3) {
+    if ((s16) ArpProbePhase == 3) {
         AT_TASK_ResetTimer(AT_ARP_ProbeTimer);
         return -9;
     }
-    if (arg0 != (s16) lbl_804D8BD0) {
+    if (arg0 != (s16) ArpProbeIfn) {
         return -2;
     }
-    if ((s16) lbl_804D8BE0 != 2) {
-        if ((s16) lbl_804D8BE0 < 2) {
+    if ((s16) ArpProbePhase != 2) {
+        if ((s16) ArpProbePhase < 2) {
 
         }
     } else {
-        temp_r31 = lbl_804D8BDE;
-        if ((temp_r31 >= 0) && (temp_r31 < (s16) FIELD(lbl_804A21F8, s16 *, 2))) {
+        temp_r31 = ArpProbeAh;
+        if ((temp_r31 >= 0) && (temp_r31 < (s16) FIELD(AT_ArpParam, s16 *, 2))) {
             var_r0 = 1;
         } else {
             var_r0 = -1;
         }
         if (var_r0 >= 0) {
-            var_r4 = (u8 *) (FIELD(lbl_804A21F8, s32 *, 0x14) + (temp_r31 << 5));
+            var_r4 = (u8 *) (FIELD(AT_ArpParam, s32 *, 0x14) + (temp_r31 << 5));
         } else {
             var_r4 = NULL;
         }
@@ -98,14 +98,14 @@ s32 AT_ARP_ProbeCancel(s16 arg0) {
             AT_ARP_FreeCtrl(temp_r31);
         }
     }
-    lbl_804D8BD8(-0xA, 0);
-    lbl_804D8BE0 = 3;
+    ArpProbeNotify(-0xA, 0);
+    ArpProbePhase = 3;
     AT_TASK_ResetTimer(AT_ARP_ProbeTimer);
     return 0;
 }
 
 
-/* An ARP cache entry (0x20 bytes) in lbl_804A21F8's table. */
+/* An ARP cache entry (0x20 bytes) in AT_ArpParam's table. */
 typedef struct {
     s16 mUsed;    /* 0x00 */
     s16 mIf;      /* 0x02 */
@@ -121,7 +121,7 @@ typedef struct {
     u8 mProto[4]; /* 0x18 */
     s32 m1C;      /* 0x1C */
 } ArpEnt;
-/* An address entry (0x18 bytes) in lbl_804A21F8's second table. */
+/* An address entry (0x18 bytes) in AT_ArpParam's second table. */
 typedef struct {
     s16 mUsed;    /* 0x00 */
     u8 pad2[3];
@@ -146,7 +146,7 @@ typedef struct {
 } ArpParts;
 
 
-/* An ARP cache entry (0x18 bytes) of lbl_804A21F8's address table. */
+/* An ARP cache entry (0x18 bytes) of AT_ArpParam's address table. */
 typedef struct ArpCache {
     s16 mUsed;     /* 0x00: 1 while resolving */
     s16 mTimer;    /* 0x02 */
@@ -208,9 +208,9 @@ static inline void ArpClose(ArpCacheGlob *g, s16 n) {
 
 /* Polled every 200 ms while bringing the link up: waits for the Ethernet
  * link, opens the ARP socket and announces our address (gratuitous ARP),
- * then waits for the answer; reports to lbl_804D8BD8. */
+ * then waits for the answer; reports to ArpProbeNotify. */
 void AT_ARP_ProbeTimer(void) {
-    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
     ArpParts pk;
     u8 zero[6];
     s16 id;
@@ -218,32 +218,32 @@ void AT_ARP_ProbeTimer(void) {
     ArpEnt *e;
     u8 *b;
 
-    switch ((s16)lbl_804D8BE0) {
+    switch ((s16)ArpProbePhase) {
     case 0:
         lbl_804D8BEC = 0xFA0;
-        lbl_804D8BE0 = 1;
+        ArpProbePhase = 1;
     case 1:
         if (AT_LinkUpStatus() == 1) {
-            n = AT_ARP_Open(lbl_804D8BD0, -1, 1, 0x800, -1, 0, 4, lbl_804D8BD4);
+            n = AT_ARP_Open(ArpProbeIfn, -1, 1, 0x800, -1, 0, 4, ArpProbeAddress);
             if (n < 0) {
-                lbl_804D8BD8(-2, NULL);
-                lbl_804D8BE0 = 3;
+                ArpProbeNotify(-2, NULL);
+                ArpProbePhase = 3;
                 return;
             }
-            lbl_804D8BDE = n;
+            ArpProbeAh = n;
             e = ArpCacheIf(g, n);
             lbl_804D8BE4 = (u8 *)e;
             if (e == NULL) {
-                lbl_804D8BD8(-0x113, NULL);
-                ArpClose(g, lbl_804D8BDE);
-                lbl_804D8BE0 = 3;
+                ArpProbeNotify(-0x113, NULL);
+                ArpClose(g, ArpProbeAh);
+                ArpProbePhase = 3;
                 return;
             }
             AT_memset(zero, 0, 6);
-            lbl_804D8BE8 = AT_ARP_SetInfo(lbl_804D8BD0, ((ArpEnt *)lbl_804D8BE4)->m4, ((ArpEnt *)lbl_804D8BE4)->mPLen, (u32)lbl_804D8BD4,
+            lbl_804D8BE8 = AT_ARP_SetInfo(ArpProbeIfn, ((ArpEnt *)lbl_804D8BE4)->m4, ((ArpEnt *)lbl_804D8BE4)->mPLen, (u32)ArpProbeAddress,
                                        ((ArpEnt *)lbl_804D8BE4)->mHwLen, (u32)zero, 1);
             FIELD(lbl_804D8BE8, s32 *, 8) = 0;
-            e = (ArpEnt *)AT_ARP_FindCtrlFromIfnIPOnly((u8 *)&id, lbl_804D8BD0);
+            e = (ArpEnt *)AT_ARP_FindCtrlFromIfnIPOnly((u8 *)&id, ArpProbeIfn);
             if (id != 0xFFFF && e != NULL) {
                 b = AT_ARP_AllocPkt((u8 *)&pk, (u8 *)e);
                 if (b != NULL) {
@@ -258,28 +258,28 @@ void AT_ARP_ProbeTimer(void) {
                 }
             }
             FIELD(lbl_804D8BE8, s16 *, 2) = g->mTimeoutB;
-            lbl_804D8BEC = lbl_804D8BDC;
-            lbl_804D8BE0 = 2;
+            lbl_804D8BEC = ArpProbeTimeout;
+            ArpProbePhase = 2;
             return;
         }
         lbl_804D8BEC -= 0xC8;
         if ((s16)lbl_804D8BEC <= 0) {
-            lbl_804D8BD8(-0x113, NULL);
-            lbl_804D8BE0 = 3;
+            ArpProbeNotify(-0x113, NULL);
+            ArpProbePhase = 3;
         }
         return;
     case 2:
         if (FIELD(lbl_804D8BE8, s16 *, 0) == 2) {
-            lbl_804D8BD8(1, lbl_804D8BE8 + 0xC);
-            ArpClose(g, lbl_804D8BDE);
-            lbl_804D8BE0 = 3;
+            ArpProbeNotify(1, lbl_804D8BE8 + 0xC);
+            ArpClose(g, ArpProbeAh);
+            ArpProbePhase = 3;
             return;
         }
         lbl_804D8BEC -= 0xC8;
         if ((s16)lbl_804D8BEC <= 0) {
-            lbl_804D8BD8(0, NULL);
-            ArpClose(g, lbl_804D8BDE);
-            lbl_804D8BE0 = 3;
+            ArpProbeNotify(0, NULL);
+            ArpClose(g, ArpProbeAh);
+            ArpProbePhase = 3;
         }
         break;
     case 3:
@@ -290,7 +290,7 @@ void AT_ARP_ProbeTimer(void) {
 
 
 s32 arp_term(void) {
-    u8 *p = lbl_804A21F8;
+    u8 *p = AT_ArpParam;
     u8 *fill; /* frame filler: the original's frame is 8 bytes bigger */
 
     AT_TASK_ResetReceiver(0x806);
@@ -325,7 +325,7 @@ s32 arp_add_addr(s16 arg0, s32 arg1) {
 
 /* Close ARP socket n. */
 s32 arp_close(s16 n) {
-    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
     s16 ok;
     ArpEnt *e;
     ArpEnt *tab = g->mTable;
@@ -389,11 +389,11 @@ s32 AT_ARP_Init(void) {
     u8 *p4;
     s32 off;
 
-    st = lbl_804A21F8;
+    st = AT_ArpParam;
     if (AT_GC_CheckCfgFlag(4) != 0) {
         return -9;
     }
-    AT_ARP_Assign(lbl_804A21F8);
+    AT_ARP_Assign(AT_ArpParam);
     n1 = *(s16 *)(st + 0);
     p1 = *(u8 **)(st + 0x10);
     while (n1 > 0) {
@@ -431,7 +431,7 @@ s32 AT_ARP_Init(void) {
     }
     AT_TASK_SetReceiver(0x806, AT_ARP_Recv);
     AT_TASK_SetTimer(0xEA60, 1, AT_ARP_Timer);
-    lbl_804D8BE0 = 3;
+    ArpProbePhase = 3;
     return 0;
 }
 
@@ -492,7 +492,7 @@ s32 AT_ARP_Recv(pkt, len, ifn, h)
     u8 hw[8];
     ArpParts out;
 
-    g = (ArpGlob *)lbl_804A21F8;
+    g = (ArpGlob *)AT_ArpParam;
     if (len < 8) {
         return -1;
     }
@@ -544,8 +544,8 @@ void AT_ARP_Timer(void) {
     u8 *temp_r3_2;
     u8 *var_r31;
 
-    var_r30 = FIELD(lbl_804A21F8, s16 *, 0);
-    var_r31 = FIELD(lbl_804A21F8, u8 **, 0x10);
+    var_r30 = FIELD(AT_ArpParam, s16 *, 0);
+    var_r31 = FIELD(AT_ArpParam, u8 **, 0x10);
 loop_13:
     if (var_r30 > 0) {
         if ((s16) FIELD(var_r31, s16 *, 0) != 0) {
@@ -621,7 +621,7 @@ s16 AT_ARP_Resolve(s16 arg0, u8 *arg1, u8 *arg2) {
     s16 r;
     u8 hw[6];
 
-    g = (ArpCacheGlob *)lbl_804A21F8;
+    g = (ArpCacheGlob *)AT_ArpParam;
     e = ArpCacheIf(g, arg0);
     if (e == NULL) {
         return -2;
@@ -660,7 +660,7 @@ s16 AT_ARP_Resolve(s16 arg0, u8 *arg1, u8 *arg2) {
 /* Takes the packet for addr off ARP entry n's waiting list. The walk
  * stops before the last packet (sic), so that one is never matched. */
 s32 AT_ARP_Close(s16 n, u8 *addr) {
-    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
     ArpEnt *tab = g->mTable;
     ArpEnt *e;
     u8 *q;
@@ -712,7 +712,7 @@ s32 AT_ARP_Close(s16 n, u8 *addr) {
 }
 
 
-/* A queued address entry (0x0C bytes) in lbl_804A21F8's pending pool. */
+/* A queued address entry (0x0C bytes) in AT_ArpParam's pending pool. */
 typedef struct ArpPend {
     struct ArpPend *mNext; /* 0x00 */
     s16 mUsed;             /* 0x04 */
@@ -770,7 +770,7 @@ s32 AT_ARP_AddAddr(s16 arg0, s32 arg1) {
     ArpPend *q;
     s16 i;
 
-    g = (ArpPendGlob *)lbl_804A21F8;
+    g = (ArpPendGlob *)AT_ArpParam;
     e = ArpIfGet(g, arg0);
     if (e == NULL) {
         return -1;
@@ -832,8 +832,8 @@ s16 AT_ARP_Open(ifn, a1, a2, a3, hwlen, hw, plen, proto)
         return h;
     }
     i = 0;
-    e = base = ((ArpGlob *)lbl_804A21F8)->mTable;
-    while (i < ((ArpGlob *)lbl_804A21F8)->mCount) {
+    e = base = ((ArpGlob *)AT_ArpParam)->mTable;
+    while (i < ((ArpGlob *)AT_ArpParam)->mCount) {
         if (e->mUsed == 0) {
             goto found;
         }
@@ -895,8 +895,8 @@ void AT_ARP_PutPending(u8 *arg0, u8 *arg1) {
 
     var_r30 = 0;
     var_r31 = NULL;
-    var_r6 = FIELD(lbl_804A21F8, u8 ***, 0x1C);
-    var_r7 = FIELD(lbl_804A21F8, s16 *, 4);
+    var_r6 = FIELD(AT_ArpParam, u8 ***, 0x1C);
+    var_r7 = FIELD(AT_ArpParam, s16 *, 4);
     var_r5 = NULL;
 loop_8:
     if (var_r7 > 0) {
@@ -967,8 +967,8 @@ u8 *AT_ARP_AllocPkt(u8 *arg0, u8 *arg1) {
     FIELD(temp_r3, s32 *, 4) = 1;
     FIELD(temp_r3, s32 *, 8) = (s32) temp_r27;
     FIELD(temp_r3, s16 *, 0xC) = temp_r27;
-    AT_VP_SetVptrLocal(temp_r3 + 0x10, FIELD(lbl_804A21F8, s32 *, 0x24));
-    temp_r29 = FIELD(lbl_804A21F8, s32 *, 0x24);
+    AT_VP_SetVptrLocal(temp_r3 + 0x10, FIELD(AT_ArpParam, s32 *, 0x24));
+    temp_r29 = FIELD(AT_ArpParam, s32 *, 0x24);
     AT_memset(temp_r29, 0, temp_r27);
     AT_memcpy((void*)(temp_r29), (const void*)(arg1 + 0xA), (u32)(6));
     FIELD(arg0, s32 *, 0) = temp_r29;
@@ -1002,7 +1002,7 @@ loop_9:
             goto block_10;
         }
         var_r30 += 1;
-        if ((s16) FIELD(lbl_804A21F8, s16 *, 8) <= var_r30) {
+        if ((s16) FIELD(AT_ArpParam, s16 *, 8) <= var_r30) {
             return -1;
         }
         if (AT_memcmp(var_r29 + 6, FIELD(arg1, s32 *, 0x10), FIELD(arg0, u8 *, 0xF)) == 0) {
@@ -1021,7 +1021,7 @@ block_10:
 /* Frees ARP cache entry n: lets go of the packets waiting on it and
  * clears it. */
 s32 AT_ARP_FreeCtrl(s16 n) {
-    ArpCacheGlob *g = (ArpCacheGlob *)lbl_804A21F8;
+    ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
     ArpEnt *tab = g->mTable;
     u8 *p;
     u8 *next;
@@ -1054,7 +1054,7 @@ u8 *AT_ARP_FindCtrlFromIfnIPOnly(u8 *arg0, s16 id) {
     if (id < 0) {
         return NULL;
     }
-    base = lbl_804A21F8;
+    base = AT_ArpParam;
     e = *(u8 **)(base + 0x14);
     for (*(s16 *)arg0 = 0; *(s16 *)arg0 < *(s16 *)(base + 2); e += 0x20, (*(s16 *)arg0)++) {
         if (*(s16 *)e == 1 && *(s16 *)(e + 2) == id && *(u16 *)(e + 0xC) == 0x800) {
@@ -1076,8 +1076,8 @@ u8 *AT_ARP_SetInfo(s32 arg0, s32 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16
     u8 *var_r21;
     u8 *var_r30;
 
-    var_r21_2 = FIELD(lbl_804A21F8, s16 *, 0);
-    var_r30 = FIELD(lbl_804A21F8, u8 **, 0x10);
+    var_r21_2 = FIELD(AT_ArpParam, s16 *, 0);
+    var_r30 = FIELD(AT_ArpParam, u8 **, 0x10);
 loop_6:
     if (var_r21_2 <= 0) {
         var_r30 = NULL;
@@ -1089,7 +1089,7 @@ loop_6:
         goto loop_6;
     }
     if (var_r30 != NULL) {
-        FIELD(var_r30, s16 *, 2) = (s16) FIELD(lbl_804A21F8, s16 *, 0xA);
+        FIELD(var_r30, s16 *, 2) = (s16) FIELD(AT_ArpParam, s16 *, 0xA);
         if (arg5 == 0U) {
             return var_r30;
         }
@@ -1153,7 +1153,7 @@ loop_6:
     FIELD(var_r21, u8 *, 4) = arg4;
     FIELD(var_r21, u8 *, 5) = arg2;
     FIELD(var_r21, s16 *, 0) = arg6;
-    FIELD(var_r21, s16 *, 2) = (s16) FIELD(lbl_804A21F8, s16 *, 0xA);
+    FIELD(var_r21, s16 *, 2) = (s16) FIELD(AT_ArpParam, s16 *, 0xA);
     FIELD(var_r21, s32 *, 8) = 0;
     return var_r21;
 }
@@ -1166,8 +1166,8 @@ u8 *AT_ARP_FindMinTtlEntry(s16 arg0) {
     u8 *var_r3;
     s16 var_r7;
 
-    var_r7 = FIELD(lbl_804A21F8, s16 *, 0);
-    var_r6 = FIELD(lbl_804A21F8, u8 **, 0x10);
+    var_r7 = FIELD(AT_ArpParam, s16 *, 0);
+    var_r6 = FIELD(AT_ArpParam, u8 **, 0x10);
     var_r3 = NULL;
     while (var_r7 > 0) {
         temp_r4 = FIELD(var_r6, s16 *, 0);
@@ -1187,7 +1187,7 @@ u8 *AT_ARP_FindMinTtlEntry(s16 arg0) {
 
 
 u8 *AT_ARP_FindFreeEntry(void) {
-    u8 *p = lbl_804A21F8;
+    u8 *p = AT_ArpParam;
     s16 n = *(s16 *)p;
     s16 *e = *(s16 **)(p + 0x10);
 

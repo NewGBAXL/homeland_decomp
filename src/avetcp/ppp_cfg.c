@@ -7,7 +7,7 @@ typedef struct NamedEntry {
     void* value;
 } NamedEntry;
 
-extern NamedEntry lbl_80175F38[];
+extern NamedEntry at_ppp_auth_db[];
 int AT_strcmp(const char* a, const char* b); /* compares two names (0: equal) */
 
 /* AVE-TCP: the default configuration tables (buffer pools and their sizes
@@ -16,8 +16,8 @@ int AT_strcmp(const char* a, const char* b); /* compares two names (0: equal) */
 
 extern u8 lbl_80488848[];        /* the static pool area */
 extern u8 lbl_804898DC[];
-extern u16 lbl_804D8AD0;
-extern u16 lbl_804D8AD2;
+extern u16 AT_GC_PppCfgFlag;
+extern u16 at_ppp_auth_message_len;
 extern u8 lbl_804D8AD4[8];
 extern u8 lbl_804D8ADC[8];
 extern const char lbl_804D9EC0[5];
@@ -173,14 +173,14 @@ void AT_PPP_PAP_Assign(PoolConfig3* c) {
 
 
 void AT_PPP_AUTH_SetMessageLen(u16 v) {
-    lbl_804D8AD2 = v;
+    at_ppp_auth_message_len = v;
 }
 
 
 
 void AT_PPP_AUTH_MessageInit(void) {
     AT_memset(lbl_80488848, 0, 0x101);
-    lbl_804D8AD2 = 0;
+    at_ppp_auth_message_len = 0;
 }
 
 
@@ -241,7 +241,7 @@ void AT_PPP_DIAL_Assign(BufConfig* c) {
 
 
 void AT_PPP_DL_UnAssign(void) {
-    lbl_804D8AD0 = 0;
+    AT_GC_PppCfgFlag = 0;
 }
 
 
@@ -251,7 +251,7 @@ void AT_PPP_DL_Assign(LinkConfig* c) {
     c->m10 = lbl_804898DC;
     c->m16 = 4;
     c->m14 = 0x5DC;
-    lbl_804D8AD0 = 1;
+    AT_GC_PppCfgFlag = 1;
 }
 
 
@@ -292,11 +292,11 @@ void AT_PPP_MBUF_Assign(PoolConfig6* c) {
 
 
 void AT_GC_SetPppCfgFlag(s16 v) {
-    lbl_804D8AD0 = v;
+    AT_GC_PppCfgFlag = v;
 }
 
 
 
 s16 AT_GC_CheckPppCfgFlag(void) {
-    return lbl_804D8AD0;
+    return AT_GC_PppCfgFlag;
 }

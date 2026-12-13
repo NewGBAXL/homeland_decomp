@@ -12,7 +12,7 @@ typedef struct SlotTable {
     /* 0x4 */ Slot* mSlots;
 } SlotTable;
 
-extern SlotTable lbl_804D8BC8;
+extern SlotTable AT_BuffsParam;
 
 void AT_VP_Unassign(SlotTable* t);
 void AT_VP_Assign(SlotTable* t);
@@ -25,8 +25,8 @@ s16 AT_MP_Free(BufCursor* c);
      (e)->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + (e)->mBase))
 
 s32 AT_VP_Term(void) {
-    AT_VP_Unassign(&lbl_804D8BC8);
-    lbl_804D8BC8.mCount = 0;
+    AT_VP_Unassign(&AT_BuffsParam);
+    AT_BuffsParam.mCount = 0;
     return 0;
 }
 
@@ -36,9 +36,9 @@ s32 AT_VP_Init(void) {
     s16 i;
     Slot* slot;
 
-    AT_VP_Assign(&lbl_804D8BC8);
-    slot = lbl_804D8BC8.mSlots;
-    for (i = 0; i < lbl_804D8BC8.mCount; i++, slot++) {
+    AT_VP_Assign(&AT_BuffsParam);
+    slot = AT_BuffsParam.mSlots;
+    for (i = 0; i < AT_BuffsParam.mCount; i++, slot++) {
         slot->mUsed = 0;
     }
     return 0;
@@ -348,9 +348,9 @@ u32 n;
 
 void AT_VP_FreeBuffs(Slot* p) {
     s16 i;
-    Slot* slot = lbl_804D8BC8.mSlots;
+    Slot* slot = AT_BuffsParam.mSlots;
 
-    for (i = 0; i < lbl_804D8BC8.mCount; i++, slot++) {
+    for (i = 0; i < AT_BuffsParam.mCount; i++, slot++) {
         if (slot->mUsed == 1 && slot == p) {
             slot->mUsed = 0;
             return;
@@ -361,10 +361,10 @@ void AT_VP_FreeBuffs(Slot* p) {
 
 
 Slot* AT_VP_AllocBuffs(void) {
-    Slot* slot = lbl_804D8BC8.mSlots;
+    Slot* slot = AT_BuffsParam.mSlots;
     s16 i;
 
-    for (i = 0; i < lbl_804D8BC8.mCount; i++, slot++) {
+    for (i = 0; i < AT_BuffsParam.mCount; i++, slot++) {
         if (slot->mUsed == 0) {
             slot->mUsed = 1;
             return slot;

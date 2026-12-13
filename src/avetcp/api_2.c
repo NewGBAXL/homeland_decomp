@@ -5,7 +5,7 @@
  * bits 10-11 (0: TCP, 0x400: UDP, 0x800: raw IP). */
 #include "avetcp/avetcp.h"
 
-extern void* lbl_804A2378[]; /* the stack's lock */
+extern void* AT_TaskParam[]; /* the stack's lock */
 
 void AT_WaitSemaphore(void* lock);
 void AT_SignalSemaphore(void* lock);
@@ -19,8 +19,8 @@ void AT_VP_FreeBuffs(IoList* list);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int level);
 
-#define LOCK() AT_WaitSemaphore(lbl_804A2378[0])
-#define UNLOCK() AT_SignalSemaphore(lbl_804A2378[0])
+#define LOCK() AT_WaitSemaphore(AT_TaskParam[0])
+#define UNLOCK() AT_SignalSemaphore(AT_TaskParam[0])
 #define TCB(n) (&gTcbTable[n])
 
 s32 AT_IP4_RouteAdd(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);

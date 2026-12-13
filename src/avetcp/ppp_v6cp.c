@@ -6,26 +6,26 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D6AE0;
-extern s32 lbl_804D6AD8;
+extern s16 ipv6cp_negotiate;
+extern s32 gTaskPri;
 extern u16 lbl_804D8B38;
 extern u16 lbl_804D8B40;
-extern u32 lbl_804D8D00;
-extern u32 lbl_804D8D20;
+extern u32 pDebugBufferStart;
+extern u32 pPdumpBufferEnd;
 extern u8 * lbl_804D8B3C;
 extern u8 * lbl_804D8B44;
-extern u8 * lbl_804D8CF8;
-extern u8 * lbl_804D8CFC;
-extern u8 * lbl_804D8D1C;
+extern u8 * AT_GC_DebugBufferCurrent;
+extern u8 * AT_GC_DebugBufferDisplay;
+extern u8 * PdumpOverrideFlag;
 extern u8 ipv6cp_reject[];
 extern u8 ipv6cp_nak[];
 extern u8 ipv6cp_ack[];
 extern u8 ipv6cp_request[];
 extern u8 ipv6cp_makereq[];
-extern u8 lbl_80175F68[];
-extern u8 lbl_8049F250[];
-extern u8 lbl_8049FE50[];
-extern u8 lbl_8049FF50[];
+extern u8 ipv6cp_default[];
+extern u8 AlarmInfo[];
+extern u8 SemInfo[];
+extern u8 MboxInfo[];
 extern u8 lbl_804A06A0[];
 extern const char lbl_804D9F08[8]; // (.sdata2)
 
@@ -141,7 +141,7 @@ typedef struct AveQueue {
     /* 0x0C */ u8 unkC[0x14];
 } AveQueue;
 
-/* The stack's pools (lbl_8049F250). */
+/* The stack's pools (AlarmInfo). */
 typedef struct AvePools {
     /* 0x0000 */ struct { u8 unk0[0x2C]; u32 m2C; } mSlots[64];
     /* 0x0C00 */ AveQueue mQueues[9];
@@ -264,7 +264,7 @@ typedef struct Ip6cpFsmDef {
 
 
 void PP_ipv6cp_init(u8 *arg0) {
-    u8 *gb = (u8 *)lbl_80175F68;
+    u8 *gb = (u8 *)ipv6cp_default;
     Ip6cpFsmDef *d = (Ip6cpFsmDef *)lbl_804A06A0;
     u8 *fsm = arg0 + 0xD4;
 
@@ -291,10 +291,10 @@ void PP_ipv6cp_init(u8 *arg0) {
     FIELD(fsm, void **, 0x2C) = d;
     FIELD(fsm, void **, 0x30) = &d->mLocal;
     d->mLocal.mWant = *(Ip6cpTmpl *)gb;
-    d->mLocal.mCount = lbl_804D6AE0;
+    d->mLocal.mCount = ipv6cp_negotiate;
     d->mPeer.mWant = *(Ip6cpTmpl *)gb;
     d->mPeer.mAllow = *(Ip6cpTmpl *)gb;
-    d->mPeer.mCount = lbl_804D6AE0;
+    d->mPeer.mCount = ipv6cp_negotiate;
     PP_fsm_init(fsm);
 }
 

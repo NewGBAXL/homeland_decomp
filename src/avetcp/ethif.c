@@ -73,16 +73,16 @@ extern EtherIf lbl_804A7A98;        /* the interface */
 #define gEth lbl_804A7A98
 
 extern s16 lbl_804D6B00; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
-extern s32 lbl_804D8CB8; /* started */
-extern s32 lbl_804D8CBC; /* opened as an interface */
-extern s32 lbl_804D8CC0; /* opened for PPPoE */
-extern void* lbl_804D8CC4; /* the send thread */
-extern s32 lbl_804D8CC8; /* the last link state */
-extern u32 lbl_804D8CCC; /* polls with the same state */
-extern u32 lbl_804D8CD0; /* polls needed */
-extern u32 lbl_804D8CD4;
-extern s32 lbl_804D8CD8; /* the adapter mode */
-extern s32 lbl_804D8CDC; /* frames being sent */
+extern s32 gModuleInitFlag; /* started */
+extern s32 gDixInitFlag; /* opened as an interface */
+extern s32 gPppoeInitFlag; /* opened for PPPoE */
+extern void* gSendThreadId; /* the send thread */
+extern s32 gLinkCurrentStatus; /* the last link state */
+extern u32 gLinkStatusCount; /* polls with the same state */
+extern u32 gLinkStatusThresh; /* polls needed */
+extern u32 gDummyMAC;
+extern s32 gNegoMode; /* the adapter mode */
+extern s32 cbcnt; /* frames being sent */
 extern u8 lbl_804D9F48[6]; /* ff:ff:ff:ff:ff:ff */
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
@@ -115,20 +115,20 @@ void getLinkStatus(void) {
     s32 state;
 
     if (ETHGetLinkStateAsync(&state) == 1) {
-        if (state != lbl_804D8CC8) {
-            lbl_804D8CC8 = state;
-            lbl_804D8CCC = 1;
-        } else if (lbl_804D8CCC != 0) {
-            lbl_804D8CCC++;
+        if (state != gLinkCurrentStatus) {
+            gLinkCurrentStatus = state;
+            gLinkStatusCount = 1;
+        } else if (gLinkStatusCount != 0) {
+            gLinkStatusCount++;
         }
-        if (lbl_804D8CCC >= lbl_804D8CD0) {
-            if (lbl_804D8CC8 == 1) {
+        if (gLinkStatusCount >= gLinkStatusThresh) {
+            if (gLinkCurrentStatus == 1) {
                 lbl_804D6B00 = 1;
             } else {
                 lbl_804D6B00 = 0;
             }
-            lbl_804D8CCC = 0;
-            lbl_804D8CD0 = 10;
+            gLinkStatusCount = 0;
+            gLinkStatusThresh = 10;
         }
     }
 }
@@ -169,7 +169,7 @@ void ether_send_thread(void) {
         if (len > 0) {
             ETHSendAsync(frame, len, ether_send_callback);
             OSReceiveMessage(&lbl_804A7A50, &done, 1);
-            lbl_804D8CDC--;
+            cbcnt--;
         }
         AT_GC_FreeBuffer(frame);
     }
@@ -179,7 +179,7 @@ void ether_send_thread(void) {
 
 /* A frame was sent. */
 void ether_send_callback(u8 status) {
-    lbl_804D8CDC++;
+    cbcnt++;
     OSSendMessage(&lbl_804A7A50, (void*)status, 0);
 }
 
@@ -315,10 +315,10 @@ void set_proto_type(EtherIf* e) {
 void module_terminate(EtherIf* e) {
     EtherDesc* d;
 
-    if (lbl_804D8CC4 != 0) {
-        AT_TerminateTask(lbl_804D8CC4);
-        AT_DeleteTask(lbl_804D8CC4);
-        lbl_804D8CC4 = 0;
+    if (gSendThreadId != 0) {
+        AT_TerminateTask(gSendThreadId);
+        AT_DeleteTask(gSendThreadId);
+        gSendThreadId = 0;
     }
     AT_TASK_ResetTimer(getLinkStatus);
     ETHSetRecvCallback(0, 0);
@@ -330,9 +330,9 @@ void module_terminate(EtherIf* e) {
     }
     AT_GC_BufferTerm();
     lbl_804D6B00 = -1;
-    lbl_804D8CC8 = 0;
-    lbl_804D8CCC = 0;
-    lbl_804D8CB8 = 0;
+    gLinkCurrentStatus = 0;
+    gLinkStatusCount = 0;
+    gModuleInitFlag = 0;
 }
 
 
@@ -344,15 +344,15 @@ s16 module_initialize(EtherIf* e) {
     s32 i;
     EtherMulti* m;
 
-    if (lbl_804D8CB8 == 1) {
+    if (gModuleInitFlag == 1) {
         return 0;
     }
     AT_memset(e, 0, sizeof(EtherIf));
-    if (ETHInit(lbl_804D8CD8) != 1) {
+    if (ETHInit(gNegoMode) != 1) {
         result = -1;
     } else {
-        if (lbl_804D8CD4 != 0) {
-            ETHSetMACAddr((u8*)lbl_804D8CD4);
+        if (gDummyMAC != 0) {
+            ETHSetMACAddr((u8*)gDummyMAC);
         }
         ETHGetMACAddr(e->mMac);
         i = 0;
@@ -376,15 +376,15 @@ s16 module_initialize(EtherIf* e) {
     OSInitMessageQueue(&gEthQ.mSendQ, gEthQ.mSendMsgs, 0x800);
     OSInitMessageQueue(&gEthQ.mRecvQ, gEthQ.mRecvMsgs, 0x800);
     OSInitMessageQueue(&gEthQ.mDoneQ, gEthQ.mDoneMsgs, 0xA);
-    if (AT_CreateTask(ether_send_thread, &lbl_804D8CC4) < 0) {
+    if (AT_CreateTask(ether_send_thread, &gSendThreadId) < 0) {
         return -1;
     }
-    AT_StartTask(lbl_804D8CC4);
-    lbl_804D8CB8 = 1;
+    AT_StartTask(gSendThreadId);
+    gModuleInitFlag = 1;
     lbl_804D6B00 = -1;
-    lbl_804D8CC8 = 0;
-    lbl_804D8CCC = 1;
-    lbl_804D8CD0 = 1;
+    gLinkCurrentStatus = 0;
+    gLinkStatusCount = 1;
+    gLinkStatusThresh = 1;
     AT_TASK_SetTimer(100, 0, getLinkStatus, 1);
     return 0;
 }
@@ -475,10 +475,10 @@ s32 pppoendi_dispEthernet(void) {
         }
         AT_GC_FreeBuffer(d->mFrame);
     }
-    if (lbl_804D8CBC == 0) {
+    if (gDixInitFlag == 0) {
         module_terminate(e);
     }
-    lbl_804D8CC0 = 0;
+    gPppoeInitFlag = 0;
     return 0;
 }
 
@@ -494,7 +494,7 @@ s32 pppoendi_initEthernet(u8* out) {
     receive_packet(&gEth, 2, 0x8864);
     AT_memcpy(out, &gEth, 6);
     AT_memcpy(out + 6, lbl_804D9F48, 6);
-    lbl_804D8CC0 = 1;
+    gPppoeInitFlag = 1;
     return 0;
 }
 
@@ -535,7 +535,7 @@ s32 dixif_get_macaddress(s16 unit, u8* out) {
         return -0x113;
     }
     mac = gEth.mMac;
-    if (lbl_804D8CB8 == 0) {
+    if (gModuleInitFlag == 0) {
         return -0x113;
     }
     AT_memcpy(out, mac, 6);
@@ -705,10 +705,10 @@ void dixif_term(void) {
     EtherIf* e;
 
     e = &gEth;
-    if (lbl_804D8CC0 == 0) {
+    if (gPppoeInitFlag == 0) {
         module_terminate(e);
     }
-    lbl_804D8CBC = 0;
+    gDixInitFlag = 0;
 }
 
 
@@ -724,7 +724,7 @@ s32 dixif_init(s16 unit) {
     if (module_initialize(e) < 0) {
         return -0x113;
     }
-    lbl_804D8CBC = 1;
+    gDixInitFlag = 1;
     return 0;
 }
 

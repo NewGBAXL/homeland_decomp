@@ -6,7 +6,7 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s32 lbl_804D8B68;
+extern s32 ppp_open_mode;
 extern u8 lcp_reject[];
 extern u8 lcp_nak[];
 extern u8 lcp_ack[];

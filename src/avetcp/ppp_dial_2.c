@@ -6,34 +6,34 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B5C;
-extern s16 lbl_804D8B60;
-extern s32 lbl_804D8CE8;
-extern s32 lbl_804D8CEC;
-extern s32 lbl_804D8CF0;
-extern s32 lbl_804D8CF4;
-extern s32 lbl_804D8CF8;
-extern s32 lbl_804D8D00;
-extern s32 lbl_804D8D04;
+extern s16 PPP_CloseRequest;
+extern s16 PPP_ConnectionStatus;
+extern s32 pp_wait_time_start;
+extern s32 pp_wait_time_count;
+extern s32 PP_ConnectCarrier;
+extern s32 PP_ConnectRate;
+extern s32 AT_GC_DebugBufferCurrent;
+extern s32 pDebugBufferStart;
+extern s32 DebugBufferSemaId;
 extern s32 lbl_804D8D08;
-extern s32 lbl_804D8D0C;
-extern s32 lbl_804D8D10;
-extern s32 lbl_804D8D14;
-extern s32 lbl_804D8D18;
-extern s32 lbl_804D8D20;
+extern s32 pDebugBufferRead;
+extern s32 pDebugBufferWrite;
+extern s32 pDebugBufferEnd;
+extern s32 DebugBufferFreeSize;
+extern s32 pPdumpBufferEnd;
 extern s32 lbl_804D8D24;
-extern s32 lbl_804D8D34;
-extern s32 lbl_804D8D38;
-extern s32 lbl_804D8D3C;
+extern s32 pPdumpBufferStart;
+extern s32 PdumpBufferFreeSize;
+extern s32 PdumpSnapLen;
 extern s32 lbl_804D8D40;
-extern u32 lbl_804D8D1C;
+extern u32 PdumpOverrideFlag;
 extern u32 lbl_804D8D28;
-extern u32 lbl_804D8D2C;
-extern u32 lbl_804D8D30;
-extern u8 lbl_800F5730[];
+extern u32 pPdumpBufferRead;
+extern u32 pPdumpBufferWrite;
+extern u8 ArgTypeTbl[];
 extern u8 lbl_800F57D8[];
 extern void *lbl_804A1FE8[]; /* the PPP lock */
-extern u8 lbl_804A9118[];
+extern u8 AT_PppDialParam[];
 extern u8 lbl_804D9FA4[2]; /* "%" */
 
 s32 AT_GetCurrentMiliSec();
@@ -108,8 +108,8 @@ s16 PP_GoScript(u8 *arg0, u8 *arg1) {
     u8 *src;
     u8 *dst;
     u8 c;
-    u8 *tab = lbl_800F5730;
-    u8 *g = lbl_804A9118;
+    u8 *tab = ArgTypeTbl;
+    u8 *g = AT_PppDialParam;
 
     FIELD(FIELD(g, u8 **, 0), s32 *, 0) = FIELD(arg1, s32 *, 0x14);
     FIELD(FIELD(g, u8 **, 0), s32 *, 4) = FIELD(arg1, s32 *, 0xC);
@@ -172,13 +172,13 @@ s16 PP_GoScript(u8 *arg0, u8 *arg1) {
             ret = go_delay(arg1 + 0x88);
             break;
         case 4:
-            lbl_804D8B60 = 9;
+            PPP_ConnectionStatus = 9;
             w = 0;
             for (;;) {
-                if ((s16)lbl_804D8B60 == 2) {
+                if ((s16)PPP_ConnectionStatus == 2) {
                     break;
                 }
-                if ((s16)lbl_804D8B5C != 0 || (s16)lbl_804D8B60 != 9) {
+                if ((s16)PPP_CloseRequest != 0 || (s16)PPP_ConnectionStatus != 9) {
                     w = 4;
                     break;
                 }
@@ -212,14 +212,14 @@ s32 go_delay(u8 *arg0) {
 
     var_r29 = 0;
     AT_GetCurrentMiliSec(&sp10);
-    temp_r3 = *FIELD(lbl_804A9118, s16 ***, 0x10);
+    temp_r3 = *FIELD(AT_PppDialParam, s16 ***, 0x10);
     if (temp_r3 == NULL) {
         var_r30 = FIELD(arg0, s16 *, 4) * 0x3E8;
     } else {
         var_r30 = *temp_r3 * 0x3E8;
     }
 loop_4:
-    if ((s16) lbl_804D8B5C != 0) {
+    if ((s16) PPP_CloseRequest != 0) {
         var_r29 = 4;
     } else {
         AT_GetCurrentMiliSec(&spC);
@@ -245,7 +245,7 @@ struct DialState {
     u8 pad38[0xE];
     s16 mMax;
 };
-#define DIAL ((struct DialState *)lbl_804A9118)
+#define DIAL ((struct DialState *)AT_PppDialParam)
 #define DIAL_MACROS ((u8 **)lbl_800F57D8)
 
 
@@ -290,8 +290,8 @@ s16 go_wait(u8 *arg0) {
     }
     len = AT_strlen(DIAL->mOut);
     arg0 = DIAL->mOut;
-    AT_GetCurrentMiliSec(&lbl_804D8CE8);
-    lbl_804D8CEC = tmo * 1000;
+    AT_GetCurrentMiliSec(&pp_wait_time_start);
+    pp_wait_time_count = tmo * 1000;
     if (len > st->mMax) {
         len = st->mMax;
     }
@@ -358,7 +358,7 @@ s16 go_send(void) {
 }
 
 
-/* The dial-string state (lbl_804A9118): the values, the template, the output. */
+/* The dial-string state (AT_PppDialParam): the values, the template, the output. */
 typedef struct CfgState {
     char **mValues; /* 0x00: one per key in lbl_800F57D8 */
     u8 pad4[0xC];
@@ -373,7 +373,7 @@ typedef struct CfgArg {
     u8 pad6[6];
     char *mC;
 } CfgArg;
-#define CFG (*(CfgState *)lbl_804A9118)
+#define CFG (*(CfgState *)AT_PppDialParam)
 #define CFG_KEYS ((char **)lbl_800F57D8)
 
 
@@ -390,7 +390,7 @@ s32 go_dial(u8 *arg0) {
     u8 c;
 
     a = (CfgArg *)arg0;
-    g = (CfgState *)lbl_804A9118;
+    g = (CfgState *)AT_PppDialParam;
     ent = ppp_get_modem_property(arg0);
     if (ent == NULL) {
         return -3;
@@ -452,8 +452,8 @@ s32 go_dial(u8 *arg0) {
  * string slot, a decimal number (kind 1) into the next number slot; the
  * argument list points at it. */
 void get_arg(s16 cmd, s16 k, u8 *word, s16 *nstr, s16 *nnum) {
-    s32 *kind = (s32 *)(lbl_800F5730 + cmd * 0x14) + k;
-    u8 *g = lbl_804A9118;
+    s32 *kind = (s32 *)(ArgTypeTbl + cmd * 0x14) + k;
+    u8 *g = AT_PppDialParam;
     s16 n;
     u8 *dst;
     s16 i;
@@ -581,60 +581,60 @@ s32 WaitStringConnect(s16 arg0) {
     if (temp_r3 == NULL) {
         return 1;
     }
-    AT_GetCurrentMiliSec(&lbl_804D8CE8);
+    AT_GetCurrentMiliSec(&pp_wait_time_start);
     if (arg0 == 0x7FFF) {
-        lbl_804D8CEC = -1;
+        pp_wait_time_count = -1;
     } else {
-        lbl_804D8CEC = arg0 * 0x3E8;
+        pp_wait_time_count = arg0 * 0x3E8;
     }
-    AT_memset(FIELD(lbl_804A9118, u8 **, 0x38), 0, FIELD(lbl_804A9118, s16 *, 0x48));
+    AT_memset(FIELD(AT_PppDialParam, u8 **, 0x38), 0, FIELD(AT_PppDialParam, s16 *, 0x48));
 loop_6:
-    AT_memmove(FIELD(lbl_804A9118, u8 **, 0x38), FIELD(lbl_804A9118, u8 **, 0x38) + 1, FIELD(lbl_804A9118, s16 *, 0x48) - 1);
-    if (WaitNstrRecv((s32)(&FIELD(&FIELD(lbl_804A9118, u8 **, 0x38)[FIELD(lbl_804A9118, s16 *, 0x48)], u8 *, -1)), (s16)(1)) != 0) {
+    AT_memmove(FIELD(AT_PppDialParam, u8 **, 0x38), FIELD(AT_PppDialParam, u8 **, 0x38) + 1, FIELD(AT_PppDialParam, s16 *, 0x48) - 1);
+    if (WaitNstrRecv((s32)(&FIELD(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)], u8 *, -1)), (s16)(1)) != 0) {
         return 4;
     }
     temp_r3_2 = AT_strlen(FIELD(temp_r3, s32 *, 0x1C));
-    if (AT_strnicmp(&FIELD(lbl_804A9118, u8 **, 0x38)[FIELD(lbl_804A9118, s16 *, 0x48)] - temp_r3_2, FIELD(temp_r3, s32 *, 0x1C), temp_r3_2) != 0) {
+    if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_2, FIELD(temp_r3, s32 *, 0x1C), temp_r3_2) != 0) {
         temp_r3_3 = AT_strlen(FIELD(temp_r3, s32 *, 0x20));
-        if (AT_strnicmp(&FIELD(lbl_804A9118, u8 **, 0x38)[FIELD(lbl_804A9118, s16 *, 0x48)] - temp_r3_3, FIELD(temp_r3, s32 *, 0x20), temp_r3_3) == 0) {
+        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_3, FIELD(temp_r3, s32 *, 0x20), temp_r3_3) == 0) {
             return 2;
         }
         temp_r3_4 = AT_strlen(FIELD(temp_r3, s32 *, 0x24));
-        if (AT_strnicmp(&FIELD(lbl_804A9118, u8 **, 0x38)[FIELD(lbl_804A9118, s16 *, 0x48)] - temp_r3_4, FIELD(temp_r3, s32 *, 0x24), temp_r3_4) == 0) {
+        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_4, FIELD(temp_r3, s32 *, 0x24), temp_r3_4) == 0) {
             return 2;
         }
         temp_r3_5 = AT_strlen(FIELD(temp_r3, s32 *, 0x28));
-        if (AT_strnicmp(&FIELD(lbl_804A9118, u8 **, 0x38)[FIELD(lbl_804A9118, s16 *, 0x48)] - temp_r3_5, FIELD(temp_r3, s32 *, 0x28), temp_r3_5) == 0) {
+        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_5, FIELD(temp_r3, s32 *, 0x28), temp_r3_5) == 0) {
             return 2;
         }
         temp_r3_6 = AT_strlen(FIELD(temp_r3, s32 *, 0x2C));
-        if (AT_strnicmp(&FIELD(lbl_804A9118, u8 **, 0x38)[FIELD(lbl_804A9118, s16 *, 0x48)] - temp_r3_6, FIELD(temp_r3, s32 *, 0x2C), temp_r3_6) == 0) {
+        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_6, FIELD(temp_r3, s32 *, 0x2C), temp_r3_6) == 0) {
             return 3;
         }
         temp_r3_7 = AT_strlen(FIELD(temp_r3, s32 *, 0x30));
-        if (AT_strnicmp(&FIELD(lbl_804A9118, u8 **, 0x38)[FIELD(lbl_804A9118, s16 *, 0x48)] - temp_r3_7, FIELD(temp_r3, s32 *, 0x30), temp_r3_7) == 0) {
+        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_7, FIELD(temp_r3, s32 *, 0x30), temp_r3_7) == 0) {
             return 3;
         }
         goto loop_6;
     }
     if ((s16) FIELD(temp_r3, s16 *, 8) != 0) {
-        lbl_804D8CF4 = 0;
+        PP_ConnectRate = 0;
         var_r28 = 0;
 loop_25:
-        if (var_r28 >= (s32) (FIELD(lbl_804A9118, s16 *, 0x48) - 1)) {
+        if (var_r28 >= (s32) (FIELD(AT_PppDialParam, s16 *, 0x48) - 1)) {
             goto block_26;
         }
-        if (WaitNstrRecv((s32)(&FIELD(lbl_804A9118, u8 **, 0x38)[var_r28]), (s16)(1)) != 0) {
+        if (WaitNstrRecv((s32)(&FIELD(AT_PppDialParam, u8 **, 0x38)[var_r28]), (s16)(1)) != 0) {
             return 4;
         }
-        if ((u8) FIELD(temp_r3, u8 *, 0x38) != (u8) FIELD(lbl_804A9118, u8 **, 0x38)[var_r28]) {
+        if ((u8) FIELD(temp_r3, u8 *, 0x38) != (u8) FIELD(AT_PppDialParam, u8 **, 0x38)[var_r28]) {
             var_r28 += 1;
             goto loop_25;
         }
 block_26:
         var_r4 = 0;
-        FIELD(lbl_804A9118, u8 **, 0x38)[var_r28] = 0;
-        var_r3 = FIELD(lbl_804A9118, u8 **, 0x38);
+        FIELD(AT_PppDialParam, u8 **, 0x38)[var_r28] = 0;
+        var_r3 = FIELD(AT_PppDialParam, u8 **, 0x38);
 loop_28:
         temp_r0 = *var_r3;
         var_r3 += 1;
@@ -642,18 +642,18 @@ loop_28:
             var_r4 += 1;
             goto loop_28;
         }
-        var_r4_2 = &FIELD(lbl_804A9118, u8 **, 0x38)[var_r4];
+        var_r4_2 = &FIELD(AT_PppDialParam, u8 **, 0x38)[var_r4];
 loop_30:
         temp_r3_8 = *var_r4_2;
         var_r4_2 += 1;
         if (((s32) temp_r3_8 >= 0x30) && ((s32) temp_r3_8 <= 0x39)) {
-            lbl_804D8CF4 = (temp_r3_8 + (lbl_804D8CF4 * 0xA)) - 0x30;
+            PP_ConnectRate = (temp_r3_8 + (PP_ConnectRate * 0xA)) - 0x30;
             goto loop_30;
         }
         goto block_33;
     }
 block_33:
-    lbl_804D8CF0 = lbl_804D8CF4;
+    PP_ConnectCarrier = PP_ConnectRate;
     return 0;
 }
 
@@ -690,12 +690,12 @@ loop_13:
     }
 block_6:
     AT_GetCurrentMiliSec(&sp14);
-    if (((s16) lbl_804D8B5C != 0) || ((u32) lbl_804D8CEC == 0U)) {
-        lbl_804D8CEC = 0U;
+    if (((s16) PPP_CloseRequest != 0) || ((u32) pp_wait_time_count == 0U)) {
+        pp_wait_time_count = 0U;
         return -1;
     }
-    if (((u32) (lbl_804D8CEC) != 0xFFFFFFFF) && ((u32) (sp14 - lbl_804D8CE8) > (u32) lbl_804D8CEC)) {
-        lbl_804D8CEC = 0U;
+    if (((u32) (pp_wait_time_count) != 0xFFFFFFFF) && ((u32) (sp14 - pp_wait_time_start) > (u32) pp_wait_time_count)) {
+        pp_wait_time_count = 0U;
         return -1;
     }
     AT_SignalSemaphore(lbl_804A1FE8[0]);
@@ -707,5 +707,5 @@ block_6:
 
 
 void sp_skip(void) {
-    AT_DeleteSemaphore(lbl_804D8D18);
+    AT_DeleteSemaphore(DebugBufferFreeSize);
 }

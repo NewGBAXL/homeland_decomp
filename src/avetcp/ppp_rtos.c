@@ -4,8 +4,8 @@
 
 extern u8 lbl_80488848[];        /* the static pool area */
 extern u8 lbl_804898DC[];
-extern u16 lbl_804D8AD0;
-extern u16 lbl_804D8AD2;
+extern u16 AT_GC_PppCfgFlag;
+extern u16 at_ppp_auth_message_len;
 extern u8 lbl_804D8AD4[8];
 extern u8 lbl_804D8ADC[8];
 extern const char lbl_804D9EC0[5];

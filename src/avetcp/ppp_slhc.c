@@ -6,12 +6,12 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B52;
-extern s16 lbl_804D8B54;
-extern s16 lbl_804D8B56;
-extern s16 lbl_804D8B58;
-extern s16 lbl_804D8B60;
-extern s32 lbl_804D8B68;
+extern s16 PPP_iptype;
+extern s16 PPP_ComUsing;
+extern s16 PPP_AuthErr;
+extern s16 PPP_LastError;
+extern s16 PPP_ConnectionStatus;
+extern s32 ppp_open_mode;
 extern u8 PP_fsm_no_check[];
 extern u8 PP_fsm_no_action[];
 extern u8 lbl_800F54B8[];
@@ -20,7 +20,7 @@ extern u8 lbl_800F54E0[];
 extern u8 lbl_800F54EC[];
 extern u8 lbl_804A0820[];
 extern u8 lbl_804A0CC0[];
-extern u8 lbl_804A0E08[];
+extern u8 AT_PppPapParam[];
 extern u8 lbl_804A1FE8[];
 extern u8 lbl_804D8B90;
 extern u8 lbl_804D9F38[4];

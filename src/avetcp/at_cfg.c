@@ -24,28 +24,28 @@ typedef struct Words40 {
 } Words40;
 
 /* The configuration's values (small data). */
-extern s16 lbl_804D6AB8;
-extern u16 lbl_804D6ABA;
-extern u16 lbl_804D6ABC;
-extern s32 lbl_804D6AC0;
-extern s16 lbl_804D6AC4;
-extern s32 lbl_804D6AC8;
-extern s32 lbl_804D6ACC;
-extern u16 lbl_804D6AD0;
-extern u32 lbl_804D8B1C; /* the block's start */
-extern u32 lbl_804D8B20; /* the connection table */
-extern s32 lbl_804D8B24;
-extern s32 lbl_804D8B28;
-extern s16 lbl_804D8B18; /* which modules have their settings */
+extern s16 AT_use_dix;
+extern u16 udp_port_num;
+extern u16 tcp_port_num;
+extern s32 tcp_window_size_max;
+extern s16 AT_use_ppp;
+extern s32 os_thread_stack_size;
+extern s32 serial_send_buffer_size;
+extern u16 ether_buffer_num;
+extern u32 at_udp_cb; /* the block's start */
+extern u32 at_tcp_cb; /* the connection table */
+extern s32 debug_buffer_size;
+extern s32 dump_buffer_size;
+extern s16 AT_GC_CfgFlag; /* which modules have their settings */
 extern u16 lbl_804D8B2C[3];
 extern u8 lbl_8048E740[]; /* the modules' static areas */
-extern u8 lbl_80493310[];
+extern u8 at_ip6_header[];
 extern u8 lbl_80493338[];
 extern u8 lbl_80494A1C[];
-extern u8 lbl_80494D6C[];
-extern u8 lbl_80494EEC[];
-extern u8 lbl_80494F54[];
-extern u8 lbl_80498F54[];
+extern u8 at_reasm_frgment[];
+extern u8 at_reasm_frgpkt[];
+extern u8 at_mp_mempool[];
+extern u8 at_mp_mcb[];
 extern u8 lbl_80498FCC[];
 extern u8 lbl_8049B798[];
 
@@ -81,13 +81,13 @@ s32 AT_SetWorkArea(u32 mem, s32 size) {
     if (size < need) {
         return -1;
     }
-    lbl_804D8B1C = mem;
+    at_udp_cb = mem;
     p = mem;
     p += cfg.mNumA * 0x44;
     if (p > end) {
         return -1;
     }
-    lbl_804D8B20 = p;
+    at_tcp_cb = p;
     p += cfg.mNumTcb * 0x55C;
     if (p > end) {
         return -1;
@@ -124,16 +124,16 @@ s32 AT_SetInitParam(AveConfig* c) {
     if (AT_CheckGCBufferParam(c) < 0) {
         return -1;
     }
-    lbl_804D6AB8 = c->m0;
-    lbl_804D6AC4 = c->m2;
-    lbl_804D6ABA = c->mNumA;
-    lbl_804D6ABC = c->mNumTcb;
-    lbl_804D6AC0 = c->m8;
-    lbl_804D6AC8 = c->mC;
-    lbl_804D6ACC = c->m10;
-    lbl_804D8B24 = c->m14;
-    lbl_804D8B28 = c->m18;
-    lbl_804D6AD0 = c->m1C;
+    AT_use_dix = c->m0;
+    AT_use_ppp = c->m2;
+    udp_port_num = c->mNumA;
+    tcp_port_num = c->mNumTcb;
+    tcp_window_size_max = c->m8;
+    os_thread_stack_size = c->mC;
+    serial_send_buffer_size = c->m10;
+    debug_buffer_size = c->m14;
+    dump_buffer_size = c->m18;
+    ether_buffer_num = c->m1C;
     return AT_GetInitParam(0);
 }
 
@@ -152,21 +152,21 @@ s32 AT_GetInitParam(AveConfig* c) {
     } else {
         p = c;
     }
-    p->m0 = lbl_804D6AB8;
-    p->m2 = lbl_804D6AC4;
-    p->mNumA = lbl_804D6ABA;
-    sizeA = lbl_804D6ABA * 0x44;
-    p->mNumTcb = lbl_804D6ABC;
-    sizeTcb = lbl_804D6ABC * 0x55C;
-    p->m10 = lbl_804D6ACC;
+    p->m0 = AT_use_dix;
+    p->m2 = AT_use_ppp;
+    p->mNumA = udp_port_num;
+    sizeA = udp_port_num * 0x44;
+    p->mNumTcb = tcp_port_num;
+    sizeTcb = tcp_port_num * 0x55C;
+    p->m10 = serial_send_buffer_size;
     total = sizeA + sizeTcb;
-    total += lbl_804D6ACC;
-    p->m8 = lbl_804D6AC0;
-    p->mC = lbl_804D6AC8;
-    p->m14 = lbl_804D8B24;
-    p->m18 = lbl_804D8B28;
+    total += serial_send_buffer_size;
+    p->m8 = tcp_window_size_max;
+    p->mC = os_thread_stack_size;
+    p->m14 = debug_buffer_size;
+    p->m18 = dump_buffer_size;
     total += AT_GetRtosBuffSize(p);
-    p->m1C = lbl_804D6AD0;
+    p->m1C = ether_buffer_num;
     total += AT_GetGCBufferBuffSize(p);
     return total;
 }
@@ -174,7 +174,7 @@ s32 AT_GetInitParam(AveConfig* c) {
 
 
 void AT_DNS_Unassign(void) {
-    lbl_804D8B18 &= ~8;
+    AT_GC_CfgFlag &= ~8;
 }
 
 
@@ -201,7 +201,7 @@ void AT_DNS_Assign(u8* p) {
     *(u32*)(p + 0x34) = (u32)(gb + 0x1E0);
     *(u16*)(p + 0x38) = 8;
     *(u32*)(p + 0x3C) = (u32)gb;
-    lbl_804D8B18 |= 8;
+    AT_GC_CfgFlag |= 8;
 }
 
 
@@ -212,11 +212,11 @@ void AT_TCP_Unassign(void) {
 
 
 void AT_TCP_Assign(u8* p) {
-    *(s16*)(p + 0x4) = (s16)lbl_804D6ABC;
-    *(u32*)(p + 0x8) = lbl_804D6AC0;
-    *(u32*)(p + 0xc) = lbl_804D6AC0;
+    *(s16*)(p + 0x4) = (s16)tcp_port_num;
+    *(u32*)(p + 0x8) = tcp_window_size_max;
+    *(u32*)(p + 0xc) = tcp_window_size_max;
     *(u16*)(p + 0xa0) = 0x64;
-    *(u32*)(p + 0x0) = lbl_804D8B20;
+    *(u32*)(p + 0x0) = at_tcp_cb;
 }
 
 
@@ -227,8 +227,8 @@ void AT_UDP_Unassign(void) {
 
 
 void AT_UDP_Assign(u8* p) {
-    *(s16*)(p + 0x0) = (s16)lbl_804D6ABA;
-    *(u32*)(p + 0x8) = lbl_804D8B1C;
+    *(s16*)(p + 0x0) = (s16)udp_port_num;
+    *(u32*)(p + 0x8) = at_udp_cb;
 }
 
 
@@ -244,7 +244,7 @@ void AT_IP6_Assign(u8* p) {
     *(u32*)(p + 0x10) = 0x0;
     *(u8*)(p + 0x14) = 0x40;
     *(u32*)(p + 0x4) = (u32)lbl_80493338;
-    *(Words40*)(p + 0x18) = *(Words40*)lbl_80493310;
+    *(Words40*)(p + 0x18) = *(Words40*)at_ip6_header;
 }
 
 
@@ -335,8 +335,8 @@ void AT_REASM_Assign(u8* p) {
     *(u16*)(p + 0x0) = 0x2;
     *(u16*)(p + 0x2) = 0x10;
     *(u16*)(p + 0x4) = 0x8;
-    *(u32*)(p + 0x8) = (u32)lbl_80494EEC;
-    *(u32*)(p + 0xc) = (u32)lbl_80494D6C;
+    *(u32*)(p + 0x8) = (u32)at_reasm_frgpkt;
+    *(u32*)(p + 0xc) = (u32)at_reasm_frgment;
 }
 
 
@@ -349,8 +349,8 @@ void AT_MP_Unassign(void) {
 void AT_MP_Assign(u8* p) {
     *(u16*)(p + 0x0) = 0x2;
     *(u16*)(p + 0x2) = 0x2000;
-    *(u32*)(p + 0x4) = (u32)lbl_80498F54;
-    *(u32*)(p + 0x8) = (u32)lbl_80494F54;
+    *(u32*)(p + 0x4) = (u32)at_mp_mcb;
+    *(u32*)(p + 0x8) = (u32)at_mp_mempool;
 }
 
 
@@ -368,7 +368,7 @@ void AT_VP_Assign(u8* p) {
 
 
 void AT_ARP_Unassign(void) {
-    lbl_804D8B18 &= ~4;
+    AT_GC_CfgFlag &= ~4;
 }
 
 
@@ -387,7 +387,7 @@ void AT_ARP_Assign(u8* p) {
     *(u32*)(p + 0x18) = (u32)(lbl_8048E740 + 0xB76C);
     *(u32*)(p + 0x20) = (u32)(lbl_8048E740 + 0xABB4);
     *(u32*)(p + 0x24) = (u32)(lbl_8048E740 + 0xAB98);
-    lbl_804D8B18 |= 4;
+    AT_GC_CfgFlag |= 4;
 }
 
 
@@ -405,7 +405,7 @@ void AT_DL_Assign(u8* p) {
 
 
 void AT_DIX_Unassign(void) {
-    lbl_804D8B18 &= ~2;
+    AT_GC_CfgFlag &= ~2;
     dixif_term(0);
 }
 
@@ -429,21 +429,21 @@ void AT_DIX_Assign(u8* p) {
     *(u32*)(p + 0xC) = (u32)(hi + 0xE4);
     *(u32*)(p + 0x10) = (u32)(hi + 0xB4);
     *(u32*)(p + 0x14) = (u32)(hi - 0x2F0C);
-    lbl_804D8B18 |= 2;
+    AT_GC_CfgFlag |= 2;
 }
 
 
 
 void AT_GC_SetCfgFlag(s32 flag, s16 on) {
     if (on != 0) {
-        lbl_804D8B18 |= flag;
+        AT_GC_CfgFlag |= flag;
         return;
     }
-    lbl_804D8B18 &= ~flag;
+    AT_GC_CfgFlag &= ~flag;
 }
 
 
 
 s32 AT_GC_CheckCfgFlag(s32 flag) {
-    return lbl_804D8B18 & flag;
+    return AT_GC_CfgFlag & flag;
 }

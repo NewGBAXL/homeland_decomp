@@ -30,8 +30,8 @@ typedef struct PktTable {
     /* 0x8 */ u32 mPool;    /* the buffers' memory */
 } PktTable;
 
-extern PktTable lbl_804A2320[]; /* the packet buffers */
-#define gPktTable (lbl_804A2320[0])
+extern PktTable AT_MpParam[]; /* the packet buffers */
+#define gPktTable (AT_MpParam[0])
 
 /* A list of buffer pieces (a length and a cursor each, 0xC bytes): the
  * 0x9C-byte work slots of vptr (up to 12 pieces). */

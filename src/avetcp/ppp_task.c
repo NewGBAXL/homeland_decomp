@@ -11,9 +11,9 @@ typedef struct VjSave {
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B5A;
-extern s16 lbl_804D8B5C;
-extern s16 lbl_804D8B5E;
+extern s16 PPP_Executing;
+extern s16 PPP_CloseRequest;
+extern s16 PPP_OpenRequest;
 extern s32 lbl_804D8BA0;
 extern u8 lbl_804A0E20[];
 extern u8 lbl_804A1FE8[];
@@ -92,20 +92,20 @@ s32 PP_TimerDriverInitialize(void) {
 
 void AT_PppTimerTaskFunc(void) {
 loop_1:
-    if ((s16) lbl_804D8B5C != 0) {
+    if ((s16) PPP_CloseRequest != 0) {
         AT_WaitSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
         ppp_close_sub();
         AT_SignalSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
         goto loop_1;
     }
-    if ((s16) lbl_804D8B5E != 0) {
+    if ((s16) PPP_OpenRequest != 0) {
         AT_WaitSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
         ppp_open_sub();
         AT_SignalSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
         goto loop_1;
     }
     AT_WaitTaskWithMiliSec(FIELD(lbl_804A1FE8, s16 *, 8));
-    if ((s16) lbl_804D8B5A == 0) {
+    if ((s16) PPP_Executing == 0) {
         goto loop_1;
     }
     PP_timerproc();

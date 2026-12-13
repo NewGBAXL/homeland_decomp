@@ -6,26 +6,26 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D6AE0;
-extern s32 lbl_804D6AD8;
+extern s16 ipv6cp_negotiate;
+extern s32 gTaskPri;
 extern u16 lbl_804D8B38;
 extern u16 lbl_804D8B40;
-extern u32 lbl_804D8D00;
-extern u32 lbl_804D8D20;
+extern u32 pDebugBufferStart;
+extern u32 pPdumpBufferEnd;
 extern u8 * lbl_804D8B3C;
 extern u8 * lbl_804D8B44;
-extern u8 * lbl_804D8CF8;
-extern u8 * lbl_804D8CFC;
-extern u8 * lbl_804D8D1C;
+extern u8 * AT_GC_DebugBufferCurrent;
+extern u8 * AT_GC_DebugBufferDisplay;
+extern u8 * PdumpOverrideFlag;
 extern u8 ipv6cp_reject[];
 extern u8 ipv6cp_nak[];
 extern u8 ipv6cp_ack[];
 extern u8 ipv6cp_request[];
 extern u8 ipv6cp_makereq[];
-extern u8 lbl_80175F68[];
-extern u8 lbl_8049F250[];
-extern u8 lbl_8049FE50[];
-extern u8 lbl_8049FF50[];
+extern u8 ipv6cp_default[];
+extern u8 AlarmInfo[];
+extern u8 SemInfo[];
+extern u8 MboxInfo[];
 extern u8 lbl_804A06A0[];
 extern const char lbl_804D9F08[8]; // (.sdata2)
 
@@ -184,28 +184,28 @@ loop_13:
     }
 block_16:
     if ((u32) FIELD(arg0, u32 *, 0x14) != 0U) {
-        lbl_804D8CF8 = var_r7;
+        AT_GC_DebugBufferCurrent = var_r7;
         if ((temp_r7 = var_r7 + FIELD(arg0, u32 *, 0x14)) > arg2) {
             return NULL;
         }
-        lbl_804D8CFC = temp_r7;
+        AT_GC_DebugBufferDisplay = temp_r7;
         temp_r0 = FIELD(arg0, u32 *, 0x14);
         var_r7 = temp_r7 + temp_r0;
         if (var_r7 > arg2) {
             return NULL;
         }
-        lbl_804D8D00 = temp_r0;
+        pDebugBufferStart = temp_r0;
         goto block_22;
     }
 block_22:
     if ((u32) FIELD(arg0, u32 *, 0x18) != 0U) {
-        lbl_804D8D1C = var_r7;
+        PdumpOverrideFlag = var_r7;
         temp_r0_2 = FIELD(arg0, u32 *, 0x18);
         var_r7 += temp_r0_2;
         if (var_r7 > arg2) {
             return NULL;
         }
-        lbl_804D8D20 = temp_r0_2;
+        pPdumpBufferEnd = temp_r0_2;
         /* Duplicate return node #26. Try simplifying control flow for better match */
         return var_r7;
     }
@@ -283,7 +283,7 @@ s32 AT_TerminateRTOS(void) {
     s32 level;
 
     level = OSDisableInterrupts();
-    slot = (SleepSlot *)lbl_8049F250;
+    slot = (SleepSlot *)AlarmInfo;
     for (i = 0; i < 0x40; i++, slot++) {
         if (slot->mUsed != 0) {
             OSCancelAlarm(slot);
@@ -316,7 +316,7 @@ typedef struct AveQueue {
     /* 0x0C */ u8 unkC[0x14];
 } AveQueue;
 
-/* The stack's pools (lbl_8049F250). */
+/* The stack's pools (AlarmInfo). */
 typedef struct AvePools {
     /* 0x0000 */ struct { u8 unk0[0x2C]; u32 m2C; } mSlots[64];
     /* 0x0C00 */ AveQueue mQueues[9];
@@ -333,7 +333,7 @@ static __inline void QueueInit(AveQueue *q) {
 /* Resets the buffer blocks, the pools and the connection slots, then
  * starts the layers. */
 s32 AT_InitializeRTOS(void) {
-    AvePools *p = (AvePools *)lbl_8049F250;
+    AvePools *p = (AvePools *)AlarmInfo;
     s32 i;
     s32 j;
     s32 k;
@@ -396,14 +396,14 @@ void AT_ReceiveMessage(u32 arg0, s32 arg1, s32 arg2) {
     s32 fill; /* frame filler */
 
     var_r5 = 0;
-    if (arg0 != (u32) FIELD(lbl_8049FF50, u32 *, 4)) {
+    if (arg0 != (u32) FIELD(MboxInfo, u32 *, 4)) {
         var_r5 = 1;
-        if (arg0 != (u32) FIELD(lbl_8049FF50, u32 *, 0x3AC)) {
+        if (arg0 != (u32) FIELD(MboxInfo, u32 *, 0x3AC)) {
             var_r5 = 2;
         }
     }
     if (var_r5 < 2) {
-        OSReceiveMessage(lbl_8049FF50 + (var_r5 * 0x3A8) + 8, &sp14, 1);
+        OSReceiveMessage(MboxInfo + (var_r5 * 0x3A8) + 8, &sp14, 1);
         msg = sp14;
         AT_memcpy((void*)(arg1), (const void*)((u8 *) msg + 4), (u32)(arg2));
         *msg = 0;
@@ -429,15 +429,15 @@ void AT_SendMessage(u32 arg0) {
     u8 *var_r3;
 
     var_r8 = 0;
-    if (arg0 != (u32) FIELD(lbl_8049F250, u32 *, 0xD04)) {
+    if (arg0 != (u32) FIELD(AlarmInfo, u32 *, 0xD04)) {
         var_r8 = 1;
-        if (arg0 != (u32) FIELD((lbl_8049F250 + 0xD00), u32 *, 0x3AC)) {
+        if (arg0 != (u32) FIELD((AlarmInfo + 0xD00), u32 *, 0x3AC)) {
             var_r8 = 2;
         }
     }
     if (var_r8 < 2) {
         temp_r7 = var_r8 * 0x3A8;
-        temp_r31 = lbl_8049F250 + temp_r7 + 0xD00;
+        temp_r31 = AlarmInfo + temp_r7 + 0xD00;
         var_ctr = 4;
         var_r3 = temp_r31;
         var_r8_2 = 0;
@@ -480,7 +480,7 @@ loop_5:
         if (var_r8_2 < 0x20) {
             temp_r3_7 = var_r8_2 * 0x18;
             temp_r30 = temp_r31 + temp_r3_7;
-            FIELD((lbl_8049F250 + temp_r7 + temp_r3_7), s32 *, 0xD28) = 1;
+            FIELD((AlarmInfo + temp_r7 + temp_r3_7), s32 *, 0xD28) = 1;
             AT_memcpy(temp_r30 + 0x2C, 0, 0 /* arity */);
             OSSendMessage(temp_r31 + 8, temp_r30 + 0x28, 0);
         }
@@ -493,14 +493,14 @@ void AT_DeleteMessageBox(u32 arg0) {
     s32 var_r5;
 
     var_r5 = 0;
-    if (arg0 != (u32) FIELD(lbl_8049FF50, u32 *, 4)) {
+    if (arg0 != (u32) FIELD(MboxInfo, u32 *, 4)) {
         var_r5 = 1;
-        if (arg0 != (u32) FIELD(lbl_8049FF50, u32 *, 0x3AC)) {
+        if (arg0 != (u32) FIELD(MboxInfo, u32 *, 0x3AC)) {
             var_r5 = 2;
         }
     }
     if (var_r5 < 2) {
-        *(u32 *)(lbl_8049FF50 + (var_r5 * 0x3A8)) = 0;
+        *(u32 *)(MboxInfo + (var_r5 * 0x3A8)) = 0;
     }
 }
 
@@ -536,7 +536,7 @@ static inline s32 MsgFindFree(MsgBox *b) {
 
 /* Opens a free message box, giving its id; -1 when both are in use. */
 s32 AT_CreateMessageBox(s32 *id) {
-    MsgPools *p = (MsgPools *)lbl_8049F250;
+    MsgPools *p = (MsgPools *)AlarmInfo;
     s32 n;
     MsgBox *m;
 
@@ -569,14 +569,14 @@ void AT_DeleteSemaphore(u32 arg0) {
     u8 *p;
     s32 i;
 
-    p = lbl_8049FE50;
+    p = SemInfo;
     for (i = 0; i < 8; i++, p += 0x20) {
         if (arg0 == *(u32 *) (p + 4)) {
             break;
         }
     }
     if (i < 8) {
-        *(s32 *) (lbl_8049FE50 + (i << 5)) = 0;
+        *(s32 *) (SemInfo + (i << 5)) = 0;
     }
 }
 
@@ -596,7 +596,7 @@ typedef struct AveLocks {
 
 /* Make a lock; its id goes to *id. */
 s32 AT_CreateSemaphore(s32 *id) {
-    AveLocks *g = (AveLocks *)lbl_8049F250;
+    AveLocks *g = (AveLocks *)AlarmInfo;
     AveLock *locks = g->mLocks;
     AveLock *l;
     s32 i;
@@ -633,8 +633,8 @@ void AT_WaitTaskWithMiliSec(s32 ms) {
 
     level = OSDisableInterrupts();
     for (i = 0; i < 0x40; i++) {
-        if (((SleepSlot *)lbl_8049F250)[i].mUsed == 0) {
-            slot = &((SleepSlot *)lbl_8049F250)[i];
+        if (((SleepSlot *)AlarmInfo)[i].mUsed == 0) {
+            slot = &((SleepSlot *)AlarmInfo)[i];
             break;
         }
     }
@@ -756,7 +756,7 @@ s32 AT_CreateTask(s32 arg0, s32 *id) {
     tasks[i].mArg = arg0;
     if (OSCreateThread(((AveTask *)lbl_804D8B44)[i].mThread, entryPoint, 0,
                        ((AveTask *)lbl_804D8B44)[i].mStack + ((AveTask *)lbl_804D8B44)[i].mStackSize,
-                       ((AveTask *)lbl_804D8B44)[i].mStackSize, lbl_804D6AD8, 1) == 1) {
+                       ((AveTask *)lbl_804D8B44)[i].mStackSize, gTaskPri, 1) == 1) {
         ((AveTask *)lbl_804D8B44)[i].mUsed = 1;
         *id = ((AveTask *)lbl_804D8B44)[i].mId;
         return 0;

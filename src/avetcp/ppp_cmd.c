@@ -6,21 +6,21 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B50;
-extern s16 lbl_804D8B52;
-extern s16 lbl_804D8B54;
-extern s16 lbl_804D8B56;
-extern s16 lbl_804D8B58;
-extern s16 lbl_804D8B5A;
-extern s16 lbl_804D8B5C;
-extern s16 lbl_804D8B5E;
-extern s16 lbl_804D8B60;
-extern s32 lbl_804D8B64;
-extern s32 lbl_804D8B68;
-extern s32 lbl_804D8B6C;
+extern s16 PPP_pppoeFlag;
+extern s16 PPP_iptype;
+extern s16 PPP_ComUsing;
+extern s16 PPP_AuthErr;
+extern s16 PPP_LastError;
+extern s16 PPP_Executing;
+extern s16 PPP_CloseRequest;
+extern s16 PPP_OpenRequest;
+extern s16 PPP_ConnectionStatus;
+extern s32 PPPConnectNotifyCall;
+extern s32 ppp_open_mode;
+extern s32 ppp_interval_time;
 extern s32 lbl_804D8B78;
-extern s32 lbl_804D8CF0;
-extern s32 lbl_804D8CF4;
+extern s32 PP_ConnectCarrier;
+extern s32 PP_ConnectRate;
 extern s32 lbl_804D9F10;
 extern u16 lbl_804D8B72;
 extern u16 lbl_804D9F14;
@@ -32,16 +32,16 @@ extern u8 ipcp_makereq[];
 extern u8 lbl_800F53E0[];
 extern u8 lbl_800F53F0[];
 extern u8 lbl_800F5408[];
-extern u8 lbl_800F5418[];
+extern u8 ipcp_default[];
 extern u8 lbl_804A0748[];
 extern u8 lbl_804A0820[];
 extern u8 lbl_804A0968[];
-extern u8 lbl_804A0AB8[];
-extern u8 lbl_804A0AF8[];
+extern u8 AT_PppChapParam[];
+extern u8 AT_PppDlParam[];
 extern u8 lbl_804A0B10[];
 extern u8 lbl_804A0C90[];
 extern void *lbl_804A1FE8[]; /* the PPP lock */
-extern u8 lbl_804A9118[];
+extern u8 AT_PppDialParam[];
 extern u8 lbl_804D8B70;
 extern u8 lbl_804D9F16;
 extern u8 lbl_804D9F18[5];

@@ -6,9 +6,9 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_80175F80[];
-extern u8 lbl_804A9118[];
-extern u8 lbl_804D8B48;
+extern u8 option_length[];
+extern u8 AT_PppDialParam[];
+extern u8 PP_tpp_buf;
 extern u8 lbl_804D8B4C;
 
 s32 PP_ComDial();
@@ -48,8 +48,8 @@ static inline u32 OptKind(u32 k) {
 }
 
 #define IPCP_GET8(cur) (PP_pullup((cur), &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C)
-#define IPCP_GET16(cur) (PP_pullup((cur), &lbl_804D8B48, 2) != 2 ? -1 : (u16)PP_get16(&lbl_804D8B48))
-#define IPCP_GET32(cur) (PP_pullup((cur), &lbl_804D8B48, 4) != 4 ? 0 : PP_get32(&lbl_804D8B48))
+#define IPCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
+#define IPCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
 
 static inline s32 OptCode(s32 k) {
     if (k < 8) {
@@ -72,7 +72,7 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = lbl_80175F80 + 1;
+    len = option_length + 1;
     m = mask;
     for (i = 1; i < 0x20; i++, len++) {
         if (m & (1 << i)) {
@@ -87,7 +87,7 @@ s32 AT_GC_PPP_Dial(u8 *arg0) {
     u8 *q;
     u8 *buf;
 
-    buf = *(u8 **)(lbl_804A9118 + 0x28);
+    buf = *(u8 **)(AT_PppDialParam + 0x28);
     if (*(u8 **)(arg0 + 0x14) == 0) {
         return 1;
     }
@@ -108,7 +108,7 @@ s32 AT_GC_PPP_Dial(u8 *arg0) {
         AT_memcpy(buf, *(u8 **)(arg0 + 0x14), n);
         buf[n] = 0;
     }
-    if (PP_ComDial(*(u8 **)(lbl_804A9118 + 0x28), *(s16 *)(arg0 + 0x88)) < 0) {
+    if (PP_ComDial(*(u8 **)(AT_PppDialParam + 0x28), *(s16 *)(arg0 + 0x88)) < 0) {
         return 1;
     }
     return 0;

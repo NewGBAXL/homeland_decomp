@@ -6,7 +6,7 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_804A22A0[];
+extern u8 AT_Ip4RouteParam[];
 
 s32 AT_IP4_ROUTE_Unassign();
 s32 AT_IP4_ROUTE_Assign();
@@ -83,20 +83,20 @@ s16 *AT_IP4_GetIpEntry();
 s32 AT_IP4_AddrCmp(s32 arg0, s32 arg1);
 
 s32 AT_IP4_RouteTerm(void) {
-    AT_IP4_ROUTE_Unassign(lbl_804A22A0);
-    FIELD(lbl_804A22A0, s16 *, 0) = 0;
-    FIELD(lbl_804A22A0, s16 *, 2) = 0;
-    FIELD(lbl_804A22A0, s16 *, 4) = 0;
+    AT_IP4_ROUTE_Unassign(AT_Ip4RouteParam);
+    FIELD(AT_Ip4RouteParam, s16 *, 0) = 0;
+    FIELD(AT_Ip4RouteParam, s16 *, 2) = 0;
+    FIELD(AT_Ip4RouteParam, s16 *, 4) = 0;
     return 0;
 }
 
 
 
 s32 AT_IP4_RouteInit(void) {
-    AT_IP4_ROUTE_Assign(lbl_804A22A0);
-    AT_memset(FIELD(lbl_804A22A0, s32 *, 8), 0, FIELD(lbl_804A22A0, s16 *, 0) * 0x14);
-    AT_memset(FIELD(lbl_804A22A0, s32 *, 0xC), 0, FIELD(lbl_804A22A0, s16 *, 2) * 0x14);
-    AT_memset(FIELD(lbl_804A22A0, s32 *, 0x10), 0, FIELD(lbl_804A22A0, s16 *, 4) * 0x18);
+    AT_IP4_ROUTE_Assign(AT_Ip4RouteParam);
+    AT_memset(FIELD(AT_Ip4RouteParam, s32 *, 8), 0, FIELD(AT_Ip4RouteParam, s16 *, 0) * 0x14);
+    AT_memset(FIELD(AT_Ip4RouteParam, s32 *, 0xC), 0, FIELD(AT_Ip4RouteParam, s16 *, 2) * 0x14);
+    AT_memset(FIELD(AT_Ip4RouteParam, s32 *, 0x10), 0, FIELD(AT_Ip4RouteParam, s16 *, 4) * 0x18);
     return 0;
 }
 
@@ -109,10 +109,10 @@ s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2) {
     u8 *temp_r3;
 
     spC = arg1;
-    if ((arg2 < 0) || (arg2 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+    if ((arg2 < 0) || (arg2 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
         return -0x109;
     }
-    temp_r30 = (u8 *) (FIELD(lbl_804A22A0, s32 *, 0xC) + (arg2 * 0x1C));
+    temp_r30 = (u8 *) (FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg2 * 0x1C));
     if ((s16) FIELD(temp_r30, s16 *, 0) != 1) {
         return -6;
     }
@@ -139,10 +139,10 @@ block_14:
 s16 AT_IP4_GetPathMTU(s16 arg0) {
     u8 *temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
         return -0x109;
     }
-    temp_r3 = (u8 *) (FIELD(lbl_804A22A0, s32 *, 0xC) + (arg0 * 0x1C));
+    temp_r3 = (u8 *) (FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg0 * 0x1C));
     if ((s16) FIELD(temp_r3, s16 *, 0) != 1) {
         return -2;
     }
@@ -185,7 +185,7 @@ typedef struct In4Route {
     /* 0x12 */ s16 mFlags2;  /* host route 1 */
 } In4Route;
 
-/* The IPv4 state (lbl_804A22A0) as used here. */
+/* The IPv4 state (AT_Ip4RouteParam) as used here. */
 typedef struct In4State {
     /* 0x00 */ s16 mRouteCount;
     /* 0x02 */ s16 mIfCount;
@@ -198,7 +198,7 @@ typedef struct In4State {
 
 /* Finds interface idx's address on dst's network into *out. */
 s32 AT_IP4_SrcAddrSel(u8 *out, s32 dst, s16 idx) {
-    In4State *st = (In4State *)lbl_804A22A0;
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     In4If *ifp;
     s16 max;
     s16 k;
@@ -239,7 +239,7 @@ s32 AT_IP4_InfoList(s16 idx, s32 out, s16 room, s32 arg) {
         u8 unk10[0xC];
     } rec;
     BufCursor c;
-    In4State *st = (In4State *)lbl_804A22A0;
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     In4If *ifp;
     s16 k;
     s32 n;
@@ -292,7 +292,7 @@ s32 AT_IP4_InfoList(s16 idx, s32 out, s16 room, s32 arg) {
 s32 AT_IP4_IfDown(s16 idx) {
     s32 unused0; /* frame filler */
     s32 unused1; /* frame filler */
-    In4State *st = (In4State *)lbl_804A22A0;
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     In4If *ifp;
     In4Addr *a;
     In4Addr *next;
@@ -399,10 +399,10 @@ s16 AT_IP4_IfUp(u32 arg0, s32 arg1, u32 arg2, s16 arg3) {
     u8 *var_r3;
 
     sp8 = arg0;
-    if ((arg3 < 0) || (arg3 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+    if ((arg3 < 0) || (arg3 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
         return -0x109;
     }
-    temp_r27 = FIELD(lbl_804A22A0, u8 **, 0xC) + (arg3 * 0x1C);
+    temp_r27 = FIELD(AT_Ip4RouteParam, u8 **, 0xC) + (arg3 * 0x1C);
     if ((s16) FIELD(temp_r27, s16 *, 0) == 1) {
         return -2;
     }
@@ -426,7 +426,7 @@ s16 AT_IP4_IfUp(u32 arg0, s32 arg1, u32 arg2, s16 arg3) {
     }
     FIELD(temp_r27, s32 *, 0x14) = arg1;
     temp_r3_3 = AT_DL_Get_MTU(arg3, FIELD(temp_r27, s16 *, 2));
-    if (temp_r3_3 < (s16) FIELD(lbl_804A22A0, s16 *, 6)) {
+    if (temp_r3_3 < (s16) FIELD(AT_Ip4RouteParam, s16 *, 6)) {
         FIELD(temp_r27, s16 *, 0) = 0;
         return -6;
     }
@@ -435,12 +435,12 @@ s16 AT_IP4_IfUp(u32 arg0, s32 arg1, u32 arg2, s16 arg3) {
     FIELD(temp_r27, s32 *, 0x18) = 0;
     var_r26 = -1U;
     if ((AT_DL_IsLoopback(arg3) == 0) && (var_r28 == 0)) {
-        if ((s16) FIELD(lbl_804A22A0, s16 *, 2) <= 0) {
+        if ((s16) FIELD(AT_Ip4RouteParam, s16 *, 2) <= 0) {
 
-        } else if ((s16) FIELD(FIELD(lbl_804A22A0, u8 **, 0xC), s16 *, 0) != 1) {
+        } else if ((s16) FIELD(FIELD(AT_Ip4RouteParam, u8 **, 0xC), s16 *, 0) != 1) {
 
         } else {
-            var_r26 = FIELD(FIELD(lbl_804A22A0, u8 **, 0xC), u32 *, 8);
+            var_r26 = FIELD(FIELD(AT_Ip4RouteParam, u8 **, 0xC), u32 *, 8);
             var_r23 = 1;
         }
         if (var_r23 != 0) {
@@ -464,9 +464,9 @@ block_26:
     if (temp_r3 < 0) {
         if ((AT_DL_IsLoopback(arg3) == 0) && ((u32) (var_r26) != 0xFFFFFFFF) && (var_r28 == 0)) {
             var_r4 = 0;
-            var_r3 = FIELD(lbl_804A22A0, u8 **, 8);
+            var_r3 = FIELD(AT_Ip4RouteParam, u8 **, 8);
 loop_37:
-            if (var_r4 < (s16) FIELD(lbl_804A22A0, s16 *, 0)) {
+            if (var_r4 < (s16) FIELD(AT_Ip4RouteParam, s16 *, 0)) {
                 if ((FIELD(var_r3, u16 *, 0) & 1) && ((u32) FIELD(var_r3, u32 *, 4) == sp8) && ((u32) FIELD(var_r3, u32 *, 0xC) == var_r26) && ((s32) (FIELD(var_r3, s16 *, 0x12) & 1) == 1)) {
                     FIELD(var_r3, u16 *, 0) = 0U;
                 } else {
@@ -510,10 +510,10 @@ u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1) {
     u32 masked;
 
     exact = NULL;
-    r = ((In4State*)lbl_804A22A0)->mRoutes;
+    r = ((In4State*)AT_Ip4RouteParam)->mRoutes;
     net = NULL;
     def = NULL;
-    for (i = 0; i < ((In4State*)lbl_804A22A0)->mRouteCount; i++, r++) {
+    for (i = 0; i < ((In4State*)AT_Ip4RouteParam)->mRouteCount; i++, r++) {
         flags = r->mFlags;
         masked = arg0 & r->mMask;
         if (!(flags & 1)) {
@@ -561,7 +561,7 @@ u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1) {
  * with flags & 4, else a network one) go through gw instead; a default
  * route through oldgw gets a new host route. */
 s32 AT_IP4_RecvRD(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
-    In4State *st = (In4State *)lbl_804A22A0;
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     s16 n;
     s16 i;
     s16 dflt;
@@ -617,7 +617,7 @@ s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
     s16 idx;
     u8 *ifs;
 
-    t = lbl_804A22A0;
+    t = AT_Ip4RouteParam;
     ifs = *(u8 **)(t + 0xC);
     idx = IfFindByAddr(t, ifs, arg2);
     if (idx < 0) {
@@ -682,7 +682,7 @@ s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
 
 /* The interface that has address addr (-1: none). */
 s16 AT_IP4_IsMyAddr(u32 addr) {
-    In4State *st = (In4State *)lbl_804A22A0;
+    In4State *st = (In4State *)AT_Ip4RouteParam;
     s16 max;
     s16 i;
     s16 n;
@@ -725,10 +725,10 @@ s32 AT_IP4_IsBroadcast(u32 arg0, s16 arg1) {
     struct NTab { u8 pad0[2]; s16 mCount; u8 pad4[8]; struct NEnt *mEnts; };
     struct NEnt *e;
 
-    if ((arg1 < 0) || (arg1 >= ((struct NTab *)lbl_804A22A0)->mCount)) {
+    if ((arg1 < 0) || (arg1 >= ((struct NTab *)AT_Ip4RouteParam)->mCount)) {
         e = NULL;
     } else {
-        e = &((struct NTab *)lbl_804A22A0)->mEnts[arg1];
+        e = &((struct NTab *)AT_Ip4RouteParam)->mEnts[arg1];
         if (e->mState != 1) {
             e = NULL;
         }
@@ -756,10 +756,10 @@ s32 AT_IP4_IsAnyAddress(u32 arg0) {
 s32 AT_IP4_IsMyIPDefined(s16 arg0) {
     s16 *var_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
         var_r3 = NULL;
     } else {
-        var_r3 = (s16 *)(FIELD(lbl_804A22A0, s32 *, 0xC) + (arg0 * 0x1C));
+        var_r3 = (s16 *)(FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg0 * 0x1C));
         if ((s16) *var_r3 != 1) {
             var_r3 = NULL;
         }
@@ -777,10 +777,10 @@ s16 arg0;
 {
     s16 *temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22A0, s16 *, 2))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
         return NULL;
     }
-    temp_r3 = (s16 *)(FIELD(lbl_804A22A0, s32 *, 0xC) + (arg0 * 0x1C));
+    temp_r3 = (s16 *)(FIELD(AT_Ip4RouteParam, s32 *, 0xC) + (arg0 * 0x1C));
     if ((s16) *temp_r3 != 1) {
         return NULL;
     }

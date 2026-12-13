@@ -6,8 +6,8 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_804A22B8[];
-extern u8 lbl_804A22F8[];
+extern u8 AT_Ip6Param[];
+extern u8 AT_Ip6RouteParam[];
 
 s32 AT_IP6_Unassign();
 s32 AT_IP6_Assign();
@@ -151,7 +151,7 @@ typedef struct Ip6InBuf {
     /* 0xC */ Ip6InPiece mPieces[1];
 } Ip6InBuf;
 
-/* A raw IPv6 socket (0x34 bytes) and their table (lbl_804A22B8). */
+/* A raw IPv6 socket (0x34 bytes) and their table (AT_Ip6Param). */
 typedef struct Ip6InRaw {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ u16 mUsed;
@@ -281,10 +281,10 @@ typedef struct Ip6SendOpt {
 s16 AT_IP6_PktSend(s32 arg0, s32 arg1, s16 arg2) {
     u8 *temp_r3;
 
-    if ((arg2 < 0) || (arg2 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+    if ((arg2 < 0) || (arg2 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 2))) {
         return -0x10A;
     }
-    temp_r3 = (u8 *) (FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg2 * 0x30));
+    temp_r3 = (u8 *) (FIELD(AT_Ip6RouteParam, u8 **, 0x1C) + (arg2 * 0x30));
     if ((s16) FIELD(temp_r3, s16 *, 0) != 1) {
         return -6;
     }
@@ -296,10 +296,10 @@ s16 AT_IP6_PktSend(s32 arg0, s32 arg1, s16 arg2) {
 s16 AT_IP6_PktMultiSend(s32 arg0, s32 arg1, s16 arg2) {
     u8 *temp_r3;
 
-    if ((arg2 < 0) || (arg2 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+    if ((arg2 < 0) || (arg2 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 2))) {
         return -0x10A;
     }
-    temp_r3 = (u8 *) (FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg2 * 0x30));
+    temp_r3 = (u8 *) (FIELD(AT_Ip6RouteParam, u8 **, 0x1C) + (arg2 * 0x30));
     if ((s16) FIELD(temp_r3, s16 *, 0) != 1) {
         return -6;
     }
@@ -367,7 +367,7 @@ void AT_IP6_Timer(void) {
     Nd6IfEnt *e;
     Nd6AddrEnt *a;
 
-    g = (Nd6TickGlob *)lbl_804A22F8;
+    g = (Nd6TickGlob *)AT_Ip6RouteParam;
     for (i = 0, e = g->mIfs; i < g->mIfCount; i++, e++) {
         if (e->mUsed != 1 || i == 0) {
             continue;
@@ -468,7 +468,7 @@ s32 AT_IP6_RouteIer(s16 arg0, u32 arg1, u8 *arg2) {
     s32 sp34;
     s32 sp5C;
     s16 var_r0_10;
-    u8 *gb = (u8 *)lbl_804A22F8;
+    u8 *gb = (u8 *)AT_Ip6RouteParam;
     u8 *var_r28;
     u8 *var_r29;
     s16 var_r30;
@@ -568,7 +568,7 @@ loop_29:
         }
         break;
     case 3:
-        FIELD_B(lbl_804A22B8, u8 *, 0x14) = (u8) FIELD_B(arg2, s16 *, 4);
+        FIELD_B(AT_Ip6Param, u8 *, 0x14) = (u8) FIELD_B(arg2, s16 *, 4);
         break;
     case 4:
         FIELD_B(temp_r25, s16 *, 0x26) = (s16) (s32) FIELD_B(arg2, s16 *, 4);
@@ -764,21 +764,21 @@ block_116:
 }
 
 
-/* a 0x16-byte entry of the table at lbl_804A22F8 + 0x24 */
+/* a 0x16-byte entry of the table at AT_Ip6RouteParam + 0x24 */
 typedef struct AgeEntry {
     /* 0x00 */ s16 mState;
     /* 0x02 */ u8 unk2[0x12];
     /* 0x14 */ s16 mTimer;
 } AgeEntry;
 
-/* the state at lbl_804A22F8 (only the fields named so far) */
+/* the state at AT_Ip6RouteParam (only the fields named so far) */
 typedef struct NdState {
     /* 0x00 */ u8 unk0[0x14];
     /* 0x14 */ s16 mAgeCount;
     /* 0x16 */ u8 unk16[0xE];
     /* 0x24 */ AgeEntry* mAges;
 } NdState;
-#define gNdState (*(NdState*)lbl_804A22F8)
+#define gNdState (*(NdState*)AT_Ip6RouteParam)
 
 
 void AT_IP6_TimerPathMTU(void) {
@@ -842,7 +842,7 @@ s16 arg1;
     u8 *oldE;
     s32 fill[2];
 
-    tbl = lbl_804A22F8;
+    tbl = AT_Ip6RouteParam;
     freeE = NULL;
     oldE = NULL;
     ifp = *(u8 **)(tbl + 0x1C) + arg1 * 0x30;
@@ -896,7 +896,7 @@ typedef struct Pmtu6Ent {
 /* Lowers the path MTU cached for addr to mtu (a Packet Too Big) and
  * restarts its timer; -1 when the MTU is too small or addr is unknown. */
 s32 AT_IP6_SetPathMTU(u8 *addr, s16 mtu) {
-    u8 *g = lbl_804A22F8;
+    u8 *g = AT_Ip6RouteParam;
     s16 i;
     Pmtu6Ent *e;
     s16 c;
@@ -933,10 +933,10 @@ s32 AT_IP6_SetPathMTU(u8 *addr, s16 mtu) {
 s16 AT_IP6_GetMTU(s16 arg0) {
     u8 *temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 2))) {
         return -0x10A;
     }
-    temp_r3 = (u8 *) (FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg0 * 0x30));
+    temp_r3 = (u8 *) (FIELD(AT_Ip6RouteParam, u8 **, 0x1C) + (arg0 * 0x30));
     if ((s16) FIELD(temp_r3, s16 *, 0) != 1) {
         return -2;
     }
@@ -948,7 +948,7 @@ s16 AT_IP6_GetMTU(s16 arg0) {
 /* Picks the source address for dst on interface n: of the interface's
  * addresses in dst's scope, the one sharing the longest prefix with it. */
 s32 AT_IP6_SrcAddrSel(u8 *out, u8 *dst, s16 n) {
-    Nd6TickGlob *g = (Nd6TickGlob *)lbl_804A22F8;
+    Nd6TickGlob *g = (Nd6TickGlob *)AT_Ip6RouteParam;
     u8 *best = NULL;
     s32 bestLen = 0;
     Nd6IfEnt *ifp;
@@ -1045,7 +1045,7 @@ s32 AT_IP6_InfoList(idx, cur, len, arg3)
     Nd6Rec rec;
     BufCursor bc;
 
-    g = (Nd6RtrGlob *)lbl_804A22F8;
+    g = (Nd6RtrGlob *)AT_Ip6RouteParam;
     if (idx < 0 || idx >= g->mRtrCount) {
         return -0x10A;
     }
@@ -1119,7 +1119,7 @@ typedef struct Nd6Route {
     /* 0x28 */ s16 mPrefix;
 } Nd6Route;
 
-/* The IPv6 state (lbl_804A22F8) as AT_IP6_IfDown sees it. */
+/* The IPv6 state (AT_Ip6RouteParam) as AT_IP6_IfDown sees it. */
 typedef struct Nd6State {
     /* 0x00 */ s16 mRouteCount;
     /* 0x02 */ s16 mIfCount;
@@ -1141,7 +1141,7 @@ s32 AT_IP6_IfDown(s16 idx) {
     u8 dst2[0x10];
     Nd6Route *r;
     u8 gate[0x10];
-    Nd6State *st = (Nd6State *)lbl_804A22F8;
+    Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
     Nd6If *ifp;
     Nd6Addr *a;
     Nd6Addr *next;
@@ -1298,10 +1298,10 @@ s16 arg1;
     u8 *var_r31;
 
     var_r29 = 0 /* saved_reg_r29: uninitialized in the original too (checked, tools/linkall/check.py) */;
-    if ((arg1 <= 0) || (arg1 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+    if ((arg1 <= 0) || (arg1 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 2))) {
         return -0x10A;
     }
-    temp_r30 = FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg1 * 0x30);
+    temp_r30 = FIELD(AT_Ip6RouteParam, u8 **, 0x1C) + (arg1 * 0x30);
     if ((s16) FIELD(temp_r30, s16 *, 0) != 1) {
         return -2;
     }
@@ -1338,7 +1338,7 @@ s16 arg1;
         var_r21 = 0;
         var_r22_2 = 0;
 loop_36:
-        if ((var_r25 != NULL) && (var_r22_2 < (s16) FIELD(lbl_804A22F8, s16 *, 4))) {
+        if ((var_r25 != NULL) && (var_r22_2 < (s16) FIELD(AT_Ip6RouteParam, s16 *, 4))) {
             if ((s16) FIELD(var_r25, s16 *, 0x16) == 0) {
                 temp_r3_3 = AT_memcmp(&sp54, var_r25 + 2, 0x10);
                 if (temp_r3_3 < 0) {
@@ -1371,10 +1371,10 @@ loop_36:
         goto block_40;
     }
 block_40:
-    var_r31 = FIELD(lbl_804A22F8, u8 **, 0x20);
+    var_r31 = FIELD(AT_Ip6RouteParam, u8 **, 0x20);
     var_r4 = 0;
 loop_44:
-    if (var_r4 < (s16) FIELD(lbl_804A22F8, s16 *, 4)) {
+    if (var_r4 < (s16) FIELD(AT_Ip6RouteParam, s16 *, 4)) {
         if ((s16) FIELD(var_r31, s16 *, 0) == 0) {
             FIELD(var_r31, s16 *, 0) = 1;
         } else {
@@ -1383,7 +1383,7 @@ loop_44:
             goto loop_44;
         }
     }
-    if (var_r4 >= (s16) FIELD(lbl_804A22F8, s16 *, 4)) {
+    if (var_r4 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 4)) {
         return -0x10A;
     }
     var_r22 = AT_DL_Ctl_UniCast(arg1, FIELD(temp_r30, s16 *, 2), 1, &sp54);
@@ -1399,8 +1399,8 @@ loop_44:
     if (AT_DL_NeedDAD(arg1) != 0) {
         FIELD(var_r31, s16 *, 0x14) = 1;
         var_r21_2 = 0;
-        FIELD(var_r31, s16 *, 0x1C) = (s16) FIELD(lbl_804A22F8, s16 *, 8);
-        FIELD(var_r31, s16 *, 0x1E) = (s16) FIELD(lbl_804A22F8, s16 *, 6);
+        FIELD(var_r31, s16 *, 0x1C) = (s16) FIELD(AT_Ip6RouteParam, s16 *, 8);
+        FIELD(var_r31, s16 *, 0x1E) = (s16) FIELD(AT_Ip6RouteParam, s16 *, 6);
     } else {
         FIELD(var_r31, s16 *, 0x14) = 3;
         var_r21_2 = 1;
@@ -1417,7 +1417,7 @@ loop_44:
     } else {
         var_r29 = temp_r0_5;
 loop_57:
-        if (var_r4_2 < (s16) FIELD(lbl_804A22F8, s16 *, 4)) {
+        if (var_r4_2 < (s16) FIELD(AT_Ip6RouteParam, s16 *, 4)) {
             temp_r0_6 = FIELD(var_r29, u8 **, 0x28);
             if (temp_r0_6 != NULL) {
                 var_r29 = temp_r0_6;
@@ -1429,12 +1429,12 @@ loop_57:
             FIELD(var_r29, u8 **, 0x28) = var_r31;
         }
     }
-    if ((s16) FIELD(lbl_804A22F8, s16 *, 2) <= 0) {
+    if ((s16) FIELD(AT_Ip6RouteParam, s16 *, 2) <= 0) {
         var_r0_3 = 0;
-    } else if ((s16) *FIELD(lbl_804A22F8, s16 **, 0x1C) != 1) {
+    } else if ((s16) *FIELD(AT_Ip6RouteParam, s16 **, 0x1C) != 1) {
         var_r0_3 = 0;
     } else {
-        AT_memcpy(&sp44, FIELD(lbl_804A22F8, s16 **, 0x1C) + 4, 0x10);
+        AT_memcpy(&sp44, FIELD(AT_Ip6RouteParam, s16 **, 0x1C) + 4, 0x10);
         var_r0_3 = 1;
     }
     if ((var_r0_3 == 0) || (var_r22 = AT_IP6_RouteAdd((s32)((u8*)&sp54), (s16)(0x80), (u8 *)((u8*)&sp44), (s16)(0), (s16)(3), (s16)(1)), ((var_r22 < 0) == 0))) {
@@ -1455,8 +1455,8 @@ block_72:
             }
             temp_r23 = FIELD(arg0, s16 *, 4);
             AT_IP6_MakeNetAddr((u8 *)((u8*)&sp20), (s16)(temp_r23), (u8 *)((u8*)&sp54));
-            var_r21_3 = FIELD(lbl_804A22F8, s16 *, 0);
-            var_r20 = FIELD(lbl_804A22F8, u8 **, 0x18);
+            var_r21_3 = FIELD(AT_Ip6RouteParam, s16 *, 0);
+            var_r20 = FIELD(AT_Ip6RouteParam, u8 **, 0x18);
 loop_91:
             if (var_r21_3 > 0) {
                 if (((s16) FIELD(var_r20, s16 *, 0) == 1) && ((s16) FIELD(var_r20, s16 *, 0x28) == temp_r23)) {
@@ -1497,8 +1497,8 @@ block_90:
 block_92:
         if (AT_DL_IsLoopback(arg1) == 0) {
             AT_IP6_MakeNetAddr((u8 *)((u8*)&sp10), (s16)(0x80), (u8 *)((u8*)&sp54));
-            var_r21_4 = FIELD(lbl_804A22F8, s16 *, 0);
-            var_r20_2 = FIELD(lbl_804A22F8, u8 **, 0x18);
+            var_r21_4 = FIELD(AT_Ip6RouteParam, s16 *, 0);
+            var_r20_2 = FIELD(AT_Ip6RouteParam, u8 **, 0x18);
 loop_110:
             if (var_r21_4 > 0) {
                 if (((s16) FIELD(var_r20_2, s16 *, 0) == 1) && ((s16) FIELD(var_r20_2, s16 *, 0x28) == 0x80)) {
@@ -1555,7 +1555,7 @@ s16 AT_IP6_IfUp(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
     s32 sp64;
     s32 sp5C;
     s32 sp4C;
-    u8 *gb = (u8 *)lbl_804A22F8;
+    u8 *gb = (u8 *)AT_Ip6RouteParam;
     s32 sp28;
     s32 sp18;
     s32 temp_r0;
@@ -1784,7 +1784,7 @@ s32 AT_IP6_IsReachable(u8 *arg0, s32 arg1) {
 }
 
 
-/* The IPv6 route table (0x2A-byte entries at lbl_804A22F8 + 0x18). */
+/* The IPv6 route table (0x2A-byte entries at AT_Ip6RouteParam + 0x18). */
 typedef struct {
     s16 mUsed;      /* 0x00 */
     s16 mType;      /* 0x02: 1 on-link, 2 router, 3 host */
@@ -1827,7 +1827,7 @@ u8 *AT_IP6_RouteSearch(u8 *dst, s32 ifp) {
     Rt6Ent *def;
     s32 fill; /* the original's frame has one more word */
 
-    g = (Rt6Glob *)lbl_804A22F8;
+    g = (Rt6Glob *)AT_Ip6RouteParam;
     link = NULL;
     rtr = NULL;
     def = NULL;
@@ -1902,7 +1902,7 @@ s16 AT_IP6_RouteAdd(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5) 
     if ((arg1 < 0) || (arg1 > 0x80)) {
         return -2;
     }
-    if ((arg3 < 0) || (arg3 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+    if ((arg3 < 0) || (arg3 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 2))) {
         return -2;
     }
     if ((arg4 != 1) && (arg4 != 2) && (arg4 != 3) && (arg4 != 0)) {
@@ -1912,11 +1912,11 @@ s16 AT_IP6_RouteAdd(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5) 
         return -2;
     }
     AT_IP6_MakeNetAddr((u8 *)((u8*)&sp1C), (s16)(arg1), (u8 *)(arg0));
-    var_r28 = FIELD(lbl_804A22F8, u8 **, 0x18);
+    var_r28 = FIELD(AT_Ip6RouteParam, u8 **, 0x18);
     var_r27 = NULL;
     var_r29 = 0;
 loop_41:
-    if (var_r29 >= (s16) FIELD(lbl_804A22F8, s16 *, 0)) {
+    if (var_r29 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 0)) {
         goto block_42;
     }
     if ((s16) FIELD(var_r28, s16 *, 0) == 1) {
@@ -1997,7 +1997,7 @@ s16 AT_IP6_IsMyAddr(s32 arg0) {
     u8 *ifp;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     ifp = *(u8 **)(st + 0x1C);
     for (i = 0; i < *(s16 *)(st + 2); i++, ifp += 0x30) {
         if (*(s16 *)ifp == 1) {
@@ -2022,7 +2022,7 @@ s16 AT_IP6_IsMyIfAddr(s32 arg0, s16 arg1) {
     s16 j;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (arg1 < 0 || arg1 >= *(s16 *)(st + 2)) {
         return 0;
     }
@@ -2050,7 +2050,7 @@ s32 AT_IP6_IsPreferred(s32 arg0, s16 arg1) {
     s16 j;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (arg1 < 0 || arg1 >= *(s16 *)(st + 2)) {
         ifp = NULL;
     } else {
@@ -2088,7 +2088,7 @@ s32 AT_IP6_IsValid(s32 arg0, s16 arg1) {
     s16 j;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (arg1 < 0 || arg1 >= *(s16 *)(st + 2)) {
         ifp = NULL;
     } else {
@@ -2126,7 +2126,7 @@ s32 AT_IP6_IsTentative(s32 arg0, s16 arg1) {
     s16 j;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (arg1 < 0 || arg1 >= *(s16 *)(st + 2)) {
         ifp = NULL;
     } else {
@@ -2164,7 +2164,7 @@ s32 AT_IP6_IsAnycast(u8 *arg0, s16 arg1) {
     s16 j;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (Ip6IsMcast(arg0) != 0) {
         return 0;
     }
@@ -2206,7 +2206,7 @@ s32 AT_IP6_IsSolicited(u8 *arg0, s16 arg1) {
     s16 j;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (Ip6IsMcast(arg0) == 0) {
         return 0;
     }
@@ -2260,7 +2260,7 @@ s32 AT_IP6_IsIfSiteLocal(u8 *arg0, s16 arg1) {
     s16 j;
     u8 *a;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (Ip6IsLinkLocal(arg0) == 0) {
         return 0;
     }
@@ -2429,10 +2429,10 @@ s16 AT_IP6_GetIfMacAddr(s32 arg0, s16 arg1, s16 arg2) {
     s16 n;
     u8 *ifp;
 
-    if (arg2 < 0 || arg2 >= *(s16 *)(lbl_804A22F8 + 2)) {
+    if (arg2 < 0 || arg2 >= *(s16 *)(AT_Ip6RouteParam + 2)) {
         ifp = NULL;
     } else {
-        ifp = *(u8 **)(lbl_804A22F8 + 0x1C);
+        ifp = *(u8 **)(AT_Ip6RouteParam + 0x1C);
         ifp += arg2 * 0x30;
         if (*(s16 *)ifp != 1) {
             ifp = NULL;
@@ -2461,7 +2461,7 @@ s32 AT_IP6_GetIfLinkLocal(u8 *arg0, s16 arg1) {
     u8 *a;
     s16 n;
 
-    st = lbl_804A22F8;
+    st = AT_Ip6RouteParam;
     if (arg1 < 0 || arg1 >= *(s16 *)(st + 2)) {
         ifp = NULL;
     } else {
@@ -2497,10 +2497,10 @@ s16 arg0;
 {
     u8 * temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A22F8, s16 *, 2))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 2))) {
         return NULL;
     }
-    temp_r3 = FIELD(lbl_804A22F8, u8 **, 0x1C) + (arg0 * 0x30);
+    temp_r3 = FIELD(AT_Ip6RouteParam, u8 **, 0x1C) + (arg0 * 0x30);
     if (*(s16 *)temp_r3 != 1) {
         return NULL;
     }

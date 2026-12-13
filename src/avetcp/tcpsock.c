@@ -16,8 +16,8 @@
 #define AT_VP_IncVptr(a, b) AT_VP_IncVptr((BufCursor*)(a), (b))
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
 
-extern u8 lbl_804A2360[];
-extern u8 lbl_804A2378[];
+extern u8 AT_ReasmParam[];
+extern u8 AT_TaskParam[];
 
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();
@@ -242,7 +242,7 @@ static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
 }
 
 /* A periodic timer of the stack's timer thread (0x14 bytes, from
-   lbl_804A2378 + 0x2C). */
+   AT_TaskParam + 0x2C). */
 typedef struct NetTimer {
     /* 0x00 */ s16 mUsed;
     /* 0x02 */ s16 mUnlock;    /* run the handler outside the stack lock */
@@ -271,7 +271,7 @@ typedef struct IpMsg {
 
 typedef void (*IpMsgHandler)(s32 a, s16 b, s16 c, s16 d);
 
-/* The handlers by message type (3 of 8 bytes at lbl_804A2378 + 0x14). */
+/* The handlers by message type (3 of 8 bytes at AT_TaskParam + 0x14). */
 typedef struct IpMsgSlot {
     /* 0x0 */ s16 mUsed;
     /* 0x2 */ u16 mType;

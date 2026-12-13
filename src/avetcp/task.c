@@ -16,8 +16,8 @@
 #define AT_VP_IncVptr(a, b) AT_VP_IncVptr((BufCursor*)(a), (b))
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
 
-extern u8 lbl_804A2360[];
-extern u8 lbl_804A2378[];
+extern u8 AT_ReasmParam[];
+extern u8 AT_TaskParam[];
 
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();
@@ -242,62 +242,62 @@ static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
 }
 
 void AT_TASK_Term(void) {
-    AT_memset(lbl_804A2378, 0, 0x108);
+    AT_memset(AT_TaskParam, 0, 0x108);
     AT_TerminateRTOS();
 }
 
 
 
 void AT_TASK_Init(void) {
-    AT_memset(lbl_804A2378, 0, 0x108);
-    FIELD(lbl_804A2378, s32 *, 0x10) = 0x14;
+    AT_memset(AT_TaskParam, 0, 0x108);
+    FIELD(AT_TaskParam, s32 *, 0x10) = 0x14;
     AT_InitializeRTOS();
 }
 
 
 
 s32 AT_TASK_Stop(void) {
-    AT_WaitSemaphore(FIELD(lbl_804A2378, s32 *, 0));
-    AT_TerminateTask(FIELD(lbl_804A2378, s32 *, 0xC));
-    AT_TerminateTask(FIELD(lbl_804A2378, s32 *, 8));
-    AT_DeleteTask(FIELD(lbl_804A2378, s32 *, 0xC));
-    AT_DeleteTask(FIELD(lbl_804A2378, s32 *, 8));
-    AT_DeleteMessageBox(FIELD(lbl_804A2378, s32 *, 4));
-    AT_SignalSemaphore(FIELD(lbl_804A2378, s32 *, 0));
-    AT_DeleteSemaphore(FIELD(lbl_804A2378, s32 *, 0));
+    AT_WaitSemaphore(FIELD(AT_TaskParam, s32 *, 0));
+    AT_TerminateTask(FIELD(AT_TaskParam, s32 *, 0xC));
+    AT_TerminateTask(FIELD(AT_TaskParam, s32 *, 8));
+    AT_DeleteTask(FIELD(AT_TaskParam, s32 *, 0xC));
+    AT_DeleteTask(FIELD(AT_TaskParam, s32 *, 8));
+    AT_DeleteMessageBox(FIELD(AT_TaskParam, s32 *, 4));
+    AT_SignalSemaphore(FIELD(AT_TaskParam, s32 *, 0));
+    AT_DeleteSemaphore(FIELD(AT_TaskParam, s32 *, 0));
     return 0;
 }
 
 
 
 s32 AT_TASK_Start(void) {
-    if (AT_CreateMessageBox(lbl_804A2378 + 4) < 0) {
+    if (AT_CreateMessageBox(AT_TaskParam + 4) < 0) {
         return -0x100;
     }
-    if (AT_CreateSemaphore(lbl_804A2378) < 0) {
-        AT_DeleteMessageBox(FIELD(lbl_804A2378, s32 *, 4));
+    if (AT_CreateSemaphore(AT_TaskParam) < 0) {
+        AT_DeleteMessageBox(FIELD(AT_TaskParam, s32 *, 4));
         return -0x100;
     }
-    if (AT_CreateTask(AT_TcpReceivePacketTaskFunc, lbl_804A2378 + 8) < 0) {
-        AT_DeleteMessageBox(FIELD(lbl_804A2378, s32 *, 4));
-        AT_DeleteSemaphore(FIELD(lbl_804A2378, s32 *, 0));
+    if (AT_CreateTask(AT_TcpReceivePacketTaskFunc, AT_TaskParam + 8) < 0) {
+        AT_DeleteMessageBox(FIELD(AT_TaskParam, s32 *, 4));
+        AT_DeleteSemaphore(FIELD(AT_TaskParam, s32 *, 0));
         return -0x100;
     }
-    if (AT_CreateTask(AT_TcpIntervalTimerTaskFunc, lbl_804A2378 + 0xC) < 0) {
-        AT_DeleteTask(FIELD(lbl_804A2378, s32 *, 8));
-        AT_DeleteMessageBox(FIELD(lbl_804A2378, s32 *, 4));
-        AT_DeleteSemaphore(FIELD(lbl_804A2378, s32 *, 0));
+    if (AT_CreateTask(AT_TcpIntervalTimerTaskFunc, AT_TaskParam + 0xC) < 0) {
+        AT_DeleteTask(FIELD(AT_TaskParam, s32 *, 8));
+        AT_DeleteMessageBox(FIELD(AT_TaskParam, s32 *, 4));
+        AT_DeleteSemaphore(FIELD(AT_TaskParam, s32 *, 0));
         return -0x100;
     }
-    AT_StartTask(FIELD(lbl_804A2378, s32 *, 8));
-    AT_StartTask(FIELD(lbl_804A2378, s32 *, 0xC));
+    AT_StartTask(FIELD(AT_TaskParam, s32 *, 8));
+    AT_StartTask(FIELD(AT_TaskParam, s32 *, 0xC));
     return 0;
 }
 
 
 
 void AT_TASK_ApplYieldExecution(void) {
-    u8 *p = lbl_804A2378;
+    u8 *p = AT_TaskParam;
     u32 self;
 
     AT_GetTaskId(&self);
@@ -310,7 +310,7 @@ void AT_TASK_ApplYieldExecution(void) {
 
 
 /* A periodic timer of the stack's timer thread (0x14 bytes, from
-   lbl_804A2378 + 0x2C). */
+   AT_TaskParam + 0x2C). */
 typedef struct NetTimer {
     /* 0x00 */ s16 mUsed;
     /* 0x02 */ s16 mUnlock;    /* run the handler outside the stack lock */
@@ -335,7 +335,7 @@ void AT_TcpIntervalTimerTaskFunc(void) {
     s16 i;
     s16 due;
     u32 next;
-    NetTimers *g = (NetTimers *)lbl_804A2378;
+    NetTimers *g = (NetTimers *)AT_TaskParam;
 
     for (;;) {
         AT_WaitTaskWithMiliSec(g->mTick);
@@ -375,14 +375,14 @@ void AT_TcpIntervalTimerTaskFunc(void) {
 
 
 s32 AT_TASK_ResetTimer(void (*fn)()) {
-    u8 *base = lbl_804A2378;
+    u8 *base = AT_TaskParam;
     u8 *p;
     s16 i;
 
     if (fn == 0) {
         return -0x100;
     }
-    p = lbl_804A2378;
+    p = AT_TaskParam;
     for (i = 0; i < 0xB; i++) {
         if (*(s16 *)(p + 0x2C) != 0 && *(void (**)())(p + 0x3C) == fn) {
             u8 *e = base + i * 0x14;
@@ -411,7 +411,7 @@ s32 AT_TASK_SetTimer(s32 arg0, s16 arg1, void (*arg2)()) {
     u32 when;
     s32 quantum;
 
-    tbl = lbl_804A2378;
+    tbl = AT_TaskParam;
     if (arg2 == 0) {
         return -0x100;
     }
@@ -467,7 +467,7 @@ typedef struct IpMsg {
 
 typedef void (*IpMsgHandler)(s32 a, s16 b, s16 c, s16 d);
 
-/* The handlers by message type (3 of 8 bytes at lbl_804A2378 + 0x14). */
+/* The handlers by message type (3 of 8 bytes at AT_TaskParam + 0x14). */
 typedef struct IpMsgSlot {
     /* 0x0 */ s16 mUsed;
     /* 0x2 */ u16 mType;
@@ -483,13 +483,13 @@ void AT_TASK_SendMessage(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     m.mType = arg4;
     m.m6 = arg1;
     m.m8 = arg0;
-    AT_SendMessage(FIELD(lbl_804A2378, s32 *, 4), &m, 0xC);
+    AT_SendMessage(FIELD(AT_TaskParam, s32 *, 4), &m, 0xC);
 }
 
 
 
 void AT_TcpReceivePacketTaskFunc(void) {
-    u8 *gb = (u8 *)lbl_804A2378;
+    u8 *gb = (u8 *)AT_TaskParam;
     IpMsg m;
     IpMsgSlot* slot;
     s16 i;
@@ -515,7 +515,7 @@ void AT_TcpReceivePacketTaskFunc(void) {
 
 
 s32 AT_TASK_ResetReceiver(u16 port) {
-    u8 *base = lbl_804A2378;
+    u8 *base = AT_TaskParam;
     u8 *p = base;
     s16 i;
 
@@ -535,7 +535,7 @@ s32 AT_TASK_ResetReceiver(u16 port) {
 
 
 s32 AT_TASK_SetReceiver(u16 port, u32 val) {
-    u8 *base = lbl_804A2378;
+    u8 *base = AT_TaskParam;
     u8 *p;
     s16 i;
     s16 found;
@@ -543,7 +543,7 @@ s32 AT_TASK_SetReceiver(u16 port, u32 val) {
     if (val == 0U) {
         return -0x100;
     }
-    p = lbl_804A2378;
+    p = AT_TaskParam;
     found = -1;
     for (i = 0; i < 3; p += 8, i++) {
         if (*(s16 *)(p + 0x14) != 0) {

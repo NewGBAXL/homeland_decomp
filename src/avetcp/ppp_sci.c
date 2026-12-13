@@ -7,16 +7,16 @@
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 lbl_804D6AB0;
-extern s16 lbl_804D8B14;
-extern s32 lbl_804D8AE8;
-extern s32 lbl_804D8AEC;
+extern s16 gPppoe;
+extern s32 PP_sendThreadId;
+extern s32 PP_fifoSemaId;
 extern s32 lbl_804D8AF0;
 extern s32 lbl_804D8AF4;
-extern s32 lbl_804D8AF8;
-extern s32 lbl_804D8AFC;
-extern s32 lbl_804D8B00;
+extern s32 sendbuf_wp;
+extern s32 sendbuf_rp;
+extern s32 gSendDataPendingSize;
 extern s32 lbl_804D8B04;
-extern s32 lbl_804D8B10;
+extern s32 PP_ComDialResult;
 extern u8 lbl_8048E4F8[];
 extern void *lbl_804A1FE8[]; /* the PPP lock */
 extern s32 lbl_804D8B08[2];
@@ -82,7 +82,7 @@ u32 PP_ComSetBuff(u8 *arg0, s32 arg1, u32 arg2);
 s32 PP_ComPppoeStatus(void) {
     s16 temp_r3;
 
-    if ((s16) lbl_804D8B14 == 0) {
+    if ((s16) gPppoe == 0) {
         return -1;
     }
     if (lbl_804D6AB0 < 0) {
@@ -147,30 +147,30 @@ receive:
 s32 *popfromfifo(void) {
     s32 temp_r4;
 
-    AT_WaitSemaphore(lbl_804D8AEC);
-    lbl_804D8B00 -= lbl_804D8B04;
-    if ((s32) lbl_804D8B00 <= 0) {
-        lbl_804D8B00 = 0;
+    AT_WaitSemaphore(PP_fifoSemaId);
+    gSendDataPendingSize -= lbl_804D8B04;
+    if ((s32) gSendDataPendingSize <= 0) {
+        gSendDataPendingSize = 0;
         lbl_804D8B04 = 0;
-        AT_SignalSemaphore(lbl_804D8AEC);
+        AT_SignalSemaphore(PP_fifoSemaId);
         return NULL;
     }
-    temp_r4 = lbl_804D8AFC;
-    if ((s32) (temp_r4 + lbl_804D8B00) >= (s32) lbl_804D8AF4) {
+    temp_r4 = sendbuf_rp;
+    if ((s32) (temp_r4 + gSendDataPendingSize) >= (s32) lbl_804D8AF4) {
         lbl_804D8B04 = lbl_804D8AF4 - temp_r4;
     } else {
-        lbl_804D8B04 = lbl_804D8B00;
+        lbl_804D8B04 = gSendDataPendingSize;
     }
     if ((s32) lbl_804D8B04 > 0x200) {
         lbl_804D8B04 = 0x200;
     }
-    lbl_804D8AFC += lbl_804D8B04;
-    if ((s32) lbl_804D8AFC >= (s32) lbl_804D8AF4) {
-        lbl_804D8AFC = 0;
+    sendbuf_rp += lbl_804D8B04;
+    if ((s32) sendbuf_rp >= (s32) lbl_804D8AF4) {
+        sendbuf_rp = 0;
     }
     lbl_804D8B08[0] = (s32) (lbl_804D8AF0 + temp_r4);
     lbl_804D8B08[1] = (s32) lbl_804D8B04;
-    AT_SignalSemaphore(lbl_804D8AEC);
+    AT_SignalSemaphore(PP_fifoSemaId);
     return lbl_804D8B08;
 }
 
@@ -183,30 +183,30 @@ u16 pushtofifo(s32 arg0, s32 arg1) {
     s32 temp_r30;
     s32 temp_r29;
 
-    temp_r29 = lbl_804D8AE8;
-    AT_WaitSemaphore(lbl_804D8AEC);
-    if ((s32) (lbl_804D8AF4 - lbl_804D8B00) < arg1) {
-        AT_SignalSemaphore(lbl_804D8AEC);
+    temp_r29 = PP_sendThreadId;
+    AT_WaitSemaphore(PP_fifoSemaId);
+    if ((s32) (lbl_804D8AF4 - gSendDataPendingSize) < arg1) {
+        AT_SignalSemaphore(PP_fifoSemaId);
         if (OSIsThreadSuspended(temp_r29) == 1) {
-            AT_WakeUpTask(lbl_804D8AE8);
+            AT_WakeUpTask(PP_sendThreadId);
         }
         return 0;
     }
-    temp_r0 = lbl_804D8AF8 + arg1;
+    temp_r0 = sendbuf_wp + arg1;
     if (temp_r0 >= (s32) lbl_804D8AF4) {
         temp_r30 = temp_r0 - lbl_804D8AF4;
         temp_r31 = arg1 - temp_r30;
-        AT_memcpy((void*)(lbl_804D8AF0 + lbl_804D8AF8), (const void*)(arg0), (u32)(temp_r31));
+        AT_memcpy((void*)(lbl_804D8AF0 + sendbuf_wp), (const void*)(arg0), (u32)(temp_r31));
         AT_memcpy((void*)(lbl_804D8AF0), (const void*)(arg0 + temp_r31), (u32)(temp_r30));
-        lbl_804D8AF8 = temp_r30;
+        sendbuf_wp = temp_r30;
     } else {
-        AT_memcpy((void*)(lbl_804D8AF0 + lbl_804D8AF8), (const void*)(arg0), (u32)(arg1));
-        lbl_804D8AF8 += arg1;
+        AT_memcpy((void*)(lbl_804D8AF0 + sendbuf_wp), (const void*)(arg0), (u32)(arg1));
+        sendbuf_wp += arg1;
     }
-    lbl_804D8B00 += arg1;
-    AT_SignalSemaphore(lbl_804D8AEC);
+    gSendDataPendingSize += arg1;
+    AT_SignalSemaphore(PP_fifoSemaId);
     if (OSIsThreadSuspended(temp_r29) == 1) {
-        AT_WakeUpTask(lbl_804D8AE8);
+        AT_WakeUpTask(PP_sendThreadId);
     }
     return 1;
 }
@@ -214,7 +214,7 @@ u16 pushtofifo(s32 arg0, s32 arg1) {
 
 
 void dial_callback(s32 arg0) {
-    lbl_804D8B10 = arg0;
+    PP_ComDialResult = arg0;
 }
 
 
@@ -226,7 +226,7 @@ void sendCallBack(s32 arg0) {
 
 
 s32 PP_ComDialStatus(void) {
-    switch (lbl_804D8B10) {
+    switch (PP_ComDialResult) {
     case 3:
         return 0;
     case 2:
@@ -263,7 +263,7 @@ s32 PP_ComDial(u8 *arg0, s16 arg1) {
     default:
         return -1;
     }
-    lbl_804D8B10 = 4;
+    PP_ComDialResult = 4;
     if (MDMDial(arg0, mode, dial_callback) != 1) {
         return -1;
     }
@@ -388,7 +388,7 @@ void PP_Com_reflush(void) {
 s32 PP_ComLineSence(void) {
     s32 sp8[7]; /* the link status block MDMGetStatus fills */
 
-    if ((s16) lbl_804D8B14 != 0) {
+    if ((s16) gPppoe != 0) {
         if (lbl_804D6AB0 < 0) {
             return 0;
         }
@@ -416,7 +416,7 @@ s32 PP_ComReadedLen(u8 *arg0) {
 s32 PP_ComRead(s32 arg0, s32 arg1, u16 *arg2) {
     s32 temp_r3;
 
-    if ((s16) lbl_804D8B14 != 0) {
+    if ((s16) gPppoe != 0) {
         if (lbl_804D6AB0 < 0) {
             return 6;
         }
@@ -439,7 +439,7 @@ block_8:
 
 
 s32 PP_ComWrite(u16 arg0, s32 arg1) {
-    if ((s16) lbl_804D8B14 != 0) {
+    if ((s16) gPppoe != 0) {
         if (lbl_804D6AB0 < 0) {
             return 5;
         }
@@ -460,7 +460,7 @@ block_7:
 void PP_ComClose(void) {
     s32 var_r31;
 
-    if ((s16) lbl_804D8B14 != 0) {
+    if ((s16) gPppoe != 0) {
         if (lbl_804D6AB0 >= 0) {
             pppoe_close(lbl_804D6AB0);
             var_r31 = 0;
@@ -479,9 +479,9 @@ loop_3:
             goto block_10;
         }
     } else {
-        AT_TerminateTask(lbl_804D8AE8);
-        AT_DeleteTask(lbl_804D8AE8);
-        AT_DeleteSemaphore(lbl_804D8AEC);
+        AT_TerminateTask(PP_sendThreadId);
+        AT_DeleteTask(PP_sendThreadId);
+        AT_DeleteSemaphore(PP_fifoSemaId);
 block_10:
         if ((u32) (MDMGetStatus(0) - 2) <= 1U) {
             MDMHangUp();
@@ -495,9 +495,9 @@ static inline s16 RingReset(void) {
     if (((u32) lbl_804D8AF0 == 0U) || ((s32) lbl_804D8AF4 == 0)) {
         return -1;
     }
-    lbl_804D8AF8 = 0;
-    lbl_804D8AFC = 0;
-    lbl_804D8B00 = 0;
+    sendbuf_wp = 0;
+    sendbuf_rp = 0;
+    gSendDataPendingSize = 0;
     lbl_804D8B04 = 0;
     return 0;
 }
@@ -516,7 +516,7 @@ s32 PP_ComOpen(u8 *arg0) {
         return 2;
     }
     if ((s16) c->m1A != 0) {
-        lbl_804D8B14 = 1;
+        gPppoe = 1;
         AT_memset(gb + 0x48, 0, 0x200);
         if ((u32) c->m20 != 0U) {
             AT_memcpy((void*)(gb + 0x48), (const void*)(c->m20), (u32)(AT_strlen(c->m20)));
@@ -529,7 +529,7 @@ s32 PP_ComOpen(u8 *arg0) {
             return 2;
         }
     } else {
-        lbl_804D8B14 = 0;
+        gPppoe = 0;
         if (RingReset() < 0) {
             return 2;
         }
@@ -544,13 +544,13 @@ s32 PP_ComOpen(u8 *arg0) {
         if (r == 1) {
             MDMSetFWT(5);
             OSInitMessageQueue(gb, gb + 0x20, 0xA);
-            if (AT_CreateSemaphore(&lbl_804D8AEC) < 0) {
+            if (AT_CreateSemaphore(&PP_fifoSemaId) < 0) {
                 return 2;
             }
-            if (AT_CreateTask(PP_sendThread, &lbl_804D8AE8) < 0) {
+            if (AT_CreateTask(PP_sendThread, &PP_sendThreadId) < 0) {
                 return 2;
             }
-            AT_StartTask(lbl_804D8AE8);
+            AT_StartTask(PP_sendThreadId);
         } else {
             return 2;
         }

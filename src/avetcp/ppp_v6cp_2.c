@@ -6,9 +6,9 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_80175F80[];
-extern u8 lbl_804A9118[];
-extern u8 lbl_804D8B48;
+extern u8 option_length[];
+extern u8 AT_PppDialParam[];
+extern u8 PP_tpp_buf;
 extern u8 lbl_804D8B4C;
 
 s32 PP_ComDial();
@@ -230,8 +230,8 @@ s16 ipv6cp_request(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 #define IPCP_GET8(cur) (PP_pullup((cur), &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C)
-#define IPCP_GET16(cur) (PP_pullup((cur), &lbl_804D8B48, 2) != 2 ? -1 : (u16)PP_get16(&lbl_804D8B48))
-#define IPCP_GET32(cur) (PP_pullup((cur), &lbl_804D8B48, 4) != 4 ? 0 : PP_get32(&lbl_804D8B48))
+#define IPCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
+#define IPCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
 
 
 /* Checks one received IPCP option (2: ack, 3: nak, 4: reject). */
@@ -327,7 +327,7 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = lbl_80175F80 + 1;
+    len = option_length + 1;
     m = mask;
     for (i = 1; i < 0x20; i++, len++) {
         if (m & (1 << i)) {

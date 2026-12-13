@@ -6,12 +6,12 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B52;
-extern s16 lbl_804D8B54;
-extern s16 lbl_804D8B56;
-extern s16 lbl_804D8B58;
-extern s16 lbl_804D8B60;
-extern s32 lbl_804D8B68;
+extern s16 PPP_iptype;
+extern s16 PPP_ComUsing;
+extern s16 PPP_AuthErr;
+extern s16 PPP_LastError;
+extern s16 PPP_ConnectionStatus;
+extern s32 ppp_open_mode;
 extern u8 PP_fsm_no_check[];
 extern u8 PP_fsm_no_action[];
 extern u8 lbl_800F54B8[];
@@ -20,7 +20,7 @@ extern u8 lbl_800F54E0[];
 extern u8 lbl_800F54EC[];
 extern u8 lbl_804A0820[];
 extern u8 lbl_804A0CC0[];
-extern u8 lbl_804A0E08[];
+extern u8 AT_PppPapParam[];
 extern u8 lbl_804A1FE8[];
 extern u8 lbl_804D8B90;
 extern u8 lbl_804D9F38[4];
@@ -173,7 +173,7 @@ s32 PP_pkd_ipcp_open(void) {
     u8 *ip = g + 0xD4;
     u8 *temp_r31;
 
-    if ((((s16) lbl_804D8B52 == 6) || ((s16) lbl_804D8B52 == 0)) && (PP_doipcp_open(ip) != 0)) {
+    if ((((s16) PPP_iptype == 6) || ((s16) PPP_iptype == 0)) && (PP_doipcp_open(ip) != 0)) {
         return -0x11;
     }
     temp_r31 = g + 0x6C;
@@ -263,7 +263,7 @@ s16 PP_pkd_chap_open(void) {
         return temp_r3;
     }
     PP_doppp_active(gb + 0x6C);
-    if (((s16) lbl_804D8B52 == 6) || ((s16) lbl_804D8B52 == 0)) {
+    if (((s16) PPP_iptype == 6) || ((s16) PPP_iptype == 0)) {
         PP_doppp_active(gb + 0xD4);
     }
     return 0;
@@ -281,7 +281,7 @@ s16 PP_pkd_pap_open(void) {
     s16 r;
     s32 unused; /* the original left one: it sizes the frame */
 
-    if (lbl_804D8B68 & 1) {
+    if (ppp_open_mode & 1) {
         PP_dopap_user(user, pass, fsm); /* (sic): never set */
         PP_fsm_sendreq(fsm);
     }
@@ -290,7 +290,7 @@ s16 PP_pkd_pap_open(void) {
         return r;
     }
     PP_doppp_active(g + 0x6C);
-    if (lbl_804D8B52 == 6 || lbl_804D8B52 == 0) {
+    if (PPP_iptype == 6 || PPP_iptype == 0) {
         PP_doppp_active(g + 0xD4);
     }
     return 0;
@@ -314,7 +314,7 @@ s32 PP_pkd_lcp_open(u8 *arg0) {
     if ((u16) FIELD(arg0, u16 *, 6) == 4) {
         temp_r3 = FIELD(temp_r31, u8 **, 0x30);
         var_r3 = temp_r3 + 0x34;
-        if (lbl_804D8B68 & 2) {
+        if (ppp_open_mode & 2) {
             var_r3 = temp_r3;
         }
         if ((u16) FIELD(var_r3, u16 *, 0x24) == -0x3FDDU) {
@@ -375,7 +375,7 @@ s16 set_com_port(s16 unused, s16 arg1, u8 *arg2){
     if (PP_ComOpen(&cfg) != 0) {
         return -1;
     }
-    lbl_804D8B54 = 1;
+    PPP_ComUsing = 1;
     ppp_iostatus(0x82);
     return 0;
 }

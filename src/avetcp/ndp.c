@@ -6,7 +6,7 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_804A2330[];
+extern u8 AT_NdpParam[];
 
 s32 AT_NDP_Unassign();
 s32 AT_NDP_Assign();
@@ -73,7 +73,7 @@ u8 *AT_NDP_PendingGet(void);
 void AT_NDP_ParamInit(u8 *arg0);
 
 void AT_NDP_Term(void) {
-    u8 *st = lbl_804A2330;
+    u8 *st = AT_NdpParam;
 
     AT_TASK_ResetTimer(AT_NDP_Timer);
     AT_NDP_Unassign(st);
@@ -132,7 +132,7 @@ s32 AT_NDP_Init(void) {
     u8 *e;
     Nce *n;
     u8 *found;
-    u8 *tab = lbl_804A2330;
+    u8 *tab = AT_NdpParam;
     s16 step;
 
     AT_memset(tab, 0, 0x30);
@@ -227,7 +227,7 @@ s16 AT_NDP_Resolve(u8 *arg0, s32 arg1, s32 arg2, s16 arg3) {
     s16 len;
     u8 cur[8];
 
-    g = lbl_804A2330;
+    g = AT_NdpParam;
     if (AT_IP6_IsMulticast(arg1) != 0) {
         return -2;
     }
@@ -360,7 +360,7 @@ void AT_NDP_DefaultTimer(void) {
     Dle *live = NULL;
     Dle *expired = NULL;
     Nce *m;
-    u8 *tab = lbl_804A2330;
+    u8 *tab = AT_NdpParam;
 
     for (i = FIELD(tab, s16 *, 4), e = FIELD(tab, Dle **, 0x10); i > 0; i--, e++) {
         if (e->mUsed == 1) {
@@ -408,7 +408,7 @@ void AT_NDP_NeighTimer(void) {
     s16 i;
     Nce *e;
     u8 *found;
-    u8 *tab = lbl_804A2330;
+    u8 *tab = AT_NdpParam;
 
     for (i = FIELD(tab, s16 *, 2), e = FIELD(tab, Nce **, 0xC); i > 0; i--, e++) {
         if (e->mUsed == 1) {
@@ -679,8 +679,8 @@ s32 AT_NDP_ProcNA(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5) {
     if (AT_IP6_IsValid(arg0 + 8, arg5) != 0) {
         return 0;
     }
-    var_r24 = FIELD(lbl_804A2330, s16 *, 2);
-    var_r30 = FIELD(lbl_804A2330, Nce **, 0xC);
+    var_r24 = FIELD(AT_NdpParam, s16 *, 2);
+    var_r30 = FIELD(AT_NdpParam, Nce **, 0xC);
 loop_9:
     if (var_r24 <= 0) {
         var_r30 = NULL;
@@ -702,8 +702,8 @@ loop_9:
         } else {
             var_r23 = NULL;
             var_r30->mFlags |= 0xFF7F;
-            var_r21 = FIELD(lbl_804A2330, s16 *, 4);
-            var_r22_2 = FIELD(lbl_804A2330, u8 **, 0x10);
+            var_r21 = FIELD(AT_NdpParam, s16 *, 4);
+            var_r22_2 = FIELD(AT_NdpParam, u8 **, 0x10);
 loop_27:
             if (var_r21 > 0) {
                 if ((u8) FIELD(var_r22_2, u8 *, 3) == 1) {
@@ -743,10 +743,10 @@ loop_27:
                 AT_memcpy(var_r30->mLink, arg1, var_r30->m26);
                 if (FIELD(arg0, u8 *, 4) & 0x40) {
                     var_r30->mProbe = 1;
-                    var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                    var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
                 } else {
                     var_r30->mProbe = 2;
-                    var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
+                    var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x24);
                 }
                 var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
                 if (var_r30->mPending != NULL) {
@@ -782,16 +782,16 @@ loop_27:
                     AT_memcpy(var_r30->mLink, arg1, var_r30->m26);
                     if (FIELD(arg0, u8 *, 4) & 0x40) {
                         var_r30->mProbe = 1;
-                        var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                        var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
                     } else {
                         var_r30->mProbe = 2;
-                        var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
+                        var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x24);
                     }
                     var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
                 }
             } else if (FIELD(arg0, u8 *, 4) & 0x40) {
                 var_r30->mProbe = 1;
-                var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
                 var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
             }
         }
@@ -808,14 +808,14 @@ loop_27:
             var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
             if (FIELD(arg0, u8 *, 4) & 0x40) {
                 var_r30->mProbe = 1;
-                var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x26);
+                var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
             } else {
                 goto block_58;
             }
         } else {
 block_58:
             var_r30->mProbe = 2;
-            var_r30->mTimer = (s16) FIELD(lbl_804A2330, s16 *, 0x24);
+            var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x24);
         }
     }
 block_72:
@@ -1048,8 +1048,8 @@ s16 AT_NDP_ProcRAOpt(s32 arg0, s32 len, u8 *src, s32 ifn) {
         }
     }
     if (lla == 0) {
-        n = *(s16 *)(lbl_804A2330 + 2);
-        e = *(u8 **)(lbl_804A2330 + 0xC);
+        n = *(s16 *)(AT_NdpParam + 2);
+        e = *(u8 **)(AT_NdpParam + 0xC);
         while (n > 0) {
             if (e[3] == 1 && AT_memcmp(e + 0x16, src, 0x10) == 0) {
                 goto found;
@@ -1085,7 +1085,7 @@ s16 AT_NDP_ProcRA(arg0, arg1, arg2)
     Dle *d;
     Dle *other;
     Nce *n;
-    u8 *tab = lbl_804A2330;
+    u8 *tab = AT_NdpParam;
 
     for (i = FIELD(tab, s16 *, 4), d = FIELD(tab, Dle **, 0x10); i > 0; i--, d++) {
         if (d->mUsed == 1 && AT_memcmp(d->mAddr, arg1, 0x10) == 0) {
@@ -1203,8 +1203,8 @@ static inline u8 *Nd6FindByAddr(u8 *addr) {
     s16 n;
     u8 *o;
 
-    n = *(s16 *)(lbl_804A2330 + 2);
-    o = *(u8 **)(lbl_804A2330 + 0xC);
+    n = *(s16 *)(AT_NdpParam + 2);
+    o = *(u8 **)(AT_NdpParam + 0xC);
     for (; n > 0; n--, o += 0x48) {
         if (o[3] == 1 && AT_memcmp(o + 0x16, addr, 0x10) == 0) {
             return o;
@@ -1326,14 +1326,14 @@ s16 AT_NDP_SendNA(u8 *arg0, u8 *target, s32 flags, u8 *hdr, s32 ifno) {
         default:
             e->mIf = ifno;
             e->mProbe = 0;
-            e->mTimer = FIELD(lbl_804A2330, s16 *, 0x2A);
+            e->mTimer = FIELD(AT_NdpParam, s16 *, 0x2A);
             e->mTries = 0;
             AT_memcpy(e->mAddr, hdr + 0x10, 0x10);
             if (e->mPending == NULL) {
                 e->mPending = AT_NDP_PendingGet();
             }
             pend = (Pending *)e->mPending;
-            tab = lbl_804A2330;
+            tab = AT_NdpParam;
             i = list->mCount;
             data = pend->mData;
             pend->mTotal = 0;
@@ -1675,7 +1675,7 @@ u8 *AT_NDP_NeighAdd(arg0, arg1, arg2, arg3)
         *(s16 *)(e + 0x26) = (s16)len;
         AT_memcpy(e + 0x28, (void *)arg1, *(s16 *)(e + 0x26));
         *(s16 *)(e + 4) = 2;
-        *(s16 *)(e + 0xA) = *(s16 *)(lbl_804A2330 + 0x24);
+        *(s16 *)(e + 0xA) = *(s16 *)(AT_NdpParam + 0x24);
         *(s16 *)(e + 8) = arg3;
         break;
     case 2:
@@ -1691,7 +1691,7 @@ u8 *AT_NDP_NeighAdd(arg0, arg1, arg2, arg3)
             *(u8 **)(e + 0x10) = NULL;
         }
         *(s16 *)(e + 4) = 2;
-        *(s16 *)(e + 0xA) = *(s16 *)(lbl_804A2330 + 0x24);
+        *(s16 *)(e + 0xA) = *(s16 *)(AT_NdpParam + 0x24);
         *(s16 *)(e + 8) = arg3;
         break;
     case 3:
@@ -1715,14 +1715,14 @@ u8 *AT_NDP_NeighGet(s32 arg0, s32 arg1, s16 arg2) {
 
     best2 = NULL;
     free = NULL;
-    init = FIELD(lbl_804A2330, s16 *, 0x24);
+    init = FIELD(AT_NdpParam, s16 *, 0x24);
     min1 = init;
     min2 = init;
     if (arg0 == 0) {
         return NULL;
     }
-    n = FIELD(lbl_804A2330, s16 *, 2);
-    e = FIELD(lbl_804A2330, u8 **, 0xC);
+    n = FIELD(AT_NdpParam, s16 *, 2);
+    e = FIELD(AT_NdpParam, u8 **, 0xC);
     for (; n > 0; n--, e += 0x48) {
         if (e[3] != 1) {
             if (free == NULL) {
@@ -1781,8 +1781,8 @@ u8 *AT_NDP_DefaultChange(s32 arg0) {
 
     match = NULL;
     best = NULL;
-    n = FIELD(lbl_804A2330, s16 *, 4);
-    e = FIELD(lbl_804A2330, u8 **, 0x10);
+    n = FIELD(AT_NdpParam, s16 *, 4);
+    e = FIELD(AT_NdpParam, u8 **, 0x10);
     for (; n > 0; n--, e += 0x24) {
         if (e[3] == 1) {
             if (AT_memcmp(e + 0x14, arg0, 0x10) == 0) {
@@ -1823,7 +1823,7 @@ typedef struct Nd6Ra {
     /* 0xC */ u32 mRetrans;
 } Nd6Ra;
 
-/* The neighbour-discovery state (lbl_804A2330) as used here. */
+/* The neighbour-discovery state (AT_NdpParam) as used here. */
 typedef struct Nd6Glob {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ s16 mRouterMax;
@@ -1840,7 +1840,7 @@ typedef struct Nd6Glob {
 /* Adds or refreshes the default router addr from advertisement ra: a free
  * slot, else the entry with the lowest preference. */
 s32 AT_NDP_DefaultAdd(s32 addr, u8 *arg1, s16 life) {
-    Nd6Glob *g = (Nd6Glob *)lbl_804A2330;
+    Nd6Glob *g = (Nd6Glob *)AT_NdpParam;
     Nd6Ra *ra = (Nd6Ra *)arg1;
     s16 n;
     Nd6Router *e;
@@ -1923,7 +1923,7 @@ u8 *AT_NDP_PendingGet(void) {
     u8 *best;
     s16 min;
 
-    st = lbl_804A2330;
+    st = AT_NdpParam;
     min = *(s16 *)(st + 0x24);
     free = NULL;
     n = *(s16 *)(st + 0);

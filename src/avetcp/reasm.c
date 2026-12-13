@@ -16,8 +16,8 @@
 #define AT_VP_IncVptr(a, b) AT_VP_IncVptr((BufCursor*)(a), (b))
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
 
-extern u8 lbl_804A2360[];
-extern u8 lbl_804A2378[];
+extern u8 AT_ReasmParam[];
+extern u8 AT_TaskParam[];
 
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();
@@ -201,7 +201,7 @@ s32 AT_TCP_RecvWindowSpace(u8 *arg0);
 s32 AT_TCP_SendWindowSpace(u8 *arg0);
 
 s32 AT_REASM_Term(void) {
-    u8 *p = lbl_804A2360;
+    u8 *p = AT_ReasmParam;
 
     AT_TASK_ResetTimer(AT_REASM_Timer);
     AT_REASM_Unassign(p);
@@ -215,12 +215,12 @@ s32 AT_REASM_Term(void) {
 /* Sets up IP reassembly: clears and tags the datagram and fragment
  * pools and starts the reassembly timer. */
 s32 AT_REASM_Init(void) {
-    ReasmState *st = (ReasmState *)lbl_804A2360;
+    ReasmState *st = (ReasmState *)AT_ReasmParam;
     s16 i;
     ReasmEntry *e;
     ReasmFrag *f;
 
-    AT_REASM_Assign(lbl_804A2360);
+    AT_REASM_Assign(AT_ReasmParam);
     st->mTail = NULL;
     st->mHead = NULL;
     for (i = 0, e = st->mEntries; i < st->mCount; i++, e++) {
@@ -262,7 +262,7 @@ u8 *AT_REASM_Reassemble(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg
     u8 *r;
     u8 *e;
 
-    tbl = lbl_804A2360;
+    tbl = AT_ReasmParam;
     for (i = 0, e = *(u8 **)(tbl + 0x10); e != NULL && i < *(s16 *)tbl; e = *(u8 **)(e + 0x28), i++) {
         if ((s16)AT_IP_AddrCmp(e + 8, arg5) == 0 && *(u32 *)(e + 0x1C) == arg4) {
             r = AT_REASM_InsFragment(e, arg0, arg1, arg6, arg2, arg7, arg_sp8);
@@ -324,10 +324,10 @@ u8 *AT_REASM_InsFragment(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, u16 arg4, u8 ar
     } else {
         var_r22 += arg2;
     }
-    var_r3 = FIELD(lbl_804A2360, u8 **, 0xC);
+    var_r3 = FIELD(AT_ReasmParam, u8 **, 0xC);
     var_r4 = 0;
 loop_7:
-    if (var_r4 >= (s16) FIELD(lbl_804A2360, s16 *, 2)) {
+    if (var_r4 >= (s16) FIELD(AT_ReasmParam, s16 *, 2)) {
         var_r3 = NULL;
     } else if ((s16) FIELD(var_r3, s16 *, 4) == 0) {
         FIELD(var_r3, s16 *, 4) = 1;
@@ -342,10 +342,10 @@ loop_7:
     var_r27 = var_r3;
     if (var_r27 == NULL) {
         AT_REASM_CleanFragment(arg0);
-        var_r3_2 = FIELD(lbl_804A2360, u8 **, 0xC);
+        var_r3_2 = FIELD(AT_ReasmParam, u8 **, 0xC);
         var_r4_2 = 0;
 loop_14:
-        if (var_r4_2 >= (s16) FIELD(lbl_804A2360, s16 *, 2)) {
+        if (var_r4_2 >= (s16) FIELD(AT_ReasmParam, s16 *, 2)) {
             var_r3_2 = NULL;
         } else if ((s16) FIELD(var_r3_2, s16 *, 4) == 0) {
             FIELD(var_r3_2, s16 *, 4) = 1;
@@ -409,7 +409,7 @@ block_27:
         goto block_44;
     }
     temp_r0 = FIELD(var_r4_3, u8 **, 0x14);
-    var_r7 = FIELD(lbl_804A2360, s16 *, 2);
+    var_r7 = FIELD(AT_ReasmParam, s16 *, 2);
     var_r6 = temp_r0;
     if (temp_r0 == NULL) {
         AT_VP_FreeMempool(var_r27 + 8);
@@ -445,7 +445,7 @@ block_44:
 block_48:
     var_r6_2 = 0;
     var_r7_2 = FIELD(arg0, u8 **, 0x2C);
-    var_r4_4 = FIELD(lbl_804A2360, s16 *, 2);
+    var_r4_4 = FIELD(AT_ReasmParam, s16 *, 2);
     var_r5 = 0;
 loop_54:
     if ((var_r7_2 == NULL) || (var_r4_4 <= 0)) {
@@ -454,7 +454,7 @@ loop_54:
         var_r0 = -1;
     } else {
         var_r5 += 1;
-        if (var_r5 > (s16) FIELD(lbl_804A2360, s16 *, 4)) {
+        if (var_r5 > (s16) FIELD(AT_ReasmParam, s16 *, 4)) {
             var_r0 = -1;
         } else {
             temp_r0_2 = FIELD(var_r7_2, u16 *, 0x12);
@@ -478,7 +478,7 @@ loop_54:
     FIELD(temp_r3, s32 *, 8) = 0;
     var_r27_2 = 0;
     var_r29 = FIELD(arg0, u8 **, 0x2C);
-    var_r28 = FIELD(lbl_804A2360, s16 *, 2);
+    var_r28 = FIELD(AT_ReasmParam, s16 *, 2);
 loop_66:
     if ((var_r29 != NULL) && (var_r28 > 0)) {
         if (var_r27_2 == 0) {
@@ -515,7 +515,7 @@ loop_66:
 
 /* The reassembly timer: drops the datagrams whose time has run out. */
 void AT_REASM_Timer(void) {
-    ReasmState *st = (ReasmState *)lbl_804A2360;
+    ReasmState *st = (ReasmState *)AT_ReasmParam;
     ReasmEntry *e;
     ReasmEntry *prev;
     s16 i;
@@ -625,7 +625,7 @@ s32 AT_REASM_FreeFragpkt(s32 arg0, u32 arg1) {
     ReasmEntry *e;
     ReasmEntry *prev;
 
-    st = (ReasmState *) lbl_804A2360;
+    st = (ReasmState *) AT_ReasmParam;
     head = &st->mHead;
     if (st->mHead == 0) {
         return -1;
@@ -682,7 +682,7 @@ static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
 /* Starts reassembling a datagram from addr with id: a new entry (freeing
  * everything to make room if need be) at the end of the list. */
 u8 *AT_REASM_GetFragpkt(u8 *addr, u32 id, s8 ttl) {
-    ReasmState *st = (ReasmState *)lbl_804A2360;
+    ReasmState *st = (ReasmState *)AT_ReasmParam;
     ReasmEntry *e;
 
     e = ReasmAlloc(st);
@@ -713,7 +713,7 @@ u8 *AT_REASM_GetFragpkt(u8 *addr, u32 id, s8 ttl) {
 
 
 s32 AT_REASM_CleanFragment(u8 *self) {
-    u8 *g = lbl_804A2360;
+    u8 *g = AT_ReasmParam;
     u8 *q;
     u8 *cur;
     u8 *c;
@@ -746,7 +746,7 @@ s32 AT_REASM_CleanFragment(u8 *self) {
 
 /* Frees every datagram and fragment being reassembled. */
 s32 AT_REASM_CleanFragmentAll(void) {
-    ReasmState *st = (ReasmState *)lbl_804A2360;
+    ReasmState *st = (ReasmState *)AT_ReasmParam;
     ReasmEntry *e;
     ReasmFrag *f;
     s16 i;

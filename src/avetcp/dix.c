@@ -6,16 +6,16 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8BD0;
-extern s16 lbl_804D8BDC;
-extern s16 lbl_804D8BDE;
-extern s16 lbl_804D8BE0;
+extern s16 ArpProbeIfn;
+extern s16 ArpProbeTimeout;
+extern s16 ArpProbeAh;
+extern s16 ArpProbePhase;
 extern s16 lbl_804D8BEC;
 extern u8 * lbl_804D8BE4;
 extern u8 * lbl_804D8BE8;
-extern u8 lbl_804A21F8[];
-extern u8 lbl_804D8BD4[4];
-extern void (*lbl_804D8BD8)(s32 status, u8 *info); /* the link-up callback */
+extern u8 AT_ArpParam[];
+extern u8 ArpProbeAddress[4];
+extern void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */
 
 s16 AT_LinkUpStatus();
 s32 AT_DIX_Init();
@@ -65,7 +65,7 @@ u8 *AT_ARP_FindFreeEntry(void);
 void dix_term(void);
 void dix_init(void);
 
-/* An ARP cache entry (0x20 bytes) in lbl_804A21F8's table. */
+/* An ARP cache entry (0x20 bytes) in AT_ArpParam's table. */
 typedef struct {
     s16 mUsed;    /* 0x00 */
     s16 mIf;      /* 0x02 */
@@ -81,7 +81,7 @@ typedef struct {
     u8 mProto[4]; /* 0x18 */
     s32 m1C;      /* 0x1C */
 } ArpEnt;
-/* An address entry (0x18 bytes) in lbl_804A21F8's second table. */
+/* An address entry (0x18 bytes) in AT_ArpParam's second table. */
 typedef struct {
     s16 mUsed;    /* 0x00 */
     u8 pad2[3];
@@ -105,7 +105,7 @@ typedef struct {
     u8 *mTpa;
 } ArpParts;
 
-/* An ARP cache entry (0x18 bytes) of lbl_804A21F8's address table. */
+/* An ARP cache entry (0x18 bytes) of AT_ArpParam's address table. */
 typedef struct ArpCache {
     s16 mUsed;     /* 0x00: 1 while resolving */
     s16 mTimer;    /* 0x02 */
@@ -235,7 +235,7 @@ static inline void ArpSendReply(ArpEnt *e, u8 *addr) {
     }
 }
 
-/* A queued address entry (0x0C bytes) in lbl_804A21F8's pending pool. */
+/* A queued address entry (0x0C bytes) in AT_ArpParam's pending pool. */
 typedef struct ArpPend {
     struct ArpPend *mNext; /* 0x00 */
     s16 mUsed;             /* 0x04 */

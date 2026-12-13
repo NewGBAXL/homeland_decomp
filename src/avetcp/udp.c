@@ -2,11 +2,11 @@
  * and stop, the lock wrappers and the timer-task API. */
 #include "avetcp/avetcp.h"
 
-extern void* lbl_804A2378[]; /* the stack's lock */
+extern void* AT_TaskParam[]; /* the stack's lock */
 void AT_WaitSemaphore(void* lock);
 void AT_SignalSemaphore(void* lock);
-#define LOCK() AT_WaitSemaphore(lbl_804A2378[0])
-#define UNLOCK() AT_SignalSemaphore(lbl_804A2378[0])
+#define LOCK() AT_WaitSemaphore(AT_TaskParam[0])
+#define UNLOCK() AT_SignalSemaphore(AT_TaskParam[0])
 
 void AT_memset(void* dst, s32 c, u32 size); /* fills bytes */
 void AT_GetCounter(s32* r);                     /* a random number */

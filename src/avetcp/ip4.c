@@ -6,7 +6,7 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_804A2278[];
+extern u8 AT_Ip4Param[];
 
 s32 AT_IP4_Unassign();
 s32 AT_IP4_Assign();
@@ -78,7 +78,7 @@ typedef struct IpState {
     u8 mTtl;     /* 0x0B: the default TTL */
     IpHdr mHdr;  /* 0x0C: the header being built */
 } IpState;
-#define gIp ((IpState *) lbl_804A2278)
+#define gIp ((IpState *) AT_Ip4Param)
 
 typedef struct IpRoute {
     u8 unk0[2];
@@ -131,8 +131,8 @@ s16 AT_IP4_Create(void);
 
 s32 AT_IP4_Term(void) {
     AT_TASK_ResetReceiver(0x800);
-    AT_IP4_Unassign(lbl_804A2278);
-    FIELD(lbl_804A2278, s16 *, 0) = 0;
+    AT_IP4_Unassign(AT_Ip4Param);
+    FIELD(AT_Ip4Param, s16 *, 0) = 0;
     return 0;
 }
 
@@ -143,8 +143,8 @@ s32 AT_IP4_Init(void) {
     s16 i;
     RawSock *e;
 
-    ip = (IpState *) lbl_804A2278;
-    AT_IP4_Assign(lbl_804A2278);
+    ip = (IpState *) AT_Ip4Param;
+    AT_IP4_Assign(AT_Ip4Param);
     e = ip->mRaw;
     for (i = 0; i < ip->mRawCount; i++) {
         e->mTag[0] = 'I';
@@ -275,7 +275,7 @@ s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
         handled = 0;
         break;
     }
-    ip = (IpState *) lbl_804A2278;
+    ip = (IpState *) AT_Ip4Param;
     e = ip->mRaw;
     for (i = 0; i < ip->mRawCount; i++, e++) {
         if (e->mUsed == 1 && (e->mAddr == 0 || e->mAddr == *(u32 *) from.mAddr) && e->mProto == pkt->mProto &&
@@ -497,7 +497,7 @@ s16 AT_IP4_Send(IoList *list, u32 arg1, u32 arg2, u8 arg3, u8 arg4, u8 arg5, s8 
     s16 last;
     s32 j;
 
-    ip = (IpState *) lbl_804A2278;
+    ip = (IpState *) AT_Ip4Param;
     route = (IpRoute *) AT_IP4_RouteSearch(arg1, arg2);
     if (route == 0) {
         return -6;
@@ -674,10 +674,10 @@ u16 AT_IP4_DataChksum(IoList *list, s16 reverse) {
 s32 AT_IP4_Close(s16 arg0) {
     u8 *temp_r31;
 
-    if ((arg0 >= (s16) FIELD(lbl_804A2278, s16 *, 0)) || (arg0 < 0)) {
+    if ((arg0 >= (s16) FIELD(AT_Ip4Param, s16 *, 0)) || (arg0 < 0)) {
         return -4;
     }
-    temp_r31 = (u8 *) (FIELD(lbl_804A2278, s32 *, 4) + (arg0 * 0x1C));
+    temp_r31 = (u8 *) (FIELD(AT_Ip4Param, s32 *, 4) + (arg0 * 0x1C));
     if ((u16) FIELD(temp_r31, u16 *, 4) == 0) {
         return -4;
     }
@@ -697,7 +697,7 @@ u32 arg3;
     struct RawEnt { u8 pad0[4]; u16 m4; u8 pad6[2]; s32 m8; u8 padC[4]; u32 m10; s32 m14; u8 pad18[4]; } *e;
     struct RawTab { s16 mCount; u8 pad2[2]; struct RawEnt *mEnts; } *t;
 
-    t = (struct RawTab *)lbl_804A2278;
+    t = (struct RawTab *)AT_Ip4Param;
     if ((arg0 >= t->mCount) || (arg0 < 0)) {
         return -4;
     }

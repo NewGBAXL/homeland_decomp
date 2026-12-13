@@ -107,7 +107,7 @@ typedef struct DnsQuery {
     } u;
 } DnsQuery;
 
-/* The resolver's state (0x40 bytes, lbl_804A2238). */
+/* The resolver's state (0x40 bytes, AT_DnsParam). */
 typedef struct DnsState {
     /* 0x00 */ s16 mActive;
     /* 0x02 */ u16 mNextId;
@@ -135,8 +135,8 @@ typedef struct DnsState {
     /* 0x3C */ DnsQuery* mQueries;
 } DnsState;
 
-extern DnsState lbl_804A2238;
-#define gDns lbl_804A2238
+extern DnsState AT_DnsParam;
+#define gDns AT_DnsParam
 
 /* A DNS resource record's fixed part. */
 typedef struct DnsRR {

@@ -73,16 +73,16 @@ extern EtherIf lbl_804A7A98;        /* the interface */
 #define gEth lbl_804A7A98
 
 extern s16 lbl_804D6B00; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
-extern s32 lbl_804D8CB8; /* started */
-extern s32 lbl_804D8CBC; /* opened as an interface */
-extern s32 lbl_804D8CC0; /* opened for PPPoE */
-extern void* lbl_804D8CC4; /* the send thread */
-extern s32 lbl_804D8CC8; /* the last link state */
-extern u32 lbl_804D8CCC; /* polls with the same state */
-extern u32 lbl_804D8CD0; /* polls needed */
-extern u32 lbl_804D8CD4;
-extern s32 lbl_804D8CD8; /* the adapter mode */
-extern s32 lbl_804D8CDC; /* frames being sent */
+extern s32 gModuleInitFlag; /* started */
+extern s32 gDixInitFlag; /* opened as an interface */
+extern s32 gPppoeInitFlag; /* opened for PPPoE */
+extern void* gSendThreadId; /* the send thread */
+extern s32 gLinkCurrentStatus; /* the last link state */
+extern u32 gLinkStatusCount; /* polls with the same state */
+extern u32 gLinkStatusThresh; /* polls needed */
+extern u32 gDummyMAC;
+extern s32 gNegoMode; /* the adapter mode */
+extern s32 cbcnt; /* frames being sent */
 extern u8 lbl_804D9F48[6]; /* ff:ff:ff:ff:ff:ff */
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */

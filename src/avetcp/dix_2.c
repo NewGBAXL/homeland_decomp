@@ -22,7 +22,7 @@ typedef struct DixState {
     /* 0x8 */ u8* m8;
     /* 0xC */ DixEntry* mEntries;
 } DixState;
-extern u8 lbl_804A2220[];
+extern u8 AT_DixParam[];
 
 s32 OSDisableInterrupts();
 s32 OSRestoreInterrupts();
@@ -66,7 +66,7 @@ s32 AT_DIX_Term(void) {
     s16 i;
     DixEntry* e;
 
-    st = (DixState*)lbl_804A2220;
+    st = (DixState*)AT_DixParam;
     i = 0;
     n = st->mCount;
     e = st->mEntries;
@@ -113,11 +113,11 @@ s16 AT_DIX_Init(void) {
     DixEntry *ent;
     s16 r;
 
-    st = lbl_804A2220;
+    st = AT_DixParam;
     if (AT_GC_CheckCfgFlag(2) != 0) {
         return -9;
     }
-    AT_DIX_Assign(lbl_804A2220);
+    AT_DIX_Assign(AT_DixParam);
     pent = &((DixState *)st)->mEntries;
     AT_memset(((DixState *)st)->mEntries, 0, ((DixState *)st)->m2 * 0x10);
     AT_memset(*(u8 **)(st + 0x10), 0, ((DixState *)st)->m4 * 0x10);
@@ -243,7 +243,7 @@ static inline DixSlot *DixAllocSlot(DixRecvState *st, s16 key, s16 proto, s16 if
 
 u8 *AT_DixReceive(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
     DixHdr h;
-    DixRecvState *st = (DixRecvState *)lbl_804A2220;
+    DixRecvState *st = (DixRecvState *)AT_DixParam;
     DixProto *e;
     DixSlot *s;
     DixProto *protos;
@@ -310,7 +310,7 @@ s32 AT_DIX_RawSend(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
     s32 (*send)(s16, u8 *, s16);
     u8 hdr[0xE];
 
-    st = lbl_804A2220;
+    st = AT_DixParam;
     if (arg0 < 0 || arg0 >= *(s16 *)(st + 4)) {
         return -0x111;
     }
@@ -389,10 +389,10 @@ s16 AT_DIX_Send(s16 arg0, u8 *arg1, u8 *arg2) {
     u8 *temp_r6;
     s16 h;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_DixParam, s16 *, 4))) {
         return -0x111;
     }
-    temp_r6 = (u8 *) (FIELD(lbl_804A2220, s32 *, 0x10) + (arg0 * 0x10));
+    temp_r6 = (u8 *) (FIELD(AT_DixParam, s32 *, 0x10) + (arg0 * 0x10));
     if ((s16) FIELD(temp_r6, s16 *, 0) == 0) {
         return -2;
     }
@@ -415,7 +415,7 @@ s32 AT_DIX_Free(s16 arg0, s32 arg1) {
     s16 i;
     s32 level;
 
-    st = (DixRecvState *)lbl_804A2220;
+    st = (DixRecvState *)AT_DixParam;
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
@@ -446,7 +446,7 @@ s32 AT_DIX_CtlMulti(s16 arg0, s16 arg1, u8 *arg2) {
     u16 type;
     DixDriver *d;
 
-    st = (DixRecvState *)lbl_804A2220;
+    st = (DixRecvState *)AT_DixParam;
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
@@ -494,10 +494,10 @@ s32 AT_DIX_CtlUni(s16 arg0, s16 arg1, s32 arg2) {
     u16 temp_r6;
     u8 *temp_r7;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_DixParam, s16 *, 4))) {
         return -0x111;
     }
-    temp_r7 = (u8 *) (FIELD(lbl_804A2220, s32 *, 0x10) + (arg0 * 0x10));
+    temp_r7 = (u8 *) (FIELD(AT_DixParam, s32 *, 0x10) + (arg0 * 0x10));
     if ((s16) FIELD(temp_r7, s16 *, 0) == 0) {
         return -2;
     }
@@ -524,7 +524,7 @@ s32 AT_DIX_CtlUni(s16 arg0, s16 arg1, s32 arg2) {
 }
 
 
-/* The DIX state block (lbl_804A2220) seen whole. */
+/* The DIX state block (AT_DixParam) seen whole. */
 typedef struct DixAll {
     /* 0x00 */ s16 mDriverCount;
     /* 0x02 */ s16 mEntryCount;
@@ -556,7 +556,7 @@ s32 AT_DIX_MacAddress(s16 arg0, s32 arg1) {
     DixProto *p;
     DixEntry *e;
 
-    st = (DixAll *)lbl_804A2220;
+    st = (DixAll *)AT_DixParam;
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
@@ -582,7 +582,7 @@ s32 AT_DIX_MacAddressLen(s16 arg0) {
     DixAll *st;
     DixProto *p;
 
-    st = (DixAll *)lbl_804A2220;
+    st = (DixAll *)AT_DixParam;
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
@@ -603,10 +603,10 @@ s16 arg0;
 {
     u8 *e;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_DixParam, s16 *, 4))) {
         return -0x111;
     }
-    e = FIELD(lbl_804A2220, u8 **, 0x10);
+    e = FIELD(AT_DixParam, u8 **, 0x10);
     e += arg0 * 0x10;
     if (*(s16 *)e == 0) {
         return -2;
@@ -621,7 +621,7 @@ s32 AT_DIX_Close(s16 arg0) {
     DixProto *p;
     DixDriver *d;
 
-    st = (DixRecvState *)lbl_804A2220;
+    st = (DixRecvState *)AT_DixParam;
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
@@ -686,7 +686,7 @@ s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     s16 idx;
     s16 r;
 
-    st = (DixAll *)lbl_804A2220;
+    st = (DixAll *)AT_DixParam;
     e = DixFindEntry(st, arg0);
     if (e == 0) {
         return -0x111;
@@ -748,7 +748,7 @@ s32 AT_DIX_GetEUI64(s16 ifno, u8 *id) {
     DixEntry *e;
     u8 mac[6];
 
-    st = (DixAll *)lbl_804A2220;
+    st = (DixAll *)AT_DixParam;
     e = DixFindEntry(st, ifno);
     if (e == 0) {
         return -0x111;

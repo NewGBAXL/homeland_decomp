@@ -6,8 +6,8 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 lbl_804A22B8[];
-extern u8 lbl_804A22F8[];
+extern u8 AT_Ip6Param[];
+extern u8 AT_Ip6RouteParam[];
 
 s32 AT_IP6_Unassign();
 s32 AT_IP6_Assign();
@@ -128,15 +128,15 @@ s32 AT_MP_Alloc(u8 *arg0, s32 arg1, s16 arg2);
 
 s32 AT_IP6_Term(void) {
     AT_TASK_ResetReceiver(0x86DD);
-    AT_IP6_Unassign(lbl_804A22B8);
-    FIELD(lbl_804A22B8, s16 *, 0) = 0;
+    AT_IP6_Unassign(AT_Ip6Param);
+    FIELD(AT_Ip6Param, s16 *, 0) = 0;
     return 0;
 }
 
 
 
 s32 AT_IP6_Init(void) {
-    u8 *g = lbl_804A22B8;
+    u8 *g = AT_Ip6Param;
     s16 i;
     u8 *e;
 
@@ -181,7 +181,7 @@ typedef struct Ip6InBuf {
     /* 0xC */ Ip6InPiece mPieces[1];
 } Ip6InBuf;
 
-/* A raw IPv6 socket (0x34 bytes) and their table (lbl_804A22B8). */
+/* A raw IPv6 socket (0x34 bytes) and their table (AT_Ip6Param). */
 typedef struct Ip6InRaw {
     /* 0x00 */ u8 unk0[4];
     /* 0x04 */ u16 mUsed;
@@ -395,7 +395,7 @@ deliver:
     }
     }
     {
-        Ip6InRawTab *g = (Ip6InRawTab *)lbl_804A22B8;
+        Ip6InRawTab *g = (Ip6InRawTab *)AT_Ip6Param;
         Ip6InRaw *r = g->mTable;
         s16 k;
         for (k = 0; k < g->mCount; k++, r++) {
@@ -709,7 +709,7 @@ typedef struct Ip6SendOpt {
  * (fragmenting when it is over the path MTU), to a multicast group or a
  * neighbour. */
 s16 AT_IP6_RawSend(IoList *list, Ip6SendOpt *o, s16 ifn, s32 arg3) {
-    u8 *g = lbl_804A22B8;
+    u8 *g = AT_Ip6Param;
     u32 plen = list->unk8;
     Ip6Hdr *h = (Ip6Hdr *)(g + 0x18);
     s16 mtu;
@@ -783,7 +783,7 @@ s16 AT_IP6_RawSendFrag(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u32 arg4) {
     room = (arg4 - 8) & 0xFFF8;
     fh.mOff = 0;
     off = 0;
-    fh.mId = ((u32 *)lbl_804A22B8)[2];
+    fh.mId = ((u32 *)AT_Ip6Param)[2];
     arg1[6] = 0x2C;
     while (pkt->unk8 != 0) {
         fl.mTotal = 0;
@@ -886,7 +886,7 @@ u16 AT_IP6_Chksum(u8 *src, u8 *dst, s8 nh, u8 *l, s16 flag) {
 
 
 s32 AT_IP6_Close(void) {
-    u8 *st = lbl_804A22F8;
+    u8 *st = AT_Ip6RouteParam;
 
     AT_TASK_ResetTimer(AT_IP6_Timer);
     AT_TASK_ResetTimer(AT_IP6_TimerPathMTU);
@@ -900,11 +900,11 @@ s32 AT_IP6_Close(void) {
 
 
 s32 AT_IP6_Open(void) {
-    AT_IP6_ROUTE_Assign(lbl_804A22F8);
-    AT_memset(FIELD(lbl_804A22F8, s32 *, 0x18), 0, FIELD(lbl_804A22F8, s16 *, 0) * 0x2A);
-    AT_memset(FIELD(lbl_804A22F8, s32 *, 0x1C), 0, FIELD(lbl_804A22F8, s16 *, 2) * 0x2A);
-    AT_memset(FIELD(lbl_804A22F8, s32 *, 0x20), 0, FIELD(lbl_804A22F8, s16 *, 4) * 0x2C);
-    AT_memset(FIELD(lbl_804A22F8, s32 *, 0x24), 0, FIELD(lbl_804A22F8, s16 *, 0x14) * 0x16);
+    AT_IP6_ROUTE_Assign(AT_Ip6RouteParam);
+    AT_memset(FIELD(AT_Ip6RouteParam, s32 *, 0x18), 0, FIELD(AT_Ip6RouteParam, s16 *, 0) * 0x2A);
+    AT_memset(FIELD(AT_Ip6RouteParam, s32 *, 0x1C), 0, FIELD(AT_Ip6RouteParam, s16 *, 2) * 0x2A);
+    AT_memset(FIELD(AT_Ip6RouteParam, s32 *, 0x20), 0, FIELD(AT_Ip6RouteParam, s16 *, 4) * 0x2C);
+    AT_memset(FIELD(AT_Ip6RouteParam, s32 *, 0x24), 0, FIELD(AT_Ip6RouteParam, s16 *, 0x14) * 0x16);
     AT_TASK_SetTimer(0x3E8, 1, AT_IP6_Timer);
     AT_TASK_SetTimer(0x3E8, 1, AT_IP6_TimerPathMTU);
     return 0;

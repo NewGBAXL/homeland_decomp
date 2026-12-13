@@ -6,9 +6,9 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D8B50;
+extern s16 PPP_pppoeFlag;
 extern u8 lbl_800F5468[];
-extern u8 lbl_800F5478[];
+extern u8 PADDING[];
 extern u8 lbl_804A0C90[];
 extern u8 lbl_804D8B88;
 extern u8 lbl_804D8B8C;
@@ -280,7 +280,7 @@ s16 lcp_check(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
     case 2:
         *(u32 *)(arg2 + 0x20) = LCP_GET32((u8 **)arg0);
         left -= 4;
-        if (lbl_804D8B50 != 0) {
+        if (PPP_pppoeFlag != 0) {
             res = 4;
             break;
         }
@@ -337,7 +337,7 @@ s16 lcp_check(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
         }
         break;
     case 8:
-        if (lbl_804D8B50 != 0) {
+        if (PPP_pppoeFlag != 0) {
             res = 4;
         } else if (!(*(s16 *)arg2 & 0x100)) {
             res = 4;
