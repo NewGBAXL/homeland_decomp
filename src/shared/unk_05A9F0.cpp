@@ -2,7 +2,6 @@
 // motion's definition for the creature's kind, starts its effects and
 // sounds, shows or hides the player's weapon and shield, and counts it
 // down a frame at a time. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/unk_05A9F0.h"
@@ -93,14 +92,14 @@ void MotionPlayer::Start(int motion, CCreature* creature) {
     CCreature* c = mCreature;
     if (c->mType & 0x10) {
         switch (Def()->mShow & 3) {
-        case 0:
-            ((AppearanceCPlayer*)c->mModel)->SetWeaponShow(0);
-            break;
         case 1:
             ((AppearanceCPlayer*)c->mModel)->SetWeaponShow(1);
             break;
         case 2:
             ((AppearanceCPlayer*)c->mModel)->SetWeaponShow(2);
+            break;
+        case 0:
+            ((AppearanceCPlayer*)c->mModel)->SetWeaponShow(0);
             break;
         }
         switch (Def()->mShow & 0xC) {

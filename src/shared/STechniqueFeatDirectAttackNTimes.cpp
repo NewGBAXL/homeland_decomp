@@ -41,7 +41,8 @@ void STechniqueFeatDirectAttackNTimes::Execute(SCreature* owner, s16* time) {
             }
             if (IsHit((PhenomenonResult*)&result)) {
                 motion = Motion(owner, i);
-                hits[n++] = result;
+                hits[n] = result;
+                n++;
             }
             damage += ResultDamage((PhenomenonResult*)&result);
         }
