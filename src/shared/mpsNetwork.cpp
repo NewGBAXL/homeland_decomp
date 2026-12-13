@@ -229,6 +229,9 @@ static inline u8 ReleaseDhcpInline() {
 #define ReleaseDhcp ReleaseDhcpInline
 
 // Stops PPP and waits for it.
+// The original has a dead `b .+8` before `waiting = 0` (PollPpp, mpsConnectPpp and
+// mpsNetStop, 98.6-99.1%). Tried without effect: default first or last, split cases,
+// `break; default: continue;` then `waiting = 0;`, a while loop, bool/int flag.
 static inline void StopPpp() {
     s16 how;
     memset(&how, 0, 2);
