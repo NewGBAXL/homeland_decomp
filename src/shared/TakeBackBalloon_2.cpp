@@ -2,7 +2,6 @@
 // the split is misnamed TakeBackBalloon_2): runs the module's start and
 // poll steps, shows the wait frame meanwhile, and on an error shows it and
 // waits before calling back. Placeholder names.
-// NONMATCHING: draft.
 #include "types.h"
 #include "game/NetStartupTask.h"
 #include "game/SocketBase.h"
@@ -171,8 +170,11 @@ void NetStartupTask::RetryWait() {
     Stop();
     switch (mResult) {
     case 0:
-        while (true) {
+        if (mResult == 0) {
+            while (true) {
+            }
         }
+        break;
     default:
         mState = 6;
         break;

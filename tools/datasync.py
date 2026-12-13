@@ -16,7 +16,8 @@
 #   - our section is larger than the split range (e.g. weak copies the linker drops).
 # --aligned also takes NonMatching units, but only where every existing symbols.txt entry starts
 # at one of our symbols and none of ours crosses into the next entry: dtk's boundaries (derived
-# from the original's references) all stay; a dtk blob may be split into our statics.
+# from the original's references) all stay; a dtk blob may be split into our statics; and ours
+# must cover each entry to within alignment padding (32 bytes, 8 in small-data sections).
 # Report-only unless --write. Afterwards: ninja (all targets rebuild), 5 sha1 OK, check report.
 import json, os, re, struct, sys, subprocess, collections
 
@@ -152,6 +153,13 @@ for mod, units in sorted(bymod.items()):
                 if not set(starts) <= ours_at or any(
                         any(v < c < v + s for c in starts) for v, s, _, _ in want):
                     tot['skip_layout'] += 1; continue
+                # and ours cover each entry up to alignment padding (else bytes no symbol of
+                # ours declares would be credited)
+                tol = 8 if sec.startswith(('.s', '.sbss')) else 32
+                ends = starts[1:] + [b - a]
+                if any(max((v + s for v, s, _, _ in want if c <= v < e), default=c) < e - tol + 1
+                       for c, e in zip(starts, ends)):
+                    tot['skip_coverage'] += 1; continue
             gone = oldnames - {n for _, _, n, _ in want}
             if any(n in words for n in gone):
                 tot['skip_referenced'] += 1; continue
