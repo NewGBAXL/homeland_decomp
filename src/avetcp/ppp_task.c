@@ -15,7 +15,6 @@ extern s16 PPP_Executing;
 extern s16 PPP_CloseRequest;
 extern s16 PPP_OpenRequest;
 extern s32 Timer_list_top;
-extern u8 lbl_804A0E20[];
 extern u8 AT_PppTaskParam[];
 
 s32 AT_PPP_TASK_UnAssign();

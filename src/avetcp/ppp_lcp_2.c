@@ -8,7 +8,6 @@
 
 extern s16 PPP_pppoeFlag;
 extern u8 option_length[];
-extern u8 PADDING[];
 extern u8 AT_PppMbufParam[];
 extern u8 PP_tpp_buf;
 extern u8 PP_tpp_c;

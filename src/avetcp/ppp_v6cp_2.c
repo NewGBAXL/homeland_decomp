@@ -7,7 +7,6 @@
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern u8 option_length[];
-extern u8 AT_PppDialParam[];
 extern u8 PP_tpp_buf;
 extern u8 PP_tpp_c;
 

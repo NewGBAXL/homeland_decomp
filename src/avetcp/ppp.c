@@ -27,7 +27,7 @@ extern s32 ppp_open_mode;
 extern u8 * head_bp;
 extern u8 * recvRp;
 extern u8 * recvWp;
-extern u8 PP_fcstab[];
+extern u16 PP_fcstab[256];
 extern u8 PP_ppp_str[];
 extern u8 AT_PppDlParam[];
 extern u8 AT_PppMbufParam[];
@@ -166,7 +166,7 @@ s32 AT_PPP_Recv(void) {
             lp = &((PppRxFrame *)head_bp)->mLen;
             if (*lp < 0x800) {
                 ((PppRxFrame *)head_bp)->mData[(*lp)++] = c;
-                calc_fcs = (calc_fcs >> 8) ^ ((u16 *)PP_fcstab)[(calc_fcs ^ c) & 0xFF];
+                calc_fcs = (calc_fcs >> 8) ^ PP_fcstab[(calc_fcs ^ c) & 0xFF];
             }
         }
     }
@@ -736,7 +736,7 @@ s16 ppp_raw(PppRxFrame *frame) {
         *p++ = 0x7E;
         FIELD(cfg, s32 *, 0x114) += 1;
         while ((c = PppNextByte(&frame)) != -1) {
-            fcs = (fcs >> 8) ^ ((u16 *)PP_fcstab)[(fcs ^ c) & 0xFF];
+            fcs = (fcs >> 8) ^ PP_fcstab[(fcs ^ c) & 0xFF];
             PPP_PUT(p, c, accm)
         }
         fcs ^= 0xFFFF;

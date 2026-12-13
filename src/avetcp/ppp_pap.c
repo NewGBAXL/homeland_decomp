@@ -6,8 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_iptype;
-extern s16 PPP_ComUsing;
 extern s16 PPP_AuthErr;
 extern s16 PPP_LastError;
 extern s16 PPP_ConnectionStatus;
@@ -15,7 +13,7 @@ extern s32 ppp_open_mode;
 extern u8 PP_fsm_no_check[];
 extern u8 PP_fsm_no_action[];
 extern u8 PP_ppp_str[];
-extern u8 lbl_804A0CC0[];
+extern u8 pap_constants[];
 extern u8 AT_PppPapParam[];
 extern u8 AT_PppTaskParam[];
 extern u8 PP_tpp_c;
@@ -157,7 +155,7 @@ s16 PP_pap_monitor(PppFsmHead *fsm) {
 
 
 void PP_pap_init(u8 *arg0) {
-    u8 *d = lbl_804A0CC0;
+    u8 *d = pap_constants;
     u8 *f = arg0 + 0x38;
     u8 *list;
     u8 n;
@@ -280,7 +278,7 @@ s32 PP_dopap_user(u8 *arg0, u8 *arg1, u8 *arg2) {
     u32 n;
     u8 **out;
 
-    buf = lbl_804A0CC0;
+    buf = pap_constants;
     out = FIELD(arg2, u8 ***, 0x30);
     n = AT_strlen(arg0);
     if (n >= 0x80U) {

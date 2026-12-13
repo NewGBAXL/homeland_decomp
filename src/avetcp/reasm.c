@@ -17,7 +17,6 @@
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
 
 extern u8 AT_ReasmParam[];
-extern u8 AT_TaskParam[];
 
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();

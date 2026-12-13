@@ -7,16 +7,6 @@
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 ipv6cp_negotiate;
-extern s32 gTaskPri;
-extern u16 HbufNum;
-extern u16 TaskNum;
-extern u32 AT_GC_DebugBufferSize;
-extern u32 AT_GC_PdumpBufferSize;
-extern u8 * Hbuf;
-extern u8 * TaskInfo;
-extern u8 * AT_GC_DebugBufferCurrent;
-extern u8 * AT_GC_DebugBufferDisplay;
-extern u8 * AT_GC_PdumpBuffer;
 extern u8 ipv6cp_reject[];
 extern u8 ipv6cp_nak[];
 extern u8 ipv6cp_ack[];
@@ -24,9 +14,7 @@ extern u8 ipv6cp_request[];
 extern u8 ipv6cp_makereq[];
 extern u8 ipv6cp_default[];
 extern u8 AlarmInfo[];
-extern u8 SemInfo[];
-extern u8 MboxInfo[];
-extern u8 lbl_804A06A0[];
+extern u8 ipv6cp_constants[];
 
 s32 OSCancelAlarm();
 s32 OSCancelThread();
@@ -236,7 +224,7 @@ s32 PP_ipv6cp_monitor(u8 *arg0) {
 }
 
 
-// IPV6CP's FSM definition (lbl_804A06A0): name, protocol, timers, callbacks, option sets.
+// IPV6CP's FSM definition (ipv6cp_constants): name, protocol, timers, callbacks, option sets.
 typedef struct Ip6cpTmpl {
     u32 w[6];
 } Ip6cpTmpl;
@@ -264,7 +252,7 @@ typedef struct Ip6cpFsmDef {
 
 void PP_ipv6cp_init(u8 *arg0) {
     u8 *gb = (u8 *)ipv6cp_default;
-    Ip6cpFsmDef *d = (Ip6cpFsmDef *)lbl_804A06A0;
+    Ip6cpFsmDef *d = (Ip6cpFsmDef *)ipv6cp_constants;
     u8 *fsm = arg0 + 0xD4;
 
     d->mName = (void *)"IPv6cp";

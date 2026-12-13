@@ -6,12 +6,7 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 ArpProbeIfn;
-extern s16 ArpProbeTimeout;
-extern s16 ArpProbeAh;
-extern s16 ArpProbePhase;
 extern u8 AT_ArpParam[];
-extern u8 ArpProbeAddress[4];
 extern void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */
 
 s16 AT_LinkUpStatus();

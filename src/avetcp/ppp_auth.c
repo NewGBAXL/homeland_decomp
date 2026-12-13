@@ -7,7 +7,10 @@ typedef struct NamedEntry {
     void* value;
 } NamedEntry;
 
-extern NamedEntry at_ppp_auth_db[];
+NamedEntry at_ppp_auth_db[] = {
+    {"test", "hogehoge"},
+    {0, 0},
+};
 int AT_strcmp(const char* a, const char* b); /* compares two names (0: equal) */
 
 void AT_PPP_AUTH_Term(void) {

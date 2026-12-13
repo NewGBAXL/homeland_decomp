@@ -21,23 +21,12 @@ extern s32 ppp_interval_time;
 extern s32 ipcp_configup_flag;
 extern s32 PP_ConnectCarrier;
 extern s32 PP_ConnectRate;
-extern u16 chap_value_len;
-extern u8 ipcp_reject[];
-extern u8 ipcp_nak[];
-extern u8 ipcp_ack[];
-extern u8 ipcp_request[];
-extern u8 ipcp_makereq[];
-extern u8 ipcp_default[];
 extern u8 pppcb[];
 extern u8 PP_ppp_str[];
-extern u8 lbl_804A0968[];
-extern u8 AT_PppChapParam[];
 extern u8 AT_PppDlParam[];
-extern u8 lbl_804A0B10[];
-extern u8 AT_PppMbufParam[];
+extern u8 ipcp_constants[];
 extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];
-extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -195,7 +184,7 @@ typedef struct PppOptSet {
     PppOptTmpl mAllow;
 } PppOptSet;
 
-// IPCP's FSM definition (lbl_804A0B10): name, protocol, timers, callbacks, option sets.
+// IPCP's FSM definition (ipcp_constants): name, protocol, timers, callbacks, option sets.
 typedef struct PppFsmDef {
     void *mName;
     s16 mProto;

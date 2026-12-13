@@ -6,7 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 ipv6cp_negotiate;
 extern s32 gTaskPri;
 extern u16 HbufNum;
 extern u16 TaskNum;
@@ -17,16 +16,9 @@ extern u8 * TaskInfo;
 extern u8 * AT_GC_DebugBufferCurrent;
 extern u8 * AT_GC_DebugBufferDisplay;
 extern u8 * AT_GC_PdumpBuffer;
-extern u8 ipv6cp_reject[];
-extern u8 ipv6cp_nak[];
-extern u8 ipv6cp_ack[];
-extern u8 ipv6cp_request[];
-extern u8 ipv6cp_makereq[];
-extern u8 ipv6cp_default[];
 extern u8 AlarmInfo[];
 extern u8 SemInfo[];
 extern u8 MboxInfo[];
-extern u8 lbl_804A06A0[];
 
 s32 OSCancelAlarm();
 s32 OSCancelThread();

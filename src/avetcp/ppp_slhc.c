@@ -6,19 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_iptype;
-extern s16 PPP_ComUsing;
-extern s16 PPP_AuthErr;
-extern s16 PPP_LastError;
-extern s16 PPP_ConnectionStatus;
-extern s32 ppp_open_mode;
-extern u8 PP_fsm_no_check[];
-extern u8 PP_fsm_no_action[];
-extern u8 PP_ppp_str[];
-extern u8 lbl_804A0CC0[];
-extern u8 AT_PppPapParam[];
-extern u8 AT_PppTaskParam[];
-extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_GetPassword();
 s32 AT_PPP_PAP_UnAssign();

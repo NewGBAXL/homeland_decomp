@@ -7,15 +7,14 @@ typedef struct NamedEntry {
     void* value;
 } NamedEntry;
 
-extern NamedEntry at_ppp_auth_db[];
 int AT_strcmp(const char* a, const char* b); /* compares two names (0: equal) */
 
 /* AVE-TCP: the default configuration tables (buffer pools and their sizes
  * carved out of one static area) and small accessors. */
 #include "types.h"
 
-extern u8 lbl_80488848[];        /* the static pool area */
-extern u8 lbl_804898DC[];
+extern u8 at_ppp_auth_message[];        /* the static pool area */
+extern u8 at_ppp_dl_buffer[];
 extern u16 AT_GC_PppCfgFlag;
 extern u16 at_ppp_auth_message_len;
 extern u8 at_ppp_dial_arg_number[8];
@@ -99,7 +98,6 @@ typedef struct TimerTask {
     u8 unk8[8];
 } TimerTask;
 
-extern TimerTask AT_PppTaskParam;
 
 void AT_memset(void* p, int c, u32 n);
 void AT_WaitSemaphore(void* lock);
@@ -116,16 +114,16 @@ void AT_PPP_CHAP_UnAssign(void) {
 }
 
 void AT_PPP_CHAP_Assign(PoolConfig10* c) {
-    c->mPools[0] = lbl_80488848 + 0x90C;
-    c->mPools[1] = lbl_80488848 + 0x88C;
-    c->mPools[2] = lbl_80488848 + 0x80C;
-    c->mPools[3] = lbl_80488848 + 0x70C;
-    c->mPools[4] = lbl_80488848 + 0x60C;
-    c->mPools[5] = lbl_80488848 + 0x488;
-    c->mPools[6] = lbl_80488848 + 0x304;
-    c->mPools[7] = lbl_80488848 + 0x204;
-    c->mPools[8] = lbl_80488848 + 0x104;
-    c->mPools[9] = lbl_80488848;
+    c->mPools[0] = at_ppp_auth_message + 0x90C;
+    c->mPools[1] = at_ppp_auth_message + 0x88C;
+    c->mPools[2] = at_ppp_auth_message + 0x80C;
+    c->mPools[3] = at_ppp_auth_message + 0x70C;
+    c->mPools[4] = at_ppp_auth_message + 0x60C;
+    c->mPools[5] = at_ppp_auth_message + 0x488;
+    c->mPools[6] = at_ppp_auth_message + 0x304;
+    c->mPools[7] = at_ppp_auth_message + 0x204;
+    c->mPools[8] = at_ppp_auth_message + 0x104;
+    c->mPools[9] = at_ppp_auth_message;
     c->mSizes[0] = 0x80;
     c->mSizes[1] = 0x80;
     c->mSizes[2] = 0x80;
@@ -149,9 +147,9 @@ void AT_PPP_PAP_UnAssign(void) {
 
 
 void AT_PPP_PAP_Assign(PoolConfig3* c) {
-    c->mPools[0] = lbl_80488848 + 0xA0C;
-    c->mPools[1] = lbl_80488848 + 0x98C;
-    c->mPools[2] = lbl_80488848;
+    c->mPools[0] = at_ppp_auth_message + 0xA0C;
+    c->mPools[1] = at_ppp_auth_message + 0x98C;
+    c->mPools[2] = at_ppp_auth_message;
     c->mSizes[0] = 0x80;
     c->mSizes[1] = 0x80;
     c->mSizes[2] = 0x100;
@@ -169,7 +167,7 @@ void AT_PPP_AUTH_SetMessageLen(u16 v) {
 
 
 void AT_PPP_AUTH_MessageInit(void) {
-    AT_memset(lbl_80488848, 0, 0x101);
+    AT_memset(at_ppp_auth_message, 0, 0x101);
     at_ppp_auth_message_len = 0;
 }
 
@@ -181,22 +179,22 @@ void AT_PPP_DIAL_UnAssign(void) {
 
 
 void AT_PPP_DIAL_Assign(BufConfig* c) {
-    c->m0 = lbl_80488848 + 0x107C;
+    c->m0 = at_ppp_auth_message + 0x107C;
     c->m4 = 6;
-    c->m8 = lbl_80488848 + 0xE7C;
+    c->m8 = at_ppp_auth_message + 0xE7C;
     c->mC = 4;
     c->mE = 0x80;
-    c->m10 = lbl_80488848 + 0xE6C;
+    c->m10 = at_ppp_auth_message + 0xE6C;
     c->m14 = 4;
     c->m18 = at_ppp_dial_arg_number;
     c->m1C = 4;
-    c->m20[0] = lbl_80488848 + 0xDEC;
-    c->m20[1] = lbl_80488848 + 0xD6C;
-    c->m20[2] = lbl_80488848 + 0xCEC;
-    c->m20[3] = lbl_80488848 + 0xC6C;
-    c->m20[4] = lbl_80488848 + 0xBEC;
-    c->m20[5] = lbl_80488848 + 0xB6C;
-    c->m20[6] = lbl_80488848 + 0xAEC;
+    c->m20[0] = at_ppp_auth_message + 0xDEC;
+    c->m20[1] = at_ppp_auth_message + 0xD6C;
+    c->m20[2] = at_ppp_auth_message + 0xCEC;
+    c->m20[3] = at_ppp_auth_message + 0xC6C;
+    c->m20[4] = at_ppp_auth_message + 0xBEC;
+    c->m20[5] = at_ppp_auth_message + 0xB6C;
+    c->m20[6] = at_ppp_auth_message + 0xAEC;
     c->m3C[0] = 0x80;
     c->m3C[1] = 0x80;
     c->m3C[2] = 0x80;
@@ -204,7 +202,7 @@ void AT_PPP_DIAL_Assign(BufConfig* c) {
     c->m3C[4] = 0x80;
     c->m3C[5] = 0x80;
     c->m3C[6] = 0x80;
-    c->m4C = (NameConfig*)(lbl_80488848 + 0xA8C);
+    c->m4C = (NameConfig*)(at_ppp_auth_message + 0xA8C);
     c->m4C->m0 = 1;
     c->m4C->m2 = 1;
     c->m4C->m4 = 1;
@@ -237,7 +235,7 @@ void AT_PPP_DL_UnAssign(void) {
 
 void AT_PPP_DL_Assign(LinkConfig* c) {
     c->mC = at_ppp_dl_use;
-    c->m10 = lbl_804898DC;
+    c->m10 = at_ppp_dl_buffer;
     c->m16 = 4;
     c->m14 = 0x5DC;
     AT_GC_PppCfgFlag = 1;
@@ -262,14 +260,14 @@ void AT_PPP_MBUF_UnAssign(void) {
 
 
 void AT_PPP_MBUF_Assign(PoolConfig6* c) {
-    c->m4 = lbl_80488848 + 0x4B7C;
+    c->m4 = at_ppp_auth_message + 0x4B7C;
     c->m8 = 2;
     c->mA = 0x226;
-    c->mC = lbl_80488848 + 0x4A64;
-    c->m10 = lbl_80488848 + 0x3A4C;
-    c->m14 = lbl_80488848 + 0x31B4;
-    c->m18 = lbl_80488848 + 0x291C;
-    c->m1C = lbl_80488848 + 0x2804;
+    c->mC = at_ppp_auth_message + 0x4A64;
+    c->m10 = at_ppp_auth_message + 0x3A4C;
+    c->m14 = at_ppp_auth_message + 0x31B4;
+    c->m18 = at_ppp_auth_message + 0x291C;
+    c->m1C = at_ppp_auth_message + 0x2804;
     c->m0 = 0x18;
     c->m20 = 0x46;
     c->m22 = 0x406;

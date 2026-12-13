@@ -80,7 +80,6 @@ extern void* gSendThreadId; /* the send thread */
 extern s32 gLinkCurrentStatus; /* the last link state */
 extern u32 gLinkStatusCount; /* polls with the same state */
 extern u32 gLinkStatusThresh; /* polls needed */
-extern u32 gDummyMAC;
 extern s32 gNegoMode; /* the adapter mode */
 extern s32 cbcnt; /* frames being sent */
 extern u8 broadcast[6]; /* ff:ff:ff:ff:ff:ff */

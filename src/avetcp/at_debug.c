@@ -6,12 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_CloseRequest;
-extern s16 PPP_ConnectionStatus;
-extern s32 pp_wait_time_start;
-extern s32 pp_wait_time_count;
-extern s32 PP_ConnectCarrier;
-extern s32 PP_ConnectRate;
 extern s32 AT_GC_DebugBufferCurrent;
 extern s32 AT_GC_DebugBufferSize;
 extern s32 pDebugBufferRead;
@@ -30,7 +24,6 @@ extern u32 AT_GC_PdumpBuffer;
 extern u32 pPdumpBufferRead;
 extern u32 pPdumpBufferWrite;
 extern u32 pPdumpBufferStart;
-extern u8 ArgTypeTbl[];
 extern u8 scr_macro[];
 extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];

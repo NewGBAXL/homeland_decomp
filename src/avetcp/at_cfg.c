@@ -38,16 +38,16 @@ extern s32 debug_buffer_size;
 extern s32 dump_buffer_size;
 extern s16 AT_GC_CfgFlag; /* which modules have their settings */
 extern u16 at_dns_interval[3];
-extern u8 lbl_8048E740[]; /* the modules' static areas */
+extern u8 at_dns_cb[]; /* the modules' static areas */
 extern u8 at_ip6_header[];
-extern u8 lbl_80493338[];
-extern u8 lbl_80494A1C[];
+extern u8 at_ip6_cb[];
+extern u8 at_ip4_cb[];
 extern u8 at_reasm_frgment[];
 extern u8 at_reasm_frgpkt[];
 extern u8 at_mp_mempool[];
 extern u8 at_mp_mcb[];
-extern u8 lbl_80498FCC[];
-extern u8 lbl_8049B798[];
+extern u8 at_vp_buffs[];
+extern u8 at_dl_tab[];
 
 u32 PP_ComSetBuff(AveConfig* c, u32 p, u32 end);
 u32 AT_SetRtosBuff(AveConfig* c, u32 p, u32 end); /* lays out its pools from p; returns the next free byte */
@@ -180,7 +180,7 @@ void AT_DNS_Unassign(void) {
 
 
 void AT_DNS_Assign(u8* p) {
-    u8 *gb = (u8 *)lbl_8048E740;
+    u8 *gb = (u8 *)at_dns_cb;
     *(u16*)(p + 0x2) = 0;
     *(u32*)(p + 0x4) = (u32)at_dns_interval;
     at_dns_interval[0] = 2;
@@ -243,7 +243,7 @@ void AT_IP6_Assign(u8* p) {
     *(u16*)(p + 0xc) = 0x0;
     *(u32*)(p + 0x10) = 0x0;
     *(u8*)(p + 0x14) = 0x40;
-    *(u32*)(p + 0x4) = (u32)lbl_80493338;
+    *(u32*)(p + 0x4) = (u32)at_ip6_cb;
     *(Words40*)(p + 0x18) = *(Words40*)at_ip6_header;
 }
 
@@ -255,7 +255,7 @@ void AT_IP6_ROUTE_Unassign(void) {
 
 
 void AT_IP6_ROUTE_Assign(u8* p) {
-    u8 *gb = (u8 *)lbl_8048E740;
+    u8 *gb = (u8 *)at_dns_cb;
     *(u16*)(p + 0x0) = 0x1a;
     *(u16*)(p + 0x2) = 0x3;
     *(u16*)(p + 0x4) = 0x9;
@@ -282,7 +282,7 @@ void AT_NDP_Unassign(void) {
 
 
 void AT_NDP_Assign(u8* p) {
-    u8 *gb = (u8 *)lbl_8048E740;
+    u8 *gb = (u8 *)at_dns_cb;
     *(u16*)(p + 0x0) = 0x2;
     *(u16*)(p + 0x2) = 0x8;
     *(u16*)(p + 0x4) = 0x8;
@@ -304,7 +304,7 @@ void AT_IP4_Assign(u8* p) {
     *(u16*)(p + 0x0) = 0x1;
     *(u8*)(p + 0xa) = 0x0;
     *(u8*)(p + 0xb) = 0x78;
-    *(u32*)(p + 0x4) = (u32)lbl_80494A1C;
+    *(u32*)(p + 0x4) = (u32)at_ip4_cb;
 }
 
 
@@ -319,9 +319,9 @@ void AT_IP4_ROUTE_Assign(u8* p) {
     *(u16*)(p + 0x2) = 0x3;
     *(u16*)(p + 0x4) = 0x9;
     *(u16*)(p + 0x6) = 0x240;
-    *(u32*)(p + 0x8) = (u32)(lbl_8048E740 + 0x6424);
-    *(u32*)(p + 0xc) = (u32)(lbl_8048E740 + 0x63D0);
-    *(u32*)(p + 0x10) = (u32)(lbl_8048E740 + 0x62F8);
+    *(u32*)(p + 0x8) = (u32)(at_dns_cb + 0x6424);
+    *(u32*)(p + 0xc) = (u32)(at_dns_cb + 0x63D0);
+    *(u32*)(p + 0x10) = (u32)(at_dns_cb + 0x62F8);
 }
 
 
@@ -362,7 +362,7 @@ void AT_VP_Unassign(void) {
 
 void AT_VP_Assign(u8* p) {
     *(u16*)(p + 0x0) = 0x5;
-    *(u32*)(p + 0x4) = (u32)lbl_80498FCC;
+    *(u32*)(p + 0x4) = (u32)at_vp_buffs;
 }
 
 
@@ -381,12 +381,12 @@ void AT_ARP_Assign(u8* p) {
     *(u16*)(p + 0x8) = 9;
     *(u16*)(p + 0xA) = 0x14;
     *(u16*)(p + 0xC) = 3;
-    *(u32*)(p + 0x10) = (u32)(lbl_8048E740 + 0xB858);
-    *(u32*)(p + 0x14) = (u32)(lbl_8048E740 + 0xB7F8);
-    *(u32*)(p + 0x1C) = (u32)(lbl_8048E740 + 0xB7D8);
-    *(u32*)(p + 0x18) = (u32)(lbl_8048E740 + 0xB76C);
-    *(u32*)(p + 0x20) = (u32)(lbl_8048E740 + 0xABB4);
-    *(u32*)(p + 0x24) = (u32)(lbl_8048E740 + 0xAB98);
+    *(u32*)(p + 0x10) = (u32)(at_dns_cb + 0xB858);
+    *(u32*)(p + 0x14) = (u32)(at_dns_cb + 0xB7F8);
+    *(u32*)(p + 0x1C) = (u32)(at_dns_cb + 0xB7D8);
+    *(u32*)(p + 0x18) = (u32)(at_dns_cb + 0xB76C);
+    *(u32*)(p + 0x20) = (u32)(at_dns_cb + 0xABB4);
+    *(u32*)(p + 0x24) = (u32)(at_dns_cb + 0xAB98);
     AT_GC_CfgFlag |= 4;
 }
 
@@ -399,7 +399,7 @@ void AT_DL_Unassign(void) {
 
 void AT_DL_Assign(u8* p) {
     *(u16*)(p + 0x0) = 0x3;
-    *(u32*)(p + 0x4) = (u32)lbl_8049B798;
+    *(u32*)(p + 0x4) = (u32)at_dl_tab;
 }
 
 
@@ -412,7 +412,7 @@ void AT_DIX_Unassign(void) {
 
 
 void AT_DIX_Assign(u8* p) {
-    u8* hi = lbl_8048E740 + 0x10000;
+    u8* hi = at_dns_cb + 0x10000;
 
     *(u32*)(hi + 0xF4) = (u32)dixif_init;
     *(u32*)(hi + 0xF8) = (u32)dixif_receive_type;

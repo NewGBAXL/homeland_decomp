@@ -6,7 +6,6 @@
 #define PPPOE_MAX 1
 
 extern PppoeSession PoeSession[]; /* the sessions */
-extern u8 AT_PppDialParam[];
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 s32 pppoendi_ethSend(void* frame, u16 len);                   /* sends a frame */

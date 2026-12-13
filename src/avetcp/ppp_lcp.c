@@ -14,7 +14,7 @@ extern u8 lcp_request[];
 extern u8 lcp_makereq[];
 extern u8 option_length[];
 extern u8 lcp_default[];
-extern u8 lbl_804A0BE8[];
+extern u8 lcp_constants[];
 extern u8 AT_PppTaskParam[];
 extern u8 PP_tpp_buf;
 extern u8 PP_tpp_c;
@@ -205,7 +205,7 @@ s32 PP_lcp_monitor(PppFsmHead *fsm) {
 }
 
 
-// LCP's FSM definition (lbl_804A0BE8): name, protocol, timers, callbacks, option sets.
+// LCP's FSM definition (lcp_constants): name, protocol, timers, callbacks, option sets.
 typedef struct LcpTmpl {
     u32 w[6];
 } LcpTmpl;
@@ -233,7 +233,7 @@ typedef struct LcpFsmDef {
 
 void PP_lcp_init(u8 *arg0) {
     u8 *gb = (u8 *)lcp_default;
-    LcpFsmDef *d = (LcpFsmDef *)lbl_804A0BE8;
+    LcpFsmDef *d = (LcpFsmDef *)lcp_constants;
     u8 *fsm = arg0 + 4;
 
     d->mName = (void *)"Lcp";

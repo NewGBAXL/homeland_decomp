@@ -6,10 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_pppoeFlag;
-extern u8 option_length[];
-extern u8 PADDING[];
-extern u8 AT_PppMbufParam[];
 extern u8 PP_tpp_buf;
 extern u8 PP_tpp_c;
 

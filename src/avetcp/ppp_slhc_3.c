@@ -11,12 +11,7 @@ typedef struct VjSave {
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_Executing;
-extern s16 PPP_CloseRequest;
-extern s16 PPP_OpenRequest;
-extern s32 Timer_list_top;
-extern u8 lbl_804A0E20[];
-extern u8 AT_PppTaskParam[];
+extern u8 _slhc_work_buf[];
 
 s32 AT_PPP_TASK_UnAssign();
 s32 AT_PPP_TASK_Assign();
@@ -79,12 +74,12 @@ s32 PP_slhc_compress(u8 *arg0, s8 ***arg1, s16 arg2) {
     u8 *var_r22;
     u8 *var_r31;
 
-    var_r25 = lbl_804A0E20 + 0x11B8;
+    var_r25 = _slhc_work_buf + 0x11B8;
     var_r28 = 0;
     temp_r26 = (u8 *) (FIELD(arg0, s32 *, 0) + (FIELD(arg0, u8 *, 0xA) * 0x8C));
     var_r31 = FIELD(temp_r26, u8 **, 4);
     var_r22 = temp_r26;
-    temp_r24 = PP_ntohip(sp28, lbl_804A0E20);
+    temp_r24 = PP_ntohip(sp28, _slhc_work_buf);
     if (((*(u8 *)(sp28 + 0x16)) != 6) || ((*(u16 *)(sp28 + 0xC)) != 0) || ((*(u8 *)(sp28 + 0x12)) != 0)) {
         if ((*(u8 *)(sp28 + 0x16)) != 6) {
             FIELD(arg0, s32 *, 0x10) += 1;
@@ -126,10 +121,10 @@ loop_12:
     if (((*(u8 *)(sp28 + 0x13)) == (u8) FIELD(var_r31, u8 *, 0x1B)) && ((*(u8 *)(sp28 + 0x17)) == (u8) FIELD(var_r31, u8 *, 0x1F)) && ((*(u16 *)(sp28 + 0x14)) == (u8) FIELD(var_r31, u8 *, 0x1C)) && ((*(u8 *)(sp28 + 0x11)) == (u8) FIELD(var_r31, u8 *, 0x19)) && ((*(u8 *)(sp28 + 0x15)) == (u8) FIELD(var_r31, u8 *, 0x1D)) && ((*(u8 *)((sp28 + 0x40) + 0x1B)) == (u8) FIELD(var_r31, u8 *, 0x63)) && (((*(u8 *)(sp28 + 0x17)) == 0) || (AT_memcmp((sp28 + 0x18), var_r31 + 0x20) == 0)) && (((*(u8 *)((sp28 + 0x40) + 0x1B)) == 0) || (AT_memcmp((sp28 + 0x5C), var_r31 + 0x64) == 0))) {
         if ((*(u8 *)((sp28 + 0x40) + 0x15)) != 0) {
             if (((*(u16 *)((sp28 + 0x40) + 0x10)) >= 0x100U) || ((*(u16 *)((sp28 + 0x40) + 0x10)) == 0)) {
-                FIELD(lbl_804A0E20, s8 *, 0x11B8) = 0;
+                FIELD(_slhc_work_buf, s8 *, 0x11B8) = 0;
                 var_r3 = PP_put16(var_r25 + 1);
             } else {
-                FIELD(lbl_804A0E20, s8 *, 0x11B8) = (s8) (*(u16 *)((sp28 + 0x40) + 0x10));
+                FIELD(_slhc_work_buf, s8 *, 0x11B8) = (s8) (*(u16 *)((sp28 + 0x40) + 0x10));
                 var_r3 = var_r25 + 1;
             }
             var_r25 = var_r3;
@@ -200,14 +195,14 @@ block_60:
                     goto block_83;
                 case 12:
                     if ((temp_r26_3 == temp_r22) && (temp_r26_3 == (u32) (FIELD(var_r31, u16 *, 0x10) - temp_r24_2))) {
-                        var_r25 = lbl_804A0E20 + 0x11B8;
+                        var_r25 = _slhc_work_buf + 0x11B8;
                         var_r28 = 0xB;
                     }
                     goto block_70;
                 case 8:
                     if (temp_r26_3 == (u32) (FIELD(var_r31, u16 *, 0x10) - temp_r24_2)) {
                         var_r28 = 0xF;
-                        var_r25 = lbl_804A0E20 + 0x11B8;
+                        var_r25 = _slhc_work_buf + 0x11B8;
                     }
                     goto block_70;
                 }
@@ -228,7 +223,7 @@ block_70:
                     var_r28 |= 0x10;
                 }
                 *(VjSave *)(var_r31 + 8) = *(VjSave *)sp28; /* the saved headers, one struct copy */
-                temp_r22_2 = var_r25 - (lbl_804A0E20 + 0x11B8);
+                temp_r22_2 = var_r25 - (_slhc_work_buf + 0x11B8);
                 if ((arg2 == 0) || ((u8) FIELD(arg0, u8 *, 0xB) != (u8) FIELD(var_r31, u8 *, 0))) {
                     temp_r3_2 = PP_pushdown(*arg1, temp_r22_2 + 4);
                     *arg1 = temp_r3_2;
@@ -245,7 +240,7 @@ block_70:
                     var_r3_6 = temp_r3_5 + 1;
                 }
                 PP_put16(var_r3_6, (*(u16 *)((sp28 + 0x40) + 0xE)));
-                AT_memcpy(var_r3_6, lbl_804A0E20 + 0x11B8, temp_r22_2);
+                AT_memcpy(var_r3_6, _slhc_work_buf + 0x11B8, temp_r22_2);
                 FIELD(arg0, s32 *, 0x1C) += 1;
                 return 0x80;
             }
@@ -297,7 +292,7 @@ typedef struct VjComp {
 s32 *PP_slhc_init(s16 arg0, s16 arg1) {
     VjCstate* tstate;
     s16 i;
-    VjComp* comp = (VjComp*)lbl_804A0E20;
+    VjComp* comp = (VjComp*)_slhc_work_buf;
 
     if (arg0 > 0 && arg0 <= 16) {
         comp->mRstate = comp->mRstates;

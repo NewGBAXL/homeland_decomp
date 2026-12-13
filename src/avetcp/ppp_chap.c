@@ -6,37 +6,16 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_pppoeFlag;
-extern s16 PPP_iptype;
-extern s16 PPP_ComUsing;
 extern s16 PPP_AuthErr;
 extern s16 PPP_LastError;
-extern s16 PPP_Executing;
-extern s16 PPP_CloseRequest;
-extern s16 PPP_OpenRequest;
 extern s16 PPP_ConnectionStatus;
-extern s32 PPPConnectNotifyCall;
 extern s32 ppp_open_mode;
-extern s32 ppp_interval_time;
-extern s32 ipcp_configup_flag;
-extern s32 PP_ConnectCarrier;
-extern s32 PP_ConnectRate;
 extern u16 chap_value_len;
-extern u8 ipcp_reject[];
-extern u8 ipcp_nak[];
-extern u8 ipcp_ack[];
-extern u8 ipcp_request[];
-extern u8 ipcp_makereq[];
-extern u8 ipcp_default[];
-extern u8 pppcb[];
 extern u8 PP_ppp_str[];
-extern u8 lbl_804A0968[];
+extern u8 chap_usrname_90[];
 extern u8 AT_PppChapParam[];
-extern u8 AT_PppDlParam[];
-extern u8 lbl_804A0B10[];
-extern u8 AT_PppMbufParam[];
+extern u8 ipcp_constants[];
 extern void *AT_PppTaskParam[]; /* the PPP lock */
-extern u8 AT_PppDialParam[];
 extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_Term();
@@ -195,7 +174,7 @@ typedef struct PppOptSet {
     PppOptTmpl mAllow;
 } PppOptSet;
 
-// IPCP's FSM definition (lbl_804A0B10): name, protocol, timers, callbacks, option sets.
+// IPCP's FSM definition (ipcp_constants): name, protocol, timers, callbacks, option sets.
 typedef struct PppFsmDef {
     void *mName;
     s16 mProto;
@@ -350,7 +329,7 @@ void PP_chap_init(u8 *arg0) {
     u8 *fsm;
     u8 *timer;
 
-    g = lbl_804A0968;
+    g = chap_usrname_90;
     fsm = arg0 + 0xA0;
     if (FIELD(arg0, u32 *, 0xD0) != 0) {
         return;
@@ -462,12 +441,12 @@ void PP_chap_proc(u8 *arg0, s32 arg1) {
             }
             break;
         case 3:
-            if ((var_r5 = FIELD(lbl_804A0968, s16 *, 0x18A)) < sp12) {
+            if ((var_r5 = FIELD(chap_usrname_90, s16 *, 0x18A)) < sp12) {
 
             } else {
                 var_r5 = sp12;
             }
-            PP_dqdata(spC, FIELD(lbl_804A0968, s32 *, 0x174), var_r5);
+            PP_dqdata(spC, FIELD(chap_usrname_90, s32 *, 0x174), var_r5);
             AT_PPP_AUTH_SetMessageLen();
             PP_stop_timer(arg0 + 0x10);
             temp_r30_3 = FIELD(arg0, u8 **, 0xC);
@@ -482,13 +461,13 @@ void PP_chap_proc(u8 *arg0, s32 arg1) {
             ppp_ready(temp_r30_3);
             return;
         case 4:
-            var_r5_2 = FIELD(lbl_804A0968, s16 *, 0x18A);
+            var_r5_2 = FIELD(chap_usrname_90, s16 *, 0x18A);
             if (var_r5_2 < sp12) {
 
             } else {
                 var_r5_2 = sp12;
             }
-            PP_dqdata(spC, FIELD(lbl_804A0968, s32 *, 0x174), var_r5_2);
+            PP_dqdata(spC, FIELD(chap_usrname_90, s32 *, 0x174), var_r5_2);
             AT_PPP_AUTH_SetMessageLen();
             PP_stop_timer(arg0 + 0x10);
             temp_r30_4 = FIELD(arg0, u8 **, 0xC);
@@ -504,7 +483,7 @@ void PP_chap_proc(u8 *arg0, s32 arg1) {
 
 
 s32 PP_dochap_user(u8 *arg0, u8 *arg1, u8 *arg2) {
-    u8 *buf = lbl_804A0968;
+    u8 *buf = chap_usrname_90;
     u8 *temp_r30;
 
     temp_r30 = FIELD(arg2, u8 **, 0x30);
@@ -607,7 +586,7 @@ s32 chap_check(u8 *arg0, u8 *arg1, u8 *arg2) {
         var_r0 = (s16) PP_tpp_c;
     }
     if (var_r0 != -1) {
-        var_r25 = FIELD(lbl_804A0968, u8 **, 0x160);
+        var_r25 = FIELD(chap_usrname_90, u8 **, 0x160);
         var_r22 = 0;
         var_r21 = var_r25;
 loop_19:
@@ -644,7 +623,7 @@ loop_19:
         var_r3_2 = 0x7F;
     }
     if (var_r3_2 != 0) {
-        var_r26 = FIELD(lbl_804A0968, u8 **, 0x154);
+        var_r26 = FIELD(chap_usrname_90, u8 **, 0x154);
         var_r21_2 = 0;
         var_r22_2 = var_r26;
 loop_38:
@@ -677,16 +656,16 @@ loop_38:
     if (ppp_open_mode & 2) {
         var_r23_2 = AT_PPP_AUTH_GetPassword(var_r26);
         if (var_r23_2 == NULL) {
-            AT_strcpy(FIELD(lbl_804A0968, s32 **, 0x170), "Fail!!");
-            PP_fsm_send((u8 *)(arg0), (u8)(4U), (u8)(FIELD(arg1, u8 *, 1)), (u8 *)(PP_qdata(FIELD(lbl_804A0968, s32 **, 0x170), AT_strlen(FIELD(lbl_804A0968, s32 **, 0x170)))));
+            AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Fail!!");
+            PP_fsm_send((u8 *)(arg0), (u8)(4U), (u8)(FIELD(arg1, u8 *, 1)), (u8 *)(PP_qdata(FIELD(chap_usrname_90, s32 **, 0x170), AT_strlen(FIELD(chap_usrname_90, s32 **, 0x170)))));
             return -1;
         }
     }
-    *FIELD(lbl_804A0968, u8 **, 0x168) = FIELD(arg1, u8 *, 1);
+    *FIELD(chap_usrname_90, u8 **, 0x168) = FIELD(arg1, u8 *, 1);
     if (ppp_open_mode & 2) {
-        AT_strcpy(FIELD(lbl_804A0968, u8 **, 0x168) + 1, var_r23_2);
+        AT_strcpy(FIELD(chap_usrname_90, u8 **, 0x168) + 1, var_r23_2);
     } else {
-        AT_strcpy(FIELD(lbl_804A0968, u8 **, 0x168) + 1, FIELD(temp_r27, s32 **, 4));
+        AT_strcpy(FIELD(chap_usrname_90, u8 **, 0x168) + 1, FIELD(temp_r27, s32 **, 4));
     }
     if (ppp_open_mode & 2) {
         var_r22_3 = AT_strlen(var_r23_2);
@@ -694,23 +673,23 @@ loop_38:
         var_r22_3 = AT_strlen(FIELD(temp_r27, s32 **, 4));
     }
     MD5Init(&sp14);
-    MD5Update(&sp14, FIELD(lbl_804A0968, u8 **, 0x168), var_r22_3 + 1);
-    MD5Update(&sp14, FIELD(lbl_804A0968, s32 *, 0x158) + 1, chap_value_len);
-    MD5Final(FIELD(lbl_804A0968, s32 **, 0x170), &sp14);
-    if (AT_memcmp(FIELD(lbl_804A0968, s32 **, 0x170), var_r25, 0x10) == 0) {
-        AT_strcpy(FIELD(lbl_804A0968, s32 **, 0x170), "Wellcome!!");
+    MD5Update(&sp14, FIELD(chap_usrname_90, u8 **, 0x168), var_r22_3 + 1);
+    MD5Update(&sp14, FIELD(chap_usrname_90, s32 *, 0x158) + 1, chap_value_len);
+    MD5Final(FIELD(chap_usrname_90, s32 **, 0x170), &sp14);
+    if (AT_memcmp(FIELD(chap_usrname_90, s32 **, 0x170), var_r25, 0x10) == 0) {
+        AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Wellcome!!");
         var_r22_4 = 3;
         var_r23 = 0;
     } else if (ppp_open_mode & 2) {
-        AT_strcpy(FIELD(lbl_804A0968, s32 **, 0x170), "Fail!!");
+        AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Fail!!");
         var_r22_4 = 4;
         var_r23 = -1;
     } else {
-        AT_strcpy(FIELD(lbl_804A0968, s32 **, 0x170), "Wellcome!!");
+        AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Wellcome!!");
         var_r22_4 = 3;
         var_r23 = 0;
     }
-    PP_fsm_send((u8 *)(arg0), (u8)(var_r22_4), (u8)(FIELD(arg1, u8 *, 1)), (u8 *)(PP_qdata(FIELD(lbl_804A0968, s32 **, 0x170), AT_strlen(FIELD(lbl_804A0968, s32 **, 0x170)))));
+    PP_fsm_send((u8 *)(arg0), (u8)(var_r22_4), (u8)(FIELD(arg1, u8 *, 1)), (u8 *)(PP_qdata(FIELD(chap_usrname_90, s32 **, 0x170), AT_strlen(FIELD(chap_usrname_90, s32 **, 0x170)))));
     return var_r23;
 }
 
@@ -752,7 +731,7 @@ void chap_req_challenge(u8 *arg0, u8 *arg1, u8 *arg2) {
         var_r0 = (s16) PP_tpp_c;
     }
     if (var_r0 != -1) {
-        var_r27 = FIELD(lbl_804A0968, u8 **, 0x15C);
+        var_r27 = FIELD(chap_usrname_90, u8 **, 0x15C);
         var_r25 = 0;
         var_r24 = var_r27;
 loop_17:
@@ -786,7 +765,7 @@ loop_17:
         var_r0_3 = 0x7F;
     }
     if (var_r0_3 != 0) {
-        var_r25_2 = FIELD(lbl_804A0968, u8 **, 0x150);
+        var_r25_2 = FIELD(chap_usrname_90, u8 **, 0x150);
         var_r24_2 = 0;
 loop_34:
         if (var_r24_2 < (s32) var_r0_3) {
@@ -815,21 +794,21 @@ loop_34:
         }
         *var_r25_2 = 0;
     }
-    *FIELD(lbl_804A0968, u8 **, 0x164) = FIELD(arg1, u8 *, 1);
-    AT_strcpy(FIELD(lbl_804A0968, u8 **, 0x164) + 1, FIELD(temp_r28, u8 **, 4));
+    *FIELD(chap_usrname_90, u8 **, 0x164) = FIELD(arg1, u8 *, 1);
+    AT_strcpy(FIELD(chap_usrname_90, u8 **, 0x164) + 1, FIELD(temp_r28, u8 **, 4));
     temp_r22 = AT_strlen(FIELD(temp_r28, u8 **, 4));
     temp_r30_2 = temp_r22 + 1;
     temp_r22_2 = AT_strlen(FIELD(temp_r28, u8 **, 0));
-    AT_memcpy(FIELD(lbl_804A0968, u8 **, 0x164) + temp_r30_2, var_r27, var_r0);
-    AT_memset(FIELD(lbl_804A0968, s8 **, 0x16C), 0, FIELD(lbl_804A0968, s16 *, 0x186));
-    *FIELD(lbl_804A0968, s8 **, 0x16C) = 0x10;
-    MD5Init(&sp14, FIELD(lbl_804A0968, s8 **, 0x16C));
-    MD5Update(&sp14, FIELD(lbl_804A0968, u8 **, 0x164), temp_r30_2 + var_r0);
-    MD5Final(FIELD(lbl_804A0968, s8 **, 0x16C) + 1, &sp14);
-    AT_memcpy(FIELD(lbl_804A0968, s8 **, 0x16C) + 0x11, FIELD(temp_r28, u8 **, 0), (s16) temp_r22_2);
+    AT_memcpy(FIELD(chap_usrname_90, u8 **, 0x164) + temp_r30_2, var_r27, var_r0);
+    AT_memset(FIELD(chap_usrname_90, s8 **, 0x16C), 0, FIELD(chap_usrname_90, s16 *, 0x186));
+    *FIELD(chap_usrname_90, s8 **, 0x16C) = 0x10;
+    MD5Init(&sp14, FIELD(chap_usrname_90, s8 **, 0x16C));
+    MD5Update(&sp14, FIELD(chap_usrname_90, u8 **, 0x164), temp_r30_2 + var_r0);
+    MD5Final(FIELD(chap_usrname_90, s8 **, 0x16C) + 1, &sp14);
+    AT_memcpy(FIELD(chap_usrname_90, s8 **, 0x16C) + 0x11, FIELD(temp_r28, u8 **, 0), (s16) temp_r22_2);
     FIELD(temp_r28, u8 *, 0xE) = (u8) FIELD(arg1, u8 *, 1);
     FIELD(temp_r28, u16 *, 0x10) = (u16) (temp_r22_2 + 0x11);
-    PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r28, u8 *, 0xE)), (u8 *)(PP_qdata(FIELD(lbl_804A0968, s8 **, 0x16C), FIELD(temp_r28, u16 *, 0x10))));
+    PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r28, u8 *, 0xE)), (u8 *)(PP_qdata(FIELD(chap_usrname_90, s8 **, 0x16C), FIELD(temp_r28, u16 *, 0x10))));
     PP_start_timer(arg0 + 0x10);
     FIELD(arg0, u8 *, 3) -= 1;
     temp_r3_3 = FIELD(arg0, u8 *, 6);

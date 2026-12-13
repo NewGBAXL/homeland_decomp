@@ -11,12 +11,6 @@ typedef struct VjSave {
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_Executing;
-extern s16 PPP_CloseRequest;
-extern s16 PPP_OpenRequest;
-extern s32 Timer_list_top;
-extern u8 lbl_804A0E20[];
-extern u8 AT_PppTaskParam[];
 
 s32 AT_PPP_TASK_UnAssign();
 s32 AT_PPP_TASK_Assign();

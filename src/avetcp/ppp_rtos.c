@@ -2,10 +2,6 @@
  * carved out of one static area) and small accessors. */
 #include "types.h"
 
-extern u16 AT_GC_PppCfgFlag;
-extern u16 at_ppp_auth_message_len;
-extern u8 at_ppp_dial_arg_number[8];
-extern u8 at_ppp_dl_use[8];
 
 typedef struct PoolConfig10 {
     u8* mPools[10];

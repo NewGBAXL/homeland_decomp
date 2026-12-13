@@ -1,6 +1,6 @@
 /* AVE-TCP: the DHCP client. A state machine run by a timer task: discover
  * (state 1), request (2), bound (3), renew (4), rebind (5) and inform (6),
- * with the messages built in lbl_804A2538 and the options it learns kept
+ * with the messages built in dhcp_sendBuf and the options it learns kept
  * in a table of 12 entries (dhcp_inf_tbl). */
 #include "avetcp/avetcp.h"
 
@@ -39,8 +39,8 @@ typedef struct DhcpOption {
 } DhcpOption;
 
 extern DhcpOption dhcp_inf_tbl[12];
-extern u8 lbl_804A2538[];   /* the message buffers */
-extern u8 lbl_804D6AF0[5];  /* the retry waits, in seconds */
+extern u8 dhcp_sendBuf[];   /* the message buffers */
+extern u8 backoff_511[5];  /* the retry waits, in seconds */
 extern s16 dhcp_ifnum;    /* the interface (-1: not started) */
 extern volatile s32 dhcp_state; /* the state */
 extern s32 dhcp_sub_state;    /* the step within the state */
@@ -75,9 +75,9 @@ extern s32 dhcp_errno;    /* the last error */
 /* the API getters write it as a volatile (their store comes before the state load) */
 #define DHCP_ERR_V (*(volatile s32 *) &dhcp_errno)
 
-#define gMsg lbl_804A2538
-#define gHostName (lbl_804A2538 + 0x1294)
-#define gParams (lbl_804A2538 + 0x1394)
+#define gMsg dhcp_sendBuf
+#define gHostName (dhcp_sendBuf + 0x1294)
+#define gParams (dhcp_sendBuf + 0x1394)
 
 s32 dhcp_discover(void);
 s32 dhcp_request(void);
@@ -229,7 +229,7 @@ s32 dhcp_compose_release(u8* m) {
     u16 n;
     s8 k;
 
-    g = lbl_804A2538;
+    g = dhcp_sendBuf;
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
     m[1] = 1;
@@ -287,7 +287,7 @@ s32 dhcp_compose_request(u8* m) {
     u8* q;
     s32 unused0; /* frame filler */
 
-    g = lbl_804A2538;
+    g = dhcp_sendBuf;
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
     m[1] = 1;
@@ -378,7 +378,7 @@ s32 dhcp_compose_discover(u8* m) {
     u8* q;
     s32 unused0; /* frame filler */
 
-    g = lbl_804A2538;
+    g = dhcp_sendBuf;
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
     i = 0;
@@ -574,9 +574,9 @@ s32 dhcp_request(void) {
             lastTime = now;
             if (dhcp_state == 2) {
                 if (retransCount >= 5) {
-                    wait = lbl_804D6AF0[4];
+                    wait = backoff_511[4];
                 } else {
-                    wait = lbl_804D6AF0[retransCount];
+                    wait = backoff_511[retransCount];
                 }
                 AT_GetCounter(&r);
                 retransInterval = r % 2000 + wait * 1000 - 1000;
@@ -712,9 +712,9 @@ s32 dhcp_discover(void) {
         } else {
             lastTime = now;
             if (retransCount >= 5) {
-                wait = lbl_804D6AF0[4];
+                wait = backoff_511[4];
             } else {
-                wait = lbl_804D6AF0[retransCount];
+                wait = backoff_511[retransCount];
             }
             AT_GetCounter(&r);
             retransInterval = r % 2000;
@@ -883,7 +883,7 @@ s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info) {
     u8* m;
     u8* opts;
 
-    g = lbl_804A2538;
+    g = dhcp_sendBuf;
     if (query == 0) {
         info->m4 = (s32)(g + 0xBB8);
         return 0;
@@ -1010,7 +1010,7 @@ s32 DHCP_init(s16 n) {
     if (dhcp_ifnum >= 0) {
         return -1;
     }
-    g = lbl_804A2538;
+    g = dhcp_sendBuf;
     dhcp_state = 0;
     dhcp_sub_state = 0;
     dhcp_rcvFlag = 0;
