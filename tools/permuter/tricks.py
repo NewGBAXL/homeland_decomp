@@ -489,11 +489,38 @@ def ft_pragma(text, spans):
     return out
 
 
+def ft_pragma_alt(text, spans):
+    # a non-exact function inside an existing `#pragma push` block: replace each optimizer
+    # pragma of the block with every other one, or add one more
+    opt = re.compile(r'^#pragma\s+(optimization_level|opt_\w+|scheduling|peephole)\b.*$', re.M)
+    singles = [p for p in _PRAGMAS if '\n' not in p]
+    out = []
+    for a, e in spans:
+        pre = text.rfind('\n#pragma push', 0, a)
+        if pre < 0 or text.rfind('\n#pragma pop', 0, a) > pre:
+            continue
+        head_end = pre + 1
+        while text.startswith('#pragma', head_end):
+            head_end = text.find('\n', head_end) + 1
+        head = text[pre + 1:head_end]
+        cur = [m.group(0) for m in opt.finditer(head)]
+        if not cur:
+            continue
+        for c in cur:
+            for p in singles:
+                if '#pragma ' + p != c.split('//')[0].strip():
+                    out.append(text[:pre + 1] + head.replace(c, '#pragma ' + p, 1) + text[head_end:])
+        for p in singles:
+            if '#pragma ' + p not in head:
+                out.append(text[:head_end] + '#pragma %s\n' % p + text[head_end:])
+    return out
+
+
 SDK_PREFIX = r'(?:GX|OS|DVD|PAD|VI|AI|AR|ARQ|CARD|DSP|EXI|SI|MTX|PSMTX|C_MTX|PSVEC|VEC|SO|IP|DC|IC|LC|THP|mem|str|sprintf|printf|sin|cos|tan|sqrt|atan|fabs|floor|ceil)'
-FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type), ('pragma', ft_pragma)]
+FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type), ('pragma', ft_pragma), ('pragma_alt', ft_pragma_alt)]
 # tricks that change a declaration's meaning: accepted only when they make a function exact,
 # even with --keep-gains
-EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local', 'pragma'}
+EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local', 'pragma', 'pragma_alt'}
 
 
 def t_ternary_if(b):
