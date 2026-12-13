@@ -71,7 +71,7 @@ static inline int KindOf(CCreature* c) {
     return kind ? kind : c->unk2;
 }
 
-extern "C" int fn_3_5AAD4(MotionPlayer* p) {
+extern "C" u8 fn_3_5AAD4(MotionPlayer* p) {
     if (p->mIndex >= 0x165) {
         return 1;
     }

@@ -3,6 +3,10 @@
 // reached through game/ScriptBuiltinCallees.h by their alone address.
 // Function names are placeholders (their alone address).
 // NONMATCHING: the other functions of this unit are not written yet.
+// Zone13553C/Zone135684 (99.1%/97.3%): the original keeps `point` raw (mr r27,r5)
+// and narrows it at the MoveMaps call, so the parameter is int (rename ...Us... ->
+// ...i... in symbols.txt and ScriptBuiltinCallees.h); that leaves the call's two
+// clrlwi scheduled in the other order (97.2%), so it was not kept.
 #include "types.h"
 #include "game/MaxPlayers.h"
 #define SBD_DECLARE

@@ -432,11 +432,42 @@ def ft_decl_widen(text, spans):
     return out
 
 
+_RTYPES = ['int', 'u8', 's8', 'u16', 's16', 'bool', 'u32', 's32', 'BOOL']
+
+
+def ft_ret_type(text, spans):
+    # change the return type of a function that is non-exact or called by one, in every
+    # declaration and definition in the file (return types are not mangled: link-safe)
+    names = set()
+    for a, e in spans:
+        body = text[a:e]
+        names |= set(re.findall(r'\b(%s)\s*\(' % ID, body))
+        m = re.match(r'[^(]*?\b(%s)\s*\(' % ID, body)
+        if m:
+            names.add(m.group(1))
+    names -= {'if', 'while', 'for', 'switch', 'return', 'sizeof'}
+    out = []
+    for nm in sorted(names):
+        if re.match(SDK_PREFIX, nm):
+            continue
+        pat = re.compile(r'^([ \t]*(?:static |inline |virtual |extern "C" )*)(%s)(\s+(?:%s::)?%s\s*\()' %
+                         ('|'.join(_RTYPES), ID, re.escape(nm)), re.M)
+        hits = list(pat.finditer(text))
+        if not hits or len({h.group(2) for h in hits}) != 1:
+            continue
+        cur = hits[0].group(2)
+        for new in _RTYPES:
+            if new == cur or new in ('BOOL', 's32', 'u32') and cur not in ('int', 'BOOL', 's32', 'u32'):
+                continue
+            out.append(pat.sub(lambda m: m.group(1) + new + m.group(3), text))
+    return out
+
+
 SDK_PREFIX = r'(?:GX|OS|DVD|PAD|VI|AI|AR|ARQ|CARD|DSP|EXI|SI|MTX|PSMTX|C_MTX|PSVEC|VEC|SO|IP|DC|IC|LC|THP|mem|str|sprintf|printf|sin|cos|tan|sqrt|atan|fabs|floor|ceil)'
-FILE_TRICKS = [('decl_widen', ft_decl_widen)]
+FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type)]
 # tricks that change a declaration's meaning: accepted only when they make a function exact,
 # even with --keep-gains
-EXACT_ONLY = {'decl_widen'}
+EXACT_ONLY = {'decl_widen', 'ret_type'}
 
 
 def t_ternary_if(b):

@@ -86,7 +86,7 @@ void BrainSetHomeHere() {
 
 #pragma push
 #pragma opt_propagation off
-int BrainC6D84(void* id) {
+bool BrainC6D84(void* id) {
     Brain* b = CurrentBrain();
     return (u8)SBC_C6D84(b, WorldKeyB(WorldLookup(id)), 0) != 0;
 }
