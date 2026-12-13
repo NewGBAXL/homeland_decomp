@@ -282,9 +282,9 @@ public:
     int OpAppendPlayerName(int* args);
     int OpPushUnnamed(int* args);
     void FillArray(ScriptValue v);                             // alone 0x11CD60
-    void CallMember(ScriptInstance* self, int name, s8 argc);  // alone 0x11CB5C
-    void CallLocal(ScriptInstance* self, int name, s8 argc);   // alone 0x11CC64
-    void CallClass(int cls, int name, s8 argc);                // alone 0x11CA34
+    void CallMember(ScriptInstance* self, int name, int argc);  // alone 0x11CB5C
+    void CallLocal(ScriptInstance* self, int name, int argc);  // alone 0x11CC64
+    void CallClass(int cls, int name, int argc);              // alone 0x11CA34
     int PopArgCount();                                         // alone 0x11C9C0
     void Print(int n);                                         // alone 0x11D028
     void Unwind(int a);
@@ -926,17 +926,17 @@ int ScriptObj::OpJumpIfFalse(int* args) {
 }
 
 int ScriptObj::OpCallSelf(int* args) {
-    CallMember(mSelf, args[0], args[1]);
+    CallMember(mSelf, args[0], (s8)args[1]);
     return 0;
 }
 
 int ScriptObj::OpCallSelfLocal(int* args) {
-    CallLocal(mSelf, args[0], args[1]);
+    CallLocal(mSelf, args[0], (s8)args[1]);
     return 0;
 }
 
 int ScriptObj::OpCallClass(int* args) {
-    CallClass(args[0], args[1], args[2]);
+    CallClass(args[0], args[1], (s8)args[2]);
     return 0;
 }
 
@@ -948,7 +948,7 @@ int ScriptObj::OpCallObject(int* args) {
         while (true) {
         }
     }
-    CallMember((ScriptInstance*)ScriptValueText(&v), args[0], args[1]);
+    CallMember((ScriptInstance*)ScriptValueText(&v), args[0], (s8)args[1]);
     return 0;
 }
 
@@ -961,7 +961,7 @@ int ScriptObj::OpCallObjectRotated(int* args) {
         while (true) {
         }
     }
-    CallMember((ScriptInstance*)ScriptValueText(&v), args[0], args[1]);
+    CallMember((ScriptInstance*)ScriptValueText(&v), args[0], (s8)args[1]);
     return 0;
 }
 
@@ -1280,10 +1280,9 @@ static inline void EnterFrame(ScriptObj* t, ScriptInstance* self, int n, ScriptM
     t->mPc = ref.mCode;
 }
 
-void ScriptObj::CallClass(int cls, int name, s8 argc) {
-    int n = argc;
-    if (n == -1) {
-        n = PopArgCount();
+void ScriptObj::CallClass(int cls, int name, int argc) {
+    if (argc == -1) {
+        argc = PopArgCount();
     }
     SaveFrame(this);
     ScriptClass* c = ScriptClassAt(mStrings, cls);
@@ -1294,14 +1293,13 @@ void ScriptObj::CallClass(int cls, int name, s8 argc) {
             while (true) {
             }
         }
-        EnterFrame(this, 0, n, ref);
+        EnterFrame(this, 0, argc, ref);
     }
 }
 
-void ScriptObj::CallMember(ScriptInstance* self, int name, s8 argc) {
-    int n = argc;
-    if (n == -1) {
-        n = PopArgCount();
+void ScriptObj::CallMember(ScriptInstance* self, int name, int argc) {
+    if (argc == -1) {
+        argc = PopArgCount();
     }
     SaveFrame(this);
     ScriptName(mStrings, name);
@@ -1310,13 +1308,12 @@ void ScriptObj::CallMember(ScriptInstance* self, int name, s8 argc) {
         while (true) {
         }
     }
-    EnterFrame(this, self, n, ref);
+    EnterFrame(this, self, argc, ref);
 }
 
-void ScriptObj::CallLocal(ScriptInstance* self, int index, s8 argc) {
-    int n = argc;
-    if (n == -1) {
-        n = PopArgCount();
+void ScriptObj::CallLocal(ScriptInstance* self, int index, int argc) {
+    if (argc == -1) {
+        argc = PopArgCount();
     }
     SaveFrame(this);
     ScriptMemberRef ref;
@@ -1324,7 +1321,7 @@ void ScriptObj::CallLocal(ScriptInstance* self, int index, s8 argc) {
         while (true) {
         }
     }
-    EnterFrame(this, self, n, ref);
+    EnterFrame(this, self, argc, ref);
 }
 
 void ScriptObj::FillArray(ScriptValue v) {
