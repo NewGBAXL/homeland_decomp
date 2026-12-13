@@ -824,9 +824,8 @@ extern Vec lbl_801703AC[3]; // the shadow camera: eye, up, target
 extern s32 lbl_80170400[]; // a 0x20-byte display list
 extern s32 lbl_80171470;
 extern s32 lbl_801714F0;
-extern u8 lbl_80460BF8[]; // this unit's .bss (zero Vecs at 0xC, 0x18, 0x24)
-#define TFH_ZERO_VEC(off) (*(Vec*)(lbl_80460BF8 + (off)))
-extern s32 lbl_80469340;
+static Vec sZeroVecs[3]; // after VEC3_ZERO (section offsets 0xC, 0x18, 0x24)
+#define TFH_ZERO_VEC(off) (sZeroVecs[(off) / 0xC - 1])
 extern u32 lbl_8048668C[3]; // the work buffers' counts
 extern GXLightObj lbl_804866D8[8]; // the lights' GX objects
 extern f32 gTFHProjMtx[0x10];
@@ -1951,7 +1950,9 @@ int fn_80039CDC(TFHPolyEntry** a, TFHPolyEntry** b) {
 }
 
 // (Defined after the code, which addresses them by symbol; the static
-// initializer addresses them from the section base.)
+// initializer addresses them from the section base.) The zero Vecs follow
+// VEC3_ZERO; the module cells are 500 of 8 bytes plus a byte each.
+u8 lbl_80460C28[500 * 9];
 TCellArray<TFHResEntry> lbl_80461DC8;
 TFHModelList lbl_80461DEC;
 TFHAnimList lbl_80464CDC;
@@ -1961,8 +1962,6 @@ TFHNodeList lbl_8046934C;
 // Link-all (docs/full_source_build.md): the unit's zero-initialized objects,
 // defined after the functions so the code is unchanged; the initialized ones
 // are in src/linkall/unk_80036870_data.c.
-u8 lbl_80460BF8[0x30];
-u8 lbl_80460C28[0x11A0];
 #ifdef LINK_ALL
 TFHPolyEntry lbl_8046AAC0[7100] __attribute__((aligned(32))); // 32-aligned in the original, by placement
 #else
