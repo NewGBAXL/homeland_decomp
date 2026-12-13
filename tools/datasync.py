@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# datasync.py [--write] [--module M] [--unit REGEX] [--sections .bss,.rodata,...]
+# datasync.py [--write] [--aligned] [--module M] [--unit REGEX] [--sections .bss,.rodata,...]
 #
 # Brings symbols.txt's data symbols in line with our compiled objects for Matching units.
 # objdiff scores a data section as matched only when it is 100%; .bss is paired by symbol name
@@ -14,6 +14,9 @@
 #   - an old name that would disappear is referenced from src/ or include/,
 #   - one of our global names already exists elsewhere in the module's symbols.txt,
 #   - our section is larger than the split range (e.g. weak copies the linker drops).
+# --aligned also takes NonMatching units, but only where our symbols sit at exactly the offsets
+# of the existing symbols.txt entries (each ours no larger): only names and sizes change, the
+# layout is the one dtk derived from the original's references.
 # Report-only unless --write. Afterwards: ninja (all targets rebuild), 5 sha1 OK, check report.
 import json, os, re, struct, sys, subprocess, collections
 
@@ -22,6 +25,7 @@ os.chdir(ROOT)
 DATA = ['.data', '.rodata', '.bss', '.sdata', '.sbss', '.sdata2', '.sbss2']
 args = sys.argv[1:]
 write = '--write' in args
+aligned = '--aligned' in args
 mod_only = args[args.index('--module') + 1] if '--module' in args else None
 unit_re = args[args.index('--unit') + 1] if '--unit' in args else None
 secs_only = args[args.index('--sections') + 1].split(',') if '--sections' in args else DATA
@@ -86,7 +90,9 @@ for top in ('src', 'include'):
 od = json.load(open('objdiff.json'))['units']
 bymod = collections.defaultdict(list)
 for u in od:
-    if not u.get('metadata', {}).get('complete') or not u.get('target_path') or not u.get('base_path'):
+    if not u.get('target_path') or not u.get('base_path'):
+        continue
+    if not u.get('metadata', {}).get('complete') and not aligned:
         continue
     mod = u['name'].split('/')[0]
     if mod_only and mod != mod_only:
@@ -138,6 +144,11 @@ for mod, units in sorted(bymod.items()):
                         if n.startswith('@') and a + v in oldat else (v, s, n, bind) for v, s, n, bind in want]
             if [(v, s, n) for v, s, n, _ in want] == cur:
                 continue
+            if not u.get('metadata', {}).get('complete'):
+                # NonMatching: same offsets as the existing entries, each ours no larger
+                if [v for v, _, _, _ in want] != [v for v, _, _ in cur] or \
+                        any(s > cs for (_, s, _, _), (_, cs, _) in zip(want, cur)):
+                    tot['skip_layout'] += 1; continue
             gone = oldnames - {n for _, _, n, _ in want}
             if any(n in words for n in gone):
                 tot['skip_referenced'] += 1; continue
