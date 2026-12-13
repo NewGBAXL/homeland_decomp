@@ -465,7 +465,11 @@ def ft_ret_type(text, spans):
 
 _PRAGMAS = ['optimization_level 0', 'optimization_level 1', 'optimization_level 2', 'optimization_level 3',
             'opt_common_subs off', 'opt_propagation off', 'opt_dead_assignments off', 'opt_loop_invariants off',
-            'opt_lifetimes off', 'scheduling off', 'peephole off']
+            'opt_lifetimes off', 'scheduling off', 'peephole off',
+            # pairs seen in the needed blocks
+            'opt_loop_invariants off\n#pragma opt_common_subs off', 'optimization_level 0\n#pragma scheduling off',
+            'optimization_level 2\n#pragma opt_propagation off', 'opt_propagation off\n#pragma peephole off',
+            'opt_propagation off\n#pragma opt_loop_invariants off']
 
 
 def ft_pragma(text, spans):

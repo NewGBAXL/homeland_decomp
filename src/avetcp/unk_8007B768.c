@@ -490,6 +490,8 @@ s16 fn_8007C570(u8 *arg0, s32 arg1, u16 arg2) {
     return n;
 }
 
+#pragma push
+#pragma opt_propagation off
 s32 *fn_8007C5D4(s32 arg0, u16 arg1) {
     s32 *temp_r31;
     s32 *head;
@@ -501,6 +503,7 @@ s32 *fn_8007C5D4(s32 arg0, u16 arg1) {
     FIELD(temp_r31, u16 *, 4) = arg1;
     return temp_r31;
 }
+#pragma pop
 
 u8 *fn_8007C640(u8 *arg0, s16 arg1) {
     if (arg0 != NULL) {

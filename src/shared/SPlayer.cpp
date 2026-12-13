@@ -3989,8 +3989,10 @@ struct PsU16List {
 };
 
 // 0x13E: (0x1FF).
+#ifndef MODULE_SERVER // the server copy is built without it
 #pragma push
 #pragma optimization_level 1
+#endif
 extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
     HostAddressParty(p);
 #ifdef MODULE_SERVER
@@ -4014,7 +4016,9 @@ extern "C" void fn_2_BC9A4(SPlayer* p, const PsU16* msg) {
     gActingList.CreatureCall1((int)ids, p->mId);
 #endif
 }
+#ifndef MODULE_SERVER
 #pragma pop
+#endif
 
 // 0x13F: (0x200).
 #pragma push

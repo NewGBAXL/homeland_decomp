@@ -1694,6 +1694,8 @@ s32 fn_8007816C(s16 id, u8 *out) {
     return 0;
 }
 
+#pragma push
+#pragma optimization_level 1
 void fn_800781F4(u8 *arg0) {
     s8 var_r0;
     u8 *temp_r31;
@@ -1717,6 +1719,7 @@ void fn_800781F4(u8 *arg0) {
     FIELD(temp_r31, u8 **, 0x14) = arg0;
     fn_8007FBCC(temp_r31, FIELD(FIELD(arg0, u8 **, 0x2C), s32 *, 0xC));
 }
+#pragma pop
 
 void fn_800782AC(u8 *arg0, s32 unused1) {
     u8 temp_r0;
