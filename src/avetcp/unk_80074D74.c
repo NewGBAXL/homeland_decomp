@@ -109,6 +109,8 @@ s32 fn_80074F00(u8 *arg0, u8 *arg1, s32 arg2) {
     return 0;
 }
 
+/* The original tests buf with `bne .+8; b skip` (98.7%). Tried without effect: if (buf != 0),
+   goto, do { break; } while (0); a store in the empty branch is worse. */
 s32 fn_800750C0(u8 *arg0, u8 *arg1, u32 arg2) {
     u32 copy;
     u8 *st;
