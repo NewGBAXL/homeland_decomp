@@ -1,4 +1,4 @@
-/* AVE-TCP: dix (m2c draft; see docs/avetcp.md). Names are placeholders.
+/* AVE-TCP: dix (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
 
@@ -6,743 +6,290 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-/* The DIX (Ethernet II) layer's state and its protocol entries. */
-typedef struct DixEntry {
-    /* 0x0 */ s16 mUsed;
-    /* 0x2 */ s16 mIf;
-    /* 0x4 */ s16 m4;
-    /* 0x6 */ u8 unk6[0xA];
-} DixEntry;
+extern s16 lbl_804D8BD0;
+extern s16 lbl_804D8BDC;
+extern s16 lbl_804D8BDE;
+extern s16 lbl_804D8BE0;
+extern s16 lbl_804D8BEC;
+extern u8 * lbl_804D8BE4;
+extern u8 * lbl_804D8BE8;
+extern u8 lbl_804A21F8[];
+extern u8 lbl_804D8BD4[4];
+extern void (*lbl_804D8BD8)(s32 status, u8 *info); /* the link-up callback */
 
-typedef struct DixState {
-    /* 0x0 */ s16 mCount;
-    /* 0x2 */ s16 m2;
-    /* 0x4 */ s16 m4;
-    /* 0x6 */ s16 m6;
-    /* 0x8 */ u8* m8;
-    /* 0xC */ DixEntry* mEntries;
-} DixState;
-extern u8 lbl_804A2220[];
+s16 AT_LinkUpStatus();
+s32 AT_DIX_Init();
+s32 AT_DIX_Term();
+s32 AT_ARP_Unassign();
+s32 AT_ARP_Assign();
+s16 AT_GC_CheckCfgFlag();
+s32 AT_memcmp();
+s32 AT_memset();
+s32 AT_VP_SetVptrLocal();
+s32 AT_VP_FreeBuffs();
+void * AT_VP_AllocBuffs();
+s16 AT_DL_RawSend();
+s16 AT_DL_Get_MacAddress(s16 a, s16 b, u8 *c);
+s16 AT_DL_Get_MacAddressLen(s16 a, s16 b);
+s32 AT_DL_Close(s16 n, s32 a);
+s32 AT_DL_Open(s16 n, s32 a, s16 b, u8 *c);
+s32 AT_TASK_ResetTimer();
+s32 AT_TASK_SetTimer();
+s32 AT_TASK_ResetReceiver();
+s32 AT_TASK_SetReceiver();
 
+s32 AT_ARP_ProbeCancel(s16 arg0);
+void AT_ARP_ProbeTimer(void);
+s32 arp_term(void);
+void arp_init(void);
+s32 arp_del_addr(s16 arg0, s32 arg1);
+s32 arp_add_addr(s16 arg0, s32 arg1);
+s32 arp_close(s16 arg0);
+s16 arp_resolve(s16 arg0, u8 *arg1, u8 *arg2);
+s16 arp_open();
+s32 AT_ARP_Init(void);
+s32 AT_ARP_Recv();
+void AT_ARP_Timer(void);
+s16 AT_ARP_Resolve(s16 arg0, u8 *arg1, u8 *arg2);
+s32 AT_ARP_Close(s16 n, u8 *addr);
+s32 AT_ARP_AddAddr(s16 arg0, s32 arg1);
+s16 AT_ARP_Open();
+void AT_ARP_PutPending(u8 *arg0, u8 *arg1);
+u8 *AT_ARP_AllocPkt(u8 *arg0, u8 *arg1);
+s16 AT_ARP_IsNeedReply(u8 *arg0, u8 *arg1, s32 arg2);
+s32 AT_ARP_FreeCtrl(s16 arg0);
+u8 *AT_ARP_FindCtrlFromIfnIPOnly(u8 *arg0, s16 arg1);
+u8 *AT_ARP_SetInfo(s32 arg0, s32 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16 arg6);
+u8 *AT_ARP_FindMinTtlEntry(s16 arg0);
+u8 *AT_ARP_FindFreeEntry(void);
+void dix_term(void);
+void dix_init(void);
 
-s32 OSDisableInterrupts();
-s32 OSRestoreInterrupts();
-s32 fn_800735B0();
-s32 fn_800735E0();
-s32 fn_8007368C();
-s16 fn_800736B4();
-s32 fn_80074940();
-s32 fn_80081C8C();
-s32 fn_80082254();
-s32 fn_80082274();
-s32 fn_80082294();
-s32 fn_80082344();
-s16 fn_80082364();
-s32 fn_80084800();
-s16 fn_8008489C();
-s32 fn_800848F0();
-s32 fn_8008499C();
-s16 fn_80084A24();
-s32 fn_800A1790();
-s8 * fn_800A19BC();
+/* An ARP cache entry (0x20 bytes) in lbl_804A21F8's table. */
+typedef struct {
+    s16 mUsed;    /* 0x00 */
+    s16 mIf;      /* 0x02 */
+    s16 m4;       /* 0x04 */
+    s16 mH;       /* 0x06 */
+    s16 mIdx;     /* 0x08 */
+    s16 mA;       /* 0x0A */
+    s16 mC;       /* 0x0C */
+    u8 mHwLen;    /* 0x0E */
+    u8 mPLen;     /* 0x0F */
+    s16 m10;      /* 0x10 */
+    u8 mHw[6];    /* 0x12 */
+    u8 mProto[4]; /* 0x18 */
+    s32 m1C;      /* 0x1C */
+} ArpEnt;
+/* An address entry (0x18 bytes) in lbl_804A21F8's second table. */
+typedef struct {
+    s16 mUsed;    /* 0x00 */
+    u8 pad2[3];
+    u8 mLen;      /* 0x05 */
+    u8 pad6[0x12 - 6];
+    u8 mAddr[6];  /* 0x12 */
+} ArpAddr;
+typedef struct {
+    s16 mAddrCount; /* 0x00 */
+    s16 mCount;   /* 0x02 */
+    u8 pad4[0x10 - 4];
+    ArpAddr *mAddrs; /* 0x10 */
+    ArpEnt *mTable; /* 0x14 */
+} ArpGlob;
+/* An ARP packet's fields, located (AT_ARP_Recv) or allocated (AT_ARP_AllocPkt). */
+typedef struct {
+    u8 *mHdr;
+    u8 *mSha;
+    u8 *mSpa;
+    u8 *mTha;
+    u8 *mTpa;
+} ArpParts;
 
-s32 dix_term(void);
-s16 dix_init(void);
-u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3);
-s32 fn_80083C08(s16 arg0, s16 arg1, u8 *arg2, s32 arg3);
-s16 fn_80083E78(s16 arg0, u8 *arg1, u8 *arg2);
-s32 fn_80083F0C(s16 arg0, s32 arg1);
-s32 fn_80083FB8(s16 arg0, s16 arg1, u8 *arg2);
-s32 fn_80084110(s16 arg0, s16 arg1, s32 arg2);
-s32 fn_800841EC(s16 arg0, s32 arg1);
-s32 fn_800842DC(s16 arg0);
-s32 fn_8008437C();
-s32 fn_800843CC(s16 arg0);
-s16 fn_80084498(s16 arg0, u16 arg1, s32 arg2, s32 arg3);
-s32 fn_800846F4(s16 arg0, u8 *arg1);
+/* An ARP cache entry (0x18 bytes) of lbl_804A21F8's address table. */
+typedef struct ArpCache {
+    s16 mUsed;     /* 0x00: 1 while resolving */
+    s16 mTimer;    /* 0x02 */
+    u8 pad4;
+    u8 mLen;       /* 0x05 */
+    u8 pad6[2];
+    u8 *mPending;  /* 0x08 */
+    u8 mHw[6];     /* 0x0C */
+    u8 mAddr[6];   /* 0x12 */
+} ArpCache;
+typedef struct {
+    s16 mAddrCount;  /* 0x00 */
+    s16 mCount;      /* 0x02 */
+    u8 pad4[6];
+    s16 mTimeoutA;   /* 0x0A */
+    s16 mTimeoutB;   /* 0x0C */
+    u8 padE[2];
+    ArpCache *mAddrs; /* 0x10 */
+    ArpEnt *mTable;   /* 0x14 */
+} ArpCacheGlob;
 
+static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
+    s16 ok;
 
-
-s32 dix_term(void) {
-    DixState* st;
-    s16 n;
-    s16 i;
-    DixEntry* e;
-
-    st = (DixState*)lbl_804A2220;
-    i = 0;
-    n = st->mCount;
-    e = st->mEntries;
-    for (; i < n; i++, e++) {
-        if (e->mUsed != 0) {
-            fn_8008499C(e->mIf);
-            e->mUsed = 0;
-            e->mIf = 0;
-            e->m4 = 0;
-        }
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
+    } else {
+        ok = -1;
     }
-    st->m2 = 0;
-    st->m4 = 0;
-    st->m6 = 0;
-    fn_800735B0(st);
-    return 0;
+    if (ok >= 0) {
+        return &g->mTable[n];
+    }
+    return NULL;
 }
 
-/* A driver's entry in the DIX driver table (0x1C bytes; only the init used here). */
-typedef struct DixDriver {
-    /* 0x00 */ s16 (*mInit)(s16 index);
-    /* 0x04 */ u8 unk4[4];
-    /* 0x08 */ s32 (*mClose)(s16 key, u16 type); /* a protocol is closed */
-    /* 0x0C */ s32 (*mJoin)(s16 key, u8 *mac);  /* joins a multicast group */
-    /* 0x10 */ s32 (*mLeave)(s16 key, u8 *mac); /* leaves it */
-    /* 0x14 */ s16 (*mGetMac)(s16 ifno, u8 *mac);  /* reads the MAC address */
-    /* 0x18 */ u8 unk18[4];
-} DixDriver;
+/* Closes ARP socket n, if it is open. */
+static inline void ArpClose(ArpCacheGlob *g, s16 n) {
+    s16 ok;
+    ArpEnt *e;
+    ArpEnt *tab = g->mTable;
 
-/* The DIX entry points registered for each driver. */
-typedef struct DixOps {
-    void *mFuncs[11];
-} DixOps;
+    if (n >= 0 && n < g->mCount) {
+        ok = 1;
+    } else {
+        ok = -1;
+    }
+    if (ok >= 0) {
+        e = &tab[n];
+    } else {
+        e = NULL;
+    }
+    if (e != NULL && e->mUsed != 0) {
+        AT_DL_Close(e->mIf, e->mH);
+        AT_ARP_FreeCtrl(n);
+    }
+}
 
-s16 dix_init(void) {
-    DixEntry **pent;
-    u8 *st;
-    DixOps ops;
-    s16 first;
-    s16 count;
+static inline ArpEnt *ArpFind(ArpGlob *g, s16 ifn, s16 h) {
+    ArpEnt *e;
     s16 i;
-    DixEntry *ent;
+
+    if (ifn < 0) {
+        return NULL;
+    }
+    e = g->mTable;
+    for (i = 0; i < g->mCount; i++, e++) {
+        if (e->mUsed == 1 && e->mIf == ifn && e->mH == h) {
+            return e;
+        }
+    }
+    return NULL;
+}
+
+static inline s16 ArpCheck(u8 *pkt, ArpEnt *e) {
     s16 r;
 
-    st = lbl_804A2220;
-    if (fn_800736B4(2) != 0) {
-        return -9;
-    }
-    fn_800735E0(lbl_804A2220);
-    pent = &((DixState *)st)->mEntries;
-    fn_80074940(((DixState *)st)->mEntries, 0, ((DixState *)st)->m2 * 0x10);
-    fn_80074940(*(u8 **)(st + 0x10), 0, ((DixState *)st)->m4 * 0x10);
-    fn_80074940(*(u8 **)(st + 0x14), 0, ((DixState *)st)->m6 * 0x5F8);
-    ops.mFuncs[0] = (void *)fn_800846F4;
-    ops.mFuncs[1] = (void *)fn_80084498;
-    ops.mFuncs[2] = (void *)fn_800843CC;
-    ops.mFuncs[3] = (void *)fn_8008437C;
-    ops.mFuncs[4] = (void *)fn_800842DC;
-    ops.mFuncs[5] = (void *)fn_800841EC;
-    ops.mFuncs[6] = (void *)fn_80084110;
-    ops.mFuncs[7] = (void *)fn_80083FB8;
-    ops.mFuncs[8] = (void *)fn_80083F0C;
-    ops.mFuncs[9] = (void *)fn_80083E78;
-    ops.mFuncs[10] = (void *)fn_80083C08;
-    first = -1;
-    i = 0;
-    count = ((DixState *)st)->mCount;
-    st = ((DixState *)st)->m8;
-    ent = *pent;
-    while (i < count) {
-        if (((DixDriver *)st)->mInit != 0) {
-            r = ((DixDriver *)st)->mInit(i);
-            if (r < 0) {
-                fn_8007368C(2, 0);
-                return r;
-            }
-        } else {
-            fn_8007368C(2, 0);
-            return -0x111;
-        }
-        r = fn_80084A24(&ops, 0x7C);
-        if (r < 0) {
-            fn_8007368C(2, 0);
-            return r;
-        }
-        if (first < 0) {
-            first = r;
-        }
-        ent->mUsed = 1;
-        st += sizeof(DixDriver);
-        ent->mIf = r;
-        ent->m4 = i;
-        i++;
-        ent++;
-    }
-    return first;
-}
-
-// The receive path's protocol table entries and receive slots.
-typedef struct DixProto {
-    /* 0x0 */ s16 mUsed;
-    /* 0x2 */ s16 mIf;
-    /* 0x4 */ s16 mKey;
-    /* 0x6 */ u16 mType;
-    /* 0x8 */ u8 unk8[4];
-    /* 0xC */ struct DixSlot *mSlot;
-} DixProto;
-
-typedef struct DixSlot {
-    /* 0x0 */ s16 mUsed;
-    /* 0x2 */ s16 mKey;
-    /* 0x4 */ s16 mProto;
-    /* 0x6 */ s16 mIf;
-    /* 0x8 */ s16 mLen;
-    /* 0xA */ u8 mData[0x5EE];
-} DixSlot;
-
-typedef struct DixRecvState {
-    /* 0x00 */ u8 unk0[4];
-    /* 0x04 */ s16 mProtoCount;
-    /* 0x06 */ s16 mSlotCount;
-    /* 0x08 */ u8 unk8[8];
-    /* 0x10 */ DixProto *mProtos;
-    /* 0x14 */ DixSlot *mSlots;
-} DixRecvState;
-
-typedef struct DixHdr {
-    u8 mDst[6];
-    u8 mSrc[6];
-    u16 mType;
-} DixHdr;
-
-static inline DixProto *DixFindProto(DixRecvState *st, s16 key, u16 type) {
-    DixProto *e = st->mProtos;
-    s16 n;
-    for (n = st->mProtoCount; n > 0; n--, e++) {
-        if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
-            return e;
-        }
-    }
-    return 0;
-}
-
-/* DixFindProto over an explicit table. */
-static inline DixProto *DixFindIn(DixProto *e, s16 key, u16 type, s16 n) {
-    for (; n > 0; n--, e++) {
-        if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
-            return e;
-        }
-    }
-    return 0;
-}
-
-/* Take a free receive slot for a frame of len bytes. */
-static inline DixSlot *DixAllocSlot(DixRecvState *st, s16 key, s16 proto, s16 ifno, s16 len) {
-    DixSlot *s;
-    s16 n;
-    for (n = st->mSlotCount, s = st->mSlots; n > 0; n--, s++) {
-        if (s->mUsed == 0) {
-            s->mUsed = 1;
-            s->mKey = key;
-            s->mProto = proto;
-            s->mIf = ifno;
-            s->mLen = len;
-            return s;
-        }
-    }
-    return 0;
-}
-
-u8 *fn_8008398C(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
-    DixHdr h;
-    DixRecvState *st = (DixRecvState *)lbl_804A2220;
-    DixProto *e;
-    DixSlot *s;
-    DixProto *protos;
-    s16 idx;
-
-    fn_80074960(h.mDst, (u8 *)arg3, 6);
-    fn_80074960(h.mSrc, (u8 *)arg3 + 6, 6);
-    fn_80074960(&h.mType, (u8 *)arg3 + 12, 2);
-    if (arg1 == 0) {
-        if (arg2 > 0x5EA) {
-            return 0;
-        }
-        protos = st->mProtos;
-        e = DixFindProto(st, arg0, h.mType);
-        if (e == 0) {
-            return 0;
-        }
-        idx = e - protos;
-        e->mSlot = 0;
-        s = DixAllocSlot(st, arg0, idx, e->mIf, arg2);
-        if (s == 0) {
-            return 0;
-        }
-        e->mSlot = s;
-        return s->mData;
-    } else if (arg1 == 1) {
-        protos = st->mProtos;
-        if ((e = DixFindIn(protos, arg0, h.mType, st->mProtoCount)) == 0) {
-            return 0;
-        }
-        s = e->mSlot;
-        idx = e - protos;
-        if (s == 0) {
-            return 0;
-        }
-        if (s->mKey != arg0 || s->mProto != idx || s->mIf != e->mIf || s->mLen != arg2) {
-            OSDisableInterrupts();
-            s->mUsed = 0;
-            s->mKey = 0;
-            s->mProto = 0;
-            s->mIf = 0;
-            s->mLen = 0;
-            OSRestoreInterrupts();
-            return 0;
-        }
-        fn_80084800(s->mData + 0xE, s->mLen - 0xE);
-        return 0;
-    }
-    return 0;
-}
-
-/* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header
-   for a unicast (0), broadcast (1) or multicast (2) destination. */
-s32 fn_80083C08(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
-    u8 *dev;
-    u8 *ent;
-    u8 *st;
-    s16 n;
-    s16 id;
-    s16 len;
-    s32 total;
-    s32 (*send)(s16, u8 *, s16);
-    u8 hdr[0xE];
-
-    st = lbl_804A2220;
-    if (arg0 < 0 || arg0 >= *(s16 *)(st + 4)) {
-        return -0x111;
-    }
-    ent = *(u8 **)(st + 0x10);
-    ent += arg0 * 0x10;
-    if (*(s16 *)ent == 0) {
-        return -2;
-    }
-    id = *(s16 *)(ent + 2);
-    for (dev = *(u8 **)(st + 0xC), n = *(s16 *)(st + 2); n > 0; n--, dev += 0x10) {
-        if (*(s16 *)dev == 0 || *(s16 *)(dev + 2) != id) {
-            continue;
-        }
-        goto found;
-    }
-    dev = 0;
-found:
-    if (dev == 0) {
-        return -2;
-    }
-    switch (arg1) {
-    case 0:
-        fn_80074960(hdr, arg2, 6);
-        break;
-    case 1:
-        fn_80074940(hdr, 0xFF, 6);
-        break;
-    case 2:
-        if (*(u16 *)(ent + 6) == 0x800) {
-            hdr[0] = 1;
-            hdr[1] = 0;
-            hdr[2] = 5;
-            hdr[3] = arg2[1] & 0x7F;
-            hdr[4] = arg2[2];
-            hdr[5] = arg2[3];
-        } else if (*(u16 *)(ent + 6) == 0x86DD) {
-            hdr[0] = hdr[1] = 0x33;
-            hdr[2] = arg2[0xC];
-            hdr[3] = arg2[0xD];
-            hdr[4] = arg2[0xE];
-            hdr[5] = arg2[0xF];
-        } else {
-            return -2;
-        }
-        break;
-    default:
-        return -2;
-    }
-    len = fn_8008489C(arg3);
-    if (len > 0x5DC) {
-        return -2;
-    }
-    if (len + 0xE < 0x3C) {
-        len = 0x2E;
-    }
-    total = len + 0xE;
-    *(u8 **)(dev + 0xC) = (u8 *)fn_800A19BC(total);
-    if (*(u8 **)(dev + 0xC) == 0) {
-        return 0;
-    }
-    fn_80074960(hdr + 6, dev + 6, 6);
-    *(u16 *)(hdr + 0xC) = *(u16 *)(ent + 6);
-    fn_80074960(*(u8 **)(dev + 0xC), hdr, 0xE);
-    fn_800848F0(*(u8 **)(dev + 0xC) + 0xE, arg3);
-    if ((send = *(s32 (**)(s16, u8 *, s16))(*(u8 **)(st + 8) + *(s16 *)(ent + 4) * 0x1C + 0x18)) != 0) {
-        send(*(s16 *)(dev + 4), *(u8 **)(dev + 0xC), total);
-        return 0;
-    }
-    fn_800A1790(*(u8 **)(dev + 0xC));
-    return -0x111;
-}
-
-s16 fn_80083E78(s16 arg0, u8 *arg1, u8 *arg2) {
-    u8 *temp_r6;
-    s16 h;
-
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
-        return -0x111;
-    }
-    temp_r6 = (u8 *) (FIELD(lbl_804A2220, s32 *, 0x10) + (arg0 * 0x10));
-    if ((s16) FIELD(temp_r6, s16 *, 0) == 0) {
-        return -2;
-    }
-    if ((s32) FIELD(temp_r6, u16 *, 6) != 0x800) {
-        return -2;
-    }
-    if ((h = FIELD(temp_r6, s16 *, 8)) >= 0) {
-        return fn_80082344(h, arg1, arg2);
-    }
-    return -2;
-}
-
-s32 fn_80083F0C(s16 arg0, s32 arg1) {
-    DixRecvState *st;
-    DixSlot *s;
-    u8 *data;
-    s16 count;
-    s16 i;
-    s32 level;
-
-    st = (DixRecvState *)lbl_804A2220;
-    if (arg0 < 0 || arg0 >= st->mProtoCount) {
-        return -0x111;
-    }
-    s = st->mSlots;
-    data = (u8 *)(arg1 - 0xE);
-    count = st->mSlotCount;
-    for (i = 0; i < count; i++, s++) {
-        if (s->mData == data) {
-            level = OSDisableInterrupts();
-            s->mUsed = 0;
-            s->mKey = 0;
-            s->mProto = 0;
-            s->mIf = 0;
-            s->mLen = 0;
-            OSRestoreInterrupts(level);
-            return 0;
-        }
-    }
-    return -2;
-}
-
-s32 fn_80083FB8(s16 arg0, s16 arg1, u8 *arg2) {
-    u8 mac[6];
-    DixRecvState *st;
-    DixProto *p;
-    u16 type;
-    DixDriver *d;
-
-    st = (DixRecvState *)lbl_804A2220;
-    if (arg0 < 0 || arg0 >= st->mProtoCount) {
-        return -0x111;
-    }
-    p = &st->mProtos[arg0];
-    if (p->mUsed == 0) {
-        return -2;
-    }
-    type = p->mType;
-    if (type == 0x800 || type == 0x86DD) {
-        d = (DixDriver *)(*(u8 **)((u8 *)st + 8) + p->mKey * 0x1C);
-        if (d->mJoin == 0) {
-            return -0x111;
-        }
-        if (type == 0x800) {
-            mac[0] = 1;
-            mac[1] = 0;
-            mac[2] = 5;
-            mac[3] = arg2[1] & 0x7F;
-            mac[4] = arg2[2];
-            mac[5] = arg2[3];
-        } else {
-            mac[0] = 0x33;
-            mac[1] = 0x33;
-            mac[2] = arg2[0xC];
-            mac[3] = arg2[0xD];
-            mac[4] = arg2[0xE];
-            mac[5] = arg2[0xF];
-        }
-        switch (arg1) {
-        case 1:
-            return d->mJoin(p->mKey, mac);
-        case 2:
-            return d->mLeave(p->mKey, mac);
-        default:
-            return -2;
-        }
+    if (AT_memcmp(pkt, &e->mA, 6) == 0 && (*(u16 *)(pkt + 6) == 1 || *(u16 *)(pkt + 6) == 2)) {
+        r = 1;
     } else {
-        return -2;
+        r = -1;
     }
-}
-
-s32 fn_80084110(s16 arg0, s16 arg1, s32 arg2) {
-    u16 temp_r6;
-    u8 *temp_r7;
-
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
-        return -0x111;
-    }
-    temp_r7 = (u8 *) (FIELD(lbl_804A2220, s32 *, 0x10) + (arg0 * 0x10));
-    if ((s16) FIELD(temp_r7, s16 *, 0) == 0) {
-        return -2;
-    }
-    temp_r6 = FIELD(temp_r7, u16 *, 6);
-    switch ((s32) temp_r6) {                        /* switch 1; irregular */
-    case 0x800:                                     /* switch 1 */
-        if ((s16) FIELD(temp_r7, s16 *, 8) < 0) {
-            return -2;
-        }
-        switch (arg1) {                             /* switch 2; irregular */
-        case 1:                                     /* switch 2 */
-            return fn_80082274(arg2);
-        case 2:                                     /* switch 2 */
-            return fn_80082254(arg2);
-        default:                                    /* switch 2 */
-            return -2;
-        }
-        break;
-    case 0x86DD:                                    /* switch 1 */
-        return 0;
-    default:                                        /* switch 1 */
-        return -2;
-    }
-}
-
-/* The DIX state block (lbl_804A2220) seen whole. */
-typedef struct DixAll {
-    /* 0x00 */ s16 mDriverCount;
-    /* 0x02 */ s16 mEntryCount;
-    /* 0x04 */ s16 mProtoCount;
-    /* 0x06 */ s16 mSlotCount;
-    /* 0x08 */ DixDriver *mDrivers;
-    /* 0x0C */ DixEntry *mEntries;
-    /* 0x10 */ DixProto *mProtos;
-    /* 0x14 */ DixSlot *mSlots;
-} DixAll;
-
-/* The interface entry bound to interface ifno (0: none). */
-static inline DixEntry *DixFindEntry(DixAll *st, s16 ifno) {
-    DixEntry *e;
-    s16 n;
-
-    e = st->mEntries;
-    for (n = st->mEntryCount; n > 0; n--, e++) {
-        if (e->mUsed != 0 && e->mIf == ifno) {
-            return e;
-        }
-    }
-    return 0;
-}
-
-s32 fn_800841EC(s16 arg0, s32 arg1) {
-    DixAll *st;
-    DixProto *p;
-    DixEntry *e;
-
-    st = (DixAll *)lbl_804A2220;
-    if (arg0 < 0 || arg0 >= st->mProtoCount) {
-        return -0x111;
-    }
-    p = &st->mProtos[arg0];
-    if (p->mUsed == 0) {
-        return -2;
-    }
-    e = DixFindEntry(st, p->mIf);
-    if (e == 0) {
-        return -2;
-    }
-    if (st->mDrivers[p->mKey].mGetMac != 0) {
-        fn_80074960((u8 *)arg1, (u8 *)e + 6, 6);
-    } else {
-        return -0x111;
-    }
-    return 0;
-}
-
-s32 fn_800842DC(s16 arg0) {
-    DixAll *st;
-    DixProto *p;
-
-    st = (DixAll *)lbl_804A2220;
-    if (arg0 < 0 || arg0 >= st->mProtoCount) {
-        return -0x111;
-    }
-    p = &st->mProtos[arg0];
-    if (p->mUsed == 0) {
-        return -2;
-    }
-    if (DixFindEntry(st, p->mIf) == 0) {
-        return -2;
-    }
-    return 6;
-}
-
-s32 fn_8008437C(arg0)
-s16 arg0;
-{
-    u8 *e;
-
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(lbl_804A2220, s16 *, 4))) {
-        return -0x111;
-    }
-    e = FIELD(lbl_804A2220, u8 **, 0x10);
-    e += arg0 * 0x10;
-    if (*(s16 *)e == 0) {
-        return -2;
-    }
-    return 0x5DC;
-}
-
-s32 fn_800843CC(s16 arg0) {
-    DixRecvState *st;
-    DixProto *p;
-    DixDriver *d;
-
-    st = (DixRecvState *)lbl_804A2220;
-    if (arg0 < 0 || arg0 >= st->mProtoCount) {
-        return -0x111;
-    }
-    p = &st->mProtos[arg0];
-    if (p->mUsed == 0) {
-        return -2;
-    }
-    if (*(s16 *)p->unk8 >= 0) {
-        fn_80082294(*(s16 *)p->unk8);
-    }
-    d = (DixDriver *)(*(u8 **)((u8 *)st + 8) + p->mKey * 0x1C);
-    if (d->mClose != 0) {
-        d->mClose(p->mKey, p->mType);
-    }
-    p->mUsed = 0;
-    p->mIf = 0;
-    p->mKey = 0;
-    p->mType = 0;
-    *(s16 *)p->unk8 = 0;
-    p->mSlot = 0;
-    return 0;
-}
-
-/* A protocol entry for interface ifno and key with this type (0: none). */
-static inline DixProto *DixFindIfProto(DixAll *st, s16 key, u16 type) {
-    DixProto *e;
-    s16 n;
-
-    e = st->mProtos;
-    for (n = st->mProtoCount; n > 0; n--, e++) {
-        if (e->mUsed != 0 && e->mKey == key && e->mType == type) {
-            return e;
-        }
-    }
-    return 0;
-}
-
-/* A free protocol entry (0: none). */
-static inline DixProto *DixAllocProto(DixAll *st) {
-    DixProto *e;
-    s16 n;
-
-    e = st->mProtos;
-    for (n = st->mProtoCount; n > 0; n--, e++) {
-        if (e->mUsed == 0) {
-            return e;
-        }
-    }
-    return 0;
-}
-
-typedef s16 (*DixOpenFn)(u16 type);
-typedef s16 (*DixMacFn)(s16 key, u8 *mac);
-
-s16 fn_80084498(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
-    DixAll *st;
-    DixEntry *e;
-    DixProto *p;
-    DixDriver *d;
-    s16 idx;
-    s16 r;
-
-    st = (DixAll *)lbl_804A2220;
-    e = DixFindEntry(st, arg0);
-    if (e == 0) {
-        return -0x111;
-    }
-    if (arg1 != 0x800 && arg1 != 0x86DD && arg1 != 0x806) {
-        return -2;
-    }
-    if (DixFindIfProto(st, e->m4, arg1) != 0) {
-        return -2;
-    }
-    p = DixAllocProto(st);
-    if (p == 0) {
-        return -0x111;
-    }
-    p->mUsed = 1;
-    p->mType = arg1;
-    p->mIf = arg0;
-    p->mKey = e->m4;
-    d = &st->mDrivers[e->m4];
-    idx = p - st->mProtos;
-    if (*(DixOpenFn *)d->unk4 != 0) {
-        r = (*(DixOpenFn *)d->unk4)(arg1);
-        if (r < 0) {
-            goto fail;
-        }
-        if (d->mGetMac != 0) {
-            r = ((DixMacFn)d->mGetMac)(e->m4, e->unk6);
-            if (r == 6) {
-                if (arg1 == 0x800) {
-                    fn_80081C8C(arg0);
-                    r = fn_80082364(arg0, idx, 1, arg1, 6, e->unk6, arg2, arg3);
-                    if (r < 0) {
-                        goto fail;
-                    }
-                    *(s16 *)p->unk8 = r;
-                } else {
-                    *(s16 *)p->unk8 = -1;
-                }
-                return idx;
-            }
-            goto fail;
-        }
-        r = -0x111;
-        goto fail;
-    }
-    r = -0x111;
-fail:
-    p->mUsed = 0;
-    p->mType = 0;
     return r;
 }
 
-/* The interface identifier (modified EUI-64) for interface ifno, from
-   its driver's MAC address. */
-s32 fn_800846F4(s16 ifno, u8 *id) {
-    DixAll *st;
-    DixEntry *e;
-    u8 mac[6];
+static inline ArpAddr *ArpFindAddr(ArpGlob *g, u8 len, u8 *addr) {
+    s16 n;
+    ArpAddr *a;
 
-    st = (DixAll *)lbl_804A2220;
-    e = DixFindEntry(st, ifno);
-    if (e == 0) {
-        return -0x111;
-    }
-    if (st->mDrivers[e->m4].mGetMac != 0) {
-        if (st->mDrivers[e->m4].mGetMac(e->m4, mac) != 6) {
-            return -0x111;
+    n = g->mAddrCount;
+    for (a = g->mAddrs; n > 0; n--, a++) {
+        if (a->mLen == len && a->mUsed != 0 && AT_memcmp(a->mAddr, addr, a->mLen) == 0) {
+            return a;
         }
-        id[0] = mac[0] | 2;
-        id[1] = mac[1];
-        id[2] = mac[2];
-        id[3] = 0xFF;
-        id[4] = 0xFE;
-        id[5] = mac[3];
-        id[6] = mac[4];
-        id[7] = mac[5];
-        return 0;
     }
-    return -0x111;
+    return NULL;
+}
+
+static inline ArpCache *ArpCacheFind(ArpCacheGlob *g, u8 len, u8 *addr) {
+    ArpCache *c;
+    s16 k;
+
+    c = g->mAddrs;
+    for (k = g->mAddrCount; k > 0; k--, c++) {
+        if (c->mLen == len && c->mUsed != 0 && AT_memcmp(c->mAddr, addr) == 0) {
+            return c;
+        }
+    }
+    return NULL;
+}
+
+/* Sends an ARP reply for e's address to addr. */
+static inline void ArpSendReply(ArpEnt *e, u8 *addr) {
+    ArpParts pk;
+    u8 *b;
+
+    b = AT_ARP_AllocPkt((u8 *)&pk, (u8 *)e);
+    if (b != NULL) {
+        *(s16 *)(pk.mHdr + 6) = 1;
+        AT_memcpy(pk.mSha, e->mHw, e->mHwLen);
+        AT_memcpy(pk.mSpa, e->mProto, e->mPLen);
+        AT_memset(pk.mTha, 0, e->mHwLen);
+        AT_memcpy(pk.mTpa, addr, e->mPLen);
+        AT_DL_RawSend(e->mIf, e->mH, 1, NULL, b);
+        if (b != NULL) {
+            AT_VP_FreeBuffs(b);
+        }
+    }
+}
+
+/* A queued address entry (0x0C bytes) in lbl_804A21F8's pending pool. */
+typedef struct ArpPend {
+    struct ArpPend *mNext; /* 0x00 */
+    s16 mUsed;             /* 0x04 */
+    u8 mAddr[4];           /* 0x06 */
+} ArpPend;
+typedef struct {
+    s16 mAddrCount;  /* 0x00 */
+    s16 mCount;      /* 0x02 */
+    u8 pad4[4];
+    s16 mPendCount;  /* 0x08 */
+    u8 padA[0x14 - 0xA];
+    ArpEnt *mTable;  /* 0x14 */
+    ArpPend *mPend;  /* 0x18 */
+} ArpPendGlob;
+
+static inline s16 ArpIfValid(ArpPendGlob *g, s16 n) {
+    if (n >= 0 && n < g->mCount) {
+        return 1;
+    }
+    return -1;
+}
+
+static inline ArpEnt *ArpIfGet(ArpPendGlob *g, s16 n) {
+    if (ArpIfValid(g, n) >= 0) {
+        return &g->mTable[n];
+    }
+    return NULL;
+}
+
+static inline ArpPend *ArpPendAlloc(ArpPendGlob *g) {
+    ArpPend *a;
+    s16 c;
+
+    a = g->mPend;
+    c = g->mPendCount;
+    while (c > 0) {
+        if (a->mUsed == 0) {
+            a->mUsed = 1;
+            a->mNext = NULL;
+            AT_memset(a->mAddr, 0, 4);
+            return a;
+        }
+        c--;
+        a++;
+    }
+    return NULL;
+}
+
+void dix_term(void) {
+    AT_DIX_Term();
+}
+
+
+
+void dix_init(void) {
+    AT_DIX_Init();
 }

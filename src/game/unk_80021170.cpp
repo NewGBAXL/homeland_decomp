@@ -8,16 +8,16 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 // The network configuration library (0x8006CDF8 onwards).
 void NETCFGInit(void);
-int NETCFGLoad(int a);
+int NETCFGSetConfigData(int a);
 void NETCFGGetConnectionType(u8* type);
-void NETCFGGetDnsServer(int index, u32* out);
-void NETCFGGetPppoeUser(char** out);
-void NETCFGGetPppoePassword(char** out);
+void NETCFGGetDnsAddress(int index, u32* out);
+void NETCFGGetConnectionId(char** out);
+void NETCFGGetConnectionPassword(char** out);
 void NETCFGGetMtu(u32* out);
 void NETCFGGetIpAddress(u32* out);
 void NETCFGGetNetmask(u32* out);
-void NETCFGGetGateway(u32* out);
-void NETCFGGetDhcpHostName(char** out);
+void NETCFGGetDefaultRouter(u32* out);
+void NETCFGGetDhcpHostname(char** out);
 void NETCFGGetPppoeServiceName(char** out);
 }
 
@@ -89,23 +89,23 @@ void NetSettings::ClearPassword() {
 void NetSettings::Load(int a) {
     NETCFGInit();
     Clear();
-    if (NETCFGLoad(a) == -1) {
+    if (NETCFGSetConfigData(a) == -1) {
         return;
     }
     NETCFGGetConnectionType(&mType);
     NETCFGGetMtu(&mC);
-    NETCFGGetDnsServer(0, &m4);
-    NETCFGGetDnsServer(1, &m8);
+    NETCFGGetDnsAddress(0, &m4);
+    NETCFGGetDnsAddress(1, &m8);
     char* str;
     switch (mType) {
     case 0:
-        NETCFGGetDhcpHostName(&str);
+        NETCFGGetDhcpHostname(&str);
         strcpy(mHostName, str);
         break;
     case 1:
-        NETCFGGetPppoeUser(&str);
+        NETCFGGetConnectionId(&str);
         strcpy(mUser, str);
-        NETCFGGetPppoePassword(&str);
+        NETCFGGetConnectionPassword(&str);
         strcpy(mPassword, str);
         mPasswordSaved = mPassword[0] != 0;
         NETCFGGetPppoeServiceName(&str);
@@ -114,7 +114,7 @@ void NetSettings::Load(int a) {
     case 2:
         NETCFGGetIpAddress(&mAddress);
         NETCFGGetNetmask(&mNetmask);
-        NETCFGGetGateway(&mGateway);
+        NETCFGGetDefaultRouter(&mGateway);
         break;
     case 3:
         return;

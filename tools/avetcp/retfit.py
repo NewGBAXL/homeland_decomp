@@ -3,8 +3,8 @@
 # unit defines (its definition and the unit's own prototypes), keeping each
 # only if no function in the unit scores lower and one rises. GC/1.2.5 leaves
 # sign-extending a short return to the caller, so a function the original
-# compiled without an extsh before its return returns s16 (fn_80088CF8,
-# fn_80088D58 91.7/92.3 -> 100%). Callers in other units keep their own
+# compiled without an extsh before its return returns s16 (AT_IP_IsBroadcast,
+# AT_IP_IsAnyAddress 91.7/92.3 -> 100%). Callers in other units keep their own
 # declarations, so only this unit changes.
 import json, re, subprocess, sys
 from pathlib import Path

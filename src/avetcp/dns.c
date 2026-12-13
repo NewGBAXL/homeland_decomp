@@ -3,27 +3,27 @@
  * servers, retried by the per-second tick; answers are cached per name
  * (DnsName, with its address records and canonical name) until their TTL
  * runs out. Results go to the caller's callback, or to a waiting thread.
- * Names are placeholders except the API's own. */
+ * */
 #include "avetcp/avetcp.h"
 
-void fn_80074940(void* dst, s32 c, u32 size);
-s16 fn_800736B4(s32 module);
-void fn_800731BC(void* state);
-void fn_800731CC(void* state);
-s32 fn_8009D044(void (*task)(void));
-s32 fn_8009D0AC(void (*task)(void), s32 ms);
-s32 fn_80074920(const void* a, const void* b, u32 size); /* compares bytes */
-void fn_8009D014(void);  /* disables the stack's interrupts */
-void fn_8009CFE4(void);  /* restores them */
-void fn_8007439C(s32* queue); /* prepares a thread queue */
-void fn_80074548(void);       /* sleeps */
-void fn_80074528(s32 queue);  /* wakes a queue */
-s32 fn_8009D6DC(s32 h);       /* closes a UDP socket */
+void AT_memset(void* dst, s32 c, u32 size);
+s16 AT_GC_CheckCfgFlag(s32 module);
+void AT_DNS_Unassign(void* state);
+void AT_DNS_Assign(void* state);
+s32 reset_at_timer(void (*task)(void));
+s32 set_at_timer(void (*task)(void), s32 ms);
+s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
+void lock_at_sem(void);  /* disables the stack's interrupts */
+void unlock_at_sem(void);  /* restores them */
+void AT_GetTaskId(s32* queue); /* prepares a thread queue */
+void AT_SleepTask(void);       /* sleeps */
+void AT_WakeUpTask(s32 queue);  /* wakes a queue */
+s32 udp_close(s32 h);       /* closes a UDP socket */
 s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces);
 s32 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb);
 
-#define DISABLE() fn_8009D014()
-#define ENABLE() fn_8009CFE4()
+#define DISABLE() lock_at_sem()
+#define ENABLE() unlock_at_sem()
 
 /* A message buffer (8 bytes). */
 typedef struct DnsBuf {
@@ -152,12 +152,12 @@ static inline s32 AddrCmp(AveAddr* a, AveAddr* b) {
         if (b->mFamily != 4) {
             return -1;
         }
-        return fn_80074920(a->mAddr, b->mAddr, 4);
+        return AT_memcmp(a->mAddr, b->mAddr, 4);
     case 6:
         if (b->mFamily != 6) {
             return -1;
         }
-        return fn_80074920(a->mAddr, b->mAddr, 0x10);
+        return AT_memcmp(a->mAddr, b->mAddr, 0x10);
     case 0:
     default:
         return -1;
@@ -191,15 +191,15 @@ static inline DnsQuery* FindQuery(s16 sock) {
     return 0;
 }
 
-void fn_80085F98(void);
-s32 fn_80087080(DnsQuery* q);
-void fn_800876D4(DnsQuery* q, s32 irq);
-void fn_80087904(DnsResult* r);
-s16 fn_80086740(DnsQuery* q, const u8* name, s16 len);
-s16 fn_80086800(DnsQuery* q, const u8* name, s16 len);
-DnsName* fn_800871E4(void);
-void fn_800866B0(s16 sock);
-s16 fn_80086518(s16 query, UdpRecvInfo* info);
+void AT_DNS_Timer(void);
+s32 AT_DNS_FreeControlBlock(DnsQuery* q);
+void AT_DNS_CallUser(DnsQuery* q, s32 irq);
+void AT_DNS_CopyAddrResult(DnsResult* r);
+s16 AT_DNS_MakeAAAAQuery(DnsQuery* q, const u8* name, s16 len);
+s16 AT_DNS_MakeAQuery(DnsQuery* q, const u8* name, s16 len);
+DnsName* AT_DNS_GetAddrCache(void);
+void AT_DNS_UdpAsr(s16 sock);
+s16 AT_DNS_UdpReceiver(s16 query, UdpRecvInfo* info);
 
 s32 dns_term(void) {
     s32 r;
@@ -208,16 +208,18 @@ s32 dns_term(void) {
     DnsQuery* q;
 
     d->mActive = 0;
-    r = fn_8009D044(fn_80085F98);
+    r = reset_at_timer(AT_DNS_Timer);
     q = d->mQueries;
     for (i = 0; i < d->mQueryCount; i++, q++) {
         if (q->mUsed != 0) {
-            fn_80087080(q);
+            AT_DNS_FreeControlBlock(q);
         }
     }
-    fn_800731BC(d);
+    AT_DNS_Unassign(d);
     return r;
 }
+
+
 
 s32 dns_init(void) {
     DnsBuf* b;
@@ -228,11 +230,11 @@ s32 dns_init(void) {
     DnsQuery* q;
     s16 i;
 
-    if (fn_800736B4(8) != 0) {
+    if (AT_GC_CheckCfgFlag(8) != 0) {
         return -9;
     }
-    fn_80074940(&gDns, 0, 0x40);
-    fn_800731CC(&gDns);
+    AT_memset(&gDns, 0, 0x40);
+    AT_DNS_Assign(&gDns);
     for (i = 0, b = gDns.mBufs; i < gDns.mBufCount; b++) {
         b->mUsed = 0;
         b->mData = gDns.mBufBase + gDns.mBufSize * i++;
@@ -269,8 +271,10 @@ s32 dns_init(void) {
         q->u.r.mCount = 0;
     }
     gDns.mActive = 1;
-    return fn_8009D0AC(fn_80085F98, 1000);
+    return set_at_timer(AT_DNS_Timer, 1000);
 }
+
+
 
 s32 dns_close(s16 n) {
     DnsState *d = &gDns;
@@ -281,8 +285,10 @@ s32 dns_close(s16 n) {
     if (d->mQueries[n].mUsed == 0) {
         return -2;
     }
-    return fn_80087080(&d->mQueries[n]);
+    return AT_DNS_FreeControlBlock(&d->mQueries[n]);
 }
+
+
 
 /* Collects a forward lookup's result: the addresses (count in and out) and
  * the canonical name; with no callback the caller waits for it. */
@@ -327,9 +333,9 @@ s32 dns_get_addr(s16 n, AveAddr* addrs, s16* count, u8* name, s16* namelen, DnsC
                 ENABLE();
                 return -2;
             }
-            fn_8007439C(&q->mWait);
+            AT_GetTaskId(&q->mWait);
             ENABLE();
-            fn_80074548();
+            AT_SleepTask();
         } else {
             ENABLE();
         }
@@ -347,11 +353,11 @@ s32 dns_get_addr(s16 n, AveAddr* addrs, s16* count, u8* name, s16* namelen, DnsC
         }
     } else {
         if (q->mTried <= 0 && q->mSent <= 0) {
-            fn_800876D4(q, 1);
+            AT_DNS_CallUser(q, 1);
         }
         return -1;
     }
-    fn_80087904(r);
+    AT_DNS_CopyAddrResult(r);
     if (r->mCount <= 0) {
         return -0x47;
     }
@@ -362,9 +368,10 @@ s32 dns_get_addr(s16 n, AveAddr* addrs, s16* count, u8* name, s16* namelen, DnsC
     return 0;
 }
 
+
 /* Starts a forward lookup of name (family 0: any, 4 or 6): from the cache
  * if it has the answer, otherwise by asking the first server. */
-/* fn_80086398 as an inline: the next server to try, or 0. */
+/* AT_DNS_SelectNameServer as an inline: the next server to try, or 0. */
 static inline AveAddr* DnsNextServer(DnsQuery* q) {
     DnsState* d = &gDns;
     AveAddr* s;
@@ -383,6 +390,7 @@ static inline AveAddr* DnsNextServer(DnsQuery* q) {
     return 0;
 }
 
+
 s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     DnsQuery* q;
     DnsName* e;
@@ -396,7 +404,7 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     UserPiece p0;
     UserPiece p1;
 
-    if (fn_800736B4(8) == 0) {
+    if (AT_GC_CheckCfgFlag(8) == 0) {
         return -9;
     }
     if (name == 0) {
@@ -443,7 +451,7 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
             e = 0;
             break;
         }
-        if (e->mUsed == 1 && e->mLen == len && fn_80074920(e->mName, name, len) == 0) {
+        if (e->mUsed == 1 && e->mLen == len && AT_memcmp(e->mName, name, len) == 0) {
             break;
         }
         i++;
@@ -477,7 +485,7 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     }
     q->mBuf = b;
     if (b == 0) {
-        fn_80087080(q);
+        AT_DNS_FreeControlBlock(q);
         return -0x43;
     }
     q->mId = gDns.mNextId++;
@@ -486,39 +494,39 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     q->mTried = 0;
     s = DnsNextServer(q);
     if (s == 0) {
-        fn_80087080(q);
+        AT_DNS_FreeControlBlock(q);
         return -0x44;
     }
-    q->mSock = udp_open(0, 0, 0, 0x35, (s32)fn_800866B0, (RecvCallback)fn_80086518);
+    q->mSock = udp_open(0, 0, 0, 0x35, (s32)AT_DNS_UdpAsr, (RecvCallback)AT_DNS_UdpReceiver);
     err = q->mSock;
     if (err < 0) {
-        fn_80087080(q);
+        AT_DNS_FreeControlBlock(q);
         return err;
     }
     switch (q->u.r.mFamily) {
     case 6:
     case 0:
-        err = fn_80086740(q, name, len);
+        err = AT_DNS_MakeAAAAQuery(q, name, len);
         break;
     case 4:
-        err = fn_80086800(q, name, len);
+        err = AT_DNS_MakeAQuery(q, name, len);
         break;
     default:
         err = -2;
         break;
     }
     if (err < 0) {
-        fn_80087080(q);
+        AT_DNS_FreeControlBlock(q);
         return err;
     }
     if (r->mEntry == 0) {
-        ne = fn_800871E4();
+        ne = AT_DNS_GetAddrCache();
         if (ne == 0) {
-            fn_80087080(q);
+            AT_DNS_FreeControlBlock(q);
             return -0x43;
         }
         ne->mLen = len;
-        fn_80074960(ne->mName, name, len);
+        AT_memcpy(ne->mName, name, len);
         r->mEntry = ne;
     }
     switch (q->u.r.mFamily) {
@@ -546,6 +554,8 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     return q->mIndex;
 }
 
+
+
 /* Adds a name server (an address of family 4 or 6): its index, or -2 if
  * it is listed already or the list is full. */
 s16 dns_set_server(AveAddr* a) {
@@ -554,7 +564,7 @@ s16 dns_set_server(AveAddr* a) {
     AveAddr* s;
     AveAddr* free;
 
-    if (fn_800736B4(8) == 0) {
+    if (AT_GC_CheckCfgFlag(8) == 0) {
         return -9;
     }
     switch (a->mFamily) {
@@ -579,7 +589,7 @@ s16 dns_set_server(AveAddr* a) {
             }
         }
         if (free != 0) {
-            fn_80074960(free, a, 0x14);
+            AT_memcpy(free, a, 0x14);
         } else {
             r = -2;
         }
@@ -588,39 +598,43 @@ s16 dns_set_server(AveAddr* a) {
     }
 }
 
-void fn_8008603C(void);
-void fn_80086410(void);
-void fn_80087154(DnsRequest* rq, s32 a);
+
+void AT_DNS_TimerControlBlock(void);
+void AT_DNS_TimerAddrCache(void);
+void AT_DNS_FreeNameCache(DnsRequest* rq, s32 a);
+
 
 /* The resolver's tick: the cache, then each waiting request's timer, then
  * the queries' retries. */
-void fn_80085F98(void) {
+void AT_DNS_Timer(void) {
     DnsRequest* rq;
     s16 i;
 
     if (gDns.mActive == 0) {
         return;
     }
-    fn_80086410();
+    AT_DNS_TimerAddrCache();
     rq = gDns.mRequests;
     for (i = 0; i < gDns.mRequestCount; i++, rq++) {
         if (rq->mUsed == 1 && rq->mTimer > 0) {
             if (--rq->mTimer <= 0) {
-                fn_80087154(rq, 1);
+                AT_DNS_FreeNameCache(rq, 1);
             }
         }
     }
-    fn_8008603C();
+    AT_DNS_TimerControlBlock();
 }
 
-void fn_80086F88(DnsQuery* q, s16 err, s32 irq);
-void fn_80086220(DnsQuery* q);
-AveAddr* fn_80086398(DnsQuery* q);
+
+void AT_DNS_ErrorControlBlock(DnsQuery* q, s16 err, s32 irq);
+void AT_DNS_TimerUdpSend(DnsQuery* q);
+AveAddr* AT_DNS_SelectNameServer(DnsQuery* q);
+
 
 /* Retries: each query whose timer ran out is asked again, of the next
  * server, or fails when all were tried. A query for any family that had an
  * answer for one asks once more for the other (type 1, then 0x1C). */
-void fn_8008603C(void) {
+void AT_DNS_TimerControlBlock(void) {
     AveAddr* s;
     DnsQuery* q;
     s16 i;
@@ -637,21 +651,21 @@ void fn_8008603C(void) {
             if (--q->mTimer <= 0) {
                 if (q->mTried >= gDns.mTries) {
                     gDns.mServer = 0;
-                    fn_80086F88(q, -0x45, 1);
+                    AT_DNS_ErrorControlBlock(q, -0x45, 1);
                 } else if (q->mSent != 0) {
-                    s = fn_80086398(q);
+                    s = AT_DNS_SelectNameServer(q);
                     if (s == 0) {
-                        fn_80086F88(q, -0x44, 1);
+                        AT_DNS_ErrorControlBlock(q, -0x44, 1);
                     } else {
                         gDns.mServer = q->mTried % gDns.mServerCount;
                         q->mTimer = gDns.mTimes[q->mTried / gDns.mServerCount];
                         typeA = 1;
-                        fn_80074960(q->mBuf->mData + (q->mBuf->mLen - 4), &typeA, 2);
+                        AT_memcpy(q->mBuf->mData + (q->mBuf->mLen - 4), &typeA, 2);
                         p.mLen = q->mBuf->mLen;
                         p.mAddr = (u32)q->mBuf->mData;
                         err = udp_send(q->mSock, 0, s, 0, 0, 1, &p);
                         typeAAAA = 0x1C;
-                        fn_80074960(q->mBuf->mData + (q->mBuf->mLen - 4), &typeAAAA, 2);
+                        AT_memcpy(q->mBuf->mData + (q->mBuf->mLen - 4), &typeAAAA, 2);
                         if (err < 0) {
                             q->mTimer = 1;
                         }
@@ -659,15 +673,17 @@ void fn_8008603C(void) {
                         q->mTried++;
                     }
                 } else {
-                    fn_80086220(q);
+                    AT_DNS_TimerUdpSend(q);
                 }
             }
         }
     }
 }
 
+
+
 /* Sends a query to the next server. */
-void fn_80086220(DnsQuery* q) {
+void AT_DNS_TimerUdpSend(DnsQuery* q) {
     DnsState* d = &gDns;
     AveAddr* s;
     s16 err;
@@ -675,7 +691,7 @@ void fn_80086220(DnsQuery* q) {
 
     s = DnsNextServer(q);
     if (s == 0) {
-        fn_80086F88(q, -0x44, 1);
+        AT_DNS_ErrorControlBlock(q, -0x44, 1);
         return;
     }
     d->mServer = q->mTried % d->mServerCount;
@@ -696,8 +712,10 @@ void fn_80086220(DnsQuery* q) {
     q->mTried++;
 }
 
+
+
 /* The next server to ask for a query. */
-AveAddr* fn_80086398(DnsQuery* q) {
+AveAddr* AT_DNS_SelectNameServer(DnsQuery* q) {
     DnsState* d = &gDns;
     AveAddr* s;
     s16 i;
@@ -715,11 +733,13 @@ AveAddr* fn_80086398(DnsQuery* q) {
     return 0;
 }
 
-void fn_8008730C(DnsName* e, s32 irq);
+
+void AT_DNS_FreeAddrCache(DnsName* e, s32 irq);
+
 
 /* The cache's tick: records whose TTL ran out are dropped, and names left
  * without records are freed. */
-void fn_80086410(void) {
+void AT_DNS_TimerAddrCache(void) {
     s16 n;
     s16 j;
     DnsRecord* prev;
@@ -754,18 +774,20 @@ void fn_80086410(void) {
                     }
                 }
                 if (e->mCount <= 0) {
-                    fn_8008730C(e, 1);
+                    AT_DNS_FreeAddrCache(e, 1);
                 }
             }
         }
     }
 }
 
-s16 fn_8008695C(DnsQuery* q);
+
+s16 AT_DNS_ParsePacket(DnsQuery* q);
+
 
 /* The UDP receive callback: query 0 asks for a buffer for an answer from
  * port 53, query 1 hands it over to be parsed. */
-s16 fn_80086518(s16 query, UdpRecvInfo* info) {
+s16 AT_DNS_UdpReceiver(s16 query, UdpRecvInfo* info) {
     DnsQuery* q;
     s16 len;
 
@@ -792,7 +814,7 @@ s16 fn_80086518(s16 query, UdpRecvInfo* info) {
         return 0;
     default:
         q->mRecvBuf->mLen = len;
-        if (fn_8008695C(q) < 0) {
+        if (AT_DNS_ParsePacket(q) < 0) {
             q->mRecvBuf->mUsed = 0;
             q->mRecvBuf = 0;
             return 1;
@@ -801,30 +823,34 @@ s16 fn_80086518(s16 query, UdpRecvInfo* info) {
         q->mRecvBuf = 0;
         if (q->mSent == 0) {
             q->mTried = 0;
-            fn_800876D4(q, 0);
+            AT_DNS_CallUser(q, 0);
         }
         return 0;
     }
 }
 
+
+
 /* A UDP send finished on a socket: its query's timer restarts, and a
  * failed query reports. */
-void fn_800866B0(s16 sock) {
+void AT_DNS_UdpAsr(s16 sock) {
     DnsQuery* q;
 
     if ((q = FindQuery(sock)) != 0) {
         q->mTimer = 1;
         if (q->mTried < 0) {
-            fn_800876D4(q, 0);
+            AT_DNS_CallUser(q, 0);
         }
     }
 }
 
-s16 fn_800868BC(u8* dst, const u8* name, s16 len);
+
+s16 AT_DNS_MakeName(u8* dst, const u8* name, s16 len);
+
 
 /* Builds a query message for name: the header, the name as labels, then
  * the type (AAAA here) and class IN. */
-s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
+s16 AT_DNS_MakeAAAAQuery(DnsQuery* q, const u8* name, s16 len) {
     u16 tail[2];
     u8* qd;
     s16 n;
@@ -840,7 +866,7 @@ s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
     *(u16*)(m + 6) = 0;
     *(u16*)(m + 8) = 0;
     *(u16*)(m + 0xA) = 0;
-    n = fn_800868BC(qd, name, len);
+    n = AT_DNS_MakeName(qd, name, len);
     if (n < 0) {
         return n;
     }
@@ -848,15 +874,17 @@ s16 fn_80086740(DnsQuery* q, const u8* name, s16 len) {
     tail[1] = 1;
     qd += n;
     total = n + 0xC;
-    fn_80074960(qd, tail, 4);
+    AT_memcpy(qd, tail, 4);
     q->mBuf->mLen = total + 4;
     return 0;
 }
 
+
+
 /* The same for type A. */
 #pragma push
 #pragma opt_propagation off
-s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
+s16 AT_DNS_MakeAQuery(DnsQuery* q, const u8* name, s16 len) {
     u16 tail[2];
     u8* qd;
     s16 n;
@@ -872,7 +900,7 @@ s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
     *(u16*)(m + 6) = 0;
     *(u16*)(m + 8) = 0;
     *(u16*)(m + 0xA) = 0;
-    n = fn_800868BC(qd, name, len);
+    n = AT_DNS_MakeName(qd, name, len);
     if (n < 0) {
         return n;
     }
@@ -880,15 +908,17 @@ s16 fn_80086800(DnsQuery* q, const u8* name, s16 len) {
     tail[1] = 1;
     qd += n;
     total = n + 0xC;
-    fn_80074960(qd, tail, 4);
+    AT_memcpy(qd, tail, 4);
     q->mBuf->mLen = total + 4;
     return 0;
 }
 #pragma pop
 
+
+
 /* Encodes a dotted name as DNS labels (a length byte before each part):
  * the encoded length, or -2 for an empty or over-long label. */
-s16 fn_800868BC(u8* dst, const u8* name, s16 len) {
+s16 AT_DNS_MakeName(u8* dst, const u8* name, s16 len) {
     s16 i;
     u8 n;
     u8* lenp;
@@ -922,12 +952,14 @@ s16 fn_800868BC(u8* dst, const u8* name, s16 len) {
     return len + 2;
 }
 
-s16 fn_80086DE0(DnsQuery* q, u8* p, s16 len, s8* out);
-s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len);
+
+s16 AT_DNS_ParseName(DnsQuery* q, u8* p, s16 len, s8* out);
+s16 AT_DNS_ParseAN(DnsQuery* q, u8* p, s16 len);
+
 
 /* Parses an answer to query q: checks the ID and the response code, skips
  * the questions and takes each answer record. */
-s16 fn_8008695C(DnsQuery* q) {
+s16 AT_DNS_ParsePacket(DnsQuery* q) {
     s32 unused0; /* frame filler */
     s32 unused1; /* frame filler */
     DnsBuf* b;
@@ -950,10 +982,10 @@ s16 fn_8008695C(DnsQuery* q) {
     }
     switch (m[3] & 0xF) {
     case 1:
-        fn_80086F88(q, -0x46, 0);
+        AT_DNS_ErrorControlBlock(q, -0x46, 0);
         return -1;
     case 3:
-        fn_80086F88(q, -0x47, 0);
+        AT_DNS_ErrorControlBlock(q, -0x47, 0);
         return -1;
     case 0:
         break;
@@ -972,14 +1004,14 @@ s16 fn_8008695C(DnsQuery* q) {
     left -= 0xC;
     if ((qd = *(u16*)(m + 4)) != 0) {
         for (; (s16)qd > 0; qd--) {
-            k = fn_80086DE0(q, p, left, 0) + 4;
+            k = AT_DNS_ParseName(q, p, left, 0) + 4;
             left -= k;
             p += k;
         }
     }
     if ((an = *(u16*)(m + 6)) != 0) {
         for (; (s16)an > 0; an--) {
-            j = fn_80086AD8(q, p, left);
+            j = AT_DNS_ParseAN(q, p, left);
             left -= j;
             p += j;
         }
@@ -987,9 +1019,10 @@ s16 fn_8008695C(DnsQuery* q) {
     return 0;
 }
 
-DnsRecord* fn_800873DC(DnsName* owner);
-s32 fn_80087644(DnsName* e, DnsRecord* rec);
-s32 fn_80087BA4(DnsRecord* a, DnsRecord* b);
+
+DnsRecord* AT_DNS_GetAddr(DnsName* owner);
+s32 AT_DNS_AddAddr(DnsName* e, DnsRecord* rec);
+s32 AT_DNS_CmpDnsAddr(DnsRecord* a, DnsRecord* b);
 
 static inline DnsRecord* FindRecord(DnsName* e, DnsRecord* key) {
     s16 i;
@@ -999,17 +1032,18 @@ static inline DnsRecord* FindRecord(DnsName* e, DnsRecord* key) {
         return 0;
     }
     for (r = e->mRecords, i = 0; r != 0 && i < gDns.mRecordCount; r = r->mNext, i++) {
-        if (fn_80087BA4(r, key) == 0) {
+        if (AT_DNS_CmpDnsAddr(r, key) == 0) {
             return r;
         }
     }
     return 0;
 }
 
+
 /* Takes one answer record: A and AAAA records are cached for the name,
  * CNAME gives its canonical name and PTR a reverse lookup's answer. The
  * record's length. */
-s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
+s16 AT_DNS_ParseAN(DnsQuery* q, u8* p, s16 len) {
     DnsRR rr;
     DnsRecord key;
     DnsRecord* rec;
@@ -1017,12 +1051,12 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
     DnsRequest* rq;
     s16 n;
 
-    n = fn_80086DE0(q, p, len, 0);
+    n = AT_DNS_ParseName(q, p, len, 0);
     p += n;
     if (len < n + 0xA) {
         return len;
     }
-    fn_80074960(&rr, p, 0xA);
+    AT_memcpy(&rr, p, 0xA);
     n += 0xA;
     if (len < n + rr.mLen) {
         return len;
@@ -1036,18 +1070,18 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
             if (e != 0) {
                 key.mType = 1;
                 key.mAddr.mFamily = 4;
-                fn_80074960(key.mAddr.mAddr, p + 0xA, 4);
+                AT_memcpy(key.mAddr.mAddr, p + 0xA, 4);
                 if ((rec = FindRecord(e, &key)) == 0) {
-                    rec = fn_800873DC(e);
+                    rec = AT_DNS_GetAddr(e);
                     if (rec == 0) {
                         break;
                     }
                     rec->mUsed = 1;
                     rec->mType = 1;
                     rec->mAddr.mFamily = 4;
-                    fn_80074960(rec->mAddr.mAddr, p + 0xA, 4);
+                    AT_memcpy(rec->mAddr.mAddr, p + 0xA, 4);
                     rec->mOwner = e;
-                    fn_80087644(e, rec);
+                    AT_DNS_AddAddr(e, rec);
                 }
                 rec->mTtl = rr.mTtl;
             }
@@ -1055,7 +1089,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
         case 5:
             e = q->u.r.mEntry;
             if (e != 0 && e->mCanon[0] == 0) {
-                fn_80086DE0(q, p + 0xA, rr.mLen, e->mCanon);
+                AT_DNS_ParseName(q, p + 0xA, rr.mLen, e->mCanon);
             }
             break;
         case 0x1C:
@@ -1063,19 +1097,19 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
             if (e != 0) {
                 key.mType = 0x1C;
                 key.mAddr.mFamily = 6;
-                fn_80074960(key.mAddr.mAddr, p + 0xA, 0x10);
+                AT_memcpy(key.mAddr.mAddr, p + 0xA, 0x10);
                 rec = FindRecord(e, &key);
                 if (rec == 0) {
-                    rec = fn_800873DC(e);
+                    rec = AT_DNS_GetAddr(e);
                     if (rec == 0) {
                         break;
                     }
                     rec->mUsed = 1;
                     rec->mType = 0x1C;
                     rec->mAddr.mFamily = 6;
-                    fn_80074960(rec->mAddr.mAddr, p + 0xA, 0x10);
+                    AT_memcpy(rec->mAddr.mAddr, p + 0xA, 0x10);
                     rec->mOwner = e;
-                    fn_80087644(e, rec);
+                    AT_DNS_AddAddr(e, rec);
                 }
                 rec->mTtl = rr.mTtl;
             }
@@ -1084,7 +1118,7 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
             rq = q->u.v.mRequest;
             if (rq != 0) {
                 rq->mTimer = rr.mTtl;
-                fn_80086DE0(q, p + 0xA, rr.mLen, rq->m1C);
+                AT_DNS_ParseName(q, p + 0xA, rr.mLen, rq->m1C);
             }
             break;
         }
@@ -1093,11 +1127,13 @@ s16 fn_80086AD8(DnsQuery* q, u8* p, s16 len) {
     return n;
 }
 
-void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out);
+
+void AT_DNS_ParseComp(DnsQuery* q, s16 n, u8* p, s8* out);
+
 
 /* Copies a (possibly compressed) name out of an answer as labels: the
  * bytes it takes in the message. */
-s16 fn_80086DE0(DnsQuery* q, u8* p, s16 len, s8* out) {
+s16 AT_DNS_ParseName(DnsQuery* q, u8* p, s16 len, s8* out) {
     s16 n;
     u8 c;
 
@@ -1112,12 +1148,12 @@ s16 fn_80086DE0(DnsQuery* q, u8* p, s16 len, s8* out) {
             break;
         }
         if (c & 0xC0) {
-            fn_80086EBC(q, n, q->mRecvBuf->mData + (u16)(((c & ~0xC0) << 8) | (p[1] & 0xFF)), out);
+            AT_DNS_ParseComp(q, n, q->mRecvBuf->mData + (u16)(((c & ~0xC0) << 8) | (p[1] & 0xFF)), out);
             n += 2;
             break;
         }
         if (out != 0) {
-            fn_80074960(out, p, c + 1);
+            AT_memcpy(out, p, c + 1);
             out += c + 1;
         }
         n = n + c;
@@ -1127,8 +1163,10 @@ s16 fn_80086DE0(DnsQuery* q, u8* p, s16 len, s8* out) {
     return n;
 }
 
+
+
 /* The rest of a compressed name, following its pointers. */
-void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out) {
+void AT_DNS_ParseComp(DnsQuery* q, s16 n, u8* p, s8* out) {
     s32 unused0; /* frame filler */
     u8* np;
     u8 c;
@@ -1148,7 +1186,7 @@ void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out) {
                 break;
             }
             if (out != 0) {
-                fn_80074960(out, p, k);
+                AT_memcpy(out, p, k);
                 out += c + 1;
             }
             p += c + 1;
@@ -1161,8 +1199,10 @@ void fn_80086EBC(DnsQuery* q, s16 n, u8* p, s8* out) {
     }
 }
 
+
+
 /* Ends query q with an error (or 0) and reports it. */
-void fn_80086F88(DnsQuery* q, s16 err, s32 irq) {
+void AT_DNS_ErrorControlBlock(DnsQuery* q, s16 err, s32 irq) {
     DnsRequest* rq;
     DnsName* e;
     s16 i;
@@ -1173,7 +1213,7 @@ void fn_80086F88(DnsQuery* q, s16 err, s32 irq) {
         e = q->u.r.mEntry;
         if (e != 0) {
             q->u.r.mEntry = 0;
-            fn_8008730C(e, irq);
+            AT_DNS_FreeAddrCache(e, irq);
         }
         break;
     case 0xC:
@@ -1190,7 +1230,7 @@ void fn_80086F88(DnsQuery* q, s16 err, s32 irq) {
                     p->mTried = -0x42;
                     p->mSent = 0;
                     p->u.v.mRequest = 0;
-                    fn_800876D4(p, irq);
+                    AT_DNS_CallUser(p, irq);
                 }
             }
         }
@@ -1198,11 +1238,13 @@ void fn_80086F88(DnsQuery* q, s16 err, s32 irq) {
     }
     q->mTried = err;
     q->mSent = 0;
-    fn_800876D4(q, irq);
+    AT_DNS_CallUser(q, irq);
 }
 
+
+
 /* Frees query q (closing its socket). */
-s32 fn_80087080(DnsQuery* q) {
+s32 AT_DNS_FreeControlBlock(DnsQuery* q) {
     s32 unused0; /* frame filler */
     s32 unused1; /* frame filler */
     DnsBuf* b;
@@ -1211,7 +1253,7 @@ s32 fn_80087080(DnsQuery* q) {
     if (q->mSock < 0) {
         r = 0;
     } else {
-        r = fn_8009D6DC(q->mSock);
+        r = udp_close(q->mSock);
         q->mSock = -1;
     }
     DISABLE();
@@ -1234,15 +1276,17 @@ s32 fn_80087080(DnsQuery* q) {
     q->mTried = -0x41;
     q->mSent = 0;
     if (q->mWait != -1) {
-        fn_80074528(q->mWait);
+        AT_WakeUpTask(q->mWait);
         q->mWait = -1;
     }
     ENABLE();
     return r;
 }
 
+
+
 /* A reverse lookup's request timed out: its queries end. */
-void fn_80087154(DnsRequest* rq, s32 irq) {
+void AT_DNS_FreeNameCache(DnsRequest* rq, s32 irq) {
     s16 i;
     DnsQuery* q;
 
@@ -1256,14 +1300,16 @@ void fn_80087154(DnsRequest* rq, s32 irq) {
             q->mTried = -0x42;
             q->mSent = 0;
             q->u.v.mRequest = 0;
-            fn_800876D4(q, irq);
+            AT_DNS_CallUser(q, irq);
         }
     }
 }
 
+
+
 /* A free name entry, or else the one not in use by a query whose first
  * record expires soonest (freed first). */
-DnsName* fn_800871E4(void) {
+DnsName* AT_DNS_GetAddrCache(void) {
     DnsName* best;
     DnsName* e;
     s16 used;
@@ -1300,14 +1346,16 @@ DnsName* fn_800871E4(void) {
         }
     }
     if (best != 0) {
-        fn_8008730C(best, 1);
+        AT_DNS_FreeAddrCache(best, 1);
         best->mUsed = 1;
     }
     return best;
 }
 
+
+
 /* Frees a name entry and its records; its queries end. */
-void fn_8008730C(DnsName* e, s32 irq) {
+void AT_DNS_FreeAddrCache(DnsName* e, s32 irq) {
     DnsRecord* r;
     DnsRecord* t;
     DnsQuery* q;
@@ -1334,16 +1382,18 @@ void fn_8008730C(DnsName* e, s32 irq) {
             q->mTried = -0x42;
             q->mSent = 0;
             q->u.r.mEntry = 0;
-            fn_800876D4(q, irq);
+            AT_DNS_CallUser(q, irq);
         }
     }
 }
 
-s16 fn_800874D4(DnsName* e, DnsRecord* rec);
+
+s16 AT_DNS_DelAddr(DnsName* e, DnsRecord* rec);
+
 
 /* A free record, or else the soonest-expiring one of another name (taken
  * from it). */
-DnsRecord* fn_800873DC(DnsName* owner) {
+DnsRecord* AT_DNS_GetAddr(DnsName* owner) {
     DnsRecord* best;
     s16 i;
     DnsRecord* r;
@@ -1370,7 +1420,7 @@ DnsRecord* fn_800873DC(DnsName* owner) {
     if (best == 0) {
         return 0;
     }
-    if (fn_800874D4(best->mOwner, best) < 0) {
+    if (AT_DNS_DelAddr(best->mOwner, best) < 0) {
         return 0;
     }
     best->mUsed = 1;
@@ -1378,8 +1428,10 @@ DnsRecord* fn_800873DC(DnsName* owner) {
     return best;
 }
 
+
+
 /* Takes record rec (by its address) out of name e's list. */
-s16 fn_800874D4(DnsName* e, DnsRecord* rec) {
+s16 AT_DNS_DelAddr(DnsName* e, DnsRecord* rec) {
     DnsRecord* r;
     DnsRecord* prev;
     s16 i;
@@ -1411,8 +1463,10 @@ s16 fn_800874D4(DnsName* e, DnsRecord* rec) {
     return -1;
 }
 
+
+
 /* Appends record rec to name e's list. */
-s32 fn_80087644(DnsName* e, DnsRecord* rec) {
+s32 AT_DNS_AddAddr(DnsName* e, DnsRecord* rec) {
     s16 i;
     DnsRecord* r;
 
@@ -1436,12 +1490,14 @@ s32 fn_80087644(DnsName* e, DnsRecord* rec) {
     return -1;
 }
 
-s16 fn_80087A60(u8* dst, s8* src, s16 len);
-s16 fn_80087B3C(s8* p);
+
+s16 AT_DNS_CopyName(u8* dst, s8* src, s16 len);
+s16 AT_DNS_NameLen(s8* p);
+
 
 /* Reports query q: to its callback, or by waking the waiting thread
  * (irq: called with interrupts on). */
-void fn_800876D4(DnsQuery* q, s32 irq) {
+void AT_DNS_CallUser(DnsQuery* q, s32 irq) {
     DnsResult* r;
     DnsRevResult* v;
     DnsRequest* rq;
@@ -1456,20 +1512,20 @@ void fn_800876D4(DnsQuery* q, s32 irq) {
             if (irq != 0) {
                 DISABLE();
                 if (q->mWait != -1) {
-                    fn_80074528(q->mWait);
+                    AT_WakeUpTask(q->mWait);
                     q->mWait = -1;
                 }
                 ENABLE();
                 return;
             }
             if (q->mWait != -1) {
-                fn_80074528(q->mWait);
+                AT_WakeUpTask(q->mWait);
                 q->mWait = -1;
                 return;
             }
         } else {
             if (q->mTried >= 0) {
-                fn_80087904(r);
+                AT_DNS_CopyAddrResult(r);
                 if (r->mCount <= 0) {
                     q->mTried = -0x47;
                 }
@@ -1492,14 +1548,14 @@ void fn_800876D4(DnsQuery* q, s32 irq) {
             if (irq != 0) {
                 DISABLE();
                 if (q->mWait != -1) {
-                    fn_80074528(q->mWait);
+                    AT_WakeUpTask(q->mWait);
                     q->mWait = -1;
                 }
                 ENABLE();
                 return;
             }
             if (q->mWait != -1) {
-                fn_80074528(q->mWait);
+                AT_WakeUpTask(q->mWait);
                 q->mWait = -1;
                 return;
             }
@@ -1511,9 +1567,9 @@ void fn_800876D4(DnsQuery* q, s32 irq) {
                 if (rq == 0) {
                     v->mLen = -0x42;
                 } else if (v->mName == 0) {
-                    v->mLen = fn_80087B3C(rq->m1C);
+                    v->mLen = AT_DNS_NameLen(rq->m1C);
                 } else {
-                    v->mLen = fn_80087A60(v->mName, rq->m1C, v->mLen);
+                    v->mLen = AT_DNS_CopyName(v->mName, rq->m1C, v->mLen);
                 }
                 v->mCallback(q->mIndex, v->mName, v->mLen);
             }
@@ -1523,9 +1579,11 @@ void fn_800876D4(DnsQuery* q, s32 irq) {
     }
 }
 
+
+
 /* Copies a forward lookup's answer to the caller: the canonical name (or
  * its length) and the addresses of the family asked for. */
-void fn_80087904(DnsResult* r) {
+void AT_DNS_CopyAddrResult(DnsResult* r) {
     s16 i;
     s16 n;
     u8* out;
@@ -1559,7 +1617,7 @@ void fn_80087904(DnsResult* r) {
             }
             r->mNameLen = len;
         } else {
-            r->mNameLen = fn_80087A60(r->mName, e->mCanon, r->mNameLen);
+            r->mNameLen = AT_DNS_CopyName(r->mName, e->mCanon, r->mNameLen);
         }
     } else {
         r->mNameLen = 0;
@@ -1575,7 +1633,7 @@ void fn_80087904(DnsResult* r) {
         if (out == 0) {
             continue;
         }
-        fn_80074960(out, &rec->mAddr, 0x14);
+        AT_memcpy(out, &rec->mAddr, 0x14);
         out += 0x14;
         if (n >= r->mCount) {
             break;
@@ -1584,8 +1642,10 @@ void fn_80087904(DnsResult* r) {
     r->mCount = n;
 }
 
+
+
 /* Turns a name in labels into dotted form (at most len bytes): its length. */
-s16 fn_80087A60(u8* dst, s8* src, s16 len) {
+s16 AT_DNS_CopyName(u8* dst, s8* src, s16 len) {
     s16 n;
     s8 c;
 
@@ -1601,13 +1661,13 @@ s16 fn_80087A60(u8* dst, s8* src, s16 len) {
             return n;
         }
         if (len >= n + (c + 1)) {
-            fn_80074960(dst, src, c);
+            AT_memcpy(dst, src, c);
             dst += c;
             *dst = '.';
             src += c;
             dst++;
         } else {
-            fn_80074960(dst, src, len - n);
+            AT_memcpy(dst, src, len - n);
             return len;
         }
         n += c + 1;
@@ -1615,8 +1675,10 @@ s16 fn_80087A60(u8* dst, s8* src, s16 len) {
     return n;
 }
 
+
+
 /* The dotted length of a name in labels. */
-s16 fn_80087B3C(s8 *p) {
+s16 AT_DNS_NameLen(s8 *p) {
     s8 c;
     s16 n;
 
@@ -1634,8 +1696,10 @@ s16 fn_80087B3C(s8 *p) {
     return n;
 }
 
+
+
 /* Compares two records by type and address (0: the same). */
-s32 fn_80087BA4(DnsRecord* a, DnsRecord* b) {
+s32 AT_DNS_CmpDnsAddr(DnsRecord* a, DnsRecord* b) {
     switch (a->mType) {
     case 1:
         if (b->mType != 1) {

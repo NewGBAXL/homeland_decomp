@@ -1970,110 +1970,213 @@ dolphin/dvd/fstload.c:
 	.sdata      start:0x804D6AA0 end:0x804D6AB0
 	.sbss       start:0x804D8AC0 end:0x804D8AD0
 
-avetcp/unk_80071F20.c:
-	.text       start:0x80071F20 end:0x80071F9C
+avetcp/ppp_auth.c:
+	.text       start:0x80071F20 end:0x80071F98
 
-avetcp/unk_80071F9C.c:
-	.text       start:0x80071F9C end:0x80072404
+avetcp/ppp_cfg.c:
+	.text       start:0x80071F98 end:0x80072340
 
-avetcp/unk_80072404.c:
+avetcp/ppp_rtos.c:
+	.text       start:0x80072340 end:0x80072404
+
+avetcp/ppp_sci.c:
 	.text       start:0x80072404 end:0x80072EFC
 
-avetcp/unk_80072EFC.c:
+avetcp/at_cfg.c:
 	.text       start:0x80072EFC end:0x800736C0
 
-avetcp/unk_800736C0.c:
-	.text       start:0x800736C0 end:0x80074D74
+avetcp/at_rtos.c:
+	.text       start:0x800736C0 end:0x80074774
 
-avetcp/unk_80074D74.c:
-	.text       start:0x80074D74 end:0x800759FC
+avetcp/at_stdlib.c:
+	.text       start:0x80074774 end:0x80074980
 
-avetcp/ppp.c:
-	.text       start:0x800759FC end:0x8007A06C
+avetcp/ppp_v6cp.c:
+	.text       start:0x80074980 end:0x80074D74
 
-avetcp/unk_8007A06C.c:
-	.text       start:0x8007A06C end:0x8007B768
+avetcp/ppp_v6cp_2.c:
+	.text       start:0x80074D74 end:0x800758FC
 
-avetcp/unk_8007B768.c:
-	.text       start:0x8007B768 end:0x8007D614
+avetcp/ppp_api.c:
+	.text       start:0x800758FC end:0x800759FC
+
+avetcp/ppp_api_2.c:
+	.text       start:0x800759FC end:0x80076B98
+
+avetcp/ppp_chap.c:
+	.text       start:0x80076B98 end:0x80077B3C
+
+avetcp/ppp_cmd.c:
+	.text       start:0x80077B3C end:0x80077B70
+
+avetcp/ppp_dl.c:
+	.text       start:0x80077B70 end:0x800781F4
+
+avetcp/ppp_fsm.c:
+	.text       start:0x800781F4 end:0x80079494
+
+avetcp/ppp_ip.c:
+	.text       start:0x80079494 end:0x800798D8
+
+avetcp/ppp_ipcp.c:
+	.text       start:0x800798D8 end:0x8007A06C
+
+avetcp/ppp_ipcp_2.c:
+	.text       start:0x8007A06C end:0x8007AFE8
+
+avetcp/ppp_lcp.c:
+	.text       start:0x8007AFE8 end:0x8007B768
+
+avetcp/ppp_lcp_2.c:
+	.text       start:0x8007B768 end:0x8007C544
 	.data       start:0x80176210 end:0x80176238
 
-avetcp/unk_8007D614.c:
-	.text       start:0x8007D614 end:0x8007EA24
+avetcp/ppp_mbuf.c:
+	.text       start:0x8007C544 end:0x8007C7E0
 
-avetcp/unk_8007EA24.c:
+avetcp/ppp_md5.c:
+	.text       start:0x8007C7E0 end:0x8007D590
+
+avetcp/ppp_misc.c:
+	.text       start:0x8007D590 end:0x8007D614
+
+avetcp/ppp_pap.c:
+	.text       start:0x8007D614 end:0x8007E120
+
+avetcp/ppp_pkd.c:
+	.text       start:0x8007E120 end:0x8007E890
+
+avetcp/ppp_slhc.c:
+	.text       start:0x8007E890 end:0x8007EA24
+
+avetcp/ppp_slhc_2.c:
 	.text       start:0x8007EA24 end:0x8007F22C
 
-avetcp/unk_8007F22C.c:
-	.text       start:0x8007F22C end:0x80080034
+avetcp/ppp_slhc_3.c:
+	.text       start:0x8007F22C end:0x8007FA20
 	.data       start:0x80176238 end:0x80176278
 
-avetcp/unk_80080034.c:
+avetcp/ppp_task.c:
+	.text       start:0x8007FA20 end:0x8007FCEC
+
+avetcp/ppp_tcp.c:
+	.text       start:0x8007FCEC end:0x80080034
+
+avetcp/ppp.c:
 	.text       start:0x80080034 end:0x80081418
 
-avetcp/unk_80081418.c:
+avetcp/vptr.c:
 	.text       start:0x80081418 end:0x80081C8C
 
-avetcp/unk_80081C8C.c:
-	.text       start:0x80081C8C end:0x80083724
+avetcp/arp.c:
+	.text       start:0x80081C8C end:0x800836E4
 
 avetcp/dix.c:
+	.text       start:0x800836E4 end:0x80083724
+
+avetcp/dix_2.c:
 	.text       start:0x80083724 end:0x80084800
 
-avetcp/unk_80084800.c:
+avetcp/dl.c:
 	.text       start:0x80084800 end:0x8008541C
 
 avetcp/dns.c:
 	.text       start:0x8008541C end:0x80087D08
 
-avetcp/unk_80087D08.c:
-	.text       start:0x80087D08 end:0x80088F2C
+avetcp/icmp4.c:
+	.text       start:0x80087D08 end:0x800882E4
 	.data       start:0x80176278 end:0x801762C8
 
-avetcp/unk_80088F2C.c:
+avetcp/icmp6.c:
+	.text       start:0x800882E4 end:0x80088A30
+
+avetcp/ip.c:
+	.text       start:0x80088A30 end:0x80088F2C
+
+avetcp/ip4.c:
 	.text       start:0x80088F2C end:0x8008A254
 
-avetcp/unk_8008A254.c:
+avetcp/ip4route.c:
 	.text       start:0x8008A254 end:0x8008B3BC
 
-avetcp/unk_8008B3BC.c:
-	.text       start:0x8008B3BC end:0x800909E8
-	.data       start:0x801762C8 end:0x80176478
+avetcp/ip6.c:
+	.text       start:0x8008B3BC end:0x8008C6EC
+	.data       start:0x801762C8 end:0x801763C0
 
-avetcp/unk_800909E8.c:
+avetcp/ip6route.c:
+	.text       start:0x8008C6EC end:0x8009054C
+	.data       start:0x801763C0 end:0x80176478
+
+avetcp/mempool.c:
+	.text       start:0x8009054C end:0x800909E8
+
+avetcp/ndp.c:
 	.text       start:0x800909E8 end:0x80093978
 
-avetcp/unk_80093978.c:
-	.text       start:0x80093978 end:0x8009A4D0
+avetcp/reasm.c:
+	.text       start:0x80093978 end:0x80094760
 
-avetcp/unk_8009A4D0.c:
+avetcp/sum.c:
+	.text       start:0x80094760 end:0x800948FC
+
+avetcp/task.c:
+	.text       start:0x800948FC end:0x8009507C
+
+avetcp/tcp.c:
+	.text       start:0x8009507C end:0x80096910
+
+avetcp/tcprecv.c:
+	.text       start:0x80096910 end:0x80098254
+
+avetcp/tcpsack.c:
+	.text       start:0x80098254 end:0x80098AF4
+
+avetcp/tcpsock.c:
+	.text       start:0x80098AF4 end:0x8009A2B8
+
+avetcp/tcpwin.c:
+	.text       start:0x8009A2B8 end:0x8009A4D0
+
+avetcp/tcpwin_2.c:
 	.text       start:0x8009A4D0 end:0x8009A948
 	.data       start:0x80176478 end:0x801764D8
 
-avetcp/unk_8009A948.c:
+avetcp/tcpwin_3.c:
 	.text       start:0x8009A948 end:0x8009C3A0
 	.data       start:0x801764D8 end:0x80176530
 
-avetcp/avetcp_init.c:
-	.text       start:0x8009C3A0 end:0x8009D1D0
+avetcp/udp.c:
+	.text       start:0x8009C3A0 end:0x8009CD64
 
 avetcp/api.c:
+	.text       start:0x8009CD64 end:0x8009D1D0
+
+avetcp/api_2.c:
 	.text       start:0x8009D1D0 end:0x8009F480
 
 avetcp/dhcp.c:
 	.text       start:0x8009F480 end:0x800A16D8
 
-avetcp/unk_800A16D8.c:
+avetcp/buffer.c:
 	.text       start:0x800A16D8 end:0x800A1E6C
 
-avetcp/ether.c:
-	.text       start:0x800A1E6C end:0x800A3F0C
+avetcp/ethif.c:
+	.text       start:0x800A1E6C end:0x800A2FE0
 
-avetcp/unk_800A3F0C.c:
-	.text       start:0x800A3F0C end:0x800A47A0
+avetcp/pppoe.c:
+	.text       start:0x800A2FE0 end:0x800A3F0C
 
-avetcp/unk_800A47A0.c:
-	.text       start:0x800A47A0 end:0x800A5970
+avetcp/pppoe_2.c:
+	.text       start:0x800A3F0C end:0x800A474C
+
+avetcp/ppp_dial.c:
+	.text       start:0x800A474C end:0x800A47A0
+
+avetcp/ppp_dial_2.c:
+	.text       start:0x800A47A0 end:0x800A58C0
+
+avetcp/at_debug.c:
+	.text       start:0x800A58C0 end:0x800A5970
 
 mdm/mdm.c:
 	.text       start:0x800A5970 end:0x800A8364

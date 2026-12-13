@@ -7,7 +7,7 @@
 # type of the FIELD it's assigned to (`FIELD(a, T *, o) = spXX;`), else u8
 # at an odd offset and u16 at an even one. `&spYY` becomes `spYY`.
 # A declared pointer spYY is left alone: the undeclared spXX becomes its own
-# local (batch 11, unk_80081C8C's fn_800830D0(&sp14) outputs).
+# local (batch 11, arp's AT_ARP_AllocPkt(&sp14) outputs).
 import re, subprocess, sys
 from pathlib import Path
 

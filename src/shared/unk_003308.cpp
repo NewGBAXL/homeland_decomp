@@ -14,7 +14,7 @@
 extern "C" {
 int sprintf(char* s, const char* format, ...);
 s32 CARDProbeEx(s32 chan, s32* memSize, s32* sectorSize);
-s16 GetEtherLinkState();
+s16 AT_LinkUpStatus();
 }
 u8 DiscCheck();
 s32 DiscGetDriveStatus();
@@ -83,7 +83,7 @@ extern "C" int fn_3_33E0() {
     if (CARDProbeEx(0, 0, 0) == -3) {
         return 0x402;
     }
-    if (fn_3_746E0() && GetEtherLinkState() != 1) {
+    if (fn_3_746E0() && AT_LinkUpStatus() != 1) {
         return 0x404;
     }
     return 0;

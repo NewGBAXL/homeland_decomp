@@ -1,0 +1,601 @@
+/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
+ * NONMATCHING: m2c draft. */
+#include "avetcp/avetcp.h"
+
+/* still largely m2c output: fields are reached by offset */
+#define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
+#define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
+
+extern s16 lbl_804D8B50;
+extern s16 lbl_804D8B52;
+extern s16 lbl_804D8B54;
+extern s16 lbl_804D8B56;
+extern s16 lbl_804D8B58;
+extern s16 lbl_804D8B5A;
+extern s16 lbl_804D8B5C;
+extern s16 lbl_804D8B5E;
+extern s16 lbl_804D8B60;
+extern s32 lbl_804D8B64;
+extern s32 lbl_804D8B68;
+extern s32 lbl_804D8B6C;
+extern s32 lbl_804D8B78;
+extern s32 lbl_804D8CF0;
+extern s32 lbl_804D8CF4;
+extern s32 lbl_804D9F10;
+extern u16 lbl_804D8B72;
+extern u16 lbl_804D9F14;
+extern u8 ipcp_reject[];
+extern u8 ipcp_nak[];
+extern u8 ipcp_ack[];
+extern u8 ipcp_request[];
+extern u8 ipcp_makereq[];
+extern u8 lbl_800F53E0[];
+extern u8 lbl_800F53F0[];
+extern u8 lbl_800F5408[];
+extern u8 lbl_800F5418[];
+extern u8 lbl_804A0748[];
+extern u8 lbl_804A0820[];
+extern u8 lbl_804A0968[];
+extern u8 lbl_804A0AB8[];
+extern u8 lbl_804A0AF8[];
+extern u8 lbl_804A0B10[];
+extern u8 lbl_804A0C90[];
+extern void *lbl_804A1FE8[]; /* the PPP lock */
+extern u8 lbl_804A9118[];
+extern u8 lbl_804D8B70;
+extern u8 lbl_804D9F16;
+extern u8 lbl_804D9F18[5];
+extern u8 lbl_804D9F20[7];
+extern u8 lbl_804D9F28[]; // "IPcp" (.sdata2)
+
+s32 AT_PPP_AUTH_Term();
+s32 AT_PPP_AUTH_Init();
+s32 * AT_PPP_AUTH_GetPassword();
+s32 AT_PPP_CHAP_UnAssign();
+s32 AT_PPP_CHAP_Assign();
+s32 AT_PPP_AUTH_SetMessageLen();
+s32 AT_PPP_AUTH_MessageInit();
+s32 AT_PPP_DL_UnAssign();
+s32 AT_PPP_DL_Assign();
+s32 AT_GC_SetPppCfgFlag();
+s16 AT_GC_CheckPppCfgFlag();
+s32 AT_PPP_RTOS_Term();
+s32 AT_PPP_RTOS_Init();
+s16 PP_ComPppoeStatus();
+s16 PP_ComDialStatus();
+s16 PP_ComMdmSetup();
+s32 PP_ComMdmWaitToneMode(s32 arg0);
+u16 PP_ComLineSence();
+s32 PP_ComClose();
+s32 AT_GetCurrentMiliSec();
+s32 AT_GetCounter();
+s32 AT_SignalSemaphore();
+s32 AT_WaitSemaphore();
+s32 AT_WaitTaskWithMiliSec();
+s32 AT_strcpy();
+u32 AT_strlen();
+s32 AT_memcmp();
+s32 AT_memset();
+s16 PP_ipv6cp_monitor();
+s16 AT_GC_PPP_Dial();
+s16 PP_lcp_monitor();
+s32 ppp_ready();
+s32 dolcp_acfc();
+s32 AT_PPP_MBUF_Init();
+s32 PP_dqdata();
+s32 PP_qdata();
+u8 ** PP_pushdown();
+s16 PP_pullup();
+s32 PP_trim_mbuf();
+s32 PP_len_p(u8 *arg0);
+void * PP_alloc_mbuf_work();
+s32 MD5Final();
+s32 MD5Update();
+s32 MD5Init();
+s16 PP_get16();
+s32 PP_put16();
+s32 PP_put32();
+s32 AT_PPP_PAP_Term();
+s32 AT_PPP_PAP_Init();
+s32 PP_pkd_ppp_close();
+s16 PP_pkd_ipcp_open();
+s32 PP_pkd_ipv6cp_standby();
+s32 PP_pkd_ipcp_standby();
+s16 PP_pkd_chap_open();
+s16 PP_pkd_pap_open();
+s16 PP_pkd_lcp_open();
+s16 set_com_port();
+s32 PP_slhc_free();
+s32 PP_slhc_init(s16 mine, s16 his);
+s32 AT_PPP_TASK_Term();
+s32 AT_PPP_TASK_Init();
+s16 PP_TimerDriverInitialize();
+s32 PP_timerproc();
+s32 PP_set_timer();
+s32 PP_stop_timer();
+s32 PP_start_timer();
+s32 pp_init();
+s32 ppp_send();
+s32 ppp_output();
+s16 getrevbufflen();
+s32 copyrevbufftoflat();
+s32 dl_del();
+s16 dl_add();
+s32 dixif_get_macaddress();
+s32 AT_PPP_DIAL_Term();
+s32 AT_PPP_DIAL_Init();
+s32 PP_GoScript();
+
+s32 ppp_term(void);
+s16 ppp_init(void);
+u8 *ppp_get_modem_property(void);
+u8 *AT_ReadDebugBuffer(u32 arg0);
+void ppp_stat(u8 *stat);
+s32 ppp_stop(u8 *arg0);
+s32 ppp_start(u8 *arg0);
+s32 AT_PPP_Stat(u8 *arg0);
+s16 AT_PPP_Start(u8 *arg0);
+s32 ppp_is_abort(void);
+s32 ppp_close_sub(void);
+s32 ppp_open_sub(void);
+void AT_PPP_CHAP_Term(void);
+s32 AT_PPP_CHAP_Init(void);
+s32 PP_chap_monitor(struct PppFsmHead *fsm);
+void PP_chap_init(u8 *arg0);
+s32 PP_chap_remote(u8 *arg0);
+s32 PP_chap_local(u8 *arg0);
+void PP_chap_proc(u8 *arg0, s32 arg1);
+s32 PP_dochap_user(u8 *arg0, u8 *arg1, u8 *arg2);
+void PP_chap_down(u8 *arg0);
+void chap_timeout(u8 *arg0);
+s32 chap_check(u8 *arg0, u8 *arg1, u8 *arg2);
+void chap_req_challenge(u8 *arg0, u8 *arg1, u8 *arg2);
+u8 *chap_makereq(u8 *arg0);
+s32 PP_doppp_active(u8 *arg0);
+void AT_PPP_DL_Term(void);
+s16 AT_PPP_DL_Init(void);
+s32 AT_PPP_RawSend(s16 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 AT_PPP_Send(s16 arg0, s32 arg1, s32 arg2);
+typedef struct PppBufPool {
+    u8 pad[0xC];
+    s16 *mUsed;
+    u32 mBase;
+    s16 mSize;
+    s16 mCount;
+} PppBufPool;
+
+s32 AT_PPP_FreeBuff(s16 arg0, u32 arg1);
+s32 AT_PPP_Ctl_MultiCast(s16 arg0);
+s32 AT_PPP_Ctl_UniCast(s16 arg0);
+s32 AT_PPP_Get_MacAddress(s16 arg0);
+s32 AT_PPP_Get_MacAddressLen(s16 arg0);
+s16 AT_PPP_Get_MTU(s16 arg0);
+s32 AT_PPP_Close(s16 arg0);
+s16 AT_PPP_Open(s16 arg0, s16 arg1);
+s32 AT_PPP_GetEUI64(s16 arg0, u8 *arg1);
+void PP_fsm_init(u8 *arg0);
+void PP_fsm_close(u8 *arg0, s32 unused1);
+void PP_fsm_down(u8 *arg0);
+void PP_fsm_start(u8 *arg0);
+void PP_fsm_timeout(u8 *arg0);
+void PP_fsm_proc(u8 *arg0, u8 **arg1);
+void PP_fsm_reset(u8 *arg0);
+s32 PP_fsm_sendreq(u8 *arg0);
+s32 PP_fsm_send(u8 *fsm, u8 code, u8 id, u8 *buf);
+void PP_fsm_timer(s32 arg0);
+s32 PP_fsm_no_check(void);
+void PP_fsm_no_action(void);
+s32 PP_ntohopt(u8 *arg0, s32 arg1);
+s16 PP_ntohcnf(u8 *arg0, s32 arg1);
+u16 PP_cksum(u8 *p, u8 *pkt, u16 len);
+s32 PP_ChksumMbuf(s32 arg0, u8 *arg1, u16 arg2);
+u32 PP_ntohip(u8 *arg0, u8 **arg1);
+u8 **PP_htonip(u8 *arg0, s32 arg1, u16 arg2);
+s32 PP_ipcp_monitor(u8 *arg0);
+void PP_ipcp_init(u8 *arg0);
+
+typedef struct PppOptTmpl {
+    u32 w[9];
+} PppOptTmpl;
+
+typedef struct PppOptSet {
+    s16 mCount;
+    PppOptTmpl mWant;
+    PppOptTmpl mAllow;
+} PppOptSet;
+
+// IPCP's FSM definition (lbl_804A0B10): name, protocol, timers, callbacks, option sets.
+typedef struct PppFsmDef {
+    void *mName;
+    s16 mProto;
+    s16 mMaxCode;
+    s8 m8;
+    s8 m9;
+    s8 mA;
+    s8 mB;
+    s32 mTimeout;
+    void *mFuncs[11];
+    PppOptSet mLocal;
+    PppOptSet mPeer;
+} PppFsmDef;
+s32 PP_doipcp_compress(s16 arg0, u8 *arg1);
+s32 PP_doipcp_remote_dns2_address(u8 *arg0, s32 arg1);
+s32 PP_doipcp_remote_dns1_address(u8 *arg0, s32 arg1);
+s32 PP_doipcp_dns2_address(u8 *arg0, s32 arg1);
+s32 PP_doipcp_dns1_address(u8 *arg0, s32 arg1);
+s32 PP_doipcp_remote_address(u8 *arg0, s32 arg1);
+s32 PP_doipcp_address(u8 *arg0, s32 arg1);
+s32 PP_doipcp_open(u8 *arg0);
+void ipcp_free(u8 *arg0);
+void ipcp_starting(u8 *arg0);
+/* LCP's options on a link (at the FSM's 0x30): what each side wants and
+ * what was agreed (0x24 bytes each), and then the link's ACCM state. */
+typedef struct PppLcpOpts {
+    s16 mFlags;
+    u8 unk2[2];
+    u32 m4;
+    u32 m8;
+    u8 unkC[2];
+    s16 mE;
+    u8 unk10[0x14];
+} PppLcpOpts;
+
+typedef struct PppLcpSide {
+    s16 mFlags;
+    u8 unk2[2];
+    PppLcpOpts mWant;
+    PppLcpOpts mGot;
+} PppLcpSide;
+
+typedef struct PppLcpLink {
+    PppLcpSide mLocal;
+    PppLcpSide mPeer;
+    s32 m98;
+} PppLcpLink;
+
+void ipcp_opening(u8 *arg0);
+void ipcp_closing(u8 *arg0);
+void ipcp_stopping(s32 arg0);
+void ipcp_reset(u8 *arg0);
+
+/* The PPP configuration block: its status callback. */
+typedef struct PppCb {
+    /* 0x00 */ u16 mFlags; /* 2, 4: see the callers */
+    /* 0x02 */ s16 m02;
+    /* 0x04 */ u8 unk04[0x8];
+    /* 0x0C */ s32 m0C;
+    /* 0x10 */ s32 m10;
+    /* 0x14 */ u8 unk14[0x4];
+    /* 0x18 */ s32 (*mReport)(s16 status, s32 arg);
+    /* 0x1C */ s16 m1C;
+    /* 0x1E */ s16 m1E;
+    /* 0x20 */ s16 m20;
+    /* 0x22 */ u8 unk22[0x46];
+    /* 0x68 */ s32 m68;
+    /* 0x6C */ s32 m6C;
+    /* 0x70 */ s32 m70;
+    /* 0x74 */ s32 m74;
+    /* 0x78 */ s32 m78;
+    /* 0x7C */ u8 unk7C[0xE];
+    /* 0x8A */ s16 m8A;
+    /* 0x8C */ s16 m8C;
+    /* 0x8E */ u8 unk8E[0xA];
+    /* 0x98 */ u16 m98;
+    /* 0x9A */ u16 m9A;
+    /* 0x9C */ s32 m9C;
+    /* 0xA0 */ u16 mA0;
+    /* 0xA2 */ u16 mA2;
+    /* 0xA4 */ s16 mA4;
+    /* 0xA6 */ u8 unkA6[0x2];
+    /* 0xA8 */ s32 mA8;
+    /* 0xAC */ s32 mAC;
+    /* 0xB0 */ s32 mB0;
+    /* 0xB4 */ s32 mB4;
+    /* 0xB8 */ s32 mB8;
+    /* 0xBC */ s32 mBC;
+    /* 0xC0 */ u8 unkC0[0x4C];
+    /* 0x10C */ u8 *m10C;
+} PppCb;
+
+/* The start of a PPP FSM (an LCP, PAP or IPCP state). */
+typedef struct PppFsmHead {
+    u8 mState;
+    u8 unk1[7];
+    s16 mFailed;   /* 0x8 */
+    u8 unkA[2];
+    u8 *mPeer;     /* 0xC */
+} PppFsmHead;
+
+static inline u16 PppStrSize(void* s) {
+    return (u16)AT_strlen(s) + 1;
+}
+
+#define PPP_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define PPP_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+typedef struct PppFsmStat {
+    u8 unk0[0x118];
+    s16 mSent; /* 0x118: packets sent with one code (indexed by code * 2) */
+} PppFsmStat;
+
+s32 PP_ipcp_monitor(u8 *arg0) {
+    s16 var_r27;
+    u8 *temp_r28;
+    u8 *temp_r4;
+
+    var_r27 = 1;
+    temp_r28 = FIELD(arg0, u8 **, 0xC);
+    FIELD(arg0, s16 *, 8) = 0;
+    temp_r4 = lbl_804A0820 + 0xD4;
+    FIELD(temp_r4, s16 *, 8) = 0;
+loop_6:
+    if (((u8) FIELD(arg0, u8 *, 0) == 5) || ((s32) lbl_804D8B78 >= 2)) {
+        goto block_8;
+    }
+    if ((ppp_is_abort() != 0) || ((u8) *temp_r28 == 4)) {
+        PP_fsm_close(arg0, 0 /* arity */);
+        FIELD(arg0, s16 *, 8) = 0;
+        FIELD(temp_r4, s16 *, 8) = 0;
+        return -1;
+    }
+    if ((s16) FIELD(arg0, s16 *, 8) == 0) {
+        var_r27 = PP_ipv6cp_monitor(temp_r4);
+        AT_SignalSemaphore(lbl_804A1FE8[0]);
+        AT_WaitTaskWithMiliSec(0x64);
+        PP_timerproc();
+        AT_WaitSemaphore(lbl_804A1FE8[0]);
+        goto loop_6;
+    }
+block_8:
+    if (((s16) lbl_804D8B52 != 6) && ((s16) lbl_804D8B52 != 0)) {
+        if ((s16) FIELD(arg0, s16 *, 8) != 0) {
+            FIELD(temp_r4, s16 *, 8) = 0;
+            FIELD(arg0, s16 *, 8) = 0;
+            return -1;
+        }
+        FIELD(temp_r4, s16 *, 8) = 0;
+        FIELD(arg0, s16 *, 8) = 0;
+        return 0;
+    }
+loop_15:
+    if (var_r27 > 0) {
+        var_r27 = PP_ipv6cp_monitor(temp_r4);
+        AT_SignalSemaphore(lbl_804A1FE8[0]);
+        AT_WaitTaskWithMiliSec(0x64);
+        PP_timerproc();
+        AT_WaitSemaphore(lbl_804A1FE8[0]);
+        goto loop_15;
+    }
+    switch (var_r27) {                              /* irregular */
+    case 0:
+        FIELD(arg0, s16 *, 8) = 0;
+        FIELD(temp_r4, s16 *, 8) = 0;
+        return 0;
+    case -2:
+        if ((s16) FIELD(arg0, s16 *, 8) == 0) {
+            FIELD(arg0, s16 *, 8) = 0;
+            FIELD(temp_r4, s16 *, 8) = 0;
+            return 0;
+        }
+    default:
+    case -1:
+        PP_fsm_close(arg0, 0 /* arity */);
+        FIELD(temp_r4, s16 *, 8) = 0;
+        FIELD(arg0, s16 *, 8) = 0;
+        return -1;
+    }
+}
+
+
+
+#define LCP_DEF (*(PppFsmDef *)lbl_804A0B10)
+
+void PP_ipcp_init(u8 *arg0) {
+    PppFsmDef *d = (PppFsmDef *)lbl_804A0B10;
+
+    d->mName = (void *)lbl_804D9F28;
+    d->mProto = 0x8021;
+    d->mMaxCode = 0xFE;
+    d->m8 = 2;
+    d->m9 = 0x14;
+    d->mA = 0xA;
+    d->mB = 0xA;
+    d->mTimeout = 0xBB8;
+    d->mFuncs[0] = (void *)ipcp_free;
+    d->mFuncs[1] = (void *)ipcp_reset;
+    d->mFuncs[2] = (void *)ipcp_starting;
+    d->mFuncs[3] = (void *)ipcp_opening;
+    d->mFuncs[4] = (void *)ipcp_closing;
+    d->mFuncs[5] = (void *)ipcp_stopping;
+    d->mFuncs[6] = (void *)ipcp_makereq;
+    d->mFuncs[7] = (void *)ipcp_request;
+    d->mFuncs[8] = (void *)ipcp_ack;
+    d->mFuncs[9] = (void *)ipcp_nak;
+    d->mFuncs[10] = (void *)ipcp_reject;
+    FIELD(arg0, u8 **, 0x78) = arg0;
+    FIELD(arg0, void **, 0x98) = d;
+    FIELD(arg0, void **, 0x9C) = &d->mLocal;
+    d->mLocal.mWant = *(PppOptTmpl *)lbl_800F5418;
+    d->mLocal.mCount = 6;
+    d->mPeer.mWant = *(PppOptTmpl *)lbl_800F5418;
+    d->mPeer.mAllow = *(PppOptTmpl *)lbl_800F5418;
+    d->mPeer.mCount = 6;
+    PP_fsm_init(arg0 + 0x6C);
+}
+
+
+
+s32 PP_doipcp_compress(s16 arg0, u8 *arg1) {
+    if (arg0 == 0) {
+        FIELD(arg1, s16 *, 0x10) = 0x2D;
+        FIELD(arg1, s16 *, 0x12) = 0x10;
+        FIELD(arg1, s8 *, 0x14) = 1;
+        FIELD(arg1, s16 *, 4) |= 4;
+        FIELD(arg1, s16 *, 0x28) |= 4;
+        FIELD(arg1, s16 *, 0) |= 4;
+    } else if (arg0 != 0) {
+        FIELD(arg1, s16 *, 4) &= 0xFFFFFFFB;
+        FIELD(arg1, s16 *, 0) &= 0xFFFFFFFB;
+        FIELD(arg1, s16 *, 0x28) &= 0xFFFFFFFB;
+    }
+    return 0;
+}
+
+
+
+s32 PP_doipcp_remote_dns2_address(u8 *arg0, s32 arg1) {
+    if (arg1 == -1) {
+        FIELD(arg0, s32 *, 0x1C) = 0;
+        FIELD(arg0, s16 *, 4) &= 0xFFFFF7FF;
+    } else {
+        FIELD(arg0, s32 *, 0x1C) = arg1;
+        FIELD(arg0, s16 *, 4) |= 0x800;
+    }
+    return 0;
+}
+
+
+
+s32 PP_doipcp_remote_dns1_address(u8 *arg0, s32 arg1) {
+    if (arg1 == -1) {
+        FIELD(arg0, s32 *, 0x18) = 0;
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFDFF;
+    } else {
+        FIELD(arg0, s32 *, 0x18) = arg1;
+        FIELD(arg0, s16 *, 4) |= 0x200;
+    }
+    return 0;
+}
+
+
+
+s32 PP_doipcp_dns2_address(u8 *arg0, s32 arg1) {
+    if (arg1 == -1) {
+        FIELD(arg0, s32 *, 0x1C) = 0;
+        FIELD(arg0, s16 *, 4) &= 0xFFFFF7FF;
+    } else {
+        FIELD(arg0, s32 *, 0x1C) = arg1;
+        FIELD(arg0, s16 *, 4) |= 0x800;
+    }
+    return 0;
+}
+
+
+
+s32 PP_doipcp_dns1_address(u8 *arg0, s32 arg1) {
+    if (arg1 == -1) {
+        FIELD(arg0, s32 *, 0x18) = 0;
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFDFF;
+    } else {
+        FIELD(arg0, s32 *, 0x18) = arg1;
+        FIELD(arg0, s16 *, 4) |= 0x200;
+    }
+    return 0;
+}
+
+
+
+s32 PP_doipcp_remote_address(u8 *arg0, s32 arg1) {
+    if (arg1 == -1) {
+        FIELD(arg0, s32 *, 8) = 0;
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFFF7;
+    } else {
+        FIELD(arg0, s32 *, 8) = arg1;
+        FIELD(arg0, s16 *, 4) |= 8;
+    }
+    return 0;
+}
+
+
+
+s32 PP_doipcp_address(u8 *arg0, s32 arg1) {
+    if (arg1 == -1) {
+        FIELD(arg0, s32 *, 8) = 0;
+        FIELD(arg0, s16 *, 4) &= 0xFFFFFFF7;
+    } else {
+        FIELD(arg0, s32 *, 8) = arg1;
+        FIELD(arg0, s16 *, 4) |= 8;
+    }
+    return 0;
+}
+
+
+
+s32 PP_doipcp_open(u8 *arg0) {
+    PP_doppp_active(arg0 /* arity */);
+    if ((u8) *FIELD(arg0, u8 **, 0xC) == 3) {
+        PP_fsm_start(arg0);
+    }
+    return 0;
+}
+
+
+
+void ipcp_free(u8 *arg0) {
+    PP_slhc_free(FIELD(FIELD(arg0, u8 **, 0x30), s32 *, 0x98));
+}
+
+
+
+void ipcp_starting(u8 *arg0) {
+    FIELD(arg0, s8 *, 0xA) = 0;
+    FIELD(arg0, s8 *, 0xB) = 0;
+}
+
+
+
+/* LCP up: sets the async control character maps both sides agreed on. */
+void ipcp_opening(u8 *fsm) {
+    PppLcpLink *l;
+    s16 mine;
+    s16 his;
+
+    mine = 0;
+    his = 0;
+    l = FIELD(fsm, PppLcpLink **, 0x30);
+
+    PP_slhc_free(l->m98);
+    l->m98 = 0;
+    if (l->mLocal.mGot.mFlags & 4) {
+        mine = l->mLocal.mGot.mE;
+    }
+    if (l->mPeer.mGot.mFlags & 4) {
+        his = l->mPeer.mGot.mE;
+    }
+    if (mine != 0 || his != 0) {
+        l->m98 = PP_slhc_init(mine, his);
+    }
+    PP_stop_timer(fsm + 0x10);
+    fsm[0] = 5;
+}
+
+
+typedef struct F90Link { u8 unk0[0x98]; s32 m98; } F90Link;
+
+
+void ipcp_closing(u8 *arg0) {
+    F90Link *temp_r31;
+
+    temp_r31 = FIELD(arg0, F90Link **, 0x30);
+    PP_slhc_free(temp_r31->m98);
+    temp_r31->m98 = 0;
+}
+
+
+
+void ipcp_stopping(s32 arg0) {
+    PP_stop_timer(arg0 + 0x10);
+}
+
+
+
+/* LCP reset: starts the options to ask for from the wanted ones. */
+void ipcp_reset(u8 *fsm) {
+    PppLcpLink *l = FIELD(fsm, PppLcpLink **, 0x30);
+
+    l->mLocal.mGot = l->mLocal.mWant;
+    l->mLocal.mGot.m8 = l->mPeer.mWant.m4;
+    l->mLocal.mFlags |= l->mLocal.mWant.mFlags;
+    l->mPeer.mGot.mFlags = 0;
+    l->mPeer.mFlags |= l->mPeer.mWant.mFlags;
+}

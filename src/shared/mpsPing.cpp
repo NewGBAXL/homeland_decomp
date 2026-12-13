@@ -28,7 +28,7 @@ static inline u32 max_size() { return (u32)-2; }
 
 // The ping manager and the library-level messages (mtStreamOutputBuffer.cpp).
 
-extern "C" s32 fn_8009D350(s32 h); // closes a socket (avetcp api.c)
+extern "C" s32 ip4_close(s32 h); // closes a socket (avetcp api.c)
 
 static mpsPingManager* sPingManager;
 
@@ -153,7 +153,7 @@ mpsPingManager::mpsPingManager() {
 
 mpsPingManager::~mpsPingManager() {
     if (mSocket != -1) {
-        fn_8009D350(mSocket);
+        ip4_close(mSocket);
         mSocket = -1;
     }
     sPingManager = 0;

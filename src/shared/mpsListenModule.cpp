@@ -28,11 +28,11 @@ s16 tcp_connect(s16 socket, void* address, u16 port, int flags);
 s16 tcp_send(s16 socket, void* callback, int count, void* buffers);
 s16 tcp_receive(s16 socket, void* callback, s16 size, void* buffer);
 s16 tcp_cancel(s16 socket, int which);
-s16 tcp_abort(s16 socket);
+s16 tcp_close(s16 socket);
 s16 tcp_delete(s16 socket);
-s16 fn_8009E4F0(s16 socket, int option, void* value);   // set an option
-s16 fn_8009E628(s16 socket, s16* state, int, int, int); // the state
-s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
+s16 tcp_set_opt(s16 socket, int option, void* value);   // set an option
+s16 tcp_stat(s16 socket, s16* state, int, int, int); // the state
+s16 tcp_get_addr(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
 }
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
@@ -53,7 +53,7 @@ void* mpsGetListenDispatcher();
 static inline void StopListening(mpsListenModule* l) {
     if (l->mSocket != -1) {
         if (l->mIdle) {
-            tcp_abort(l->mSocket);
+            tcp_close(l->mSocket);
         } else {
             tcp_cancel(l->mSocket, 4);
             tcp_delete(l->mSocket);
@@ -197,14 +197,14 @@ u8 mpsListenModule::Listen(const char* host, u16 port, u8 noDelay, u8 keepAlive)
     mSocket = mError;
     if (noDelay) {
         int on = 1;
-        mError = fn_8009E4F0(mSocket, 0x2008, &on);
+        mError = tcp_set_opt(mSocket, 0x2008, &on);
         if (mError != 0) {
             return 0;
         }
     }
     if (keepAlive) {
         int on = 1;
-        mError = fn_8009E4F0(mSocket, 0x2001, &on);
+        mError = tcp_set_opt(mSocket, 0x2001, &on);
         if (mError != 0) {
             return 0;
         }
@@ -253,7 +253,7 @@ mpsCommunicationModule* mpsListenModule::Poll() {
             session = mPool.Pop();
             session->Attach(mAccepted);
         } else {
-            tcp_abort(mAccepted);
+            tcp_close(mAccepted);
         }
         mAccepted = -4;
     }

@@ -33,11 +33,11 @@ s16 tcp_connect(s16 socket, void* address, u16 port, int flags);
 s16 tcp_send(s16 socket, void* callback, int count, void* buffers);
 s16 tcp_receive(s16 socket, void* callback, s16 size, void* buffer);
 s16 tcp_cancel(s16 socket, int which);
-s16 tcp_abort(s16 socket);
+s16 tcp_close(s16 socket);
 s16 tcp_delete(s16 socket);
-s16 fn_8009E4F0(s16 socket, int option, void* value);   // set an option
-s16 fn_8009E628(s16 socket, s16* state, int, int, int); // the state
-s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
+s16 tcp_set_opt(s16 socket, int option, void* value);   // set an option
+s16 tcp_stat(s16 socket, s16* state, int, int, int); // the state
+s16 tcp_get_addr(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
 }
 #define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4)
 
@@ -171,14 +171,14 @@ u8 mpsCommunicationModule::Connect(const char* host, u16 port, u8 noDelay, u8 ke
     mSocket = mError;
     if (noDelay) {
         int on = 1;
-        mError = fn_8009E4F0(mSocket, 0x2008, &on);
+        mError = tcp_set_opt(mSocket, 0x2008, &on);
         if (mError != 0) {
             return 0;
         }
     }
     if (keepAlive) {
         int on = 1;
-        mError = fn_8009E4F0(mSocket, 0x2001, &on);
+        mError = tcp_set_opt(mSocket, 0x2001, &on);
         if (mError != 0) {
             return 0;
         }
@@ -214,11 +214,11 @@ void mpsCommunicationModule::Attach(s16 socket) {
 void mpsCommunicationModule::Close() {
     if (mSocket != -1) {
         s16 state;
-        if (fn_8009E628(mSocket, &state, 0, 0, 0) == 0) {
+        if (tcp_stat(mSocket, &state, 0, 0, 0) == 0) {
             if (state != -1) {
                 tcp_cancel(mSocket, 1);
                 tcp_cancel(mSocket, 2);
-                tcp_abort(mSocket);
+                tcp_close(mSocket);
             } else {
                 tcp_delete(mSocket);
             }
@@ -255,7 +255,7 @@ void mpsCommunicationModule::Close() {
 void mpsCommunicationModule::Connecting() {
     OSYieldThread();
     s16 state;
-    mError = fn_8009E628(mSocket, &state, 0, 0, 0);
+    mError = tcp_stat(mSocket, &state, 0, 0, 0);
     if (mError != 0) {
         Stop();
         return;
@@ -269,7 +269,7 @@ void mpsCommunicationModule::Connecting() {
         } local, remote;
         u16 localPort;
         u16 remotePort;
-        fn_8009E6CC(mSocket, &local, &localPort, &remote, &remotePort);
+        tcp_get_addr(mSocket, &local, &localPort, &remote, &remotePort);
         mLocalAddress = local.mAddress;
         mLocalPort = localPort;
         mRemoteAddress = remote.mAddress;
