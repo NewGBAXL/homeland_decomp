@@ -2,9 +2,8 @@
 // unk_0647C8): try small offsets (19 alone, 44 server; first also
 // rejecting spots another object stands on), then the point itself, then the area's own placement.
 // Names are placeholders.
-// NONMATCHING: CanPlace (99.8%): the original puts `start` below the
-// object range on the stack.
 #include "types.h"
+#include "game/MaxPlayers.h"
 #include "game/Camera.h"
 #include "game/ScriptBuiltinCallees.h"
 
@@ -23,6 +22,7 @@ struct PlaceObject {
 };
 
 struct ObjectRange {
+    ObjectRange() {}
     ObjectRange(void* table, int from, int count);
     void Next();
 
@@ -97,6 +97,7 @@ u8 CanPlace(Camera* area, const Vec2* spot, const Vec2* from, PlaceObject* obj, 
     if (!SBC_14310(area->GetField(), &at, &cell, 4, obj->mRadius)) {
         return 0;
     }
+    ObjectRange range;
     Vec3 start;
     fn_80008E84(&start, from);
     if (Differs(at, start)) {
@@ -108,9 +109,11 @@ u8 CanPlace(Camera* area, const Vec2* spot, const Vec2* from, PlaceObject* obj, 
     if (!checkObjects) {
         return 1;
     }
-    ObjectRange range = ObjectRange(area, 0, 0x12);
-    f32 z = spot->y;
-    f32 x = spot->x;
+    range = ObjectRange(area, 0, MAX_PLAYERS); // the players
+    f32 z;
+    f32 x;
+    x = spot->x;
+    z = spot->y;
     for (; range.mCur < range.mEnd; range.Next()) {
         PlaceObject* o = *range.mCur;
         bool same = o->mPos.x == x && o->mPos.y == z;
