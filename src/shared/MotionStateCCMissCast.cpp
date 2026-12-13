@@ -1,6 +1,5 @@
 // A spell or technique fails (alone and client): plays the motion and, on
 // the message frame, shows why it failed above the caster.
-// NONMATCHING: the constructor (savegpr setup scheduling).
 #include "game/StateCC.h"
 
 extern "C" const char* const gMsgMissCast4; // placeholder names

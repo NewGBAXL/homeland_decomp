@@ -1,8 +1,6 @@
 // The technique menu (alone and client): the player's techniques, sorted,
 // with the ones the player cannot use now greyed out. It follows changes
 // to the technique list, keeping the cursor on the chosen technique.
-// NONMATCHING: the strategy's constructor (99.4%) and Refresh (99.8%) (the
-// bit array's zero is loaded one instruction later).
 #ifdef MODULE_ALONE
 #define gMsgNoTechniques lbl_2_rodata_3A9BC // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif

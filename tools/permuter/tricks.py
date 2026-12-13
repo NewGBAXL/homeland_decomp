@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tricks.py [-j N] [--apply] [--rounds N] [--only t1,t2] [--keep-gains] <source-or-unit-regex> ...
+# tricks.py [-j N] [--apply] [--rounds N] [--only t1,t2] [--keep-gains] [--min PCT] <source-or-unit-regex> ...
 #
 # Applies a library of known source rewrites (the "tricks" from docs/permuter.md and the
 # decomp notes) at every site inside every non-exact function of the selected sources, scores
@@ -215,6 +215,102 @@ def t_wrap_ccall(b):
     return _wrap_calls(b, WRAPS['wrap_ccall'], 'TrkC_')
 
 
+WRAPS['wrap_rd'] = 'template <class T> static inline T TrkRd_(T& v) { return v; }\n'
+_LHS = re.compile(r'\s*(=[^=]|\+\+|--|[-+*/|&^%]=|<<=|>>=)')
+
+
+def _wrap_at(b, spans, name, prelude):
+    out = []
+    for s, e in spans:
+        out.append(prelude + b[:s] + name + '(' + b[s:e] + ')' + b[e:])
+    return out
+
+
+def _member_spans(b):
+    """(start, end) of each member-read chain (a->b, a.b.c, this->m) and implicit mField read in the body."""
+    i = b.find('{')
+    spans = set()
+    for m in re.finditer(r'(?<![\w.>&])((?:this|%s)(?:(?:->|\.)%s)+)(?![\w(\[])' % (ID, ID), b[i:]):
+        s, e = i + m.start(1), i + m.end(1)
+        if _LHS.match(b[e:e + 4]) or b[s - 1:s] == '&' or b[e:e + 2] in ('->', '.'):
+            continue
+        if re.match(r'\d', b[s:e]):
+            continue
+        spans.add((s, e))
+    for m in re.finditer(r'(?<![\w.>])(m[A-Z]\w*)\b(?!\s*\()', b[i:]):
+        s, e = i + m.start(1), i + m.end(1)
+        if _LHS.match(b[e:e + 4]) or b[s - 1:s] == '&' or re.match(r'\s*(\.|->|\[)', b[e:e + 3]):
+            continue
+        spans.add((s, e))
+    return sorted(spans)
+
+
+def t_wrap_member_rd(b):
+    return _wrap_at(b, _member_spans(b), 'TrkRd_', WRAPS['wrap_rd'])
+
+
+def t_wrap_member_id(b):
+    return _wrap_at(b, _member_spans(b), 'TrkId_', WRAPS['wrap_call'])
+
+
+def t_wrap_arg(b):
+    # wrap each non-trivial call argument (not a literal, a plain name, or an address) by value
+    i = b.find('{')
+    spans = []
+    for m in re.finditer(r'(%s)\s*\(' % ID, b[i:]):
+        if m.group(1) in ('if', 'while', 'for', 'switch', 'return', 'sizeof', '__typeof__') or m.group(1).startswith('Trk'):
+            continue
+        p = i + m.end() - 1
+        q = matching_paren(b, p)
+        if q < 0:
+            continue
+        depth, a0 = 0, p + 1
+        for k in range(p + 1, q + 1):
+            c = b[k]
+            if c in '([':
+                depth += 1
+            elif c in ')]':
+                if depth == 0:
+                    spans.append((a0, k))
+                depth -= 1
+            elif c == ',' and depth == 0:
+                spans.append((a0, k))
+                a0 = k + 1
+    out = []
+    for s, e in spans:
+        a = b[s:e]
+        s2 = s + len(a) - len(a.lstrip())
+        e2 = s + len(a.rstrip())
+        a = b[s2:e2]
+        if not a or '\n' in a or a.startswith('&') or re.fullmatch(r'-?(0x[0-9A-Fa-f]+|\d+(\.\d*)?f?|\w+|"[^"]*")', a):
+            continue
+        out += _wrap_at(b, [(s2, e2)], 'TrkId_', WRAPS['wrap_call'])
+        out += _wrap_at(b, [(s2, e2)], 'TrkC_', WRAPS['wrap_ccall'])
+    return out
+
+
+def t_name_member(b):
+    # if (a->b == x)  ->  __typeof__(a->b) tmp_ = a->b; if (tmp_ == x)   (HasMap: a named s16 local)
+    out = []
+    for m in re.finditer(r'^([ \t]*)if \(', b, re.M):
+        if b[max(0, m.start() - 6):m.start()].strip().endswith('else'):
+            continue
+        p = m.end() - 1
+        q = matching_paren(b, p)
+        if q < 0:
+            continue
+        cond = b[p + 1:q]
+        for mm in re.finditer(r'(?<![\w.>&])((?:\(\*%s\)|this|%s)(?:(?:->|\.)%s)+)(?![\w(\[])' % (ID, ID, ID), cond):
+            e = mm.group(1)
+            if _LHS.match(cond[mm.end(1):mm.end(1) + 4]):
+                continue
+            s = p + 1 + mm.start(1)
+            new = (b[:m.start()] + '%s__typeof__(%s) tmp_ = %s;\n' % (m.group(1), e, e) +
+                   b[m.start():s] + 'tmp_' + b[s + len(e):])
+            out.append(new)
+    return out
+
+
 def t_ternary_if(b):
     # return c ? a : b;  ->  if (c) { return a; } return b;
     def r(m):
@@ -228,15 +324,19 @@ def t_ternary_if(b):
 TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_half), ('swap_cmp', t_swap_cmp),
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
           ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
-          ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if)]
+          ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if),
+          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member)]
+
+
+MIN_PCT = 0.0
 
 
 def variants(src, base, only):
-    """[(trick, function, full text)] for every non-exact function of the source."""
+    """[(trick, function, full text)] for every non-exact function of the source (at least MIN_PCT)."""
     bad = set()
     for u, fs in base.items():
         for f, p in fs.items():
-            if p < 100:
+            if MIN_PCT <= p < 100:
                 bad.add(f)
     spans = {}
     for sym in bad:
@@ -310,6 +410,7 @@ def run_source(path, jobs, apply, rounds, only, keep_gains, log):
 
 
 def main():
+    global MIN_PCT
     args = sys.argv[1:]
     jobs, apply, rounds, only, keep = os.cpu_count() or 4, False, 6, None, False
     pats = []
@@ -320,6 +421,7 @@ def main():
         elif a == '--rounds': rounds = int(args.pop(0))
         elif a == '--only': only = set(args.pop(0).split(','))
         elif a == '--keep-gains': keep = True
+        elif a == '--min': MIN_PCT = float(args.pop(0))
         else: pats.append(a)
     bysrc = pscore.units_by_source()
     rep = pscore.report()
@@ -329,7 +431,7 @@ def main():
             continue
         if not os.path.exists(os.path.join(pscore.ROOT, sp)) or not sp.endswith(('.cpp', '.c')):
             continue
-        if any(p < 100 for u in us for p in rep.get(u['name'], {}).values()):
+        if any(MIN_PCT <= p < 100 for u in us for p in rep.get(u['name'], {}).values()):
             srcs.append(sp)
     print('sources', len(srcs), flush=True)
     t0 = time.time()

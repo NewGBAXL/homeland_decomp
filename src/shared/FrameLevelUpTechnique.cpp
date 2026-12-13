@@ -1,8 +1,6 @@
 // The list of techniques learned on levelling up (alone and client): a
 // scrolling frame with its own strategy, showing the last 7 and hidden
 // while the list is empty.
-// NONMATCHING: the strategy's Set (99.4%: the advanced technique pointer
-// gets r7 instead of staying in r5).
 #include "game/RelMenu.h"
 
 extern "C" int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);

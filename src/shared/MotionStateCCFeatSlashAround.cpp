@@ -1,8 +1,6 @@
 // The "slash around" feat (alone and client): hits every target, two
 // frames apart from the end of motion 0x6A; shows the feat's name unless
 // the caster is a kind that does it silently.
-// NONMATCHING: GetHitFrame: the original forms the element address with
-// add + lhz 0xA0 (ours: addi + lhzx).
 #include "game/StateCC.h"
 
 int MotionLength(int motion, int kind); // fn_3_5B094 (placeholder)

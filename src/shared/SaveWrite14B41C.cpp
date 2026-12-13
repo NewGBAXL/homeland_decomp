@@ -4,8 +4,6 @@
 // players or on the server, every account player, padded with a dummy to
 // the player count), then the card write. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
-// NONMATCHING: the server .rodata (66.7%): the original has 8 bytes (two
-// zero floats), ours 4.
 #include "types.h"
 #include "game/common.h"
 #include "game/ManualMsgSender.h"

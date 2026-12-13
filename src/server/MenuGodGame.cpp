@@ -2,8 +2,8 @@
 // world comment, the log, and starting, ending or saving the game by the
 // mode), the items themselves and the yes/no questions they ask. The
 // settings menu is MIRingGameComment.cpp. Names are placeholders.
-// NONMATCHING: .data: ours keeps weak MenuRing/MenuItemRing vtables the
-// original's link dropped.
+// objdiff scores .data low, though the unit links byte-identical: ours
+// keeps weak MenuRing/MenuItemRing vtables that the link drops.
 #include "types.h"
 static const u8 sFrameHidden[1] = {0x40};
 #include "game/common.h"

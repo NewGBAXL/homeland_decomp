@@ -1,7 +1,5 @@
 // The "blast" spells (alone and client): targets are hit 4 frames apart,
 // in list order.
-// NONMATCHING: GetHitFrame (97.6%): the original forms the element address
-// with add + lhz 0xA0 (ours: addi + lhzx); see MotionStateCCFeatSlashAround.
 #include "game/StateCC.h"
 
 class MotionStateCCSpellBlast : public MotionStateCCTechnique {

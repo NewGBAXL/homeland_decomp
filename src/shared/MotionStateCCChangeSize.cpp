@@ -1,6 +1,5 @@
 // A creature grows or shrinks (alone and client): the model's scale moves
 // linearly from one size to another over a number of frames (0 = at once).
-// NONMATCHING: the constructor (one lis scheduled differently).
 #include "game/StateCC.h"
 
 class MotionStateCCChangeSize : public MotionStateCCreature {

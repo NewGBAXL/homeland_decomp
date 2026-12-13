@@ -35,6 +35,9 @@ automatically to run the Windows compilers.
 The build splits the original binaries, relinks them, and verifies every output against
 `config/GHEE91/build.sha1`.
 
+To work on the decompilation, start with [`docs/workflow.md`](docs/workflow.md): how units,
+shared sources and the landing gate (`python3 tools/gate.py`) work, and which tools exist.
+
 ## Status
 
 As of 2026-12-12 (`f56e8153`), counting only byte-exact functions and fully matching units (data: 58.3% matched):

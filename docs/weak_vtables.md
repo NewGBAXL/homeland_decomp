@@ -135,7 +135,8 @@ These units have every function at 100% but are still NonMatching, for other rea
 - **PhenomenonGeneric (alone and server):** the original builds the `Phenomenon` type
   name and RTTI before the `PhenomenonGeneric` name. Ours puts the derived name first.
   None of r1–r11 reproduces the base-first order: a weak base vtable, `dynamic_cast`,
-  and earlier virtual calls all failed. Still open.
+  and earlier virtual calls all failed. Defining its three virtuals `inline` in the
+  .cpp (no key function) makes the vtable weak but keeps the order. Still open.
 - **CellArray, ManualMsgSender, SNetStartupTask, unk_09EEF8 and the
   other table units, FramePlayDataInfo_2:** the .data or .rodata content or order
   differs (`build/scratch/secdiff.py <mod/Unit>` shows the first difference).

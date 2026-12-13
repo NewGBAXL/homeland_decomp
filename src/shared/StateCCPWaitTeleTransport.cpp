@@ -3,8 +3,6 @@
 // for money, 2: the amount menu opens. 4: the player asks the host for the
 // recipients (0x11B); the list arrives (Receive), 5: the recipient menu
 // opens (or a message when there is nobody), and the pick is sent (0x11C).
-// NONMATCHING: OnPick (96%): the message ID is loaded one instruction later in
-// the original.
 #include "game/StateCC.h"
 #include "game/StateCCP.h"
 #include "game/main/mpsStream.h"

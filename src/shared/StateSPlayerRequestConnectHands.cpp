@@ -1,8 +1,6 @@
 // A player asks another creature to take its hand: checks both sides, then
 // connects them or asks the other side's script. A failure reason is sent to
 // the clients. Placeholder names.
-// NONMATCHING (server only): Fail (99.4%): self and the ID swap r29/r30;
-// declaration orders did not change it.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/Camera.h"

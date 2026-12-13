@@ -1,9 +1,6 @@
 // The worlds (client): 49 groups of worlds, by name; a world's group,
 // a group's first world and size, and "group:world". World 5000 is
 // "any". Placeholder names.
-// NONMATCHING: every function matches (alone, client, server), but the unit
-// owns the world table (server .rodata 0x2EA90-0x3C780, lbl_4_rodata_3C5F8
-// inside it), which is still extern here; switching to Matching fails to link.
 #ifdef MODULE_SERVER
 #include "server/unk_084644.h"
 #endif
