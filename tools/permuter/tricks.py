@@ -606,11 +606,36 @@ def t_case_order(b):
     return out
 
 
+def t_decl_assign(b):
+    # `T a = e1; T b = e2;` (adjacent, independent, no calls) -> `T a; T b; a = e1; b = e2;`
+    # with the assignments in either order (FindPlace CanPlace's load order)
+    out = []
+    lines = b.split('\n')
+    dec = re.compile(r'^(\s+)((?:const )?%s[\s*]+)(%s) = ([^;]*);\s*$' % (ID, ID))
+    for i in range(1, len(lines) - 1):
+        m1, m2 = dec.match(lines[i]), dec.match(lines[i + 1])
+        if not (m1 and m2) or m1.group(1) != m2.group(1):
+            continue
+        if any(re.search(r'\w\s*\(', m.group(4)) for m in (m1, m2)):
+            continue
+        if re.search(r'\b%s\b' % m1.group(3), m2.group(4)) or re.search(r'\b%s\b' % m2.group(3), m1.group(4)):
+            continue
+        ind = m1.group(1)
+        ty1, ty2 = m1.group(2).replace('const ', ''), m2.group(2).replace('const ', '')
+        decls = [ind + ty1 + m1.group(3) + ';', ind + ty2 + m2.group(3) + ';']
+        a1 = ind + '%s = %s;' % (m1.group(3), m1.group(4))
+        a2 = ind + '%s = %s;' % (m2.group(3), m2.group(4))
+        for asg in ([a1, a2], [a2, a1]):
+            out.append('\n'.join(lines[:i] + decls + asg + lines[i + 2:]))
+            out.append('\n'.join(lines[:i] + decls[::-1] + asg + lines[i + 2:]))
+    return out
+
+
 TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_half), ('swap_cmp', t_swap_cmp),
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
           ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
           ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if),
-          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order)]
+          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order), ('decl_assign', t_decl_assign)]
 
 
 MIN_PCT = 0.0

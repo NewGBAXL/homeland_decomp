@@ -5,8 +5,7 @@
 // in proportion to its weight. Names are placeholders.
 // NONMATCHING: Add (96%): the compaction loop's start index is not folded
 // to a constant in the original (it keeps a "start < 10" guard and a
-// computed trip count), and registers differ from there. Choose (99.3%):
-// count and total sit in swapped registers; no declaration order fixes it.
+// computed trip count), and registers differ from there.
 #include "types.h"
 #include "game/Random.h"
 
@@ -129,8 +128,10 @@ void TechniqueChoice::Add(int weight, int technique, u32 key, int margin) {
 
 void TechniqueChoice::Choose() {
     int weights[MAX];
-    int count = 0;
-    int total = 0;
+    int count;
+    int total;
+    total = 0;
+    count = 0;
     int i;
     for (i = 0; i < MAX; i++) {
         if (mCandidates[i].mWeight <= 0) {
