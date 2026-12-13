@@ -245,9 +245,11 @@ static inline void GodFlagSet(GodStateHandler* h, u32 i) {
     }
     h->mGodFlags[i >> 3] |= 1 << (i & 7);
 }
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline T ReadRef(T& v) { return v; }
 void GodStateHandler::AddZone(SZone* zone) {
     GodZone* z = (GodZone*)zone;
-    int map = z->mMap;
+    int map = ReadRef(z->mMap);
     int world = lbl_4_rodata_266A0[map];
     if (world != 0x4D) {
         bool on = GodFlagOn(this, world);

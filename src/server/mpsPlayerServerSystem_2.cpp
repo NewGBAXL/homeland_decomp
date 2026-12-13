@@ -446,6 +446,8 @@ void mpsPlayerServerSystem::StateClientRun(u16 id) {
 }
 
 // Connected without ciphers.
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline T ReadRef(T& v) { return v; }
 void mpsPlayerServerSystem::StateClientPlain(u16 id) {
     mpsCommunicationModule* c = mClients[id];
     RunModule(c);
@@ -463,7 +465,7 @@ void mpsPlayerServerSystem::StateClientPlain(u16 id) {
                 return;
             }
             mMessage->mFrom = id;
-            mpsGameMessage* msg = mMessage;
+            mpsGameMessage* msg = ReadRef(mMessage);
             if (msg->mId != 0x41) {
                 if (msg->mId != 2) {
                     mtStreamInputBuffer::sError = -1;

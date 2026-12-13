@@ -3,8 +3,7 @@
 // player and puts it in the world's starting zone (the god zone while the
 // world is being made, where it is confirmed at once). Names are
 // placeholders.
-// NONMATCHING: Start (97.9%): the second AddToListHere loads mPlayer before
-// the point; Fail (99.6%): the new state takes r29, not r30.
+// NONMATCHING: Fail (99.6%): the new state takes r29, not r30.
 #include "types.h"
 #include "game/common.h"
 #include "game/HostClient.h"
@@ -90,6 +89,8 @@ void StateClientCreateAccount::Update(Client* client) {
     }
 }
 
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline const T PassConst(const T v) { return v; }
 void StateClientCreateAccount::Start() {
     if (!gHostReady) {
         Fail(0x3F2);
@@ -141,7 +142,7 @@ void StateClientCreateAccount::Start() {
         ZoneEntry exit;
         fn_4_5866C(&exit);
         StartList4(0, map, 1, 0);
-        AddToListHere(mPlayer, exit.mPoint, 0.5f);
+        AddToListHere(mPlayer, PassConst(exit.mPoint), 0.5f);
         CommitList();
     } else {
         StartList4(0, map, 1, 0);

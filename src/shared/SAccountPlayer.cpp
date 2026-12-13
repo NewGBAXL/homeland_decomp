@@ -719,10 +719,12 @@ void SAccountPlayer::Escape() {
     }
 }
 
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline const T PassConst(const T v) { return v; }
 u8 SAccountPlayer::ShowGift() {
     SItem* gift = (SItem*)BagHasRoom(GetBag());
     if (gift && !m4EC && mHp > 0) {
-        SetAction(new (this) StateSCreatureShowGift(gift->mNetId, 0, 0xFFFF, 0));
+        SetAction(new (this) StateSCreatureShowGift(PassConst(gift->mNetId), 0, 0xFFFF, 0));
         return 1;
     }
     return 0;
@@ -2278,7 +2280,7 @@ void SAccountPlayer::Recv113(const void* msg) {
         if (!busy) {
             SItem* gift = (SItem*)BagHasRoom(GetBag());
             if (gift && m4EC && ActionId(this) != 3) {
-                SetAction(new (this) StateSCreatureShowGift(gift->mNetId, 0, 0xFFFF, 1));
+                SetAction(new (this) StateSCreatureShowGift(PassConst(gift->mNetId), 0, 0xFFFF, 1));
             }
         }
     }
@@ -2618,6 +2620,8 @@ void SAccountPlayer::Recv131(const MsgInt* msg) {
 }
 
 // Message 0x132: sets the player's experience.
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline T ReadRef(T& v) { return v; }
 void SAccountPlayer::Recv132(const MsgInt* msg) {
     PhenomenonAddExp exp(msg->mValue - mExp);
     PhenomenonResult res;
@@ -2627,7 +2631,7 @@ void SAccountPlayer::Recv132(const MsgInt* msg) {
     TechniqueMsg tm;
     tm.Add(&res);
     mZone->Touch();
-    u16 id = mId;
+    u16 id = ReadRef(mId);
     u8* data = tm.mWriter.Begin();
     u32 size = tm.mWriter.Size();
     if (BeginHostMsg(0x1F5)) {

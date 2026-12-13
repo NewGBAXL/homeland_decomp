@@ -5,8 +5,7 @@
 // GameManagerCallA/B keep the names HostCall10D340.cpp calls them by.
 // Names are placeholders.
 // NONMATCHING: GameManagerCallB (99.9%): the found iterator and its copy
-// for Erase take each other's stack slots; HasMap (99.5%): the id and the
-// loaded map swap registers.
+// for Erase take each other's stack slots.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/CellArray.h"
@@ -169,7 +168,8 @@ void GameManagerCallB(void* manager, void* p) {
 
 u8 SZoneCollectInfoArray::HasMap(s16 map) {
     for (CollectIter it = mList.Begin(0); it.mNode != 0; ++it) {
-        if ((*it)->mMap == map) {
+        s16 m = (*it)->mMap;
+        if (m == map) {
             return 1;
         }
     }

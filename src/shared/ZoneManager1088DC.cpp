@@ -8,7 +8,7 @@
 // MoveAll: 84-94%) and CommitMove (95%): the move's constructor
 // arguments are evaluated in another order and its angle is not copied
 // through the stack; ZoneOf (96%), StartList/AddToList (97%), PlaceNode
-// (98%), UpdateLists, CommitList and states 3/4 (99%+): register and
+// (98%), UpdateLists, CommitList and state 3 (99%+): register and
 // stack-slot order. Alone's .data counts the weak PlayerNetIDArray
 // vtable copy as extra (the linker kept SNetStartupTask's).
 #include "types.h"
@@ -1197,6 +1197,8 @@ void MarkArrived(SCreature* c) {
 // State 4: once every player's script is far enough, the objects enter
 // the zone (the ones that are not followers first), and the players are
 // told (0x2C7).
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline T ReadRef(T& v) { return v; }
 void ListState4(List10C* list) {
     SZone* zone = (SZone*)list->UseB();
     ListIter10C it = ListIter10C(list);
@@ -1212,7 +1214,7 @@ void ListState4(List10C* list) {
     }
     if (ok) {
         for (it.Reset(); !it.IsDone(); it.Next()) {
-            ListNode10C* node = it.mCur;
+            ListNode10C* node = ReadRef(it.mCur);
             if (SBC_20770(node->mObject)) {
                 ListNodeEnter(list, node);
                 SBC_107ADC(zone, node);

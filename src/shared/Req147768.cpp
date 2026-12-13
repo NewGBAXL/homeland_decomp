@@ -7,8 +7,7 @@
 // (90%: the original passes the player to fn_2_A35EC, declared with one
 // parameter), Reply (89%: the answer copy's stack slot), AskItems (74%)
 // ReplyObject (99.9%: stack slots), Notice148E9C (90%, as Notice147E20),
-// ReplyList (97.5%), ReplyObjects (93%: frame size), MessageBoxListText
-// (90%: float constant addressing), AskRecord (99%) and ShowText (90%, as
+// ReplyList (97.5%), ReplyObjects (93%: frame size), AskRecord (99%) and ShowText (90%, as
 // Notice147E20), AskPairs (99.8%: temporaries' slots), AskText (94%) and
 // AskTeamMembers (92%): register order. All functions are written; the
 // 8-byte .data and .rodata are not matched yet.
@@ -662,12 +661,14 @@ int MessageBoxList(Request* r, u32 a4, u32 a5, int a6, ScriptObject* list) {
 
 #pragma push
 #pragma peephole off
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline T PassValue(T v) { return v; }
 int MessageBoxListText(Request* r, u32 a1, u32 a2, const char* text, u32 a4, u32 a5, int a6, ScriptObject* list) {
     int err = BeginRequest(r);
     if (err != 0) {
         return err;
     }
-    return SendMessageBox(r, a1, a2, text, a4, a5, a6, GetScriptSlot(list, 0).ToInt(), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
+    return SendMessageBox(r, a1, a2, text, a4, a5, a6, PassValue(GetScriptSlot(list, 0).ToInt()), 0.0f, (ScriptValue*)((u8*)list + 0x1C));
 }
 #pragma pop
 
