@@ -12,13 +12,12 @@ extern u8 lcp_nak[];
 extern u8 lcp_ack[];
 extern u8 lcp_request[];
 extern u8 lcp_makereq[];
-extern u8 lbl_800F543C[];
-extern u8 lbl_800F5450[];
+extern u8 option_length[];
+extern u8 lcp_default[];
 extern u8 lbl_804A0BE8[];
-extern u8 lbl_804A1FE8[];
-extern u8 lbl_804D8B80;
-extern u8 lbl_804D8B84;
-extern const char lbl_804D9F30[4]; // (.sdata2)
+extern u8 AT_PppTaskParam[];
+extern u8 PP_tpp_buf;
+extern u8 PP_tpp_c;
 
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
@@ -110,9 +109,9 @@ typedef struct IpcpOpts {
     s32 mDns2;     /* 0x40 */
 } IpcpOpts;
 
-#define READ32(rd) ((s16) PP_pullup((rd), &lbl_804D8B80, 4) != 4 ? 0 : PP_get32(&lbl_804D8B80))
-#define READ16(rd) ((s16) PP_pullup((rd), &lbl_804D8B80, 2) != 2 ? -1 : (u16) PP_get16(&lbl_804D8B80))
-#define READ8(rd) ((s16) PP_pullup((rd), &lbl_804D8B84, 1) != 1 ? -1 : (s16) lbl_804D8B84)
+#define READ32(rd) ((s16) PP_pullup((rd), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
+#define READ16(rd) ((s16) PP_pullup((rd), &PP_tpp_buf, 2) != 2 ? -1 : (u16) PP_get16(&PP_tpp_buf))
+#define READ8(rd) ((s16) PP_pullup((rd), &PP_tpp_c, 1) != 1 ? -1 : (s16) PP_tpp_c)
 
 s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2);
 s32 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4);
@@ -167,7 +166,7 @@ s32 ipcp_reject(u8 *arg0, u8 *arg1, s32 arg2) {
         }
         n = opt[1] - 2;
         while (n-- > 0) {
-            if ((PP_pullup(&arg2, &lbl_804D8B84, 1) != 1 ? -1 : (s16)lbl_804D8B84) == -1) {
+            if ((PP_pullup(&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c) == -1) {
                 return -1;
             }
         }
@@ -237,8 +236,8 @@ s32 ipcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
     if (*(s16 *)(arg1 + 2) != (u16)PP_len_p(cur)) {
         bad = 1;
     } else {
-        while ((c = PP_pullup(&cur, &lbl_804D8B84, 1) != 1 ? -1 : (s16)lbl_804D8B84) != -1) {
-            d = PP_pullup(&arg2, &lbl_804D8B84, 1) != 1 ? -1 : (s16)lbl_804D8B84;
+        while ((c = PP_pullup(&cur, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c) != -1) {
+            d = PP_pullup(&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c;
             if (d == -1 || d != c) {
                 bad = 1;
                 break;
@@ -522,7 +521,7 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = lbl_800F543C + 1;
+    len = option_length + 1;
     m = mask;
     for (i = 1; i < 0x20; i++, len++) {
         if (m & (1 << i)) {
@@ -603,7 +602,7 @@ void ipcp_option(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         break;
     }
     while (n-- > 0) {
-        *p++ = PP_pullup(arg4, &lbl_804D8B84, 1) != 1 ? -1 : (s16)lbl_804D8B84;
+        *p++ = PP_pullup(arg4, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c;
     }
     *(u16 *)(blk + 4) += arg3;
 }

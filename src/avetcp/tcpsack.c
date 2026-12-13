@@ -339,7 +339,7 @@ typedef struct TcpCb {
     /* 0x540 */ s32 mCcMode;
 } TcpCb;
 
-/* The TCP globals tcp_output reads (lbl_804A2480). */
+/* The TCP globals tcp_output reads (AT_TcpParam). */
 typedef struct TcpGlob {
     /* 0x00 */ u8 unk0[0x28];
     /* 0x28 */ u8 mOpt[0x28];      /* the options being built */
@@ -416,7 +416,7 @@ typedef struct TcpInCb {
     /* 0x544 */ u8 unk544[0x55C - 0x544];
 } TcpInCb;
 
-/* The globals tcp_input reads (lbl_804A2480). */
+/* The globals tcp_input reads (AT_TcpParam). */
 typedef struct TcpInGlob {
     /* 0x00 */ u8 unk0[0x18];
     /* 0x18 */ u32 mIss;
@@ -444,7 +444,7 @@ typedef struct TcpInPkt {
 #ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
-#define TIG ((TcpInGlob *)&lbl_804A2480)
+#define TIG ((TcpInGlob *)&AT_TcpParam)
 #define TIDX(t) ((s16)((Tcb *)(t) - gTcbTable))
 #define TNOTIFY(t, ev) AT_API_ASRCall(TIDX(t), (t)->m2D0, 3, ev)
 

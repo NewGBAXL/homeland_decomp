@@ -8,15 +8,15 @@
 
 extern s16 ipv6cp_negotiate;
 extern s32 gTaskPri;
-extern u16 lbl_804D8B38;
-extern u16 lbl_804D8B40;
-extern u32 pDebugBufferStart;
-extern u32 pPdumpBufferEnd;
-extern u8 * lbl_804D8B3C;
-extern u8 * lbl_804D8B44;
+extern u16 HbufNum;
+extern u16 TaskNum;
+extern u32 AT_GC_DebugBufferSize;
+extern u32 AT_GC_PdumpBufferSize;
+extern u8 * Hbuf;
+extern u8 * TaskInfo;
 extern u8 * AT_GC_DebugBufferCurrent;
 extern u8 * AT_GC_DebugBufferDisplay;
-extern u8 * PdumpOverrideFlag;
+extern u8 * AT_GC_PdumpBuffer;
 extern u8 ipv6cp_reject[];
 extern u8 ipv6cp_nak[];
 extern u8 ipv6cp_ack[];
@@ -27,7 +27,6 @@ extern u8 AlarmInfo[];
 extern u8 SemInfo[];
 extern u8 MboxInfo[];
 extern u8 lbl_804A06A0[];
-extern const char lbl_804D9F08[8]; // (.sdata2)
 
 s32 OSCancelAlarm();
 s32 OSCancelThread();
@@ -130,21 +129,21 @@ u8 *AT_SetRtosBuff(u8 *arg0, u8 *arg1, u8 *arg2) {
     u8 *var_r7;
     u8 *var_r7_2;
 
-    lbl_804D8B40 = 2;
-    lbl_804D8B38 = (FIELD(arg0, u16 *, 6) * 2) & 0xFFFE;
+    TaskNum = 2;
+    HbufNum = (FIELD(arg0, u16 *, 6) * 2) & 0xFFFE;
     if ((s16) FIELD(arg0, s16 *, 0) != 0) {
-        lbl_804D8B40 += 1;
+        TaskNum += 1;
     }
     if ((s16) FIELD(arg0, s16 *, 2) != 0) {
-        lbl_804D8B40 += 2;
+        TaskNum += 2;
     }
-    lbl_804D8B3C = arg1;
-    if ((var_r7_2 = arg1 + (lbl_804D8B38 * 0xC)) > arg2) {
+    Hbuf = arg1;
+    if ((var_r7_2 = arg1 + (HbufNum * 0xC)) > arg2) {
         return NULL;
     }
-    var_ctr = lbl_804D8B38;
-    var_r6 = lbl_804D8B3C;
-    if ((s32) lbl_804D8B38 > 0) {
+    var_ctr = HbufNum;
+    var_r6 = Hbuf;
+    if ((s32) HbufNum > 0) {
 loop_7:
         FIELD(var_r6, s32 *, 0) = 0;
         FIELD(var_r6, s32 *, 4) = (s32) FIELD(arg0, s32 *, 8);
@@ -161,13 +160,13 @@ loop_7:
         goto loop_7;
     }
 block_10:
-    lbl_804D8B44 = var_r7_2;
-    if ((var_r7 = var_r7_2 + (lbl_804D8B40 * 0x330)) > arg2) {
+    TaskInfo = var_r7_2;
+    if ((var_r7 = var_r7_2 + (TaskNum * 0x330)) > arg2) {
         return NULL;
     }
-    var_ctr_2 = lbl_804D8B40;
-    var_r4 = lbl_804D8B44;
-    if ((s32) lbl_804D8B40 > 0) {
+    var_ctr_2 = TaskNum;
+    var_r4 = TaskInfo;
+    if ((s32) TaskNum > 0) {
 loop_13:
         FIELD(var_r4, s32 *, 0x324) = (s32) FIELD(arg0, s32 *, 0xC);
         FIELD(var_r4, u8 **, 0x328) = var_r7;
@@ -194,18 +193,18 @@ block_16:
         if (var_r7 > arg2) {
             return NULL;
         }
-        pDebugBufferStart = temp_r0;
+        AT_GC_DebugBufferSize = temp_r0;
         goto block_22;
     }
 block_22:
     if ((u32) FIELD(arg0, u32 *, 0x18) != 0U) {
-        PdumpOverrideFlag = var_r7;
+        AT_GC_PdumpBuffer = var_r7;
         temp_r0_2 = FIELD(arg0, u32 *, 0x18);
         var_r7 += temp_r0_2;
         if (var_r7 > arg2) {
             return NULL;
         }
-        pPdumpBufferEnd = temp_r0_2;
+        AT_GC_PdumpBufferSize = temp_r0_2;
         /* Duplicate return node #26. Try simplifying control flow for better match */
         return var_r7;
     }
@@ -238,8 +237,8 @@ void AT_Free(u32 arg0) {
     u8 *var_r4;
     s32 i;
 
-    var_r4 = lbl_804D8B3C;
-    for (i = 0; i < lbl_804D8B38; i++) {
+    var_r4 = Hbuf;
+    for (i = 0; i < HbufNum; i++) {
         if (*(u32 *) (var_r4 + 8) == arg0) {
             *(s32 *) var_r4 = 0;
             return;
@@ -255,9 +254,9 @@ s32 AT_Malloc(s32 arg0) {
     s32 var_r5;
     s32 i;
 
-    var_r4 = lbl_804D8B3C;
+    var_r4 = Hbuf;
     var_r5 = 0;
-    for (i = 0; i < lbl_804D8B38; i++) {
+    for (i = 0; i < HbufNum; i++) {
         if (*(s32 *) var_r4 == 0 && *(s32 *) (var_r4 + 4) >= arg0) {
             *(s32 *) var_r4 = arg0;
             var_r5 = *(s32 *) (var_r4 + 8);
@@ -338,12 +337,12 @@ s32 AT_InitializeRTOS(void) {
     s32 j;
     s32 k;
 
-    if (lbl_804D8B44 == 0 || lbl_804D8B3C == 0) {
+    if (TaskInfo == 0 || Hbuf == 0) {
         return -1;
     }
-    for (i = 0; i < lbl_804D8B40; i++) {
-        ((AveBlk *)lbl_804D8B44)[i].mHead = 0;
-        ((AveBlk *)lbl_804D8B44)[i].mTail = &((AveBlk *)lbl_804D8B44)[i].mFirst;
+    for (i = 0; i < TaskNum; i++) {
+        ((AveBlk *)TaskInfo)[i].mHead = 0;
+        ((AveBlk *)TaskInfo)[i].mTail = &((AveBlk *)TaskInfo)[i].mFirst;
     }
     for (j = 0; j < 64; j++) {
         p->mSlots[j].m2C = 0;
@@ -352,8 +351,8 @@ s32 AT_InitializeRTOS(void) {
         QueueInit(&p->mQueues[k]);
     }
     QueueInit(&p->mFree);
-    for (i = 0; i < lbl_804D8B38; i++) {
-        *(u32 *)(lbl_804D8B3C + i * 0xC) = 0;
+    for (i = 0; i < HbufNum; i++) {
+        *(u32 *)(Hbuf + i * 0xC) = 0;
     }
     if ((s16)AT_GC_DebugInit() < 0) {
         return -1;
@@ -716,8 +715,8 @@ void AT_DeleteTask(u32 arg0) {
     AveThreadSlot *base;
     s32 i;
 
-    n = lbl_804D8B40;
-    base = (AveThreadSlot *)lbl_804D8B44;
+    n = TaskNum;
+    base = (AveThreadSlot *)TaskInfo;
     for (i = 0; i < n; i++) {
         if (arg0 == base[i].mThread) {
             break;
@@ -743,22 +742,22 @@ typedef struct AveTask {
 /* Start a task on a free thread slot; its id goes to *id. */
 s32 AT_CreateTask(s32 arg0, s32 *id) {
     s32 i;
-    AveTask *tasks = (AveTask *)lbl_804D8B44;
+    AveTask *tasks = (AveTask *)TaskInfo;
 
-    for (i = 0; i < lbl_804D8B40; i++) {
+    for (i = 0; i < TaskNum; i++) {
         if (tasks[i].mUsed == 0) {
             break;
         }
     }
-    if (i >= lbl_804D8B40) {
+    if (i >= TaskNum) {
         return -1;
     }
     tasks[i].mArg = arg0;
-    if (OSCreateThread(((AveTask *)lbl_804D8B44)[i].mThread, entryPoint, 0,
-                       ((AveTask *)lbl_804D8B44)[i].mStack + ((AveTask *)lbl_804D8B44)[i].mStackSize,
-                       ((AveTask *)lbl_804D8B44)[i].mStackSize, gTaskPri, 1) == 1) {
-        ((AveTask *)lbl_804D8B44)[i].mUsed = 1;
-        *id = ((AveTask *)lbl_804D8B44)[i].mId;
+    if (OSCreateThread(((AveTask *)TaskInfo)[i].mThread, entryPoint, 0,
+                       ((AveTask *)TaskInfo)[i].mStack + ((AveTask *)TaskInfo)[i].mStackSize,
+                       ((AveTask *)TaskInfo)[i].mStackSize, gTaskPri, 1) == 1) {
+        ((AveTask *)TaskInfo)[i].mUsed = 1;
+        *id = ((AveTask *)TaskInfo)[i].mId;
         return 0;
     }
     return -1;
@@ -773,8 +772,8 @@ s32 entryPoint(void) {
     s32 i;
 
     self = OSGetCurrentThread();
-    n = lbl_804D8B40;
-    base = (AveThreadSlot *)lbl_804D8B44;
+    n = TaskNum;
+    base = (AveThreadSlot *)TaskInfo;
     for (i = 0; i < n; i++) {
         if (self == base[i].mThread) {
             break;

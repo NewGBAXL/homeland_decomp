@@ -14,9 +14,9 @@ typedef struct VjSave {
 extern s16 PPP_Executing;
 extern s16 PPP_CloseRequest;
 extern s16 PPP_OpenRequest;
-extern s32 lbl_804D8BA0;
+extern s32 Timer_list_top;
 extern u8 lbl_804A0E20[];
-extern u8 lbl_804A1FE8[];
+extern u8 AT_PppTaskParam[];
 
 s32 AT_PPP_TASK_UnAssign();
 s32 AT_PPP_TASK_Assign();
@@ -71,20 +71,20 @@ typedef struct VjComp {
 } VjComp;
 
 void AT_PPP_TASK_Term(void) {
-    AT_PPP_TASK_UnAssign(lbl_804A1FE8);
+    AT_PPP_TASK_UnAssign(AT_PppTaskParam);
 }
 
 
 
 s32 AT_PPP_TASK_Init(void) {
-    AT_PPP_TASK_Assign(lbl_804A1FE8);
+    AT_PPP_TASK_Assign(AT_PppTaskParam);
     return 0;
 }
 
 
 
 s32 PP_TimerDriverInitialize(void) {
-    lbl_804D8BA0 = 0;
+    Timer_list_top = 0;
     return 0;
 }
 
@@ -93,18 +93,18 @@ s32 PP_TimerDriverInitialize(void) {
 void AT_PppTimerTaskFunc(void) {
 loop_1:
     if ((s16) PPP_CloseRequest != 0) {
-        AT_WaitSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
+        AT_WaitSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
         ppp_close_sub();
-        AT_SignalSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
+        AT_SignalSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
         goto loop_1;
     }
     if ((s16) PPP_OpenRequest != 0) {
-        AT_WaitSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
+        AT_WaitSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
         ppp_open_sub();
-        AT_SignalSemaphore(FIELD(lbl_804A1FE8, s32 *, 0));
+        AT_SignalSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
         goto loop_1;
     }
-    AT_WaitTaskWithMiliSec(FIELD(lbl_804A1FE8, s16 *, 8));
+    AT_WaitTaskWithMiliSec(FIELD(AT_PppTaskParam, s16 *, 8));
     if ((s16) PPP_Executing == 0) {
         goto loop_1;
     }
@@ -119,10 +119,10 @@ void PP_timerproc(void) {
     u8 temp_r5;
     u8 *var_r31;
 
-    AT_WaitSemaphore(lbl_804A1FE8);
+    AT_WaitSemaphore(AT_PppTaskParam);
     AT_PPP_Recv();
     AT_GetCurrentMiliSec(&sp8);
-    var_r31 = (u8 *) (lbl_804D8BA0);
+    var_r31 = (u8 *) (Timer_list_top);
 loop_9:
     if (var_r31 != NULL) {
         temp_r5 = FIELD(var_r31, u8 *, 0x18);
@@ -139,7 +139,7 @@ loop_9:
         var_r31 = FIELD(var_r31, u8 **, 0);
         goto loop_9;
     }
-    AT_SignalSemaphore(lbl_804A1FE8);
+    AT_SignalSemaphore(AT_PppTaskParam);
 }
 
 
@@ -160,11 +160,11 @@ void PP_set_timer(u8 *arg0, s32 arg1) {
         return;
     }
     n->m4 = arg1;
-    if (*(VjNode**)&lbl_804D8BA0 == NULL) {
-        *(VjNode**)&lbl_804D8BA0 = n;
+    if (*(VjNode**)&Timer_list_top == NULL) {
+        *(VjNode**)&Timer_list_top = n;
         n->mNext = NULL;
     } else {
-        for (p = *(VjNode**)&lbl_804D8BA0; p->mNext != NULL; p = p->mNext) {
+        for (p = *(VjNode**)&Timer_list_top; p->mNext != NULL; p = p->mNext) {
             if (p == n) {
                 n->mBusy = 0;
                 return;

@@ -7,11 +7,11 @@
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 PPP_pppoeFlag;
-extern u8 lbl_800F5468[];
+extern u8 option_length[];
 extern u8 PADDING[];
-extern u8 lbl_804A0C90[];
-extern u8 lbl_804D8B88;
-extern u8 lbl_804D8B8C;
+extern u8 AT_PppMbufParam[];
+extern u8 PP_tpp_buf;
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_MBUF_UnAssign();
 s32 AT_PPP_MBUF_Assign();
@@ -46,12 +46,12 @@ s32 PP_get32(u8 *p);
 u8 *PP_put16(u8 *p, u16 v);
 u8 *PP_put32(u8 *p, u32 v);
 
-#define LCP_GET8(cur) (PP_pullup((cur), &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C)
-#define LCP_GET16(cur) (PP_pullup((cur), &lbl_804D8B88, 2) != 2 ? -1 : (u16)PP_get16(&lbl_804D8B88))
-#define LCP_GET32(cur) (PP_pullup((cur), &lbl_804D8B88, 4) != 4 ? 0 : PP_get32(&lbl_804D8B88))
+#define LCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
+#define LCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
+#define LCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
 
 s32 AT_PPP_MBUF_Init(void) {
-    AT_PPP_MBUF_Assign(lbl_804A0C90);
+    AT_PPP_MBUF_Assign(AT_PppMbufParam);
     return 0;
 }
 
@@ -74,8 +74,8 @@ s32 *PP_qdata(s32 arg0, u16 arg1) {
     s32 *temp_r31;
     s32 *head;
 
-    head = FIELD(lbl_804A0C90, s32 **, 0xC);
-    *head = (s32) ((u8 *) head + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
+    head = FIELD(AT_PppMbufParam, s32 **, 0xC);
+    *head = (s32) ((u8 *) head + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
     temp_r31 = head;
     AT_memcpy((void *) FIELD(temp_r31, s32 *, 0), (const void *) arg0, arg1);
     FIELD(temp_r31, u16 *, 4) = arg1;
@@ -161,8 +161,8 @@ u16 PP_len_p(u8 *arg0) {
 u8 *PP_alloc_mbuf_work(u16 arg0) {
     u8 *temp_r5;
 
-    temp_r5 = (u8 *) (FIELD(lbl_804A0C90, s32 *, 4) + (arg0 * FIELD(lbl_804A0C90, s16 *, 0xA) * 4));
-    FIELD(temp_r5, s32 *, 0) = (s32) (temp_r5 + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
+    temp_r5 = (u8 *) (FIELD(AT_PppMbufParam, s32 *, 4) + (arg0 * FIELD(AT_PppMbufParam, s16 *, 0xA) * 4));
+    FIELD(temp_r5, s32 *, 0) = (s32) (temp_r5 + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
     FIELD(temp_r5, s16 *, 4) = 0;
     return temp_r5;
 }

@@ -339,7 +339,7 @@ typedef struct TcpCb {
     /* 0x540 */ s32 mCcMode;
 } TcpCb;
 
-/* The TCP globals tcp_output reads (lbl_804A2480). */
+/* The TCP globals tcp_output reads (AT_TcpParam). */
 typedef struct TcpGlob {
     /* 0x00 */ u8 unk0[0x28];
     /* 0x28 */ u8 mOpt[0x28];      /* the options being built */
@@ -416,7 +416,7 @@ typedef struct TcpInCb {
     /* 0x544 */ u8 unk544[0x55C - 0x544];
 } TcpInCb;
 
-/* The globals tcp_input reads (lbl_804A2480). */
+/* The globals tcp_input reads (AT_TcpParam). */
 typedef struct TcpInGlob {
     /* 0x00 */ u8 unk0[0x18];
     /* 0x18 */ u32 mIss;
@@ -444,7 +444,7 @@ typedef struct TcpInPkt {
 #ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
-#define TIG ((TcpInGlob *)&lbl_804A2480)
+#define TIG ((TcpInGlob *)&AT_TcpParam)
 #define TIDX(t) ((s16)((Tcb *)(t) - gTcbTable))
 #define TNOTIFY(t, ev) AT_API_ASRCall(TIDX(t), (t)->m2D0, 3, ev)
 
@@ -555,7 +555,7 @@ s32 AT_TCP_Recv(u8 *arg0, u8 *src, u8 *dst) {
 
 findpcb:
     t = NULL;
-    for (c = (TcpInCb *)gTcbTable, i = 0; i < lbl_804A2480.mCount; c++, i++) {
+    for (c = (TcpInCb *)gTcbTable, i = 0; i < AT_TcpParam.mCount; c++, i++) {
         if (c->mUsed != 0 && c->mState != 1 && c->mState != -1 && AT_IP_AddrCmp(c->mLocal, src) == 0 &&
             c->mFport == hdr.mSrcPort && c->mLport == hdr.mDstPort) {
             t = c;
@@ -563,7 +563,7 @@ findpcb:
         }
     }
     if (t == NULL) {
-        for (c = (TcpInCb *)gTcbTable, i = 0; i < lbl_804A2480.mCount; c++, i++) {
+        for (c = (TcpInCb *)gTcbTable, i = 0; i < AT_TcpParam.mCount; c++, i++) {
             if (c->mUsed != 0 && c->mState == 1 && c->mLport == hdr.mDstPort &&
                 (AT_IP_AddrCmp(c->mLocal, src) == 0 || AT_IP_IsAnyAddress(c->mLocal) != 0) &&
                 (c->mFport == hdr.mSrcPort || c->mFport == 0)) {
@@ -1093,7 +1093,7 @@ s32 AT_TCP_ParseOpt(u8 *arg0, u8 *arg1, s16 arg2, u8 *arg3) {
     u8 *var_r23;
     u8 *var_r25;
 
-    temp_r31 = ((u8*)&lbl_804A2480) + 0x78;
+    temp_r31 = ((u8*)&AT_TcpParam) + 0x78;
     var_r23 = arg1;
     var_r29 = 0;
 loop_27:

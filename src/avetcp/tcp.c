@@ -281,15 +281,15 @@ typedef struct IpMsgSlot {
 s32 AT_TCP_Term(void) {
     AT_TASK_ResetTimer(AT_TCP_Timer);
     AT_TASK_ResetTimer(AT_TCP_Fasttimer);
-    AT_TCP_Unassign(((u8*)&lbl_804A2480));
-    FIELD(&lbl_804A2480, s16 *, 4) = 0;
+    AT_TCP_Unassign(((u8*)&AT_TcpParam));
+    FIELD(&AT_TcpParam, s16 *, 4) = 0;
     return 0;
 }
 
 
 
 s32 AT_TCP_Init(void) {
-    TcpState *st = &lbl_804A2480;
+    TcpState *st = &AT_TcpParam;
     s16 i;
     Tcb *t;
 
@@ -355,13 +355,13 @@ void AT_TCP_Fasttimer(void) {
     var_r29 = 0;
     var_r28 = ((u8*)gTcbTable);
 loop_18:
-    if (var_r29 < (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
+    if (var_r29 < (s16) FIELD(&AT_TcpParam, s16 *, 4)) {
         if ((u16) FIELD(var_r28, u16 *, 4) != 0) {
             temp_r3 = FIELD(var_r28, s16 *, 0x538);
             if (temp_r3 != 0) {
                 FIELD(var_r28, s16 *, 0x538) = (s16) (temp_r3 - 1);
                 if ((s16) FIELD(var_r28, s16 *, 0x538) == 0) {
-                    FIELD(var_r28, s16 *, 0x538) = (s16) (FIELD(&lbl_804A2480, s16 *, 0xA0) / 100);
+                    FIELD(var_r28, s16 *, 0x538) = (s16) (FIELD(&AT_TcpParam, s16 *, 0xA0) / 100);
                     FIELD(var_r28, u8 *, 0xB) |= 1;
                     AT_TCP_Rawsend(var_r28);
                 }
@@ -424,7 +424,7 @@ void AT_TCP_Drop(u8 *arg0, s16 arg1) {
 /* The TCP slow timer (every 500 ms): counts each open connection's
  * timers down, firing those that run out, and ages the rest. */
 void AT_TCP_Timer(void) {
-    TcpState *st = &lbl_804A2480;
+    TcpState *st = &AT_TcpParam;
     Tcb *t;
     s16 i;
     s16 k;
@@ -470,8 +470,8 @@ s32 AT_TCP_TimerExpire(u8 *arg0, s16 arg1) {
 
     switch (arg1) {                                 /* irregular */
     case 3:
-        if (((s16) FIELD(arg0, s16 *, 6) != 0xA) && ((s16) FIELD(arg0, s16 *, 0x244) <= (s16) FIELD(&lbl_804A2480, s16 *, 0x24))) {
-            FIELD(arg0, s16 *, 0x262) = (s16) FIELD(&lbl_804A2480, s16 *, 0x20);
+        if (((s16) FIELD(arg0, s16 *, 6) != 0xA) && ((s16) FIELD(arg0, s16 *, 0x244) <= (s16) FIELD(&AT_TcpParam, s16 *, 0x24))) {
+            FIELD(arg0, s16 *, 0x262) = (s16) FIELD(&AT_TcpParam, s16 *, 0x20);
         } else {
             AT_TCP_TcbDelete(arg0);
         }
@@ -483,7 +483,7 @@ s32 AT_TCP_TimerExpire(u8 *arg0, s16 arg1) {
             FIELD(arg0, u32 *, 0x258) = 0xCU;
             AT_TCP_Drop(arg0, 4);
         } else {
-            FIELD(arg0, u16 *, 0x254) = (u16) ((((s16) FIELD(arg0, s16 *, 0x24C) >> 3) + FIELD(arg0, s16 *, 0x24E)) * FIELD((((u8*)&lbl_804A2480) + (temp_r0 * 2)), s16 *, 0x5C));
+            FIELD(arg0, u16 *, 0x254) = (u16) ((((s16) FIELD(arg0, s16 *, 0x24C) >> 3) + FIELD(arg0, s16 *, 0x24E)) * FIELD((((u8*)&AT_TcpParam) + (temp_r0 * 2)), s16 *, 0x5C));
             temp_r0_2 = FIELD(arg0, u16 *, 0x254);
             if (temp_r0_2 < 2U) {
                 FIELD(arg0, u16 *, 0x254) = 2U;
@@ -519,7 +519,7 @@ s32 AT_TCP_TimerExpire(u8 *arg0, s16 arg1) {
         }
         break;
     case 1:
-        FIELD(arg0, s16 *, 0x25E) = (s16) (((s32) (((s16) FIELD(arg0, s16 *, 0x24C) >> 2) + FIELD(arg0, s16 *, 0x24E)) >> 1) * FIELD((((u8*)&lbl_804A2480) + (FIELD(arg0, u32 *, 0x258) * 2)), s16 *, 0x5C));
+        FIELD(arg0, s16 *, 0x25E) = (s16) (((s32) (((s16) FIELD(arg0, s16 *, 0x24C) >> 2) + FIELD(arg0, s16 *, 0x24E)) >> 1) * FIELD((((u8*)&AT_TcpParam) + (FIELD(arg0, u32 *, 0x258) * 2)), s16 *, 0x5C));
         temp_r0_3 = FIELD(arg0, s16 *, 0x25E);
         if (temp_r0_3 < 0xA) {
             FIELD(arg0, s16 *, 0x25E) = 0xA;
@@ -539,7 +539,7 @@ s32 AT_TCP_TimerExpire(u8 *arg0, s16 arg1) {
         if (temp_r3_4 >= 4) {
             temp_r4 = FIELD(arg0, s16 *, 0x2D4);
             if ((temp_r4 != 0) && (temp_r3_4 <= 5)) {
-                var_r0_2 = FIELD(&lbl_804A2480, s16 *, 0x24);
+                var_r0_2 = FIELD(&AT_TcpParam, s16 *, 0x24);
                 temp_r3_5 = temp_r4 * 8;
                 if (var_r0_2 < temp_r3_5) {
 
@@ -548,7 +548,7 @@ s32 AT_TCP_TimerExpire(u8 *arg0, s16 arg1) {
                 }
                 if ((s16) FIELD(arg0, s16 *, 0x244) < (s32) (temp_r4 + var_r0_2)) {
                     AT_TCP_SendDirect(arg0 + 0x27C, arg0 + 0x290, FIELD(arg0, u16 *, 0x268), FIELD(arg0, u16 *, 0x26A), FIELD(arg0, s32 *, 0x208) - 1, FIELD(arg0, s32 *, 0x228), 0x10);
-                    var_r0_3 = FIELD(&lbl_804A2480, s16 *, 0x20);
+                    var_r0_3 = FIELD(&AT_TcpParam, s16 *, 0x20);
                     temp_r3_6 = FIELD(arg0, s16 *, 0x2D4);
                     if (var_r0_3 < temp_r3_6) {
 
@@ -562,7 +562,7 @@ s32 AT_TCP_TimerExpire(u8 *arg0, s16 arg1) {
             } else if (temp_r4 != 0) {
                 FIELD(arg0, s16 *, 0x260) = temp_r4;
             } else {
-                FIELD(arg0, s16 *, 0x260) = (s16) FIELD(&lbl_804A2480, s16 *, 0x22);
+                FIELD(arg0, s16 *, 0x260) = (s16) FIELD(&AT_TcpParam, s16 *, 0x22);
             }
         } else {
 block_45:
@@ -644,7 +644,7 @@ typedef struct TcpCb {
     /* 0x540 */ s32 mCcMode;
 } TcpCb;
 
-/* The TCP globals tcp_output reads (lbl_804A2480). */
+/* The TCP globals tcp_output reads (AT_TcpParam). */
 typedef struct TcpGlob {
     /* 0x00 */ u8 unk0[0x28];
     /* 0x28 */ u8 mOpt[0x28];      /* the options being built */
@@ -692,7 +692,7 @@ s16 AT_TCP_Rawsend(u8 *arg0) {
     s16 err;
 
     th = &t->mHdr;
-    g = (TcpGlob *)&lbl_804A2480;
+    g = (TcpGlob *)&AT_TcpParam;
     if (t->mState < 0) {
         return -1;
     }
@@ -1090,7 +1090,7 @@ u8 *AT_TCP_TcbDelete(u8 *arg0) {
         }
         AT_API_ASRCall((s16) ((arg0 - ((u8*)gTcbTable)) / 1372), FIELD(arg0, s32 *, 0x2D0), 3, 0xFF);
         FIELD(arg0, s16 *, 4) = 0;
-        FIELD(&lbl_804A2480, s16 *, 6) = (s16) ((arg0 - ((u8*)gTcbTable)) / 1372);
+        FIELD(&AT_TcpParam, s16 *, 6) = (s16) ((arg0 - ((u8*)gTcbTable)) / 1372);
         return NULL;
     }
     FIELD(arg0, s16 *, 6) = 0;

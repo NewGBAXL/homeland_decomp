@@ -13,28 +13,27 @@ extern s32 pp_wait_time_count;
 extern s32 PP_ConnectCarrier;
 extern s32 PP_ConnectRate;
 extern s32 AT_GC_DebugBufferCurrent;
-extern s32 pDebugBufferStart;
-extern s32 DebugBufferSemaId;
-extern s32 lbl_804D8D08;
+extern s32 AT_GC_DebugBufferSize;
 extern s32 pDebugBufferRead;
 extern s32 pDebugBufferWrite;
+extern s32 pDebugBufferStart;
 extern s32 pDebugBufferEnd;
 extern s32 DebugBufferFreeSize;
-extern s32 pPdumpBufferEnd;
-extern s32 lbl_804D8D24;
-extern s32 pPdumpBufferStart;
-extern s32 PdumpBufferFreeSize;
+extern s32 DebugBufferSemaId;
+extern s32 AT_GC_PdumpBufferSize;
 extern s32 PdumpSnapLen;
-extern s32 lbl_804D8D40;
-extern u32 PdumpOverrideFlag;
-extern u32 lbl_804D8D28;
+extern s32 pPdumpBufferEnd;
+extern s32 PdumpBufferFreeSize;
+extern s32 PdumpCnt;
+extern s32 PdumpOverrideFlag;
+extern u32 AT_GC_PdumpBuffer;
 extern u32 pPdumpBufferRead;
 extern u32 pPdumpBufferWrite;
+extern u32 pPdumpBufferStart;
 extern u8 ArgTypeTbl[];
-extern u8 lbl_800F57D8[];
-extern void *lbl_804A1FE8[]; /* the PPP lock */
+extern u8 scr_macro[];
+extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];
-extern u8 lbl_804D9FA4[2]; /* "%" */
 
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
@@ -114,7 +113,7 @@ s16 PP_GoScript(u8 *arg0, u8 *arg1) {
     FIELD(FIELD(g, u8 **, 0), s32 *, 0) = FIELD(arg1, s32 *, 0x14);
     FIELD(FIELD(g, u8 **, 0), s32 *, 4) = FIELD(arg1, s32 *, 0xC);
     FIELD(FIELD(g, u8 **, 0), s32 *, 8) = FIELD(arg1, s32 *, 0x10);
-    FIELD(FIELD(g, u8 **, 0), s32 **, 0x10) = (void *)lbl_804D9FA4;
+    FIELD(FIELD(g, u8 **, 0), s32 **, 0x10) = (void *)"%";
     ScriptDrain();
     line = arg0;
     for (;;) {
@@ -182,9 +181,9 @@ s16 PP_GoScript(u8 *arg0, u8 *arg1) {
                     w = 4;
                     break;
                 }
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 AT_WaitTaskWithMiliSec(0x64);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             ret = w;
             break;
@@ -224,9 +223,9 @@ loop_4:
     } else {
         AT_GetCurrentMiliSec(&spC);
         if ((u32) (spC - sp10) <= var_r30) {
-            AT_SignalSemaphore(lbl_804A1FE8[0]);
+            AT_SignalSemaphore(AT_PppTaskParam[0]);
             AT_WaitTaskWithMiliSec(0x64);
-            AT_WaitSemaphore(lbl_804A1FE8[0]);
+            AT_WaitSemaphore(AT_PppTaskParam[0]);
             goto loop_4;
         }
     }
@@ -246,7 +245,7 @@ struct DialState {
     s16 mMax;
 };
 #define DIAL ((struct DialState *)AT_PppDialParam)
-#define DIAL_MACROS ((u8 **)lbl_800F57D8)
+#define DIAL_MACROS ((u8 **)scr_macro)
 
 
 s16 go_wait(u8 *arg0) {
@@ -360,7 +359,7 @@ s16 go_send(void) {
 
 /* The dial-string state (AT_PppDialParam): the values, the template, the output. */
 typedef struct CfgState {
-    char **mValues; /* 0x00: one per key in lbl_800F57D8 */
+    char **mValues; /* 0x00: one per key in scr_macro */
     u8 pad4[0xC];
     char **mTmpl;   /* 0x10 */
     u8 pad14[0x14];
@@ -374,7 +373,7 @@ typedef struct CfgArg {
     char *mC;
 } CfgArg;
 #define CFG (*(CfgState *)AT_PppDialParam)
-#define CFG_KEYS ((char **)lbl_800F57D8)
+#define CFG_KEYS ((char **)scr_macro)
 
 
 s32 go_dial(u8 *arg0) {
@@ -698,14 +697,14 @@ block_6:
         pp_wait_time_count = 0U;
         return -1;
     }
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
     AT_WaitTaskWithMiliSec(0x64);
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
     goto loop_13;
 }
 
 
 
 void sp_skip(void) {
-    AT_DeleteSemaphore(DebugBufferFreeSize);
+    AT_DeleteSemaphore(DebugBufferSemaId);
 }

@@ -63,8 +63,8 @@ typedef struct VjComp {
 #define SPECIAL_I (NEW_S | NEW_W | NEW_U)
 #define SPECIAL_D (NEW_S | NEW_A | NEW_W | NEW_U)
 
-extern u8 lbl_804D8B9C;   /* a byte read across buffers */
-extern u8 lbl_804D8B98[2]; /* a word read across buffers */
+extern u8 PP_tpp_c;   /* a byte read across buffers */
+extern u8 PP_tpp_buf[2]; /* a word read across buffers */
 
 u16 PP_len_p(Mbuf* m);                       /* the chain's length */
 s16 PP_pullup(Mbuf** m, void* dst, s32 n);    /* reads n bytes */
@@ -86,10 +86,10 @@ Mbuf* PP_htonip(u8* ip, Mbuf* m, s32 a);      /* puts the IP header in front */
         if (ok) {                                             \
             (*(m))->mLen--;                                   \
             (v) = *(*(m))->mPtr++;                            \
-        } else if (PP_pullup((m), &lbl_804D8B9C, 1) != 1) { \
+        } else if (PP_pullup((m), &PP_tpp_c, 1) != 1) { \
             (v) = -1;                                         \
         } else {                                              \
-            (v) = (s16)lbl_804D8B9C;                          \
+            (v) = (s16)PP_tpp_c;                          \
         }                                                     \
     }
 
@@ -100,10 +100,10 @@ Mbuf* PP_htonip(u8* ip, Mbuf* m, s32 a);      /* puts the IP header in front */
         s32 d;                                                \
         GETBYTE(m, d);                                        \
         if (d == 0) {                                         \
-            if (PP_pullup((m), lbl_804D8B98, 2) != 2) {     \
+            if (PP_pullup((m), PP_tpp_buf, 2) != 2) {     \
                 d = -1;                                       \
             } else {                                          \
-                d = PP_get16(lbl_804D8B98);                \
+                d = PP_get16(PP_tpp_buf);                \
             }                                                 \
         }                                                     \
         if (d == -1) {                                        \
@@ -144,10 +144,10 @@ s16 PP_slhc_uncompress(VjComp* comp, Mbuf** m) {
     th = &cs->mTcp;
     {
         s32 sum;
-        if (PP_pullup(m, lbl_804D8B98, 2) != 2) {
+        if (PP_pullup(m, PP_tpp_buf, 2) != 2) {
             sum = -1;
         } else {
-            sum = PP_get16(lbl_804D8B98);
+            sum = PP_get16(PP_tpp_buf);
         }
         if (sum == -1) {
             goto bad;

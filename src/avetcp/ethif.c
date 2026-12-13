@@ -62,17 +62,17 @@ typedef struct EtherQueues {
     /* 0x2040 */ void* mRecvMsgs[0x800];
     /* 0x4040 */ OSMessageQueue mDoneQ;
     /* 0x4060 */ void* mDoneMsgs[0xA];
-    /* 0x4088 */ EtherIf mEth; /* the interface (lbl_804A7A98) */
+    /* 0x4088 */ EtherIf mEth; /* the interface (Dcb) */
 } EtherQueues;
 
-extern EtherQueues lbl_804A3A10;
-#define gEthQ lbl_804A3A10
-extern OSMessageQueue lbl_804A5A30; /* gEthQ.mRecvQ */
-extern OSMessageQueue lbl_804A7A50; /* gEthQ.mDoneQ */
-extern EtherIf lbl_804A7A98;        /* the interface */
-#define gEth lbl_804A7A98
+extern EtherQueues gSendQueue;
+#define gEthQ gSendQueue
+extern OSMessageQueue gPppoeRecvQueue; /* gEthQ.mRecvQ */
+extern OSMessageQueue gEthSendQueue; /* gEthQ.mDoneQ */
+extern EtherIf Dcb;        /* the interface */
+#define gEth Dcb
 
-extern s16 lbl_804D6B00; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
+extern s16 gLinkStatus; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
 extern s32 gModuleInitFlag; /* started */
 extern s32 gDixInitFlag; /* opened as an interface */
 extern s32 gPppoeInitFlag; /* opened for PPPoE */
@@ -83,7 +83,7 @@ extern u32 gLinkStatusThresh; /* polls needed */
 extern u32 gDummyMAC;
 extern s32 gNegoMode; /* the adapter mode */
 extern s32 cbcnt; /* frames being sent */
-extern u8 lbl_804D9F48[6]; /* ff:ff:ff:ff:ff:ff */
+extern u8 broadcast[6]; /* ff:ff:ff:ff:ff:ff */
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 void AT_memset(void* dst, s32 c, u32 size);           /* fills bytes */
@@ -123,9 +123,9 @@ void getLinkStatus(void) {
         }
         if (gLinkStatusCount >= gLinkStatusThresh) {
             if (gLinkCurrentStatus == 1) {
-                lbl_804D6B00 = 1;
+                gLinkStatus = 1;
             } else {
-                lbl_804D6B00 = 0;
+                gLinkStatus = 0;
             }
             gLinkStatusCount = 0;
             gLinkStatusThresh = 10;
@@ -168,7 +168,7 @@ void ether_send_thread(void) {
         frame = d->mFrame;
         if (len > 0) {
             ETHSendAsync(frame, len, ether_send_callback);
-            OSReceiveMessage(&lbl_804A7A50, &done, 1);
+            OSReceiveMessage(&gEthSendQueue, &done, 1);
             cbcnt--;
         }
         AT_GC_FreeBuffer(frame);
@@ -180,7 +180,7 @@ void ether_send_thread(void) {
 /* A frame was sent. */
 void ether_send_callback(u8 status) {
     cbcnt++;
-    OSSendMessage(&lbl_804A7A50, (void*)status, 0);
+    OSSendMessage(&gEthSendQueue, (void*)status, 0);
 }
 
 
@@ -234,7 +234,7 @@ void check_dix_header(EtherIf* e, u8* frame, s32 len) {
         return;
     }
     if (frame[0] & 1) {
-        if (AT_memcmp(frame, lbl_804D9F48, 6) == 0) {
+        if (AT_memcmp(frame, broadcast, 6) == 0) {
             ETH_DELIVER(kind, frame, len);
             return;
         }
@@ -329,7 +329,7 @@ void module_terminate(EtherIf* e) {
         AT_GC_FreeBuffer(d->mFrame);
     }
     AT_GC_BufferTerm();
-    lbl_804D6B00 = -1;
+    gLinkStatus = -1;
     gLinkCurrentStatus = 0;
     gLinkStatusCount = 0;
     gModuleInitFlag = 0;
@@ -381,7 +381,7 @@ s16 module_initialize(EtherIf* e) {
     }
     AT_StartTask(gSendThreadId);
     gModuleInitFlag = 1;
-    lbl_804D6B00 = -1;
+    gLinkStatus = -1;
     gLinkCurrentStatus = 0;
     gLinkStatusCount = 1;
     gLinkStatusThresh = 1;
@@ -429,7 +429,7 @@ void pppoendi_relPacket(u8* frame) {
 u16 pppoendi_getPacket(u8** frame, s16* len) {
     EtherDesc* d;
 
-    if (OSReceiveMessage(&lbl_804A5A30, &d, 0) == 1) {
+    if (OSReceiveMessage(&gPppoeRecvQueue, &d, 0) == 1) {
         *frame = d->mFrame;
         *(u16*)len = d->mLen;
         return d->mLen;
@@ -493,7 +493,7 @@ s32 pppoendi_initEthernet(u8* out) {
     receive_packet(&gEth, 2, 0x8863);
     receive_packet(&gEth, 2, 0x8864);
     AT_memcpy(out, &gEth, 6);
-    AT_memcpy(out + 6, lbl_804D9F48, 6);
+    AT_memcpy(out + 6, broadcast, 6);
     gPppoeInitFlag = 1;
     return 0;
 }
@@ -734,8 +734,8 @@ s32 dixif_init(s16 unit) {
 s16 AT_LinkUpStatus(void) {
     s32 state;
 
-    if (lbl_804D6B00 != -1) {
-        return lbl_804D6B00;
+    if (gLinkStatus != -1) {
+        return gLinkStatus;
     }
     if (ETHGetLinkStateAsync(&state) == 1) {
         if (state == 1) {

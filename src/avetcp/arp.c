@@ -10,9 +10,6 @@ extern s16 ArpProbeIfn;
 extern s16 ArpProbeTimeout;
 extern s16 ArpProbeAh;
 extern s16 ArpProbePhase;
-extern s16 lbl_804D8BEC;
-extern u8 * lbl_804D8BE4;
-extern u8 * lbl_804D8BE8;
 extern u8 AT_ArpParam[];
 extern u8 ArpProbeAddress[4];
 extern void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */
@@ -210,6 +207,9 @@ static inline void ArpClose(ArpCacheGlob *g, s16 n) {
  * link, opens the ARP socket and announces our address (gratuitous ARP),
  * then waits for the answer; reports to ArpProbeNotify. */
 void AT_ARP_ProbeTimer(void) {
+    static u8 * arp_ctrl;
+    static u8 * arp_entry;
+    static s16 timeout;
     ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
     ArpParts pk;
     u8 zero[6];
@@ -220,7 +220,7 @@ void AT_ARP_ProbeTimer(void) {
 
     switch ((s16)ArpProbePhase) {
     case 0:
-        lbl_804D8BEC = 0xFA0;
+        timeout = 0xFA0;
         ArpProbePhase = 1;
     case 1:
         if (AT_LinkUpStatus() == 1) {
@@ -232,7 +232,7 @@ void AT_ARP_ProbeTimer(void) {
             }
             ArpProbeAh = n;
             e = ArpCacheIf(g, n);
-            lbl_804D8BE4 = (u8 *)e;
+            arp_ctrl = (u8 *)e;
             if (e == NULL) {
                 ArpProbeNotify(-0x113, NULL);
                 ArpClose(g, ArpProbeAh);
@@ -240,9 +240,9 @@ void AT_ARP_ProbeTimer(void) {
                 return;
             }
             AT_memset(zero, 0, 6);
-            lbl_804D8BE8 = AT_ARP_SetInfo(ArpProbeIfn, ((ArpEnt *)lbl_804D8BE4)->m4, ((ArpEnt *)lbl_804D8BE4)->mPLen, (u32)ArpProbeAddress,
-                                       ((ArpEnt *)lbl_804D8BE4)->mHwLen, (u32)zero, 1);
-            FIELD(lbl_804D8BE8, s32 *, 8) = 0;
+            arp_entry = AT_ARP_SetInfo(ArpProbeIfn, ((ArpEnt *)arp_ctrl)->m4, ((ArpEnt *)arp_ctrl)->mPLen, (u32)ArpProbeAddress,
+                                       ((ArpEnt *)arp_ctrl)->mHwLen, (u32)zero, 1);
+            FIELD(arp_entry, s32 *, 8) = 0;
             e = (ArpEnt *)AT_ARP_FindCtrlFromIfnIPOnly((u8 *)&id, ArpProbeIfn);
             if (id != 0xFFFF && e != NULL) {
                 b = AT_ARP_AllocPkt((u8 *)&pk, (u8 *)e);
@@ -257,26 +257,26 @@ void AT_ARP_ProbeTimer(void) {
                     }
                 }
             }
-            FIELD(lbl_804D8BE8, s16 *, 2) = g->mTimeoutB;
-            lbl_804D8BEC = ArpProbeTimeout;
+            FIELD(arp_entry, s16 *, 2) = g->mTimeoutB;
+            timeout = ArpProbeTimeout;
             ArpProbePhase = 2;
             return;
         }
-        lbl_804D8BEC -= 0xC8;
-        if ((s16)lbl_804D8BEC <= 0) {
+        timeout -= 0xC8;
+        if ((s16)timeout <= 0) {
             ArpProbeNotify(-0x113, NULL);
             ArpProbePhase = 3;
         }
         return;
     case 2:
-        if (FIELD(lbl_804D8BE8, s16 *, 0) == 2) {
-            ArpProbeNotify(1, lbl_804D8BE8 + 0xC);
+        if (FIELD(arp_entry, s16 *, 0) == 2) {
+            ArpProbeNotify(1, arp_entry + 0xC);
             ArpClose(g, ArpProbeAh);
             ArpProbePhase = 3;
             return;
         }
-        lbl_804D8BEC -= 0xC8;
-        if ((s16)lbl_804D8BEC <= 0) {
+        timeout -= 0xC8;
+        if ((s16)timeout <= 0) {
             ArpProbeNotify(0, NULL);
             ArpClose(g, ArpProbeAh);
             ArpProbePhase = 3;

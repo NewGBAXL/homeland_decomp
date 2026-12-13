@@ -18,35 +18,26 @@ extern s16 PPP_ConnectionStatus;
 extern s32 PPPConnectNotifyCall;
 extern s32 ppp_open_mode;
 extern s32 ppp_interval_time;
-extern s32 lbl_804D8B78;
+extern s32 ipcp_configup_flag;
 extern s32 PP_ConnectCarrier;
 extern s32 PP_ConnectRate;
-extern s32 lbl_804D9F10;
-extern u16 lbl_804D8B72;
-extern u16 lbl_804D9F14;
+extern u16 chap_value_len;
 extern u8 ipcp_reject[];
 extern u8 ipcp_nak[];
 extern u8 ipcp_ack[];
 extern u8 ipcp_request[];
 extern u8 ipcp_makereq[];
-extern u8 lbl_800F53E0[];
-extern u8 lbl_800F53F0[];
-extern u8 lbl_800F5408[];
 extern u8 ipcp_default[];
-extern u8 lbl_804A0748[];
-extern u8 lbl_804A0820[];
+extern u8 pppcb[];
+extern u8 PP_ppp_str[];
 extern u8 lbl_804A0968[];
 extern u8 AT_PppChapParam[];
 extern u8 AT_PppDlParam[];
 extern u8 lbl_804A0B10[];
-extern u8 lbl_804A0C90[];
-extern void *lbl_804A1FE8[]; /* the PPP lock */
+extern u8 AT_PppMbufParam[];
+extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];
-extern u8 lbl_804D8B70;
-extern u8 lbl_804D9F16;
-extern u8 lbl_804D9F18[5];
-extern u8 lbl_804D9F20[7];
-extern u8 lbl_804D9F28[]; // "IPcp" (.sdata2)
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -370,20 +361,20 @@ s32 AT_PPP_RawSend(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    temp_r31 = FIELD(lbl_804A0C90, u8 **, 0x14);
+    temp_r31 = FIELD(AT_PppMbufParam, u8 **, 0x14);
     temp_r3 = getrevbufflen(arg3);
     if ((s16) FIELD(AT_PppDlParam, s16 *, 0x14) < temp_r3) {
         return -0x112;
     }
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
     if ((s16) PPP_ConnectionStatus == 4) {
-        u8 *buf = FIELD(lbl_804A0C90, u8 **, 0x14);
-        FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
+        u8 *buf = FIELD(AT_PppMbufParam, u8 **, 0x14);
+        FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
         FIELD(temp_r31, s16 *, 4) = temp_r3;
         copyrevbufftoflat(FIELD(temp_r31, s32 *, 0), arg3, buf);
         ppp_send(temp_r31, FIELD((AT_PppDlParam + (arg0 * 4)), s16 *, 4));
     }
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
     return 0;
 }
 
@@ -397,20 +388,20 @@ s32 AT_PPP_Send(s16 arg0, s32 arg1, s32 arg2) {
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    temp_r31 = FIELD(lbl_804A0C90, u8 **, 0x14);
+    temp_r31 = FIELD(AT_PppMbufParam, u8 **, 0x14);
     temp_r3 = getrevbufflen(arg2);
     if ((s16) FIELD(AT_PppDlParam, s16 *, 0x14) < temp_r3) {
         return -0x112;
     }
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
     if ((s16) PPP_ConnectionStatus == 4) {
-        u8 *buf = FIELD(lbl_804A0C90, u8 **, 0x14);
-        FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(lbl_804A0C90, s32 *, 0) + 0x83) & 0xFFFFFFFC));
+        u8 *buf = FIELD(AT_PppMbufParam, u8 **, 0x14);
+        FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
         FIELD(temp_r31, s16 *, 4) = temp_r3;
         copyrevbufftoflat(FIELD(temp_r31, s32 *, 0), arg2, buf);
         ppp_send(temp_r31, FIELD((AT_PppDlParam + (arg0 * 4)), s16 *, 4));
     }
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
     return 0;
 }
 
@@ -492,7 +483,7 @@ s16 AT_PPP_Get_MTU(s16 arg0) {
     if ((arg0 != 0) && (arg0 != 1)) {
         return -0x112;
     }
-    mru = FIELD(FIELD(lbl_804A0820, u8 **, 0x34), s16 *, 0x52);
+    mru = FIELD(FIELD(PP_ppp_str, u8 **, 0x34), s16 *, 0x52);
     mru = (s16)PPP_pppoeFlag != 0 ? (s16)PPP_MIN(mru, 0x5AE) : (s16)PPP_MIN(mru, 0x5DC);
     return PPP_MAX(mru, 0x240);
 }
@@ -546,7 +537,7 @@ s32 AT_PPP_GetEUI64(s16 id, u8 *out) {
     if (id != *(s16 *)AT_PppDlParam) {
         return -0x112;
     }
-    fsm = lbl_804A0820 + 0xD4;
+    fsm = PP_ppp_str + 0xD4;
     o = FIELD(fsm, u8 **, 0x30);
     if (fsm[0] != 5) {
         return -0x112;

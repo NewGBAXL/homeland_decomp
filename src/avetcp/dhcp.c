@@ -1,7 +1,7 @@
 /* AVE-TCP: the DHCP client. A state machine run by a timer task: discover
  * (state 1), request (2), bound (3), renew (4), rebind (5) and inform (6),
  * with the messages built in lbl_804A2538 and the options it learns kept
- * in a table of 12 entries (lbl_80176530). */
+ * in a table of 12 entries (dhcp_inf_tbl). */
 #include "avetcp/avetcp.h"
 
 void AT_memset(void* dst, s32 c, u32 size);            /* fills bytes */
@@ -38,7 +38,7 @@ typedef struct DhcpOption {
     /* 0x8 */ u8* mData;
 } DhcpOption;
 
-extern DhcpOption lbl_80176530[12];
+extern DhcpOption dhcp_inf_tbl[12];
 extern u8 lbl_804A2538[];   /* the message buffers */
 extern u8 lbl_804D6AF0[5];  /* the retry waits, in seconds */
 extern s16 dhcp_ifnum;    /* the interface (-1: not started) */
@@ -71,17 +71,6 @@ extern s32 dhcp_leaseEnd;
 extern s32 dhcp_timeout;    /* the timeout, in ms */
 extern s16 dhcp_addpara_num;    /* the parameters asked for */
 extern s32 dhcp_broadcast_v;
-extern s32 lbl_804D8C80;
-extern u32 lbl_804D8C84;
-extern s32 lbl_804D8C88;
-extern u32 lbl_804D8C8C;
-extern s32 lbl_804D8C90;
-extern u32 lbl_804D8C94;
-extern s32 lbl_804D8C98;
-extern s32 lbl_804D8C9C;
-extern u32 lbl_804D8CA0;
-extern s32 lbl_804D8CA4;
-extern s32 lbl_804D8CA8;
 extern s32 dhcp_errno;    /* the last error */
 /* the API getters write it as a volatile (their store comes before the state load) */
 #define DHCP_ERR_V (*(volatile s32 *) &dhcp_errno)
@@ -462,6 +451,8 @@ s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info);
 /* Inform (state 6): configures the address, then sends DHCPINFORM until
  * the retries run out. */
 s32 dhcp_release(void) {
+    static s32 lastTime;
+    static s32 retransCount;
     s32 now;
     DhcpIfAddr cfg;
     UserPiece piece;
@@ -487,11 +478,11 @@ s32 dhcp_release(void) {
         if (dhcp_open_for_request() != 0) {
             break;
         }
-        lbl_804D8CA8 = dhcp_retransCount;
+        retransCount = dhcp_retransCount;
     case 1:
         if (dhcp_sub_state == 0) {
             dhcp_sub_state = 1;
-        } else if ((u32)(now - lbl_804D8CA4) < 300) {
+        } else if ((u32)(now - lastTime) < 300) {
             break;
         }
         n = dhcp_compose_release(gMsg);
@@ -510,9 +501,9 @@ s32 dhcp_release(void) {
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
-            lbl_804D8CA8--;
-            lbl_804D8CA4 = now;
-            if (lbl_804D8CA8 <= 0) {
+            retransCount--;
+            lastTime = now;
+            if (retransCount <= 0) {
                 CLOSE_SOCK();
                 dhcp_state = 0;
                 dhcp_sub_state = 0;
@@ -530,6 +521,11 @@ s32 dhcp_release(void) {
 /* Request, renew and rebind (states 2, 4 and 5): sends DHCPREQUEST and
  * waits for the ACK, retrying. */
 s32 dhcp_request(void) {
+    static s32 lastTime;
+    static u32 retransCount;
+    static s32 retransTime;
+    static s32 startTime;
+    static u32 retransInterval;
     s32 now;
     UserPiece piece;
     AveAddr from;
@@ -545,8 +541,8 @@ s32 dhcp_request(void) {
     case 0:
         transaction_id = now;
         if (dhcp_state == 2) {
-            lbl_804D8C94 = 0;
-            AT_GetCurrentMiliSec(&lbl_804D8C9C);
+            retransCount = 0;
+            AT_GetCurrentMiliSec(&startTime);
         }
         if (dhcp_open_for_request() != 0) {
             break;
@@ -575,29 +571,29 @@ s32 dhcp_request(void) {
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
-            lbl_804D8C90 = now;
+            lastTime = now;
             if (dhcp_state == 2) {
-                if (lbl_804D8C94 >= 5) {
+                if (retransCount >= 5) {
                     wait = lbl_804D6AF0[4];
                 } else {
-                    wait = lbl_804D6AF0[lbl_804D8C94];
+                    wait = lbl_804D6AF0[retransCount];
                 }
                 AT_GetCounter(&r);
-                lbl_804D8CA0 = r % 2000 + wait * 1000 - 1000;
+                retransInterval = r % 2000 + wait * 1000 - 1000;
             }
             if (dhcp_state == 4) {
                 left = dhcp_t2Time - dhcp_leaseTimer;
                 if (left >= 120) {
-                    lbl_804D8C98 = (left >> 1) * 1000;
+                    retransTime = (left >> 1) * 1000;
                 } else {
-                    lbl_804D8C98 = 0;
+                    retransTime = 0;
                 }
             } else if (dhcp_state == 5) {
                 left = dhcp_leaseTime - dhcp_leaseTimer;
                 if (left >= 120) {
-                    lbl_804D8C98 = (left >> 1) * 1000;
+                    retransTime = (left >> 1) * 1000;
                 } else {
-                    lbl_804D8C98 = 0;
+                    retransTime = 0;
                 }
             }
             dhcp_sub_state = 2;
@@ -614,23 +610,23 @@ s32 dhcp_request(void) {
             dhcp_sub_state = 0;
             dhcp_state = 3;
         } else if (dhcp_state == 2) {
-            if (now - lbl_804D8C9C >= dhcp_timeout) {
+            if (now - startTime >= dhcp_timeout) {
                 CLOSE_SOCK();
                 dhcp_state = -1;
                 dhcp_sub_state = -1;
                 dhcp_errno = 7;
-            } else if ((u32)(now - lbl_804D8C90) >= lbl_804D8CA0) {
+            } else if ((u32)(now - lastTime) >= retransInterval) {
                 dhcp_sub_state = 1;
-                lbl_804D8C94++;
+                retransCount++;
             }
         } else if (dhcp_state == 4) {
-            if (lbl_804D8C98 != 0 && (u32)(now - lbl_804D8C90) >= lbl_804D8C98) {
+            if (retransTime != 0 && (u32)(now - lastTime) >= retransTime) {
                 dhcp_sub_state = 1;
             } else {
                 dhcp_errno = 8;
             }
         } else if (dhcp_state == 5) {
-            if (lbl_804D8C98 != 0 && (u32)(now - lbl_804D8C90) >= lbl_804D8C98) {
+            if (retransTime != 0 && (u32)(now - lastTime) >= retransTime) {
                 dhcp_sub_state = 1;
             } else {
                 dhcp_errno = 9;
@@ -646,6 +642,10 @@ s32 dhcp_request(void) {
 /* Discover (state 1): brings the interface up with no address, opens the
  * socket and sends DHCPDISCOVER until an offer comes. */
 s32 dhcp_discover(void) {
+    static s32 lastTime;
+    static u32 retransCount;
+    static s32 startTime;
+    static u32 retransInterval;
     s32 now;
     s32 r;
     DhcpIfAddr cfg;
@@ -689,8 +689,8 @@ s32 dhcp_discover(void) {
             dhcp_errno = 4;
             break;
         }
-        lbl_804D8C84 = 0;
-        AT_GetCurrentMiliSec(&lbl_804D8C88);
+        retransCount = 0;
+        AT_GetCurrentMiliSec(&startTime);
         dhcp_sub_state = 1;
     case 1:
         n = dhcp_compose_discover(gMsg);
@@ -710,15 +710,15 @@ s32 dhcp_discover(void) {
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
-            lbl_804D8C80 = now;
-            if (lbl_804D8C84 >= 5) {
+            lastTime = now;
+            if (retransCount >= 5) {
                 wait = lbl_804D6AF0[4];
             } else {
-                wait = lbl_804D6AF0[lbl_804D8C84];
+                wait = lbl_804D6AF0[retransCount];
             }
             AT_GetCounter(&r);
-            lbl_804D8C8C = r % 2000;
-            lbl_804D8C8C += wait * 1000 - 1000;
+            retransInterval = r % 2000;
+            retransInterval += wait * 1000 - 1000;
             dhcp_sub_state = 2;
         }
         break;
@@ -726,14 +726,14 @@ s32 dhcp_discover(void) {
         if (dhcp_rcvFlag != 0) {
             dhcp_sub_state = 0;
             dhcp_state = 2;
-        } else if (now - lbl_804D8C88 >= dhcp_timeout) {
+        } else if (now - startTime >= dhcp_timeout) {
             CLOSE_SOCK();
             dhcp_state = -1;
             dhcp_sub_state = -1;
             dhcp_errno = 6;
-        } else if ((u32)(now - lbl_804D8C80) >= lbl_804D8C8C) {
+        } else if ((u32)(now - lastTime) >= retransInterval) {
             dhcp_sub_state = 1;
-            lbl_804D8C84++;
+            retransCount++;
         }
         break;
     }
@@ -1021,7 +1021,7 @@ s32 DHCP_init(s16 n) {
     dhcp_if_up = set_if_state(0);
     j = 0;
     dhcp_nh = -1;
-    o = lbl_80176530;
+    o = dhcp_inf_tbl;
     do {
         o->mSet = 0;
         AT_memset(o->mData, 0, o->mSize);
@@ -1154,20 +1154,20 @@ s32 DHCP_get_inf(s16 id, void* out) {
     s32 i;
     s32 r;
 
-    o = lbl_80176530;
+    o = dhcp_inf_tbl;
     r = -1;
     for (i = 0; i < 12; i++, o++) {
         if (id == o->mId) {
-            if (lbl_80176530[i].mSet != 0) {
+            if (dhcp_inf_tbl[i].mSet != 0) {
                 r = 0;
             }
             if (out != 0) {
-                switch (lbl_80176530[i].mKind) {
+                switch (dhcp_inf_tbl[i].mKind) {
                 case 0:
-                    AT_strcpy(out, lbl_80176530[i].mData);
+                    AT_strcpy(out, dhcp_inf_tbl[i].mData);
                     break;
                 case 1:
-                    AT_memcpy(out, lbl_80176530[i].mData, lbl_80176530[i].mSize);
+                    AT_memcpy(out, dhcp_inf_tbl[i].mData, dhcp_inf_tbl[i].mSize);
                     break;
                 }
             }
@@ -1192,33 +1192,33 @@ const void* data;
     s32 i;
     s32 r;
 
-    o = lbl_80176530;
+    o = dhcp_inf_tbl;
     r = -1;
     for (i = 0; i < 12; i++, o++) {
         if (id == o->mId) {
-            e = lbl_80176530;
+            e = dhcp_inf_tbl;
             e += i;
             r = 0;
             switch (e->mKind) {
             case 0:
             case 1:
                 if (data != 0) {
-                    lbl_80176530[i].mSet = 1;
-                    AT_memcpy(lbl_80176530[i].mData, data, lbl_80176530[i].mSize);
+                    dhcp_inf_tbl[i].mSet = 1;
+                    AT_memcpy(dhcp_inf_tbl[i].mData, data, dhcp_inf_tbl[i].mSize);
                     if (e->mKind == 0) {
-                        if (len < lbl_80176530[i].mSize) {
-                            end = lbl_80176530[i].mData;
+                        if (len < dhcp_inf_tbl[i].mSize) {
+                            end = dhcp_inf_tbl[i].mData;
                             end += len;
                         } else {
-                            end = lbl_80176530[i].mData;
-                            end += lbl_80176530[i].mSize - 1;
+                            end = dhcp_inf_tbl[i].mData;
+                            end += dhcp_inf_tbl[i].mSize - 1;
                         }
                         *end = 0;
                     }
                 } else {
-                    lbl_80176530[i].mSet = 0;
+                    dhcp_inf_tbl[i].mSet = 0;
                     if (len > 0) {
-                        AT_memset(lbl_80176530[i].mData, 0, lbl_80176530[i].mSize);
+                        AT_memset(dhcp_inf_tbl[i].mData, 0, dhcp_inf_tbl[i].mSize);
                     }
                 }
                 break;

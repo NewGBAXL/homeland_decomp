@@ -62,17 +62,17 @@ typedef struct EtherQueues {
     /* 0x2040 */ void* mRecvMsgs[0x800];
     /* 0x4040 */ OSMessageQueue mDoneQ;
     /* 0x4060 */ void* mDoneMsgs[0xA];
-    /* 0x4088 */ EtherIf mEth; /* the interface (lbl_804A7A98) */
+    /* 0x4088 */ EtherIf mEth; /* the interface (Dcb) */
 } EtherQueues;
 
-extern EtherQueues lbl_804A3A10;
-#define gEthQ lbl_804A3A10
-extern OSMessageQueue lbl_804A5A30; /* gEthQ.mRecvQ */
-extern OSMessageQueue lbl_804A7A50; /* gEthQ.mDoneQ */
-extern EtherIf lbl_804A7A98;        /* the interface */
-#define gEth lbl_804A7A98
+extern EtherQueues gSendQueue;
+#define gEthQ gSendQueue
+extern OSMessageQueue gPppoeRecvQueue; /* gEthQ.mRecvQ */
+extern OSMessageQueue gEthSendQueue; /* gEthQ.mDoneQ */
+extern EtherIf Dcb;        /* the interface */
+#define gEth Dcb
 
-extern s16 lbl_804D6B00; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
+extern s16 gLinkStatus; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
 extern s32 gModuleInitFlag; /* started */
 extern s32 gDixInitFlag; /* opened as an interface */
 extern s32 gPppoeInitFlag; /* opened for PPPoE */
@@ -83,7 +83,7 @@ extern u32 gLinkStatusThresh; /* polls needed */
 extern u32 gDummyMAC;
 extern s32 gNegoMode; /* the adapter mode */
 extern s32 cbcnt; /* frames being sent */
-extern u8 lbl_804D9F48[6]; /* ff:ff:ff:ff:ff:ff */
+extern u8 broadcast[6]; /* ff:ff:ff:ff:ff:ff */
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 void AT_memset(void* dst, s32 c, u32 size);           /* fills bytes */

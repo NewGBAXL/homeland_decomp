@@ -9,7 +9,7 @@
 extern u8 option_length[];
 extern u8 AT_PppDialParam[];
 extern u8 PP_tpp_buf;
-extern u8 lbl_804D8B4C;
+extern u8 PP_tpp_c;
 
 s32 PP_ComDial();
 u32 AT_strlen();
@@ -47,7 +47,7 @@ static inline u32 OptKind(u32 k) {
     return 0;
 }
 
-#define IPCP_GET8(cur) (PP_pullup((cur), &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C)
+#define IPCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
 #define IPCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
 #define IPCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
 

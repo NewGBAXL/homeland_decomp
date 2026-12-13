@@ -339,7 +339,7 @@ typedef struct TcpCb {
     /* 0x540 */ s32 mCcMode;
 } TcpCb;
 
-/* The TCP globals tcp_output reads (lbl_804A2480). */
+/* The TCP globals tcp_output reads (AT_TcpParam). */
 typedef struct TcpGlob {
     /* 0x00 */ u8 unk0[0x28];
     /* 0x28 */ u8 mOpt[0x28];      /* the options being built */
@@ -416,7 +416,7 @@ typedef struct TcpInCb {
     /* 0x544 */ u8 unk544[0x55C - 0x544];
 } TcpInCb;
 
-/* The globals tcp_input reads (lbl_804A2480). */
+/* The globals tcp_input reads (AT_TcpParam). */
 typedef struct TcpInGlob {
     /* 0x00 */ u8 unk0[0x18];
     /* 0x18 */ u32 mIss;
@@ -444,7 +444,7 @@ typedef struct TcpInPkt {
 #ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
-#define TIG ((TcpInGlob *)&lbl_804A2480)
+#define TIG ((TcpInGlob *)&AT_TcpParam)
 #define TIDX(t) ((s16)((Tcb *)(t) - gTcbTable))
 #define TNOTIFY(t, ev) AT_API_ASRCall(TIDX(t), (t)->m2D0, 3, ev)
 
@@ -490,7 +490,7 @@ typedef struct TcbTimedTab {
 s16 AT_TCP_GetStatus(s16 arg0) {
     s16 var_r0;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -510,7 +510,7 @@ s32 AT_TCP_Cancel(s16 arg0, u16 arg1) {
     s16 var_r0;
     u8 *temp_r29;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -553,7 +553,7 @@ s32 AT_TCP_Read(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 var_r0;
     u8 *temp_r28;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -590,7 +590,7 @@ s32 AT_TCP_Write(s16 arg0, u8 *arg1, u8 arg3) {
     s32 temp_r30;
     u8 *temp_r29;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -630,7 +630,7 @@ s32 AT_TCP_SetOpt(s16 arg0, s16 arg1, u32 *arg2) {
     u32 temp_r4_2;
     u8 *temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -649,7 +649,7 @@ s32 AT_TCP_SetOpt(s16 arg0, s16 arg1, u32 *arg2) {
         return 0;
     case 0x1001:
         temp_r4 = *arg2;
-        if (temp_r4 > (u32) FIELD(&lbl_804A2480, u32 *, 8)) {
+        if (temp_r4 > (u32) FIELD(&AT_TcpParam, u32 *, 8)) {
             return -2;
         }
         FIELD(temp_r3, u32 *, 0x530) = temp_r4;
@@ -657,7 +657,7 @@ s32 AT_TCP_SetOpt(s16 arg0, s16 arg1, u32 *arg2) {
         return 0;
     case 0x1002:
         temp_r4_2 = *arg2;
-        if (temp_r4_2 > (u32) FIELD(&lbl_804A2480, u32 *, 0xC)) {
+        if (temp_r4_2 > (u32) FIELD(&AT_TcpParam, u32 *, 0xC)) {
             return -2;
         }
         FIELD(temp_r3, u32 *, 0x534) = temp_r4_2;
@@ -734,7 +734,7 @@ s32 AT_TCP_GetOpt(s16 arg0, s16 arg1, s32 *arg2) {
     s16 var_r0;
     u8 *temp_r4;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -824,7 +824,7 @@ s32 AT_TCP_Stat(s16 arg0, s16 *arg1, s16 *arg2, s32 *arg3, s32 *arg4) {
     s16 var_r0;
     u8 *temp_r29;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -860,7 +860,7 @@ s32 AT_TCP_ApiGetaddr(s16 arg0, s32 arg1, s32 arg2, u16 *arg3, u16 *arg4) {
     s16 var_r0;
     u8 *temp_r31;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -888,7 +888,7 @@ s32 AT_TCP_Delete(s16 arg0) {
     s16 var_r0;
     u8 *temp_r3;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -915,7 +915,7 @@ s16 AT_TCP_CloseSub(s16 arg0) {
     u8 *e;
     s16 i;
 
-    st = (TcpState *)&lbl_804A2480;
+    st = (TcpState *)&AT_TcpParam;
     t = (u8 *)&st->mTable[arg0];
     switch (*(s16 *)(t + 6)) {
     case 1:
@@ -954,7 +954,7 @@ s16 AT_TCP_Close(s16 arg0) {
     s16 var_r0;
     u8 *temp_r4;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -990,7 +990,7 @@ s32 AT_TCP_Listen(s16 arg0, u8 *arg1, s16 arg2, s16 arg3) {
     s16 var_r0;
     u8 *temp_r29;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -1027,7 +1027,7 @@ s16 AT_TCP_Connect(s16 arg0, s32 arg1, s16 arg2) {
     s32 temp_r4;
     u8 *temp_r31;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -1066,15 +1066,15 @@ s16 AT_TCP_Connect(s16 arg0, s32 arg1, s16 arg2) {
     FIELD(temp_r31, s32 *, 0x23C) = (s32) AT_TCP_SendWindowSpace(temp_r31);
     FIELD(temp_r31, s16 *, 6) = 2;
     FIELD(temp_r31, s16 *, 0x260) = 0x96;
-    FIELD(temp_r31, s32 *, 0x21C) = (s32) FIELD(&lbl_804A2480, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x324) = (s32) FIELD(&lbl_804A2480, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x2F4) = (s32) FIELD(&lbl_804A2480, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x210) = (s32) FIELD(&lbl_804A2480, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x238) = (s32) FIELD(&lbl_804A2480, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x20C) = (s32) FIELD(&lbl_804A2480, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x208) = (s32) FIELD(&lbl_804A2480, s32 *, 0x18);
-    temp_r4 = FIELD(&lbl_804A2480, s32 *, 0x18) + 0x10000;
-    FIELD(&lbl_804A2480, s32 *, 0x18) += 0xFA00;
+    FIELD(temp_r31, s32 *, 0x21C) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
+    FIELD(temp_r31, s32 *, 0x324) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
+    FIELD(temp_r31, s32 *, 0x2F4) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
+    FIELD(temp_r31, s32 *, 0x210) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
+    FIELD(temp_r31, s32 *, 0x238) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
+    FIELD(temp_r31, s32 *, 0x20C) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
+    FIELD(temp_r31, s32 *, 0x208) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
+    temp_r4 = FIELD(&AT_TcpParam, s32 *, 0x18) + 0x10000;
+    FIELD(&AT_TcpParam, s32 *, 0x18) += 0xFA00;
     return AT_TCP_Rawsend(temp_r31);
 }
 
@@ -1085,7 +1085,7 @@ s32 AT_TCP_AcceptNow(s16 arg0) {
     u8 *temp_r4_2;
     u8 *temp_r5;
 
-    TcpState *st = &lbl_804A2480;
+    TcpState *st = &AT_TcpParam;
     temp_r5 = ((u8*)&st->mTable[arg0]);
     temp_r4 = FIELD(temp_r5, s16 *, 8);
     if (temp_r4 >= 0) {
@@ -1106,7 +1106,7 @@ s32 AT_TCP_Accept(s16 arg0, s32 arg1, s32 arg2) {
     u8 *temp_r8;
     u8 *var_r30;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -1127,7 +1127,7 @@ s32 AT_TCP_Accept(s16 arg0, s32 arg1, s32 arg2) {
     var_r30 = ((u8*)gTcbTable);
     var_r5 = 0;
 loop_15:
-    if (var_r5 >= (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
+    if (var_r5 >= (s16) FIELD(&AT_TcpParam, s16 *, 4)) {
         FIELD(temp_r8, s32 *, 0x2C8) = arg1;
         FIELD(temp_r8, s32 *, 0x2CC) = arg2;
         return 0;
@@ -1150,7 +1150,7 @@ s32 AT_TCP_Bind(s16 arg0, u8 *arg1, u16 arg2) {
     u8 *temp_r30;
     u8 *var_r25;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         var_r0 = -4;
     } else if (gTcbTable[arg0].mUsed != 1) {
         var_r0 = -4;
@@ -1178,7 +1178,7 @@ s32 AT_TCP_Bind(s16 arg0, u8 *arg1, u16 arg2) {
     var_r25 = ((u8*)gTcbTable);
     var_r26 = 0;
 loop_26:
-    if (var_r26 >= (s16) FIELD(&lbl_804A2480, s16 *, 4)) {
+    if (var_r26 >= (s16) FIELD(&AT_TcpParam, s16 *, 4)) {
         FIELD(temp_r30, u16 *, 0x268) = arg2;
 block_28:
         AT_memcpy(temp_r30 + 0x290, arg1, 0x14);
@@ -1210,9 +1210,9 @@ s16 AT_TCP_Socket(void) {
 
     bestIdx = 0;
     best = NULL;
-    next = lbl_804A2480.mNext;
-    count = lbl_804A2480.mCount;
-    table = lbl_804A2480.mTable;
+    next = AT_TcpParam.mNext;
+    count = AT_TcpParam.mCount;
+    table = AT_TcpParam.mTable;
     for (i = 0; i < count; i++) {
         next++;
         if (count <= next) {
@@ -1280,7 +1280,7 @@ void AT_TCP_TcbInit(s16 arg0) {
     AT_memset(temp_r31 + 0x2DC, 0, 0xC);
     var_r4 = temp_r31 + 0x2F8;
     var_r5 = 0;
-    FIELD(temp_r31, u8 *, 0x2E8) = (u8) FIELD(&lbl_804A2480, u8 *, 0x50);
+    FIELD(temp_r31, u8 *, 0x2E8) = (u8) FIELD(&AT_TcpParam, u8 *, 0x50);
 loop_6:
     if (var_r5 < 5) {
         FIELD(var_r4, s32 *, 4) = 0;
@@ -1290,12 +1290,12 @@ loop_6:
         goto loop_6;
     }
     FIELD(temp_r31, s16 *, 0x320) = -1;
-    FIELD(temp_r31, s32 *, 0x530) = (s32) FIELD(&lbl_804A2480, s32 *, 8);
-    FIELD(temp_r31, s32 *, 0x534) = (s32) FIELD(&lbl_804A2480, s32 *, 0xC);
+    FIELD(temp_r31, s32 *, 0x530) = (s32) FIELD(&AT_TcpParam, s32 *, 8);
+    FIELD(temp_r31, s32 *, 0x534) = (s32) FIELD(&AT_TcpParam, s32 *, 0xC);
     FIELD(temp_r31, s32 *, 0x2D0) = 0;
-    FIELD(temp_r31, s32 *, 0x53C) = (s32) FIELD(&lbl_804A2480, s16 *, 0x26);
+    FIELD(temp_r31, s32 *, 0x53C) = (s32) FIELD(&AT_TcpParam, s16 *, 0x26);
     FIELD(temp_r31, s16 *, 0x538) = 0;
-    FIELD(temp_r31, s32 *, 0x540) = (s32) FIELD(&lbl_804A2480, u8 *, 0xA2);
+    FIELD(temp_r31, s32 *, 0x540) = (s32) FIELD(&AT_TcpParam, u8 *, 0xA2);
     FIELD(temp_r31, s32 *, 0x544) = 0;
     FIELD(temp_r31, s32 *, 0x548) = 0;
     FIELD(temp_r31, s32 *, 0x54C) = 0;
@@ -1303,7 +1303,7 @@ loop_6:
 
 
 static inline s16 TcpPortInUse(u16 port) {
-    u8 *st = (u8 *)&lbl_804A2480;
+    u8 *st = (u8 *)&AT_TcpParam;
     s16 i;
     u8 *e;
 
@@ -1331,7 +1331,7 @@ u16 AT_TCP_GenerateMyPort(void) {
     u8 *st;
     s32 t;
 
-    st = (u8 *)&lbl_804A2480;
+    st = (u8 *)&AT_TcpParam;
     port = (u16 *)(st + 0x10);
     if (*port == 0) {
         AT_GetCounter(&t);
@@ -1343,10 +1343,10 @@ u16 AT_TCP_GenerateMyPort(void) {
         *port = *(u16 *)(st + 0x12);
     }
     while (TcpPortInUse(*port)) {
-        if (*port < ((struct TcpPorts *)&lbl_804A2480)->mMax) {
+        if (*port < ((struct TcpPorts *)&AT_TcpParam)->mMax) {
             *port += 1;
         } else {
-            *port = ((struct TcpPorts *)&lbl_804A2480)->mMin;
+            *port = ((struct TcpPorts *)&AT_TcpParam)->mMin;
         }
     }
     return *port;
@@ -1356,7 +1356,7 @@ u16 AT_TCP_GenerateMyPort(void) {
 
 
 s32 AT_TCP_CheckHandle(s16 arg0) {
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&lbl_804A2480, s16 *, 4))) {
+    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
         return -4;
     }
     if (gTcbTable[arg0].mUsed != 1) {

@@ -5,7 +5,7 @@
 
 #define PPPOE_MAX 1
 
-extern PppoeSession lbl_804A82F0[]; /* the sessions */
+extern PppoeSession PoeSession[]; /* the sessions */
 extern u8 AT_PppDialParam[];
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
@@ -15,7 +15,7 @@ s16 createPacket(PppoeSession* s);
 void AT_PPP_DIAL_UnAssign(void* task);
 void AT_PPP_DIAL_Assign(void* task);
 
-#define sSessions lbl_804A82F0
+#define sSessions PoeSession
 
 /* The session whose cookie tag (0x0103) is in the given discovery tags. */
 PppoeSession* searchSessionByHostUniqTag(u8* tagsIn, u16 len) {

@@ -14,16 +14,11 @@ extern s16 PPP_ConnectionStatus;
 extern s32 ppp_open_mode;
 extern u8 PP_fsm_no_check[];
 extern u8 PP_fsm_no_action[];
-extern u8 lbl_800F54B8[];
-extern u8 lbl_800F54C8[];
-extern u8 lbl_800F54E0[];
-extern u8 lbl_800F54EC[];
-extern u8 lbl_804A0820[];
+extern u8 PP_ppp_str[];
 extern u8 lbl_804A0CC0[];
 extern u8 AT_PppPapParam[];
-extern u8 lbl_804A1FE8[];
-extern u8 lbl_804D8B90;
-extern u8 lbl_804D9F38[4];
+extern u8 AT_PppTaskParam[];
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_GetPassword();
 s32 AT_PPP_PAP_UnAssign();
@@ -130,7 +125,7 @@ typedef struct PppFsmHead {
 /* Waits for an FSM to open, polling the link with the lock let go; gives
  * up when the line drops, the FSM fails or its peer closes. */
 s16 PP_pap_monitor(PppFsmHead *fsm) {
-    u8 *g = lbl_804A0820;
+    u8 *g = PP_ppp_str;
     u8 *peer = fsm->mPeer;
 
     fsm->mFailed = 0;
@@ -150,10 +145,10 @@ s16 PP_pap_monitor(PppFsmHead *fsm) {
         if (g[4] != 5) {
             return -0x12;
         }
-        AT_SignalSemaphore(*(u32 *)lbl_804A1FE8);
+        AT_SignalSemaphore(*(u32 *)AT_PppTaskParam);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(*(u32 *)lbl_804A1FE8);
+        AT_WaitSemaphore(*(u32 *)AT_PppTaskParam);
     }
     fsm->mFailed = 0;
     return 0;
@@ -168,7 +163,7 @@ void PP_pap_init(u8 *arg0) {
     u8 n;
 
     if (*(u32 *)(arg0 + 0x68) == 0U) {
-        *(void **)(d + 0) = (void *)lbl_804D9F38;
+        *(void **)(d + 0) = (void *)"Pap";
         *(u16 *)(d + 4) = 0xC023;
         *(s16 *)(d + 6) = 0xE;
         *(s8 *)(d + 8) = 1;
@@ -334,11 +329,11 @@ void pap_timeout(u8 *arg0) {
 
     temp_r4 = FIELD(arg0, u8 **, 0x30);
     if ((u8) FIELD(arg0, u8 *, 3) != 0) {
-        FIELD(temp_r4, void **, 8) = (void *)lbl_800F54B8;
+        FIELD(temp_r4, void **, 8) = (void *)"Request timeout";
         PP_fsm_sendreq(arg0);
         return;
     }
-    FIELD(temp_r4, void **, 8) = (void *)lbl_800F54C8;
+    FIELD(temp_r4, void **, 8) = (void *)"Request retry exceeded";
     PP_fsm_close(FIELD(arg0, s32 *, 0xC) + 4);
     FIELD(arg0, s16 *, 8) = 1;
 }
@@ -375,10 +370,10 @@ s16 pap_request(u8 *arg0, u8 *arg1, u8 *arg2) {
     var_r31 = NULL;
     var_r30 = NULL;
     sp10 = arg2;
-    if (PP_pullup(&sp10, &lbl_804D8B90, 1) != 1) {
+    if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
         var_r0 = -1;
     } else {
-        var_r0 = (s16) lbl_804D8B90;
+        var_r0 = (s16) PP_tpp_c;
     }
     if (var_r0 != -1) {
         var_r31 = FIELD(AT_PppPapParam, u8 **, 0);
@@ -401,10 +396,10 @@ loop_17:
                 temp_r3 = FIELD(sp10, u8 **, 0);
                 FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3 + 1);
                 var_r0_2 = *temp_r3;
-            } else if (PP_pullup(&sp10, &lbl_804D8B90, 1) != 1) {
+            } else if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
                 var_r0_2 = -1U;
             } else {
-                var_r0_2 = (u8) (s16) lbl_804D8B90;
+                var_r0_2 = (u8) (s16) PP_tpp_c;
             }
             *var_r28_2 = var_r0_2;
             var_r28_2 += 1;
@@ -412,10 +407,10 @@ loop_17:
         }
         *var_r28_2 = 0;
     }
-    if (PP_pullup(&sp10, &lbl_804D8B90, 1) != 1) {
+    if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
         var_r0_3 = -1;
     } else {
-        var_r0_3 = (s16) lbl_804D8B90;
+        var_r0_3 = (s16) PP_tpp_c;
     }
     if (var_r0_3 != -1) {
         var_r30 = FIELD(AT_PppPapParam, u8 **, 4);
@@ -438,10 +433,10 @@ loop_36:
                 temp_r3_2 = FIELD(sp10, u8 **, 0);
                 FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3_2 + 1);
                 var_r0_4 = *temp_r3_2;
-            } else if (PP_pullup(&sp10, &lbl_804D8B90, 1) != 1) {
+            } else if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
                 var_r0_4 = -1U;
             } else {
-                var_r0_4 = (u8) (s16) lbl_804D8B90;
+                var_r0_4 = (u8) (s16) PP_tpp_c;
             }
             *var_r29_2 = var_r0_4;
             var_r29_2 += 1;
@@ -463,10 +458,10 @@ block_43:
     }
     if (var_r0_5 == 0) {
         FIELD(FIELD(arg0, u8 **, 0xC), u8 **, 0x10C) = var_r31;
-        var_r29_3 = lbl_800F54E0;
+        var_r29_3 = (u8 *)" Welcome";
         var_r28 = 2;
     } else {
-        var_r29_3 = lbl_800F54EC;
+        var_r29_3 = (u8 *)" Invalid username or password";
         var_r28 = 3;
     }
     temp_r3_3 = AT_strlen(var_r29_3);
@@ -499,10 +494,10 @@ s16 pap_check(u8 *arg0, u8 *arg1, s32 arg2) {
     if ((u8) FIELD(arg1, u8 *, 1) != (u8) FIELD(arg0, u8 *, 1)) {
         return -1;
     }
-    if (PP_pullup(&sp10, &lbl_804D8B90, 1) != 1) {
+    if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
         var_r0 = -1;
     } else {
-        var_r0 = (s16) lbl_804D8B90;
+        var_r0 = (s16) PP_tpp_c;
     }
     if (var_r0 != -1) {
         if (var_r0 != 0) {

@@ -14,16 +14,11 @@ extern s16 PPP_ConnectionStatus;
 extern s32 ppp_open_mode;
 extern u8 PP_fsm_no_check[];
 extern u8 PP_fsm_no_action[];
-extern u8 lbl_800F54B8[];
-extern u8 lbl_800F54C8[];
-extern u8 lbl_800F54E0[];
-extern u8 lbl_800F54EC[];
-extern u8 lbl_804A0820[];
+extern u8 PP_ppp_str[];
 extern u8 lbl_804A0CC0[];
 extern u8 AT_PppPapParam[];
-extern u8 lbl_804A1FE8[];
-extern u8 lbl_804D8B90;
-extern u8 lbl_804D9F38[4];
+extern u8 AT_PppTaskParam[];
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_GetPassword();
 s32 AT_PPP_PAP_UnAssign();
@@ -154,12 +149,12 @@ s32 PP_direct_pk_send(s32 arg0, s32 arg1) {
 
 
 s32 PP_pkd_ppp_close(void) {
-    PP_fsm_down(lbl_804A0820 + 0xD4);
-    PP_fsm_down(lbl_804A0820 + 0x6C);
-    PP_fsm_down(lbl_804A0820 + 0x38);
-    PP_fsm_down(lbl_804A0820 + 0xA0);
-    PP_fsm_down(lbl_804A0820 + 4);
-    FIELD(lbl_804A0820, u8 *, 0) = 0;
+    PP_fsm_down(PP_ppp_str + 0xD4);
+    PP_fsm_down(PP_ppp_str + 0x6C);
+    PP_fsm_down(PP_ppp_str + 0x38);
+    PP_fsm_down(PP_ppp_str + 0xA0);
+    PP_fsm_down(PP_ppp_str + 4);
+    FIELD(PP_ppp_str, u8 *, 0) = 0;
     if (PP_TimerDriverInitialize() == 0) {
         pp_init(0);
     }
@@ -169,7 +164,7 @@ s32 PP_pkd_ppp_close(void) {
 
 
 s32 PP_pkd_ipcp_open(void) {
-    u8 *g = lbl_804A0820;
+    u8 *g = PP_ppp_str;
     u8 *ip = g + 0xD4;
     u8 *temp_r31;
 
@@ -192,7 +187,7 @@ s32 PP_pkd_ipv6cp_standby(s32 arg0, s32 arg1, s32 arg2) {
     s32 temp_r31;
     u8 *temp_r6;
 
-    temp_r6 = lbl_804A0820 + 0xD4;
+    temp_r6 = PP_ppp_str + 0xD4;
     temp_r31 = FIELD(temp_r6, s32 *, 0x30);
     PP_doppp_active(temp_r6);
     if (PP_doipv6cp_compress(arg0, temp_r31) != 0) {
@@ -216,7 +211,7 @@ s32 PP_pkd_ipcp_standby(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     s32 temp_r31;
     u8 *temp_r10;
 
-    temp_r10 = lbl_804A0820 + 0x6C;
+    temp_r10 = PP_ppp_str + 0x6C;
     temp_r31 = FIELD(temp_r10, s32 *, 0x30);
     PP_doppp_active(temp_r10);
     if (PP_doipcp_compress(arg0, temp_r31) != 0) {
@@ -249,7 +244,7 @@ s32 PP_pkd_ipcp_standby(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
 
 
 s16 PP_pkd_chap_open(void) {
-    u8 *gb = (u8 *)lbl_804A0820;
+    u8 *gb = (u8 *)PP_ppp_str;
     s32 unused0; /* frame filler */
     s16 temp_r3;
     u8 *temp_r30;
@@ -274,7 +269,7 @@ s16 PP_pkd_chap_open(void) {
 /* Brings up authentication (PAP, when the flags ask for it) and then the
  * network protocols. */
 s16 PP_pkd_pap_open(void) {
-    u8 *g = lbl_804A0820;
+    u8 *g = PP_ppp_str;
     u8 *fsm = g + 0x38;
     u8 *user;
     u8 *pass;
@@ -304,7 +299,7 @@ s32 PP_pkd_lcp_open(u8 *arg0) {
     u8 *var_r3;
 
     PP_Com_reflush();
-    temp_r31 = lbl_804A0820 + 4;
+    temp_r31 = PP_ppp_str + 4;
     if (PP_dolcp_open(temp_r31, arg0) != 0) {
         return -0x11;
     }

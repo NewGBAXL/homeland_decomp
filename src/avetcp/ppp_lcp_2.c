@@ -7,11 +7,11 @@
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
 extern s16 PPP_pppoeFlag;
-extern u8 lbl_800F5468[];
+extern u8 option_length[];
 extern u8 PADDING[];
-extern u8 lbl_804A0C90[];
-extern u8 lbl_804D8B88;
-extern u8 lbl_804D8B8C;
+extern u8 AT_PppMbufParam[];
+extern u8 PP_tpp_buf;
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_MBUF_UnAssign();
 s32 AT_PPP_MBUF_Assign();
@@ -70,7 +70,7 @@ s32 lcp_reject(u8 *arg0, u8 *arg1, s32 arg2) {
         }
         k = opt[1] - 2;
         while (k-- > 0) {
-            if ((PP_pullup((u8 **)&arg2, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C) == -1) {
+            if ((PP_pullup((u8 **)&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c) == -1) {
                 return -1;
             }
         }
@@ -154,7 +154,7 @@ s32 lcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
     if (opts == 0) {
     } else {
         mask = *(s16 *)(st + 0x1C);
-        for (i = 1, ids = lbl_800F5468 + 1; i <= 8; ids++, i++) {
+        for (i = 1, ids = option_length + 1; i <= 8; ids++, i++) {
             if (mask & (1 << i)) {
                 lcp_option(&opts, st + 0x1C, i, *ids, 0);
             }
@@ -165,8 +165,8 @@ s32 lcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
     if (*(s16 *)(arg1 + 2) != PP_len_p(mine)) {
         diff = 1;
     } else {
-        while ((a = (PP_pullup(&mine, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C)) != -1) {
-            b = (PP_pullup((u8 **)&arg2, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C);
+        while ((a = (PP_pullup(&mine, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)) != -1) {
+            b = (PP_pullup((u8 **)&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c);
             if (b == -1 || b != a) {
                 diff = 1;
                 break;
@@ -232,7 +232,7 @@ s16 lcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
     mask = *(s16 *)(st + 0x38) & ~*(s16 *)(st + 0x50);
     if (res == 3) {
         if (self[6] != 0) {
-            p = lbl_800F5468 + 1;
+            p = option_length + 1;
             for (i = 1; i <= 8; i++, p++) {
                 if (mask & (1 << i)) {
                     lcp_option(&out, st + 0x50, i, *p, 0);
@@ -248,9 +248,9 @@ s16 lcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
 }
 
 
-#define LCP_GET8(cur) (PP_pullup((cur), &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C)
-#define LCP_GET16(cur) (PP_pullup((cur), &lbl_804D8B88, 2) != 2 ? -1 : (u16)PP_get16(&lbl_804D8B88))
-#define LCP_GET32(cur) (PP_pullup((cur), &lbl_804D8B88, 4) != 4 ? 0 : PP_get32(&lbl_804D8B88))
+#define LCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
+#define LCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
+#define LCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
 
 
 /* Checks one received LCP option against our settings (2: ack, 3: nak, 4: reject). */
@@ -383,7 +383,7 @@ u32 lcp_makereq(u8 *arg0) {
         return 0;
     }
     mask = *(s16 *)(st + 0x1C);
-    for (i = 1, ids = lbl_800F5468 + 1; i <= 8; ids++, i++) {
+    for (i = 1, ids = option_length + 1; i <= 8; ids++, i++) {
         if (mask & (1 << i)) {
             lcp_option(&opts, st + 0x1C, i, *ids, 0);
         }
@@ -454,7 +454,7 @@ void lcp_option(u8 **pkt, u8 *cfg, u8 type, u8 len, s32 src) {
         break;
     }
     while (left-- > 0) {
-        *p++ = PP_pullup((u8 **)src, &lbl_804D8B8C, 1) != 1 ? -1 : (s16)lbl_804D8B8C;
+        *p++ = PP_pullup((u8 **)src, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c;
     }
     *(u16 *)(m + 4) += len;
 }
@@ -487,5 +487,5 @@ s32 dolcp_auth(u8 *o, s16 kind) {
 
 
 void dolcp_acfc(void) {
-    AT_PPP_MBUF_UnAssign(lbl_804A0C90);
+    AT_PPP_MBUF_UnAssign(AT_PppMbufParam);
 }

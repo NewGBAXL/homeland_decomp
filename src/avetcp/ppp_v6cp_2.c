@@ -9,7 +9,7 @@
 extern u8 option_length[];
 extern u8 AT_PppDialParam[];
 extern u8 PP_tpp_buf;
-extern u8 lbl_804D8B4C;
+extern u8 PP_tpp_c;
 
 s32 PP_ComDial();
 u32 AT_strlen();
@@ -69,7 +69,7 @@ s32 ipv6cp_reject(u8 *arg0, u8 *arg1, s32 arg2) {
         }
         n = opt[1] - 2;
         while (n-- > 0) {
-            if ((PP_pullup(&arg2, &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C) == -1) {
+            if ((PP_pullup(&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c) == -1) {
                 return -1;
             }
         }
@@ -139,8 +139,8 @@ s32 ipv6cp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
     if (*(s16 *)(arg1 + 2) != (u16)PP_len_p(cur)) {
         bad = 1;
     } else {
-        while ((c = PP_pullup(&cur, &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C) != -1) {
-            d = PP_pullup(&arg2, &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C;
+        while ((c = PP_pullup(&cur, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c) != -1) {
+            d = PP_pullup(&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c;
             if (d == -1 || d != c) {
                 bad = 1;
                 break;
@@ -229,7 +229,7 @@ s16 ipv6cp_request(u8 *arg0, u8 *arg1, s32 arg2) {
 }
 
 
-#define IPCP_GET8(cur) (PP_pullup((cur), &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C)
+#define IPCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
 #define IPCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
 #define IPCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
 
@@ -388,7 +388,7 @@ void ipv6cp_option(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         break;
     }
     while (n-- > 0) {
-        *p++ = PP_pullup(arg4, &lbl_804D8B4C, 1) != 1 ? -1 : (s16)lbl_804D8B4C;
+        *p++ = PP_pullup(arg4, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c;
     }
     *(u16 *)(blk + 4) += arg3;
 }

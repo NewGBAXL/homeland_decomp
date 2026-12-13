@@ -37,7 +37,7 @@ extern u32 at_tcp_cb; /* the connection table */
 extern s32 debug_buffer_size;
 extern s32 dump_buffer_size;
 extern s16 AT_GC_CfgFlag; /* which modules have their settings */
-extern u16 lbl_804D8B2C[3];
+extern u16 at_dns_interval[3];
 extern u8 lbl_8048E740[]; /* the modules' static areas */
 extern u8 at_ip6_header[];
 extern u8 lbl_80493338[];
@@ -182,10 +182,10 @@ void AT_DNS_Unassign(void) {
 void AT_DNS_Assign(u8* p) {
     u8 *gb = (u8 *)lbl_8048E740;
     *(u16*)(p + 0x2) = 0;
-    *(u32*)(p + 0x4) = (u32)lbl_804D8B2C;
-    lbl_804D8B2C[0] = 2;
-    lbl_804D8B2C[1] = 4;
-    lbl_804D8B2C[2] = 8;
+    *(u32*)(p + 0x4) = (u32)at_dns_interval;
+    at_dns_interval[0] = 2;
+    at_dns_interval[1] = 4;
+    at_dns_interval[2] = 8;
     *(u16*)(p + 0x8) = 2;
     *(u32*)(p + 0xC) = (u32)(gb + 0x4BA8);
     *(u16*)(p + 0x12) = 6;

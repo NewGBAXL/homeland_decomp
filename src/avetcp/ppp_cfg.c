@@ -18,18 +18,8 @@ extern u8 lbl_80488848[];        /* the static pool area */
 extern u8 lbl_804898DC[];
 extern u16 AT_GC_PppCfgFlag;
 extern u16 at_ppp_auth_message_len;
-extern u8 lbl_804D8AD4[8];
-extern u8 lbl_804D8ADC[8];
-extern const char lbl_804D9EC0[5];
-extern const char lbl_804D9EC8[5];
-extern const char lbl_804D9ED0[4];
-extern const char lbl_804D9ED4[3];
-extern const char lbl_804D9ED8[8];
-extern const char lbl_804D9EE0[5];
-extern const char lbl_804D9EE8[6];
-extern const char lbl_804D9EF0[8];
-extern const char lbl_804D9EF8[5];
-extern const u8 lbl_800F5338[];
+extern u8 at_ppp_dial_arg_number[8];
+extern u8 at_ppp_dl_use[8];
 
 typedef struct PoolConfig10 {
     u8* mPools[10];
@@ -109,7 +99,7 @@ typedef struct TimerTask {
     u8 unk8[8];
 } TimerTask;
 
-extern TimerTask lbl_804A1FE8;
+extern TimerTask AT_PppTaskParam;
 
 void AT_memset(void* p, int c, u32 n);
 void AT_WaitSemaphore(void* lock);
@@ -191,7 +181,6 @@ void AT_PPP_DIAL_UnAssign(void) {
 
 
 void AT_PPP_DIAL_Assign(BufConfig* c) {
-    u8 *gb = (u8 *)lbl_800F5338;
     c->m0 = lbl_80488848 + 0x107C;
     c->m4 = 6;
     c->m8 = lbl_80488848 + 0xE7C;
@@ -199,7 +188,7 @@ void AT_PPP_DIAL_Assign(BufConfig* c) {
     c->mE = 0x80;
     c->m10 = lbl_80488848 + 0xE6C;
     c->m14 = 4;
-    c->m18 = lbl_804D8AD4;
+    c->m18 = at_ppp_dial_arg_number;
     c->m1C = 4;
     c->m20[0] = lbl_80488848 + 0xDEC;
     c->m20[1] = lbl_80488848 + 0xD6C;
@@ -221,20 +210,20 @@ void AT_PPP_DIAL_Assign(BufConfig* c) {
     c->m4C->m4 = 1;
     c->m4C->m6 = 0;
     c->m4C->m8 = 1;
-    c->m4C->mNames[0] = lbl_804D9EC0;
-    c->m4C->mNames[1] = lbl_804D9EC8;
-    c->m4C->mNames[2] = lbl_804D9ED0;
-    c->m4C->mNames[3] = lbl_804D9ED4;
-    c->m4C->mNames[4] = lbl_804D9ED8;
-    c->m4C->mNames[5] = lbl_804D9EE0;
-    c->m4C->mNames[6] = lbl_804D9EE8;
-    c->m4C->mNames[7] = lbl_804D9EF0;
-    c->m4C->m2C = gb;
-    c->m4C->m30 = gb + 0xC;
-    c->m4C->m34 = lbl_804D9EF8;
+    c->m4C->mNames[0] = "ATDT";
+    c->m4C->mNames[1] = "ATDP";
+    c->m4C->mNames[2] = "ATA";
+    c->m4C->mNames[3] = "OK";
+    c->m4C->mNames[4] = "CONNECT";
+    c->m4C->mNames[5] = "BUSY";
+    c->m4C->mNames[6] = "ERROR";
+    c->m4C->mNames[7] = "DELAYED";
+    c->m4C->m2C = (u8 *)"NO CARRIER";
+    c->m4C->m30 = (u8 *)"NO DIALTONE";
+    c->m4C->m34 = "RING";
     c->m4C->m38 = 0xD;
-    c->m4C->m3C = gb + 0x18;
-    c->m4C->m40 = gb + 0x9C;
+    c->m4C->m3C = (u8 *)"send \"AT&FE0\\r\"\nwait \"OK\\r\\n\",3\nsend \"ATS0=1\\r\"\nwait \"OK\\r\\n\",3\nsend \"ATW2\\r\"\nwait \"OK\\r\\n\",3\nsend \"ATX3&C1&D2\\r\"\nwait \"OK\\r\\n\",3\n";
+    c->m4C->m40 = (u8 *)"dial \"%t\"\n";
     c->m4C->m44 = 0;
 }
 
@@ -247,7 +236,7 @@ void AT_PPP_DL_UnAssign(void) {
 
 
 void AT_PPP_DL_Assign(LinkConfig* c) {
-    c->mC = lbl_804D8ADC;
+    c->mC = at_ppp_dl_use;
     c->m10 = lbl_804898DC;
     c->m16 = 4;
     c->m14 = 0x5DC;
@@ -300,3 +289,4 @@ void AT_GC_SetPppCfgFlag(s16 v) {
 s16 AT_GC_CheckPppCfgFlag(void) {
     return AT_GC_PppCfgFlag;
 }
+

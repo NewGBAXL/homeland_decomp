@@ -18,35 +18,26 @@ extern s16 PPP_ConnectionStatus;
 extern s32 PPPConnectNotifyCall;
 extern s32 ppp_open_mode;
 extern s32 ppp_interval_time;
-extern s32 lbl_804D8B78;
+extern s32 ipcp_configup_flag;
 extern s32 PP_ConnectCarrier;
 extern s32 PP_ConnectRate;
-extern s32 lbl_804D9F10;
-extern u16 lbl_804D8B72;
-extern u16 lbl_804D9F14;
+extern u16 chap_value_len;
 extern u8 ipcp_reject[];
 extern u8 ipcp_nak[];
 extern u8 ipcp_ack[];
 extern u8 ipcp_request[];
 extern u8 ipcp_makereq[];
-extern u8 lbl_800F53E0[];
-extern u8 lbl_800F53F0[];
-extern u8 lbl_800F5408[];
 extern u8 ipcp_default[];
-extern u8 lbl_804A0748[];
-extern u8 lbl_804A0820[];
+extern u8 pppcb[];
+extern u8 PP_ppp_str[];
 extern u8 lbl_804A0968[];
 extern u8 AT_PppChapParam[];
 extern u8 AT_PppDlParam[];
 extern u8 lbl_804A0B10[];
-extern u8 lbl_804A0C90[];
-extern void *lbl_804A1FE8[]; /* the PPP lock */
+extern u8 AT_PppMbufParam[];
+extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];
-extern u8 lbl_804D8B70;
-extern u8 lbl_804D9F16;
-extern u8 lbl_804D9F18[5];
-extern u8 lbl_804D9F20[7];
-extern u8 lbl_804D9F28[]; // "IPcp" (.sdata2)
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -326,10 +317,10 @@ s32 PP_ipcp_monitor(u8 *arg0) {
     var_r27 = 1;
     temp_r28 = FIELD(arg0, u8 **, 0xC);
     FIELD(arg0, s16 *, 8) = 0;
-    temp_r4 = lbl_804A0820 + 0xD4;
+    temp_r4 = PP_ppp_str + 0xD4;
     FIELD(temp_r4, s16 *, 8) = 0;
 loop_6:
-    if (((u8) FIELD(arg0, u8 *, 0) == 5) || ((s32) lbl_804D8B78 >= 2)) {
+    if (((u8) FIELD(arg0, u8 *, 0) == 5) || ((s32) ipcp_configup_flag >= 2)) {
         goto block_8;
     }
     if ((ppp_is_abort() != 0) || ((u8) *temp_r28 == 4)) {
@@ -340,10 +331,10 @@ loop_6:
     }
     if ((s16) FIELD(arg0, s16 *, 8) == 0) {
         var_r27 = PP_ipv6cp_monitor(temp_r4);
-        AT_SignalSemaphore(lbl_804A1FE8[0]);
+        AT_SignalSemaphore(AT_PppTaskParam[0]);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(lbl_804A1FE8[0]);
+        AT_WaitSemaphore(AT_PppTaskParam[0]);
         goto loop_6;
     }
 block_8:
@@ -360,10 +351,10 @@ block_8:
 loop_15:
     if (var_r27 > 0) {
         var_r27 = PP_ipv6cp_monitor(temp_r4);
-        AT_SignalSemaphore(lbl_804A1FE8[0]);
+        AT_SignalSemaphore(AT_PppTaskParam[0]);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(lbl_804A1FE8[0]);
+        AT_WaitSemaphore(AT_PppTaskParam[0]);
         goto loop_15;
     }
     switch (var_r27) {                              /* irregular */
@@ -393,7 +384,7 @@ loop_15:
 void PP_ipcp_init(u8 *arg0) {
     PppFsmDef *d = (PppFsmDef *)lbl_804A0B10;
 
-    d->mName = (void *)lbl_804D9F28;
+    d->mName = (void *)"IPcp";
     d->mProto = 0x8021;
     d->mMaxCode = 0xFE;
     d->m8 = 2;

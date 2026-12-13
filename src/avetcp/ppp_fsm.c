@@ -18,35 +18,26 @@ extern s16 PPP_ConnectionStatus;
 extern s32 PPPConnectNotifyCall;
 extern s32 ppp_open_mode;
 extern s32 ppp_interval_time;
-extern s32 lbl_804D8B78;
+extern s32 ipcp_configup_flag;
 extern s32 PP_ConnectCarrier;
 extern s32 PP_ConnectRate;
-extern s32 lbl_804D9F10;
-extern u16 lbl_804D8B72;
-extern u16 lbl_804D9F14;
+extern u16 chap_value_len;
 extern u8 ipcp_reject[];
 extern u8 ipcp_nak[];
 extern u8 ipcp_ack[];
 extern u8 ipcp_request[];
 extern u8 ipcp_makereq[];
-extern u8 lbl_800F53E0[];
-extern u8 lbl_800F53F0[];
-extern u8 lbl_800F5408[];
 extern u8 ipcp_default[];
-extern u8 lbl_804A0748[];
-extern u8 lbl_804A0820[];
+extern u8 pppcb[];
+extern u8 PP_ppp_str[];
 extern u8 lbl_804A0968[];
 extern u8 AT_PppChapParam[];
 extern u8 AT_PppDlParam[];
 extern u8 lbl_804A0B10[];
-extern u8 lbl_804A0C90[];
-extern void *lbl_804A1FE8[]; /* the PPP lock */
+extern u8 AT_PppMbufParam[];
+extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];
-extern u8 lbl_804D8B70;
-extern u8 lbl_804D9F16;
-extern u8 lbl_804D9F18[5];
-extern u8 lbl_804D9F20[7];
-extern u8 lbl_804D9F28[]; // "IPcp" (.sdata2)
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -682,7 +673,7 @@ void PP_fsm_proc(u8 *arg0, u8 **arg1) {
                     temp_r4_5 = FIELD(arg0, u8 **, 0x2C);
                     FIELD(temp_r4_5, s32 (**)(void *, void *), 0x1C)(arg0, temp_r4_5);
                     FIELD(arg0, u8 *, 0) = 5U;
-                    lbl_804D8B78 += 1;
+                    ipcp_configup_flag += 1;
                     return;
                 }
                 PP_start_timer(arg0 + 0x10);
@@ -709,7 +700,7 @@ void PP_fsm_proc(u8 *arg0, u8 **arg1) {
                     temp_r4_6 = FIELD(arg0, u8 **, 0x2C);
                     FIELD(temp_r4_6, s32 (**)(void *, void *), 0x1C)(arg0, temp_r4_6);
                     FIELD(arg0, u8 *, 0) = 5U;
-                    lbl_804D8B78 += 1;
+                    ipcp_configup_flag += 1;
                     return;
                 }
                 break;
@@ -1023,7 +1014,7 @@ s32 PP_fsm_send(u8 *fsm, u8 code, u8 id, u8 *buf) {
     u8 *c;
 
     if (buf == NULL) {
-        pool = lbl_804A0C90;
+        pool = AT_PppMbufParam;
         buf = FIELD(pool, u8 **, 0x1C);
         *(u8 **)buf = buf + ((FIELD(pool, s32 *, 0) + 0x83) & ~3);
         FIELD(buf, s16 *, 4) = 0;

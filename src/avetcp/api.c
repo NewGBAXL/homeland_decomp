@@ -46,7 +46,7 @@ typedef struct Ucb {
     /* 0x40 */ s32 mEvent;
 } Ucb;
 
-/* The UDP layer's state (lbl_804A2528). */
+/* The UDP layer's state (AT_UdpParam). */
 typedef struct UdpState {
     /* 0x0 */ s16 mCount;
     /* 0x2 */ u16 mNextPort;
@@ -55,8 +55,8 @@ typedef struct UdpState {
     /* 0x8 */ Ucb* mUcbs;
 } UdpState;
 
-extern UdpState lbl_804A2528;
-#define gUdp lbl_804A2528
+extern UdpState AT_UdpParam;
+#define gUdp AT_UdpParam
 
 /* A UDP header. */
 typedef struct UdpHdr {
@@ -148,23 +148,22 @@ s32 avetcp_term(void) {
 }
 
 
-extern char lbl_800F56E8[]; /* the version banner */
-extern u32 lbl_804D8BF8;    /* the times started */
-extern u8* lbl_804D9F40;
+extern u8* AveTcpGcBuild;
 
 
 /* Starts the stack, module by module (stopping the started ones when one
  * fails). */
 s16 avetcp_init(void) {
+    static u32 call_count; /* the times started */
     s16 r;
 
-    if (*lbl_804D9F40 != 0xA) {
+    if (*AveTcpGcBuild != 0xA) {
         return -1;
     }
-    if (lbl_804D8BF8 == 0) {
-        OSReport(lbl_800F56E8);
+    if (call_count == 0) {
+        OSReport("<< Network SDK - avetcp.a  Ver.1.27 build:May 18 2004 15:21:00>>\n");
     }
-    r = AT_TASK_Init(lbl_804D8BF8++);
+    r = AT_TASK_Init(call_count++);
     if (r < 0) {
         return r;
     }

@@ -10,9 +10,6 @@ extern s16 ArpProbeIfn;
 extern s16 ArpProbeTimeout;
 extern s16 ArpProbeAh;
 extern s16 ArpProbePhase;
-extern s16 lbl_804D8BEC;
-extern u8 * lbl_804D8BE4;
-extern u8 * lbl_804D8BE8;
 extern u8 AT_ArpParam[];
 extern u8 ArpProbeAddress[4];
 extern void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */

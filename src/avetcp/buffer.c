@@ -29,13 +29,13 @@ typedef struct PoolConfig {
     u16 mBlocks; /* level-5 blocks wanted */
 } PoolConfig;
 
-extern FreeList lbl_804A39C8[];   /* by level */
-extern u8 lbl_804D6AF8[8];        /* each level's size in 32-byte units */
+extern FreeList AvailList[];   /* by level */
+extern u8 BufSize[8];        /* each level's size in 32-byte units */
 extern u32 BlockNum;          /* the pool's size in units */
 extern u8* PacketBuffer;          /* the pool */
 
-#define sFree lbl_804A39C8
-#define sBlockUnits lbl_804D6AF8
+#define sFree AvailList
+#define sBlockUnits BufSize
 
 #define LIST_REMOVE(b, list)                      \
     {                                             \

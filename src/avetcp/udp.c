@@ -46,7 +46,7 @@ typedef struct Ucb {
     /* 0x40 */ s32 mEvent;
 } Ucb;
 
-/* The UDP layer's state (lbl_804A2528). */
+/* The UDP layer's state (AT_UdpParam). */
 typedef struct UdpState {
     /* 0x0 */ s16 mCount;
     /* 0x2 */ u16 mNextPort;
@@ -55,8 +55,8 @@ typedef struct UdpState {
     /* 0x8 */ Ucb* mUcbs;
 } UdpState;
 
-extern UdpState lbl_804A2528;
-#define gUdp lbl_804A2528
+extern UdpState AT_UdpParam;
+#define gUdp AT_UdpParam
 
 /* A UDP header. */
 typedef struct UdpHdr {

@@ -58,7 +58,7 @@ typedef struct TcbWait {
 } TcbWait;
 
 /* A TCP connection (0x55C bytes); the table's base pointer is
- * lbl_804A2480, a connection's number is its index. */
+ * AT_TcpParam, a connection's number is its index. */
 /* A byte range [start, end) of the sequence space. */
 typedef struct TcbRange {
     u32 mStart;
@@ -161,8 +161,8 @@ typedef struct TcpState {
     /* 0x26 */ u8 unk26[0xB0 - 0x26];
 } TcpState;
 
-extern TcpState lbl_804A2480;
-#define gTcbTable (lbl_804A2480.mTable)
+extern TcpState AT_TcpParam;
+#define gTcbTable (AT_TcpParam.mTable)
 
 #define TCB_INDEX(t) ((s16)((t) - gTcbTable))
 

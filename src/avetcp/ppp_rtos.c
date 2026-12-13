@@ -2,22 +2,10 @@
  * carved out of one static area) and small accessors. */
 #include "types.h"
 
-extern u8 lbl_80488848[];        /* the static pool area */
-extern u8 lbl_804898DC[];
 extern u16 AT_GC_PppCfgFlag;
 extern u16 at_ppp_auth_message_len;
-extern u8 lbl_804D8AD4[8];
-extern u8 lbl_804D8ADC[8];
-extern const char lbl_804D9EC0[5];
-extern const char lbl_804D9EC8[5];
-extern const char lbl_804D9ED0[4];
-extern const char lbl_804D9ED4[3];
-extern const char lbl_804D9ED8[8];
-extern const char lbl_804D9EE0[5];
-extern const char lbl_804D9EE8[6];
-extern const char lbl_804D9EF0[8];
-extern const char lbl_804D9EF8[5];
-extern const u8 lbl_800F5338[];
+extern u8 at_ppp_dial_arg_number[8];
+extern u8 at_ppp_dl_use[8];
 
 typedef struct PoolConfig10 {
     u8* mPools[10];
@@ -97,7 +85,7 @@ typedef struct TimerTask {
     u8 unk8[8];
 } TimerTask;
 
-extern TimerTask lbl_804A1FE8;
+extern TimerTask AT_PppTaskParam;
 
 void AT_memset(void* p, int c, u32 n);
 void AT_WaitSemaphore(void* lock);
@@ -111,7 +99,7 @@ void AT_StartTask(void* thread);
 void AT_PppTimerTaskFunc(void);
 
 void AT_PPP_RTOS_Term(void) {
-    TimerTask* t = &lbl_804A1FE8;
+    TimerTask* t = &AT_PppTaskParam;
     void** thread;
     AT_WaitSemaphore(t->mLock);
     thread = &t->mThread;
@@ -124,8 +112,8 @@ void AT_PPP_RTOS_Term(void) {
 
 
 void AT_PPP_RTOS_Init(void) {
-    if (AT_CreateSemaphore(&lbl_804A1FE8.mLock) < 0 || AT_CreateTask(AT_PppTimerTaskFunc, &lbl_804A1FE8.mThread) < 0) {
+    if (AT_CreateSemaphore(&AT_PppTaskParam.mLock) < 0 || AT_CreateTask(AT_PppTimerTaskFunc, &AT_PppTaskParam.mThread) < 0) {
         return;
     }
-    AT_StartTask(lbl_804A1FE8.mThread);
+    AT_StartTask(AT_PppTaskParam.mThread);
 }

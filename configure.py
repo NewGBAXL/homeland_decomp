@@ -610,6 +610,7 @@ config.libs += [
 cflags_avetcp = [
     *cflags_dolphin,
     "-inline noauto",  # no automatic inlining (avetcp_term, the DHCP callback)
+    "-str readonly",  # string literals go to .rodata / .sdata2
 ]
 
 config.libs += [

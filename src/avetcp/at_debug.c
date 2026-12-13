@@ -13,28 +13,27 @@ extern s32 pp_wait_time_count;
 extern s32 PP_ConnectCarrier;
 extern s32 PP_ConnectRate;
 extern s32 AT_GC_DebugBufferCurrent;
-extern s32 pDebugBufferStart;
-extern s32 DebugBufferSemaId;
-extern s32 lbl_804D8D08;
+extern s32 AT_GC_DebugBufferSize;
 extern s32 pDebugBufferRead;
 extern s32 pDebugBufferWrite;
+extern s32 pDebugBufferStart;
 extern s32 pDebugBufferEnd;
 extern s32 DebugBufferFreeSize;
-extern s32 pPdumpBufferEnd;
-extern s32 lbl_804D8D24;
-extern s32 pPdumpBufferStart;
-extern s32 PdumpBufferFreeSize;
+extern s32 DebugBufferSemaId;
+extern s32 AT_GC_PdumpBufferSize;
 extern s32 PdumpSnapLen;
-extern s32 lbl_804D8D40;
-extern u32 PdumpOverrideFlag;
-extern u32 lbl_804D8D28;
+extern s32 pPdumpBufferEnd;
+extern s32 PdumpBufferFreeSize;
+extern s32 PdumpCnt;
+extern s32 PdumpOverrideFlag;
+extern u32 AT_GC_PdumpBuffer;
 extern u32 pPdumpBufferRead;
 extern u32 pPdumpBufferWrite;
+extern u32 pPdumpBufferStart;
 extern u8 ArgTypeTbl[];
-extern u8 lbl_800F57D8[];
-extern void *lbl_804A1FE8[]; /* the PPP lock */
+extern u8 scr_macro[];
+extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];
-extern u8 lbl_804D9FA4[2]; /* "%" */
 
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
@@ -105,11 +104,11 @@ struct DialState {
     s16 mMax;
 };
 #define DIAL ((struct DialState *)AT_PppDialParam)
-#define DIAL_MACROS ((u8 **)lbl_800F57D8)
+#define DIAL_MACROS ((u8 **)scr_macro)
 
 /* The dial-string state (AT_PppDialParam): the values, the template, the output. */
 typedef struct CfgState {
-    char **mValues; /* 0x00: one per key in lbl_800F57D8 */
+    char **mValues; /* 0x00: one per key in scr_macro */
     u8 pad4[0xC];
     char **mTmpl;   /* 0x10 */
     u8 pad14[0x14];
@@ -123,7 +122,7 @@ typedef struct CfgArg {
     char *mC;
 } CfgArg;
 #define CFG (*(CfgState *)AT_PppDialParam)
-#define CFG_KEYS ((char **)lbl_800F57D8)
+#define CFG_KEYS ((char **)scr_macro)
 
 static inline s16 CfgSkipSpaces(u8 *p) {
     s16 n = 0;
@@ -134,12 +133,12 @@ static inline s16 CfgSkipSpaces(u8 *p) {
 }
 
 s32 AT_GC_DebugInit(void) {
-    DebugBufferSemaId = AT_GC_DebugBufferCurrent;
-    lbl_804D8D08 = AT_GC_DebugBufferCurrent;
     pDebugBufferRead = AT_GC_DebugBufferCurrent;
-    pDebugBufferWrite = AT_GC_DebugBufferCurrent + pDebugBufferStart;
-    pDebugBufferEnd = pDebugBufferStart;
-    if (AT_CreateSemaphore(&DebugBufferFreeSize, AT_GC_DebugBufferCurrent, pDebugBufferStart) < 0) {
+    pDebugBufferWrite = AT_GC_DebugBufferCurrent;
+    pDebugBufferStart = AT_GC_DebugBufferCurrent;
+    pDebugBufferEnd = AT_GC_DebugBufferCurrent + AT_GC_DebugBufferSize;
+    DebugBufferFreeSize = AT_GC_DebugBufferSize;
+    if (AT_CreateSemaphore(&DebugBufferSemaId, AT_GC_DebugBufferCurrent, AT_GC_DebugBufferSize) < 0) {
         return -1;
     }
     pdump_init();
@@ -149,20 +148,20 @@ s32 AT_GC_DebugInit(void) {
 
 
 void pdump_init(void) {
-    lbl_804D8D24 = 0;
     PdumpSnapLen = 0;
-    lbl_804D8D40 = 0;
-    if ((u32) PdumpOverrideFlag != 0U) {
-        lbl_804D8D28 = PdumpOverrideFlag;
-        pPdumpBufferRead = PdumpOverrideFlag;
-        pPdumpBufferWrite = PdumpOverrideFlag;
-        pPdumpBufferStart = PdumpOverrideFlag + pPdumpBufferEnd;
-        PdumpBufferFreeSize = pPdumpBufferEnd;
+    PdumpCnt = 0;
+    PdumpOverrideFlag = 0;
+    if ((u32) AT_GC_PdumpBuffer != 0U) {
+        pPdumpBufferRead = AT_GC_PdumpBuffer;
+        pPdumpBufferWrite = AT_GC_PdumpBuffer;
+        pPdumpBufferStart = AT_GC_PdumpBuffer;
+        pPdumpBufferEnd = AT_GC_PdumpBuffer + AT_GC_PdumpBufferSize;
+        PdumpBufferFreeSize = AT_GC_PdumpBufferSize;
         return;
     }
-    lbl_804D8D28 = 0U;
     pPdumpBufferRead = 0U;
     pPdumpBufferWrite = 0U;
-    pPdumpBufferStart = 0;
+    pPdumpBufferStart = 0U;
+    pPdumpBufferEnd = 0;
     PdumpBufferFreeSize = 0;
 }

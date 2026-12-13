@@ -18,35 +18,26 @@ extern s16 PPP_ConnectionStatus;
 extern s32 PPPConnectNotifyCall;
 extern s32 ppp_open_mode;
 extern s32 ppp_interval_time;
-extern s32 lbl_804D8B78;
+extern s32 ipcp_configup_flag;
 extern s32 PP_ConnectCarrier;
 extern s32 PP_ConnectRate;
-extern s32 lbl_804D9F10;
-extern u16 lbl_804D8B72;
-extern u16 lbl_804D9F14;
+extern u16 chap_value_len;
 extern u8 ipcp_reject[];
 extern u8 ipcp_nak[];
 extern u8 ipcp_ack[];
 extern u8 ipcp_request[];
 extern u8 ipcp_makereq[];
-extern u8 lbl_800F53E0[];
-extern u8 lbl_800F53F0[];
-extern u8 lbl_800F5408[];
 extern u8 ipcp_default[];
-extern u8 lbl_804A0748[];
-extern u8 lbl_804A0820[];
+extern u8 pppcb[];
+extern u8 PP_ppp_str[];
 extern u8 lbl_804A0968[];
 extern u8 AT_PppChapParam[];
 extern u8 AT_PppDlParam[];
 extern u8 lbl_804A0B10[];
-extern u8 lbl_804A0C90[];
-extern void *lbl_804A1FE8[]; /* the PPP lock */
+extern u8 AT_PppMbufParam[];
+extern void *AT_PppTaskParam[]; /* the PPP lock */
 extern u8 AT_PppDialParam[];
-extern u8 lbl_804D8B70;
-extern u8 lbl_804D9F16;
-extern u8 lbl_804D9F18[5];
-extern u8 lbl_804D9F20[7];
-extern u8 lbl_804D9F28[]; // "IPcp" (.sdata2)
+extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -295,8 +286,8 @@ s16 ppp_init(void) {
     AT_PPP_PAP_Init();
     AT_PPP_CHAP_Init();
     AT_PPP_AUTH_MessageInit();
-    AT_memset(lbl_804A0748, 0, 0xD8);
-    link = lbl_804A0748;
+    AT_memset(pppcb, 0, 0xD8);
+    link = pppcb;
     for (i = 0; i < 1; i++, link += 0xD8) {
         AT_memcpy((void*)(link + 0x1C), (const void*)(FIELD(AT_PppDialParam, s32 *, 0x4C)), (u32)(0x60));
     }
@@ -317,9 +308,9 @@ s16 ppp_init(void) {
 
 u8 *ppp_get_modem_property(void) {
     s32 unused0; /* frame filler */
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
-    return lbl_804A0748 + 0x1C;
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
+    return pppcb + 0x1C;
 }
 
 
@@ -329,14 +320,14 @@ u8 *ppp_get_modem_property(void) {
 u8 *AT_ReadDebugBuffer(u32 src) {
     u8 *g;
 
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
-    g = lbl_804A0748;
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
+    g = pppcb;
     if (src == 0) {
         AT_memcpy((void *)(g + 0x1C), (const void *)FIELD(AT_PppDialParam, u32 *, 0x4C), 0x60);
     } else {
         AT_memcpy((void *)(g + 0x1C), (const void *)src, 0x60);
     }
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
     return g + 0x1C;
 }
 
@@ -353,7 +344,7 @@ s32 ppp_stop(u8 *arg0) {
     s32 t;
 
     if (AT_GC_CheckPppCfgFlag() != 0) {
-        AT_WaitSemaphore(lbl_804A1FE8[0]);
+        AT_WaitSemaphore(AT_PppTaskParam[0]);
         PPPConnectNotifyCall = 0;
         if (PPP_Executing != 0) {
             PPP_CloseRequest = 1;
@@ -362,7 +353,7 @@ s32 ppp_stop(u8 *arg0) {
             PPP_OpenRequest = 0;
             PPP_ConnectionStatus = 0;
         }
-        AT_SignalSemaphore(lbl_804A1FE8[0]);
+        AT_SignalSemaphore(AT_PppTaskParam[0]);
     }
     if (arg0 == NULL || *(s16 *)arg0 == 0) {
         return 0;
@@ -420,20 +411,20 @@ s32 AT_PPP_Stat(u8 *arg0) {
     if (arg0 == NULL) {
         return 0;
     }
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
-    temp_r31 = FIELD(lbl_804A0820, u8 **, 0x104);
-    if ((u8) FIELD(lbl_804A0820, u8 *, 0x6C) == 5) {
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
+    temp_r31 = FIELD(PP_ppp_str, u8 **, 0x104);
+    if ((u8) FIELD(PP_ppp_str, u8 *, 0x6C) == 5) {
         FIELD(arg0, s16 *, 0) = 1;
     } else {
         FIELD(arg0, s16 *, 0) = 0;
     }
-    FIELD(arg0, s32 *, 0x10) = (s32) FIELD(FIELD(lbl_804A0820, u8 **, 0x9C), s32 *, 8);
-    FIELD(arg0, s32 *, 0x14) = (s32) FIELD(FIELD(lbl_804A0820, u8 **, 0x9C), s32 *, 0xC);
-    FIELD(arg0, s32 *, 0x18) = (s32) FIELD(FIELD(lbl_804A0820, u8 **, 0x9C), s32 *, 0x18);
-    FIELD(arg0, s32 *, 0x1C) = (s32) FIELD(FIELD(lbl_804A0820, u8 **, 0x9C), s32 *, 0x1C);
-    FIELD(arg0, s32 *, 0x20) = (s32) FIELD(FIELD(lbl_804A0820, u8 **, 0x9C), s32 *, 0x64);
-    FIELD(arg0, s32 *, 0x24) = (s32) FIELD(FIELD(lbl_804A0820, u8 **, 0x9C), s32 *, 0x68);
-    if ((u8) FIELD(lbl_804A0820, u8 *, 0xD4) == 5) {
+    FIELD(arg0, s32 *, 0x10) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 8);
+    FIELD(arg0, s32 *, 0x14) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0xC);
+    FIELD(arg0, s32 *, 0x18) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x18);
+    FIELD(arg0, s32 *, 0x1C) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x1C);
+    FIELD(arg0, s32 *, 0x20) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x64);
+    FIELD(arg0, s32 *, 0x24) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x68);
+    if ((u8) FIELD(PP_ppp_str, u8 *, 0xD4) == 5) {
         FIELD(arg0, s16 *, 2) = 1;
     } else {
         FIELD(arg0, s16 *, 2) = 0;
@@ -450,7 +441,7 @@ s32 AT_PPP_Stat(u8 *arg0) {
     FIELD(arg0, s32 *, 8) = (s32) PP_ConnectRate;
     FIELD(arg0, s16 *, 6) = (s16) PPP_LastError;
     FIELD(arg0, s16 *, 0xC) = (s16) PPP_Executing;
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
     return 0;
 }
 
@@ -463,36 +454,36 @@ s16 AT_PPP_Start(u8 *arg0) {
         return -1;
     }
     AT_GetCounter(arg0 + 0x38);
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
     if ((s16) PPP_Executing == 0) {
-        FIELD(lbl_804A0748, u16 *, 0) = (u16) FIELD(arg0, u16 *, 0);
-        FIELD(lbl_804A0748, s16 *, 2) = (s16) FIELD(arg0, s16 *, 2);
+        FIELD(pppcb, u16 *, 0) = (u16) FIELD(arg0, u16 *, 0);
+        FIELD(pppcb, s16 *, 2) = (s16) FIELD(arg0, s16 *, 2);
         PPP_iptype = FIELD(arg0, s16 *, 2);
-        FIELD(lbl_804A0748, s16 *, 4) = (s16) FIELD(arg0, s16 *, 4);
-        FIELD(lbl_804A0748, s32 *, 0xC) = (s32) FIELD(arg0, s32 *, 8);
-        FIELD(lbl_804A0748, s32 *, 0x10) = (s32) FIELD(arg0, s32 *, 0xC);
-        FIELD(lbl_804A0748, s32 *, 0x14) = (s32) FIELD(arg0, s32 *, 0x10);
-        FIELD(lbl_804A0748, s32 *, 0x18) = (s32) FIELD(arg0, s32 *, 0x14);
-        AT_memcpy(lbl_804A0748 + 0x7C, arg0 + 0x18, 0xA);
-        AT_memcpy(lbl_804A0748 + 0x88, arg0 + 0x24, 0x10);
-        AT_memcpy(lbl_804A0748 + 0x98, arg0 + 0x34, 0x10);
-        if ((s16) FIELD(lbl_804A0748, s16 *, 0x9A) == 0) {
-            FIELD(lbl_804A0748, s16 *, 0x9A) = (s16) FIELD(AT_PppDlParam, s16 *, 0x14);
+        FIELD(pppcb, s16 *, 4) = (s16) FIELD(arg0, s16 *, 4);
+        FIELD(pppcb, s32 *, 0xC) = (s32) FIELD(arg0, s32 *, 8);
+        FIELD(pppcb, s32 *, 0x10) = (s32) FIELD(arg0, s32 *, 0xC);
+        FIELD(pppcb, s32 *, 0x14) = (s32) FIELD(arg0, s32 *, 0x10);
+        FIELD(pppcb, s32 *, 0x18) = (s32) FIELD(arg0, s32 *, 0x14);
+        AT_memcpy(pppcb + 0x7C, arg0 + 0x18, 0xA);
+        AT_memcpy(pppcb + 0x88, arg0 + 0x24, 0x10);
+        AT_memcpy(pppcb + 0x98, arg0 + 0x34, 0x10);
+        if ((s16) FIELD(pppcb, s16 *, 0x9A) == 0) {
+            FIELD(pppcb, s16 *, 0x9A) = (s16) FIELD(AT_PppDlParam, s16 *, 0x14);
         }
-        FIELD(lbl_804A0748, s32 *, 0xA8) = (s32) FIELD(arg0, s32 *, 0x44);
-        FIELD(lbl_804A0748, s32 *, 0xAC) = (s32) FIELD(arg0, s32 *, 0x48);
-        FIELD(lbl_804A0748, s32 *, 0xB0) = (s32) FIELD(arg0, s32 *, 0x4C);
-        FIELD(lbl_804A0748, s32 *, 0xB4) = (s32) FIELD(arg0, s32 *, 0x50);
-        FIELD(lbl_804A0748, s32 *, 0xB8) = (s32) FIELD(arg0, s32 *, 0x54);
-        FIELD(lbl_804A0748, s32 *, 0xBC) = (s32) FIELD(arg0, s32 *, 0x58);
-        AT_memcpy(lbl_804A0748 + 0xC0, arg0 + 0x5C, 8);
-        AT_memcpy(lbl_804A0748 + 0xC8, arg0 + 0x64, 8);
+        FIELD(pppcb, s32 *, 0xA8) = (s32) FIELD(arg0, s32 *, 0x44);
+        FIELD(pppcb, s32 *, 0xAC) = (s32) FIELD(arg0, s32 *, 0x48);
+        FIELD(pppcb, s32 *, 0xB0) = (s32) FIELD(arg0, s32 *, 0x4C);
+        FIELD(pppcb, s32 *, 0xB4) = (s32) FIELD(arg0, s32 *, 0x50);
+        FIELD(pppcb, s32 *, 0xB8) = (s32) FIELD(arg0, s32 *, 0x54);
+        FIELD(pppcb, s32 *, 0xBC) = (s32) FIELD(arg0, s32 *, 0x58);
+        AT_memcpy(pppcb + 0xC0, arg0 + 0x5C, 8);
+        AT_memcpy(pppcb + 0xC8, arg0 + 0x64, 8);
         PPP_ConnectionStatus = 1;
         PPP_LastError = 0;
         PPP_OpenRequest = 1;
-        ppp_open_mode = (s32) FIELD(lbl_804A0748, u16 *, 0);
-        PPPConnectNotifyCall = FIELD(lbl_804A0748, s32 *, 0x18);
-        if (FIELD(lbl_804A0748, u16 *, 0) & 4) {
+        ppp_open_mode = (s32) FIELD(pppcb, u16 *, 0);
+        PPPConnectNotifyCall = FIELD(pppcb, s32 *, 0x18);
+        if (FIELD(pppcb, u16 *, 0) & 4) {
             PPP_pppoeFlag = 1;
         } else {
             PPP_pppoeFlag = 0;
@@ -502,7 +493,7 @@ s16 AT_PPP_Start(u8 *arg0) {
     } else {
         var_r30 = -1;
     }
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
     return var_r30;
 }
 
@@ -511,7 +502,7 @@ s16 AT_PPP_Start(u8 *arg0) {
 /* Whether the link is down: dropped, closing, or silent for over a
  * minute. */
 s32 ppp_is_abort(void) {
-    u8 *g = lbl_804A0748;
+    u8 *g = pppcb;
     s32 now;
 
     AT_GetCurrentMiliSec(&now);
@@ -526,14 +517,14 @@ s32 ppp_is_abort(void) {
 /* Close the link: wait out a running negotiation, then drop the
    connection state. */
 s32 ppp_close_sub(void) {
-    u8 *g = lbl_804A0748;
+    u8 *g = pppcb;
     u8 *state = g + 0xDC;
     u8 *busy = g + 0xD8;
     void **lock;
 
     PP_fsm_close(state, (s32)g);
     if (*state == 6) {
-        lock = lbl_804A1FE8;
+        lock = AT_PppTaskParam;
         while (*busy != 0) {
             AT_SignalSemaphore(lock[0]);
             PP_timerproc();
@@ -621,7 +612,7 @@ s32 ppp_open_sub(void) {
     s16 ret;
     u8 *p;
     u8 *q;
-    PppCb *cfg = (PppCb *)lbl_804A0748;
+    PppCb *cfg = (PppCb *)pppcb;
     s32 unused; /* the original left one */
 
     PPP_ConnectionStatus = 2;
@@ -636,9 +627,9 @@ s32 ppp_open_sub(void) {
         }
         PPP_ConnectionStatus = 8;
         if (cfg->mReport != NULL) {
-            AT_SignalSemaphore(lbl_804A1FE8[0]);
+            AT_SignalSemaphore(AT_PppTaskParam[0]);
             cfg->mReport(PPP_LastError, 0);
-            AT_WaitSemaphore(lbl_804A1FE8[0]);
+            AT_WaitSemaphore(AT_PppTaskParam[0]);
         }
         return 0;
     }
@@ -647,9 +638,9 @@ s32 ppp_open_sub(void) {
             PPP_LastError = 1;
             PPP_ConnectionStatus = 8;
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
@@ -662,9 +653,9 @@ s32 ppp_open_sub(void) {
             PPP_LastError = 1;
             PPP_ConnectionStatus = 8;
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
@@ -678,9 +669,9 @@ s32 ppp_open_sub(void) {
                 PPP_LastError = temp_r3;
                 PPP_ConnectionStatus = 8;
                 if (cfg->mReport != NULL) {
-                    AT_SignalSemaphore(lbl_804A1FE8[0]);
+                    AT_SignalSemaphore(AT_PppTaskParam[0]);
                     cfg->mReport(PPP_LastError, 0);
-                    AT_WaitSemaphore(lbl_804A1FE8[0]);
+                    AT_WaitSemaphore(AT_PppTaskParam[0]);
                 }
                 return 0;
             }
@@ -700,9 +691,9 @@ loop_30:
                         PPP_LastError = temp_r3_2;
                         PPP_ConnectionStatus = 8;
                         if (cfg->mReport != NULL) {
-                            AT_SignalSemaphore(lbl_804A1FE8[0]);
+                            AT_SignalSemaphore(AT_PppTaskParam[0]);
                             cfg->mReport(PPP_LastError, 0);
-                            AT_WaitSemaphore(lbl_804A1FE8[0]);
+                            AT_WaitSemaphore(AT_PppTaskParam[0]);
                         }
                         return 0;
                     }
@@ -715,9 +706,9 @@ loop_30:
                 PPP_LastError = temp_r3_3;
                 PPP_ConnectionStatus = 8;
                 if (cfg->mReport != NULL) {
-                    AT_SignalSemaphore(lbl_804A1FE8[0]);
+                    AT_SignalSemaphore(AT_PppTaskParam[0]);
                     cfg->mReport(PPP_LastError, 0);
-                    AT_WaitSemaphore(lbl_804A1FE8[0]);
+                    AT_WaitSemaphore(AT_PppTaskParam[0]);
                 }
                 return 0;
             }
@@ -731,15 +722,15 @@ block_41:
                 }
                 PPP_ConnectionStatus = 8;
                 if (cfg->mReport != NULL) {
-                    AT_SignalSemaphore(lbl_804A1FE8[0]);
+                    AT_SignalSemaphore(AT_PppTaskParam[0]);
                     cfg->mReport(PPP_LastError, 0);
-                    AT_WaitSemaphore(lbl_804A1FE8[0]);
+                    AT_WaitSemaphore(AT_PppTaskParam[0]);
                 }
                 return 0;
             }
-            AT_SignalSemaphore(lbl_804A1FE8[0]);
+            AT_SignalSemaphore(AT_PppTaskParam[0]);
             AT_WaitTaskWithMiliSec(0x64);
-            AT_WaitSemaphore(lbl_804A1FE8[0]);
+            AT_WaitSemaphore(AT_PppTaskParam[0]);
             goto loop_30;
         }
         goto block_50;
@@ -748,26 +739,26 @@ block_50:
     if (cfg->mFlags & 2) {
         PPP_ConnectionStatus = 0xA;
         while ((s16) PPP_ConnectionStatus == 0xA) {
-            AT_SignalSemaphore(lbl_804A1FE8[0]);
+            AT_SignalSemaphore(AT_PppTaskParam[0]);
             AT_WaitTaskWithMiliSec(0x64);
             PP_timerproc();
-            AT_WaitSemaphore(lbl_804A1FE8[0]);
+            AT_WaitSemaphore(AT_PppTaskParam[0]);
         }
         if ((s16) PPP_ConnectionStatus != 1) {
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 PPP_LastError = 1;
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
         goto block_58;
     }
 block_58:
-    AT_SignalSemaphore(lbl_804A1FE8[0]);
+    AT_SignalSemaphore(AT_PppTaskParam[0]);
     AT_WaitTaskWithMiliSec(0x1F4);
-    AT_WaitSemaphore(lbl_804A1FE8[0]);
+    AT_WaitSemaphore(AT_PppTaskParam[0]);
     PPP_ConnectionStatus = 3;
     PPP_AuthErr = 0;
     AT_GetCurrentMiliSec((u8 *)cfg + 8);
@@ -792,9 +783,9 @@ block_58:
         PPP_LastError = 5;
         PPP_ConnectionStatus = 8;
         if (cfg->mReport != NULL) {
-            AT_SignalSemaphore(lbl_804A1FE8[0]);
+            AT_SignalSemaphore(AT_PppTaskParam[0]);
             cfg->mReport(PPP_LastError, 0);
-            AT_WaitSemaphore(lbl_804A1FE8[0]);
+            AT_WaitSemaphore(AT_PppTaskParam[0]);
         }
         return 0;
     }
@@ -802,15 +793,15 @@ block_58:
         PP_pkd_ipv6cp_standby(0, (u8 *)cfg + 0xC0, (u8 *)cfg + 0xC8);
     }
     PP_pkd_ipcp_standby(var_r30, cfg->mA8, cfg->mAC, cfg->mB0, cfg->mB4, cfg->mB8, cfg->mBC);
-    lbl_804D8B78 = 0;
+    ipcp_configup_flag = 0;
     for (;;) {
         if (PP_lcp_monitor((u8 *)cfg + 0xDC) != 0) {
             PPP_LastError = 5;
             PPP_ConnectionStatus = 8;
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
@@ -822,9 +813,9 @@ block_58:
             }
             if (ret != 0) {
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
@@ -836,9 +827,9 @@ block_58:
             }
             if (ret != 0) {
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
@@ -853,9 +844,9 @@ block_58:
                 }
                 if (ret != 0) {
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
@@ -866,9 +857,9 @@ block_58:
                 }
                 if (ret != 0) {
             if (cfg->mReport != NULL) {
-                AT_SignalSemaphore(lbl_804A1FE8[0]);
+                AT_SignalSemaphore(AT_PppTaskParam[0]);
                 cfg->mReport(PPP_LastError, 0);
-                AT_WaitSemaphore(lbl_804A1FE8[0]);
+                AT_WaitSemaphore(AT_PppTaskParam[0]);
             }
             return 0;
         }
@@ -881,17 +872,17 @@ block_58:
         PPP_LastError = 7;
         PPP_ConnectionStatus = 8;
         if (cfg->mReport != NULL) {
-            AT_SignalSemaphore(lbl_804A1FE8[0]);
+            AT_SignalSemaphore(AT_PppTaskParam[0]);
             cfg->mReport(PPP_LastError, 0);
-            AT_WaitSemaphore(lbl_804A1FE8[0]);
+            AT_WaitSemaphore(AT_PppTaskParam[0]);
         }
         return 0;
     }
     PPP_ConnectionStatus = 4;
     if (cfg->mReport != NULL) {
-        AT_SignalSemaphore(lbl_804A1FE8[0]);
+        AT_SignalSemaphore(AT_PppTaskParam[0]);
         cfg->mReport(0, PP_ConnectCarrier);
-        AT_WaitSemaphore(lbl_804A1FE8[0]);
+        AT_WaitSemaphore(AT_PppTaskParam[0]);
     }
     return 0;
 }

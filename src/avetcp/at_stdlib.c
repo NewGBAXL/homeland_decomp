@@ -8,15 +8,15 @@
 
 extern s16 ipv6cp_negotiate;
 extern s32 gTaskPri;
-extern u16 lbl_804D8B38;
-extern u16 lbl_804D8B40;
-extern u32 pDebugBufferStart;
-extern u32 pPdumpBufferEnd;
-extern u8 * lbl_804D8B3C;
-extern u8 * lbl_804D8B44;
+extern u16 HbufNum;
+extern u16 TaskNum;
+extern u32 AT_GC_DebugBufferSize;
+extern u32 AT_GC_PdumpBufferSize;
+extern u8 * Hbuf;
+extern u8 * TaskInfo;
 extern u8 * AT_GC_DebugBufferCurrent;
 extern u8 * AT_GC_DebugBufferDisplay;
-extern u8 * PdumpOverrideFlag;
+extern u8 * AT_GC_PdumpBuffer;
 extern u8 ipv6cp_reject[];
 extern u8 ipv6cp_nak[];
 extern u8 ipv6cp_ack[];
@@ -27,7 +27,6 @@ extern u8 AlarmInfo[];
 extern u8 SemInfo[];
 extern u8 MboxInfo[];
 extern u8 lbl_804A06A0[];
-extern const char lbl_804D9F08[8]; // (.sdata2)
 
 s32 OSCancelAlarm();
 s32 OSCancelThread();

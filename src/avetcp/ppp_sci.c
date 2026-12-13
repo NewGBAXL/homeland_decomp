@@ -6,21 +6,20 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 lbl_804D6AB0;
+extern s16 gPppoeHandle;
 extern s16 gPppoe;
 extern s32 PP_sendThreadId;
 extern s32 PP_fifoSemaId;
-extern s32 lbl_804D8AF0;
-extern s32 lbl_804D8AF4;
+extern s32 sendbuf;
+extern s32 sendbuf_size;
 extern s32 sendbuf_wp;
 extern s32 sendbuf_rp;
+extern s32 sendbuf_cnt;
 extern s32 gSendDataPendingSize;
-extern s32 lbl_804D8B04;
 extern s32 PP_ComDialResult;
-extern u8 lbl_8048E4F8[];
-extern void *lbl_804A1FE8[]; /* the PPP lock */
-extern s32 lbl_804D8B08[2];
-extern const char lbl_804D9F00[3];
+extern u8 gSendEventQueue[];
+extern void *AT_PppTaskParam[]; /* the PPP lock */
+extern s32 senddata[2];
 
 s32 OSInitMessageQueue();
 s32 OSIsThreadSuspended();
@@ -85,10 +84,10 @@ s32 PP_ComPppoeStatus(void) {
     if ((s16) gPppoe == 0) {
         return -1;
     }
-    if (lbl_804D6AB0 < 0) {
+    if (gPppoeHandle < 0) {
         return -1;
     }
-    temp_r3 = pppoe_get_error(lbl_804D6AB0);
+    temp_r3 = pppoe_get_error(gPppoeHandle);
     switch (temp_r3) {
     case 1:
         return 0xE;
@@ -135,7 +134,7 @@ retry:
     goto loop_3;
 receive:
     do {
-        OSReceiveMessage(lbl_8048E4F8, &spC, 1);
+        OSReceiveMessage(gSendEventQueue, &spC, 1);
         t->mLeft -= spC;
     } while (t->mLeft > 0);
     AT_YieldExecution();
@@ -148,30 +147,30 @@ s32 *popfromfifo(void) {
     s32 temp_r4;
 
     AT_WaitSemaphore(PP_fifoSemaId);
-    gSendDataPendingSize -= lbl_804D8B04;
-    if ((s32) gSendDataPendingSize <= 0) {
+    sendbuf_cnt -= gSendDataPendingSize;
+    if ((s32) sendbuf_cnt <= 0) {
+        sendbuf_cnt = 0;
         gSendDataPendingSize = 0;
-        lbl_804D8B04 = 0;
         AT_SignalSemaphore(PP_fifoSemaId);
         return NULL;
     }
     temp_r4 = sendbuf_rp;
-    if ((s32) (temp_r4 + gSendDataPendingSize) >= (s32) lbl_804D8AF4) {
-        lbl_804D8B04 = lbl_804D8AF4 - temp_r4;
+    if ((s32) (temp_r4 + sendbuf_cnt) >= (s32) sendbuf_size) {
+        gSendDataPendingSize = sendbuf_size - temp_r4;
     } else {
-        lbl_804D8B04 = gSendDataPendingSize;
+        gSendDataPendingSize = sendbuf_cnt;
     }
-    if ((s32) lbl_804D8B04 > 0x200) {
-        lbl_804D8B04 = 0x200;
+    if ((s32) gSendDataPendingSize > 0x200) {
+        gSendDataPendingSize = 0x200;
     }
-    sendbuf_rp += lbl_804D8B04;
-    if ((s32) sendbuf_rp >= (s32) lbl_804D8AF4) {
+    sendbuf_rp += gSendDataPendingSize;
+    if ((s32) sendbuf_rp >= (s32) sendbuf_size) {
         sendbuf_rp = 0;
     }
-    lbl_804D8B08[0] = (s32) (lbl_804D8AF0 + temp_r4);
-    lbl_804D8B08[1] = (s32) lbl_804D8B04;
+    senddata[0] = (s32) (sendbuf + temp_r4);
+    senddata[1] = (s32) gSendDataPendingSize;
     AT_SignalSemaphore(PP_fifoSemaId);
-    return lbl_804D8B08;
+    return senddata;
 }
 
 
@@ -185,7 +184,7 @@ u16 pushtofifo(s32 arg0, s32 arg1) {
 
     temp_r29 = PP_sendThreadId;
     AT_WaitSemaphore(PP_fifoSemaId);
-    if ((s32) (lbl_804D8AF4 - gSendDataPendingSize) < arg1) {
+    if ((s32) (sendbuf_size - sendbuf_cnt) < arg1) {
         AT_SignalSemaphore(PP_fifoSemaId);
         if (OSIsThreadSuspended(temp_r29) == 1) {
             AT_WakeUpTask(PP_sendThreadId);
@@ -193,17 +192,17 @@ u16 pushtofifo(s32 arg0, s32 arg1) {
         return 0;
     }
     temp_r0 = sendbuf_wp + arg1;
-    if (temp_r0 >= (s32) lbl_804D8AF4) {
-        temp_r30 = temp_r0 - lbl_804D8AF4;
+    if (temp_r0 >= (s32) sendbuf_size) {
+        temp_r30 = temp_r0 - sendbuf_size;
         temp_r31 = arg1 - temp_r30;
-        AT_memcpy((void*)(lbl_804D8AF0 + sendbuf_wp), (const void*)(arg0), (u32)(temp_r31));
-        AT_memcpy((void*)(lbl_804D8AF0), (const void*)(arg0 + temp_r31), (u32)(temp_r30));
+        AT_memcpy((void*)(sendbuf + sendbuf_wp), (const void*)(arg0), (u32)(temp_r31));
+        AT_memcpy((void*)(sendbuf), (const void*)(arg0 + temp_r31), (u32)(temp_r30));
         sendbuf_wp = temp_r30;
     } else {
-        AT_memcpy((void*)(lbl_804D8AF0 + sendbuf_wp), (const void*)(arg0), (u32)(arg1));
+        AT_memcpy((void*)(sendbuf + sendbuf_wp), (const void*)(arg0), (u32)(arg1));
         sendbuf_wp += arg1;
     }
-    gSendDataPendingSize += arg1;
+    sendbuf_cnt += arg1;
     AT_SignalSemaphore(PP_fifoSemaId);
     if (OSIsThreadSuspended(temp_r29) == 1) {
         AT_WakeUpTask(PP_sendThreadId);
@@ -220,7 +219,7 @@ void dial_callback(s32 arg0) {
 
 
 void sendCallBack(s32 arg0) {
-    OSSendMessage(lbl_8048E4F8, arg0, 0);
+    OSSendMessage(gSendEventQueue, arg0, 0);
 }
 
 
@@ -389,11 +388,11 @@ s32 PP_ComLineSence(void) {
     s32 sp8[7]; /* the link status block MDMGetStatus fills */
 
     if ((s16) gPppoe != 0) {
-        if (lbl_804D6AB0 < 0) {
+        if (gPppoeHandle < 0) {
             return 0;
         }
         pppoe_proc(0, 0, 0);
-        if (pppoe_state(lbl_804D6AB0) == 4) {
+        if (pppoe_state(gPppoeHandle) == 4) {
             return 1;
         }
         return 0;
@@ -417,11 +416,11 @@ s32 PP_ComRead(s32 arg0, s32 arg1, u16 *arg2) {
     s32 temp_r3;
 
     if ((s16) gPppoe != 0) {
-        if (lbl_804D6AB0 < 0) {
+        if (gPppoeHandle < 0) {
             return 6;
         }
         temp_r3 = pppoe_proc(arg1, arg0, arg2);
-        if (temp_r3 != lbl_804D6AB0) {
+        if (temp_r3 != gPppoeHandle) {
             return 6;
         }
         goto block_8;
@@ -440,10 +439,10 @@ block_8:
 
 s32 PP_ComWrite(u16 arg0, s32 arg1) {
     if ((s16) gPppoe != 0) {
-        if (lbl_804D6AB0 < 0) {
+        if (gPppoeHandle < 0) {
             return 5;
         }
-        if (pppoe_send(lbl_804D6AB0, (u8 *) arg1, arg0) < 0) {
+        if (pppoe_send(gPppoeHandle, (u8 *) arg1, arg0) < 0) {
             return 5;
         }
         goto block_7;
@@ -461,21 +460,21 @@ void PP_ComClose(void) {
     s32 var_r31;
 
     if ((s16) gPppoe != 0) {
-        if (lbl_804D6AB0 >= 0) {
-            pppoe_close(lbl_804D6AB0);
+        if (gPppoeHandle >= 0) {
+            pppoe_close(gPppoeHandle);
             var_r31 = 0;
 loop_3:
             AT_WaitTaskWithMiliSec(0xA);
-            if ((pppoe_proc(0, 0, 0) >= 0) && (pppoe_state(lbl_804D6AB0) != -1)) {
+            if ((pppoe_proc(0, 0, 0) >= 0) && (pppoe_state(gPppoeHandle) != -1)) {
                 var_r31 += 1;
                 if (var_r31 < 0x12C) {
                     goto loop_3;
                 }
             }
-            if (pppoe_state(lbl_804D6AB0) != -1) {
-                pppoe_close(lbl_804D6AB0);
+            if (pppoe_state(gPppoeHandle) != -1) {
+                pppoe_close(gPppoeHandle);
             }
-            lbl_804D6AB0 = -1;
+            gPppoeHandle = -1;
             goto block_10;
         }
     } else {
@@ -492,13 +491,13 @@ block_10:
 
 /* Empties the receive ring (0: done, -1: no ring). */
 static inline s16 RingReset(void) {
-    if (((u32) lbl_804D8AF0 == 0U) || ((s32) lbl_804D8AF4 == 0)) {
+    if (((u32) sendbuf == 0U) || ((s32) sendbuf_size == 0)) {
         return -1;
     }
     sendbuf_wp = 0;
     sendbuf_rp = 0;
+    sendbuf_cnt = 0;
     gSendDataPendingSize = 0;
-    lbl_804D8B04 = 0;
     return 0;
 }
 
@@ -511,8 +510,8 @@ s32 PP_ComOpen(u8 *arg0) {
     u8 *name;
     s32 r;
 
-    gb = lbl_8048E4F8;
-    if ((u32) lbl_804D8AF0 == 0U) {
+    gb = gSendEventQueue;
+    if ((u32) sendbuf == 0U) {
         return 2;
     }
     if ((s16) c->m1A != 0) {
@@ -524,8 +523,8 @@ s32 PP_ComOpen(u8 *arg0) {
         if ((u32) c->m24 != 0U) {
             AT_memcpy((void*)(gb + 0x148), (const void*)(c->m24), (u32)(AT_strlen(c->m24)));
         }
-        lbl_804D6AB0 = pppoe_open(gb + 0x48);
-        if (lbl_804D6AB0 < 0) {
+        gPppoeHandle = pppoe_open(gb + 0x48);
+        if (gPppoeHandle < 0) {
             return 2;
         }
     } else {
@@ -536,11 +535,11 @@ s32 PP_ComOpen(u8 *arg0) {
         if (c->m1C != NULL) {
             name = (u8 *)c->m1C;
         } else {
-            name = (u8 *) lbl_804D9F00;
+            name = (u8 *) "00";
         }
-        AT_SignalSemaphore(lbl_804A1FE8[0]);
+        AT_SignalSemaphore(AT_PppTaskParam[0]);
         r = MDMInit(name);
-        AT_WaitSemaphore(lbl_804A1FE8[0]);
+        AT_WaitSemaphore(AT_PppTaskParam[0]);
         if (r == 1) {
             MDMSetFWT(5);
             OSInitMessageQueue(gb, gb + 0x20, 0xA);
@@ -563,13 +562,13 @@ s32 PP_ComOpen(u8 *arg0) {
 u32 PP_ComSetBuff(u8 *arg0, s32 arg1, u32 arg2) {
     u32 temp_r3;
 
-    lbl_804D8AF0 = arg1;
-    lbl_804D8AF4 = FIELD(arg0, s32 *, 0x10);
+    sendbuf = arg1;
+    sendbuf_size = FIELD(arg0, s32 *, 0x10);
     temp_r3 = arg1;
-    temp_r3 += lbl_804D8AF4;
+    temp_r3 += sendbuf_size;
     if (temp_r3 > arg2) {
-        lbl_804D8AF0 = 0;
-        lbl_804D8AF4 = 0;
+        sendbuf = 0;
+        sendbuf_size = 0;
         return 0U;
     }
     return temp_r3;

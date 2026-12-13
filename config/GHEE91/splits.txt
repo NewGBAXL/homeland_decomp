@@ -1975,6 +1975,8 @@ avetcp/ppp_auth.c:
 
 avetcp/ppp_cfg.c:
 	.text       start:0x80071F98 end:0x80072340
+	.rodata     start:0x800F5338 end:0x800F53E0
+	.sdata2     start:0x804D9EC0 end:0x804D9F00
 
 avetcp/ppp_rtos.c:
 	.text       start:0x80072340 end:0x80072404
