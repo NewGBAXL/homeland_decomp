@@ -63,9 +63,6 @@ typedef struct VjComp {
 #define SPECIAL_I (NEW_S | NEW_W | NEW_U)
 #define SPECIAL_D (NEW_S | NEW_A | NEW_W | NEW_U)
 
-extern u8 PP_tpp_c;   /* a byte read across buffers */
-extern u8 PP_tpp_buf[2]; /* a word read across buffers */
-
 u16 PP_len_p(Mbuf* m);                       /* the chain's length */
 s16 PP_pullup(Mbuf** m, void* dst, s32 n);    /* reads n bytes */
 u16 PP_get16(u8* p);                         /* a big-endian word */
@@ -111,6 +108,9 @@ Mbuf* PP_htonip(u8* ip, Mbuf* m, s32 a);      /* puts the IP header in front */
         }                                                     \
         action;                                               \
     }
+
+static u8 PP_tpp_buf[4]; /* a word read across buffers */
+static u8 PP_tpp_c; /* a byte read across buffers */
 
 /* Decompresses the frame in *m; returns the restored length (0 on error). */
 s16 PP_slhc_uncompress(VjComp* comp, Mbuf** m) {

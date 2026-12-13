@@ -158,7 +158,7 @@ typedef struct TcpState {
     /* 0x20 */ s16 m20;
     /* 0x22 */ u8 unk22[2];
     /* 0x24 */ s16 m24;
-    /* 0x26 */ u8 unk26[0xB0 - 0x26];
+    /* 0x26 */ u8 unk26[0xA8 - 0x26];
 } TcpState;
 
 extern TcpState AT_TcpParam;

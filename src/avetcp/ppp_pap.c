@@ -1,22 +1,15 @@
 /* AVE-TCP: ppp_pap (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_AuthErr;
-extern s16 PPP_LastError;
-extern s16 PPP_ConnectionStatus;
-extern s32 ppp_open_mode;
 extern u8 PP_fsm_no_check[];
 extern u8 PP_fsm_no_action[];
-extern u8 PP_ppp_str[];
-extern u8 pap_constants[];
-extern u8 AT_PppPapParam[];
-extern u8 AT_PppTaskParam[];
-extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_GetPassword();
 s32 AT_PPP_PAP_UnAssign();
@@ -98,6 +91,13 @@ s32 PP_pkd_lcp_open(u8 *arg0);
 s16 set_com_port(s16 unused, s16 arg1, u8 *arg2);
 s16 PP_slhc_remember();
 
+static u8 pap_constants[0x3c];
+static u8 pap_s_pdv[0xc];
+static u8 pap_usrname_58[0x80];
+static u8 pap_password_59[0x80];
+static u8 AT_PppPapParam[0x18];
+static u8 PP_tpp_c;
+
 void AT_PPP_PAP_Term(void) {
     AT_PPP_PAP_UnAssign(AT_PppPapParam);
 }
@@ -143,10 +143,10 @@ s16 PP_pap_monitor(PppFsmHead *fsm) {
         if (g[4] != 5) {
             return -0x12;
         }
-        AT_SignalSemaphore(*(u32 *)AT_PppTaskParam);
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(*(u32 *)AT_PppTaskParam);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
     }
     fsm->mFailed = 0;
     return 0;

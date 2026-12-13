@@ -1,5 +1,6 @@
 /* AVE-TCP: the PPP frame check sequence (FCS-16) lookup table. */
 #include "types.h"
+#include "ppp_crc.h"
 
 u16 PP_fcstab[256] = {
     0x0000, 0x1189, 0x2312, 0x329b, 0x4624, 0x57ad, 0x6536, 0x74bf,

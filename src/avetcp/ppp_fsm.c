@@ -1,16 +1,13 @@
 /* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_fsm.h"
+#include "ppp_mbuf.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s32 ppp_open_mode;
-extern s32 ipcp_configup_flag;
-extern u8 ipcp_constants[];
-extern u8 AT_PppMbufParam[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -269,6 +266,8 @@ typedef struct PppFsmHead {
     u8 unkA[2];
     u8 *mPeer;     /* 0xC */
 } PppFsmHead;
+
+s32 ipcp_configup_flag;
 
 static inline u16 PppStrSize(void* s) {
     return (u16)AT_strlen(s) + 1;

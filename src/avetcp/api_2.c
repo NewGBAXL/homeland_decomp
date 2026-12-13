@@ -4,8 +4,7 @@
  * takes the stack's lock; a socket handle is its index with the kind in
  * bits 10-11 (0: TCP, 0x400: UDP, 0x800: raw IP). */
 #include "avetcp/avetcp.h"
-
-extern void* AT_TaskParam[]; /* the stack's lock */
+#include "task.h"
 
 void AT_WaitSemaphore(void* lock);
 void AT_SignalSemaphore(void* lock);

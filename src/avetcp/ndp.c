@@ -6,8 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 AT_NdpParam[];
-
 s32 AT_NDP_Unassign();
 s32 AT_NDP_Assign();
 s32 AT_memcmp();
@@ -71,6 +69,8 @@ u8 *AT_NDP_DefaultChange(s32 arg0);
 s32 AT_NDP_DefaultAdd(s32 arg0, u8 *arg1, s16 arg2);
 u8 *AT_NDP_PendingGet(void);
 void AT_NDP_ParamInit(u8 *arg0);
+
+static u8 AT_NdpParam[0x30];
 
 void AT_NDP_Term(void) {
     u8 *st = AT_NdpParam;

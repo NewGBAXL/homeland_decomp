@@ -1,6 +1,8 @@
 /* AVE-TCP: ppp_task (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_task.h"
 
 /* The saved TCP/IP headers (0x84 bytes), copied as one struct. */
 typedef struct VjSave {
@@ -10,12 +12,6 @@ typedef struct VjSave {
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s16 PPP_Executing;
-extern s16 PPP_CloseRequest;
-extern s16 PPP_OpenRequest;
-extern s32 Timer_list_top;
-extern u8 AT_PppTaskParam[];
 
 s32 AT_PPP_TASK_UnAssign();
 s32 AT_PPP_TASK_Assign();
@@ -69,6 +65,9 @@ typedef struct VjComp {
     /* 0x8F8 */ VjCstate mTstates[16];
 } VjComp;
 
+TimerTask AT_PppTaskParam;
+static s32 Timer_list_top;
+
 void AT_PPP_TASK_Term(void) {
     AT_PPP_TASK_UnAssign(AT_PppTaskParam);
 }
@@ -92,18 +91,18 @@ s32 PP_TimerDriverInitialize(void) {
 void AT_PppTimerTaskFunc(void) {
 loop_1:
     if ((s16) PPP_CloseRequest != 0) {
-        AT_WaitSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
+        AT_WaitSemaphore(FIELD(&AT_PppTaskParam, s32 *, 0));
         ppp_close_sub();
-        AT_SignalSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
+        AT_SignalSemaphore(FIELD(&AT_PppTaskParam, s32 *, 0));
         goto loop_1;
     }
     if ((s16) PPP_OpenRequest != 0) {
-        AT_WaitSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
+        AT_WaitSemaphore(FIELD(&AT_PppTaskParam, s32 *, 0));
         ppp_open_sub();
-        AT_SignalSemaphore(FIELD(AT_PppTaskParam, s32 *, 0));
+        AT_SignalSemaphore(FIELD(&AT_PppTaskParam, s32 *, 0));
         goto loop_1;
     }
-    AT_WaitTaskWithMiliSec(FIELD(AT_PppTaskParam, s16 *, 8));
+    AT_WaitTaskWithMiliSec(FIELD(&AT_PppTaskParam, s16 *, 8));
     if ((s16) PPP_Executing == 0) {
         goto loop_1;
     }

@@ -6,8 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 AT_Ip4Param[];
-
 s32 AT_IP4_Unassign();
 s32 AT_IP4_Assign();
 s32 AT_memset();
@@ -128,6 +126,8 @@ s32 AT_IP4_Close(s16 arg0);
 s32 AT_IP4_Open();
 s32 AT_IP4_Bind();
 s16 AT_IP4_Create(void);
+
+static u8 AT_Ip4Param[0x28];
 
 s32 AT_IP4_Term(void) {
     AT_TASK_ResetReceiver(0x800);

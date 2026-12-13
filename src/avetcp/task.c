@@ -6,6 +6,7 @@
  * entry points.
  * NONMATCHING: m2c draft, partly cleaned up. */
 #include "avetcp/avetcp.h"
+#include "task.h"
 
 /* This file is still largely m2c output: fields are reached by offset. */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
@@ -15,8 +16,6 @@
 #define AT_VP_Vmemcpy(a, b, c) AT_VP_Vmemcpy((BufCursor*)(a), (BufCursor*)(b), (c))
 #define AT_VP_IncVptr(a, b) AT_VP_IncVptr((BufCursor*)(a), (b))
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
-
-extern u8 AT_TaskParam[];
 
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();
@@ -218,6 +217,8 @@ typedef struct ErrSend {
     /* 0x2C */ u8 *mPkt;
 } ErrSend;
 
+void* AT_TaskParam[0x42];
+
 /* Takes a free datagram entry (cleared), or NULL. */
 static inline ReasmEntry *ReasmAlloc(ReasmState *st) {
     ReasmEntry *e = st->mEntries;
@@ -296,7 +297,7 @@ s32 AT_TASK_Start(void) {
 
 
 void AT_TASK_ApplYieldExecution(void) {
-    u8 *p = AT_TaskParam;
+    u8 *p = (u8 *)AT_TaskParam;
     u32 self;
 
     AT_GetTaskId(&self);
@@ -374,14 +375,14 @@ void AT_TcpIntervalTimerTaskFunc(void) {
 
 
 s32 AT_TASK_ResetTimer(void (*fn)()) {
-    u8 *base = AT_TaskParam;
+    u8 *base = (u8 *)AT_TaskParam;
     u8 *p;
     s16 i;
 
     if (fn == 0) {
         return -0x100;
     }
-    p = AT_TaskParam;
+    p = (u8 *)AT_TaskParam;
     for (i = 0; i < 0xB; i++) {
         if (*(s16 *)(p + 0x2C) != 0 && *(void (**)())(p + 0x3C) == fn) {
             u8 *e = base + i * 0x14;
@@ -410,7 +411,7 @@ s32 AT_TASK_SetTimer(s32 arg0, s16 arg1, void (*arg2)()) {
     u32 when;
     s32 quantum;
 
-    tbl = AT_TaskParam;
+    tbl = (u8 *)AT_TaskParam;
     if (arg2 == 0) {
         return -0x100;
     }
@@ -514,7 +515,7 @@ void AT_TcpReceivePacketTaskFunc(void) {
 
 
 s32 AT_TASK_ResetReceiver(u16 port) {
-    u8 *base = AT_TaskParam;
+    u8 *base = (u8 *)AT_TaskParam;
     u8 *p = base;
     s16 i;
 
@@ -534,7 +535,7 @@ s32 AT_TASK_ResetReceiver(u16 port) {
 
 
 s32 AT_TASK_SetReceiver(u16 port, u32 val) {
-    u8 *base = AT_TaskParam;
+    u8 *base = (u8 *)AT_TaskParam;
     u8 *p;
     s16 i;
     s16 found;
@@ -542,7 +543,7 @@ s32 AT_TASK_SetReceiver(u16 port, u32 val) {
     if (val == 0U) {
         return -0x100;
     }
-    p = AT_TaskParam;
+    p = (u8 *)AT_TaskParam;
     found = -1;
     for (i = 0; i < 3; p += 8, i++) {
         if (*(s16 *)(p + 0x14) != 0) {

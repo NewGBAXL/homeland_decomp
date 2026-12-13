@@ -1,18 +1,11 @@
 /* AVE-TCP: arp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "arp.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s16 ArpProbeIfn;
-extern s16 ArpProbeTimeout;
-extern s16 ArpProbeAh;
-extern s16 ArpProbePhase;
-extern u8 AT_ArpParam[];
-extern u8 ArpProbeAddress[4];
-extern void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */
 
 s16 AT_LinkUpStatus();
 s32 AT_DIX_Init();
@@ -61,6 +54,17 @@ u8 *AT_ARP_FindMinTtlEntry(s16 arg0);
 u8 *AT_ARP_FindFreeEntry(void);
 void dix_term(void);
 void dix_init(void);
+
+u8 AT_ArpParam[0x28];
+static s16 ArpProbeIfn;
+static u8 ArpProbeAddress[4];
+static void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */
+static s16 ArpProbeTimeout;
+static s16 ArpProbeAh;
+static s16 ArpProbePhase;
+static u8 * arp_ctrl_293;
+static u8 * arp_entry_294;
+static s16 timeout_295;
 
 s32 AT_ARP_ProbeCancel(s16 arg0) {
     s16 temp_r31;
@@ -207,9 +211,6 @@ static inline void ArpClose(ArpCacheGlob *g, s16 n) {
  * link, opens the ARP socket and announces our address (gratuitous ARP),
  * then waits for the answer; reports to ArpProbeNotify. */
 void AT_ARP_ProbeTimer(void) {
-    static u8 * arp_ctrl;
-    static u8 * arp_entry;
-    static s16 timeout;
     ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
     ArpParts pk;
     u8 zero[6];
@@ -220,7 +221,7 @@ void AT_ARP_ProbeTimer(void) {
 
     switch ((s16)ArpProbePhase) {
     case 0:
-        timeout = 0xFA0;
+        timeout_295 = 0xFA0;
         ArpProbePhase = 1;
     case 1:
         if (AT_LinkUpStatus() == 1) {
@@ -232,7 +233,7 @@ void AT_ARP_ProbeTimer(void) {
             }
             ArpProbeAh = n;
             e = ArpCacheIf(g, n);
-            arp_ctrl = (u8 *)e;
+            arp_ctrl_293 = (u8 *)e;
             if (e == NULL) {
                 ArpProbeNotify(-0x113, NULL);
                 ArpClose(g, ArpProbeAh);
@@ -240,9 +241,9 @@ void AT_ARP_ProbeTimer(void) {
                 return;
             }
             AT_memset(zero, 0, 6);
-            arp_entry = AT_ARP_SetInfo(ArpProbeIfn, ((ArpEnt *)arp_ctrl)->m4, ((ArpEnt *)arp_ctrl)->mPLen, (u32)ArpProbeAddress,
-                                       ((ArpEnt *)arp_ctrl)->mHwLen, (u32)zero, 1);
-            FIELD(arp_entry, s32 *, 8) = 0;
+            arp_entry_294 = AT_ARP_SetInfo(ArpProbeIfn, ((ArpEnt *)arp_ctrl_293)->m4, ((ArpEnt *)arp_ctrl_293)->mPLen, (u32)ArpProbeAddress,
+                                       ((ArpEnt *)arp_ctrl_293)->mHwLen, (u32)zero, 1);
+            FIELD(arp_entry_294, s32 *, 8) = 0;
             e = (ArpEnt *)AT_ARP_FindCtrlFromIfnIPOnly((u8 *)&id, ArpProbeIfn);
             if (id != 0xFFFF && e != NULL) {
                 b = AT_ARP_AllocPkt((u8 *)&pk, (u8 *)e);
@@ -257,26 +258,26 @@ void AT_ARP_ProbeTimer(void) {
                     }
                 }
             }
-            FIELD(arp_entry, s16 *, 2) = g->mTimeoutB;
-            timeout = ArpProbeTimeout;
+            FIELD(arp_entry_294, s16 *, 2) = g->mTimeoutB;
+            timeout_295 = ArpProbeTimeout;
             ArpProbePhase = 2;
             return;
         }
-        timeout -= 0xC8;
-        if ((s16)timeout <= 0) {
+        timeout_295 -= 0xC8;
+        if ((s16)timeout_295 <= 0) {
             ArpProbeNotify(-0x113, NULL);
             ArpProbePhase = 3;
         }
         return;
     case 2:
-        if (FIELD(arp_entry, s16 *, 0) == 2) {
-            ArpProbeNotify(1, arp_entry + 0xC);
+        if (FIELD(arp_entry_294, s16 *, 0) == 2) {
+            ArpProbeNotify(1, arp_entry_294 + 0xC);
             ArpClose(g, ArpProbeAh);
             ArpProbePhase = 3;
             return;
         }
-        timeout -= 0xC8;
-        if ((s16)timeout <= 0) {
+        timeout_295 -= 0xC8;
+        if ((s16)timeout_295 <= 0) {
             ArpProbeNotify(0, NULL);
             ArpClose(g, ArpProbeAh);
             ArpProbePhase = 3;

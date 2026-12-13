@@ -1,14 +1,11 @@
 /* AVE-TCP: ppp_v6cp_2 (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_v6cp.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern u8 option_length[];
-extern u8 PP_tpp_buf;
-extern u8 PP_tpp_c;
 
 s32 PP_ComDial();
 u32 AT_strlen();
@@ -30,6 +27,9 @@ u32 ipv6cp_makereq(u8 *arg0);
 void ipv6cp_makeoptions(u8 *arg0, s32 arg1, s16 arg2);
 void ipv6cp_option(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 AT_GC_PPP_Dial(u8 *arg0);
+
+static u8 PP_tpp_buf[4];
+static u8 PP_tpp_c;
 
 static inline u32 OptKind(u32 k) {
     s32 ok;
@@ -229,8 +229,8 @@ s16 ipv6cp_request(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 #define IPCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
-#define IPCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
-#define IPCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
+#define IPCP_GET16(cur) (PP_pullup((cur), PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(PP_tpp_buf))
+#define IPCP_GET32(cur) (PP_pullup((cur), PP_tpp_buf, 4) != 4 ? 0 : PP_get32(PP_tpp_buf))
 
 
 /* Checks one received IPCP option (2: ack, 3: nak, 4: reject). */
@@ -326,7 +326,7 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = option_length + 1;
+    len = ipv6cp_option_length + 1;
     m = mask;
     for (i = 1; i < 0x20; i++, len++) {
         if (m & (1 << i)) {

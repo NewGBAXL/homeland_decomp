@@ -1,23 +1,19 @@
 /* AVE-TCP: ppp_lcp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_lcp.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s32 ppp_open_mode;
 extern u8 lcp_reject[];
 extern u8 lcp_nak[];
 extern u8 lcp_ack[];
 extern u8 lcp_request[];
 extern u8 lcp_makereq[];
-extern u8 option_length[];
-extern u8 lcp_default[];
-extern u8 lcp_constants[];
-extern u8 AT_PppTaskParam[];
-extern u8 PP_tpp_buf;
-extern u8 PP_tpp_c;
 
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
@@ -109,8 +105,8 @@ typedef struct IpcpOpts {
     s32 mDns2;     /* 0x40 */
 } IpcpOpts;
 
-#define READ32(rd) ((s16) PP_pullup((rd), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
-#define READ16(rd) ((s16) PP_pullup((rd), &PP_tpp_buf, 2) != 2 ? -1 : (u16) PP_get16(&PP_tpp_buf))
+#define READ32(rd) ((s16) PP_pullup((rd), PP_tpp_buf, 4) != 4 ? 0 : PP_get32(PP_tpp_buf))
+#define READ16(rd) ((s16) PP_pullup((rd), PP_tpp_buf, 2) != 2 ? -1 : (u16) PP_get16(PP_tpp_buf))
 #define READ8(rd) ((s16) PP_pullup((rd), &PP_tpp_c, 1) != 1 ? -1 : (s16) PP_tpp_c)
 
 s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2);
@@ -128,6 +124,10 @@ void lcp_closing(u8 *arg0);
 void lcp_stopping(void);
 void lcp_starting(u8 *arg0);
 void lcp_reset(u8 *arg0);
+
+static u8 lcp_constants[0x3c];
+static u8 lcp_init_data[0x6c];
+static const u32 lcp_default[6] = {0x5DC, 0xFFFFFFFF, 0, 0, 0, 0};
 
 static inline u32 OptKind(u32 k) {
     s32 ok;
@@ -165,7 +165,7 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = option_length + 1;
+    len = lcp_option_length + 1;
     m = mask;
     for (i = 1; i < 0x20; i++, len++) {
         if (m & (1 << i)) {
@@ -195,10 +195,10 @@ s32 PP_lcp_monitor(PppFsmHead *fsm) {
             fsm->mFailed = 0;
             return -1;
         }
-        AT_SignalSemaphore(*(u32 *)AT_PppTaskParam);
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(*(u32 *)AT_PppTaskParam);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
     }
     fsm->mFailed = 0;
     return 0;

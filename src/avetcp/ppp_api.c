@@ -1,15 +1,13 @@
 /* AVE-TCP: ppp_api (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_dial.h"
+#include "ppp_lcp.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern u8 option_length[];
-extern u8 AT_PppDialParam[];
-extern u8 PP_tpp_buf;
-extern u8 PP_tpp_c;
 
 s32 PP_ComDial();
 u32 AT_strlen();
@@ -32,6 +30,21 @@ void ipv6cp_makeoptions(u8 *arg0, s32 arg1, s16 arg2);
 void ipv6cp_option(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 AT_GC_PPP_Dial(u8 *arg0);
 
+u8 PP_ppp_str[0x148];
+u8 pppcb[0xd8];
+s32 ppp_interval_time;
+s32 ppp_open_mode;
+s32 (*PPPConnectNotifyCall)(s32, s32);
+s16 PPP_ConnectionStatus;
+s16 PPP_OpenRequest;
+s16 PPP_CloseRequest;
+s16 PPP_Executing;
+s16 PPP_LastError;
+s16 PPP_AuthErr;
+s16 PPP_ComUsing;
+s16 PPP_iptype;
+s16 PPP_pppoeFlag;
+
 static inline u32 OptKind(u32 k) {
     s32 ok;
     if (k < 8U) {
@@ -48,8 +61,8 @@ static inline u32 OptKind(u32 k) {
 }
 
 #define IPCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
-#define IPCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
-#define IPCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
+#define IPCP_GET16(cur) (PP_pullup((cur), PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(PP_tpp_buf))
+#define IPCP_GET32(cur) (PP_pullup((cur), PP_tpp_buf, 4) != 4 ? 0 : PP_get32(PP_tpp_buf))
 
 static inline s32 OptCode(s32 k) {
     if (k < 8) {
@@ -72,7 +85,7 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = option_length + 1;
+    len = lcp_option_length + 1;
     m = mask;
     for (i = 1; i < 0x20; i++, len++) {
         if (m & (1 << i)) {

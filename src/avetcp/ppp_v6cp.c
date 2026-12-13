@@ -1,20 +1,17 @@
 /* AVE-TCP: ppp_v6cp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_v6cp.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 ipv6cp_negotiate;
 extern u8 ipv6cp_reject[];
 extern u8 ipv6cp_nak[];
 extern u8 ipv6cp_ack[];
 extern u8 ipv6cp_request[];
 extern u8 ipv6cp_makereq[];
-extern u8 ipv6cp_default[];
-extern u8 AlarmInfo[];
-extern u8 ipv6cp_constants[];
 
 s32 OSCancelAlarm();
 s32 OSCancelThread();
@@ -135,6 +132,12 @@ typedef struct AvePools {
     /* 0x0D20 */ u8 unkD20[0x10A8 - 0xD20];
     /* 0x10A8 */ AveQueue mFree;
 } AvePools;
+
+static u8 ipv6cp_constants[0x3c];
+static u8 cont_ipv6cp_s[0x6c];
+s16 ipv6cp_negotiate = 6;
+u32 ipv6cp_default[6] = {0, 0, 0, 0, 0, 0};
+u8 ipv6cp_option_length[12] = {0, 10, 6, 6, 0, 0, 0, 0, 0, 6, 0, 6};
 
 static __inline void QueueInit(AveQueue *q) {
     q->mHead = 0;

@@ -1,14 +1,11 @@
 /* AVE-TCP: ppp_ipcp_2 (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_ipcp.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern u8 option_length[];
-extern u8 PP_tpp_buf;
-extern u8 PP_tpp_c;
 
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
@@ -100,8 +97,8 @@ typedef struct IpcpOpts {
     s32 mDns2;     /* 0x40 */
 } IpcpOpts;
 
-#define READ32(rd) ((s16) PP_pullup((rd), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
-#define READ16(rd) ((s16) PP_pullup((rd), &PP_tpp_buf, 2) != 2 ? -1 : (u16) PP_get16(&PP_tpp_buf))
+#define READ32(rd) ((s16) PP_pullup((rd), PP_tpp_buf, 4) != 4 ? 0 : PP_get32(PP_tpp_buf))
+#define READ16(rd) ((s16) PP_pullup((rd), PP_tpp_buf, 2) != 2 ? -1 : (u16) PP_get16(PP_tpp_buf))
 #define READ8(rd) ((s16) PP_pullup((rd), &PP_tpp_c, 1) != 1 ? -1 : (s16) PP_tpp_c)
 
 s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2);
@@ -119,6 +116,9 @@ void lcp_closing(u8 *arg0);
 void lcp_stopping(void);
 void lcp_starting(u8 *arg0);
 void lcp_reset(u8 *arg0);
+
+static u8 PP_tpp_buf[4];
+static u8 PP_tpp_c;
 
 static inline u32 OptKind(u32 k) {
     s32 ok;
@@ -512,7 +512,7 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = option_length + 1;
+    len = ipcp_option_length + 1;
     m = mask;
     for (i = 1; i < 0x20; i++, len++) {
         if (m & (1 << i)) {

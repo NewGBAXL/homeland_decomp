@@ -16,8 +16,6 @@
 #define AT_VP_IncVptr(a, b) AT_VP_IncVptr((BufCursor*)(a), (b))
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
 
-extern u8 AT_TaskParam[];
-
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();
 s32 AT_REASM_Unassign();
@@ -217,6 +215,8 @@ typedef struct ErrSend {
     /* 0x26 */ u8 unk26[6];
     /* 0x2C */ u8 *mPkt;
 } ErrSend;
+
+TcpState AT_TcpParam;
 
 /* Takes a free datagram entry (cleared), or NULL. */
 static inline ReasmEntry *ReasmAlloc(ReasmState *st) {

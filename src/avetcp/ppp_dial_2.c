@@ -1,22 +1,14 @@
 /* AVE-TCP: ppp_dial_2 (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "at_debug.h"
+#include "ppp_api.h"
+#include "ppp_dial.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s16 PPP_CloseRequest;
-extern s16 PPP_ConnectionStatus;
-extern s32 pp_wait_time_start;
-extern s32 pp_wait_time_count;
-extern s32 PP_ConnectCarrier;
-extern s32 PP_ConnectRate;
-extern s32 DebugBufferSemaId;
-extern u8 ArgTypeTbl[];
-extern u8 scr_macro[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
-extern u8 AT_PppDialParam[];
 
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
@@ -90,7 +82,7 @@ s16 PP_GoScript(u8 *arg0, u8 *arg1) {
     u8 *src;
     u8 *dst;
     u8 c;
-    u8 *tab = ArgTypeTbl;
+    u8 *tab = (u8 *)ArgTypeTbl;
     u8 *g = AT_PppDialParam;
 
     FIELD(FIELD(g, u8 **, 0), s32 *, 0) = FIELD(arg1, s32 *, 0x14);
@@ -164,9 +156,9 @@ s16 PP_GoScript(u8 *arg0, u8 *arg1) {
                     w = 4;
                     break;
                 }
-                AT_SignalSemaphore(AT_PppTaskParam[0]);
+                AT_SignalSemaphore(AT_PppTaskParam.mLock);
                 AT_WaitTaskWithMiliSec(0x64);
-                AT_WaitSemaphore(AT_PppTaskParam[0]);
+                AT_WaitSemaphore(AT_PppTaskParam.mLock);
             }
             ret = w;
             break;
@@ -206,9 +198,9 @@ loop_4:
     } else {
         AT_GetCurrentMiliSec(&spC);
         if ((u32) (spC - sp10) <= var_r30) {
-            AT_SignalSemaphore(AT_PppTaskParam[0]);
+            AT_SignalSemaphore(AT_PppTaskParam.mLock);
             AT_WaitTaskWithMiliSec(0x64);
-            AT_WaitSemaphore(AT_PppTaskParam[0]);
+            AT_WaitSemaphore(AT_PppTaskParam.mLock);
             goto loop_4;
         }
     }
@@ -434,7 +426,7 @@ s32 go_dial(u8 *arg0) {
  * string slot, a decimal number (kind 1) into the next number slot; the
  * argument list points at it. */
 void get_arg(s16 cmd, s16 k, u8 *word, s16 *nstr, s16 *nnum) {
-    s32 *kind = (s32 *)(ArgTypeTbl + cmd * 0x14) + k;
+    s32 *kind = (s32 *)((u8 *)ArgTypeTbl + cmd * 0x14) + k;
     u8 *g = AT_PppDialParam;
     s16 n;
     u8 *dst;
@@ -680,9 +672,9 @@ block_6:
         pp_wait_time_count = 0U;
         return -1;
     }
-    AT_SignalSemaphore(AT_PppTaskParam[0]);
+    AT_SignalSemaphore(AT_PppTaskParam.mLock);
     AT_WaitTaskWithMiliSec(0x64);
-    AT_WaitSemaphore(AT_PppTaskParam[0]);
+    AT_WaitSemaphore(AT_PppTaskParam.mLock);
     goto loop_13;
 }
 

@@ -1,6 +1,11 @@
 /* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_crc.h"
+#include "ppp_dl.h"
+#include "ppp_mbuf.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
@@ -18,24 +23,6 @@ typedef struct PppRxPool {
     u8 pad14[4];
     u32 mMem; /* 0x18 */
 } PppRxPool;
-
-extern s16 PPP_pppoeFlag;
-extern s16 PPP_iptype;
-extern s16 PPP_ConnectionStatus;
-extern s32 (*PPPConnectNotifyCall)(s32, s32); // a callback
-extern s32 ppp_open_mode;
-extern u8 * head_bp;
-extern u8 * recvRp;
-extern u8 * recvWp;
-extern u16 PP_fcstab[256];
-extern u8 PP_ppp_str[];
-extern u8 AT_PppDlParam[];
-extern u8 AT_PppMbufParam[];
-extern u8 AT_PppTaskParam[];
-extern u8 recvBuf[];
-extern u8 ppp_interval_time[4];
-extern u8 PP_tpp_buf;
-extern u8 PP_tpp_c;
 
 u16 PP_ComLineSence();
 s32 PP_ComRead();
@@ -77,12 +64,19 @@ s16 ppp_send(s32 arg0, s16 arg1);
 s16 ppp_output(s32 arg2, s32 arg3);
 s16 ppp_raw(PppRxFrame *frame);
 
+static u8 recvBuf[0x200];
+static u8 PP_tpp_buf[4];
+static u8 PP_tpp_c;
+static u8 * head_bp;
+static u8 * recvRp;
+static u8 * recvWp;
+static s32 mode_165;
+static u16 calc_fcs_166;
+
 /* Polls for received PPP data: over PPPoE whole frames, else HDLC-framed
  * bytes (0x7E flags, 0x7D escapes, CRC-16 FCS) from the serial port.
  * Returns 1 when it has passed a frame up. */
 s32 AT_PPP_Recv(void) {
-    static s32 mode;
-    static u16 calc_fcs;
     u8 *rx = recvBuf;
     u16 n;
     PppRxPool *pool;
@@ -109,7 +103,7 @@ s32 AT_PPP_Recv(void) {
                 ((PppRxFrame *)head_bp)->mLen < 1) {
                 break;
             }
-            AT_GetCurrentMiliSec(ppp_interval_time);
+            AT_GetCurrentMiliSec(&ppp_interval_time);
             d = ((PppRxFrame *)head_bp)->mData;
             proto = d[0];
             if (!(proto & 1)) {
@@ -125,8 +119,8 @@ s32 AT_PPP_Recv(void) {
     if (recvRp == NULL) {
         recvRp = rx;
         head_bp = NULL;
-        calc_fcs = 0xFFFF;
-        mode = 0;
+        calc_fcs_166 = 0xFFFF;
+        mode_165 = 0;
         recvWp = rx;
     }
     pool = (PppRxPool *)AT_PppMbufParam;
@@ -140,41 +134,41 @@ s32 AT_PPP_Recv(void) {
         }
         c = *recvRp++;
         if (c == 0x7E) {
-            if (head_bp != NULL && ((PppRxFrame *)head_bp)->mLen < 0x800 && calc_fcs == 0xF0B8) {
+            if (head_bp != NULL && ((PppRxFrame *)head_bp)->mLen < 0x800 && calc_fcs_166 == 0xF0B8) {
                 PP_trim_mbuf(&head_bp, PP_len_p() - 2);
-                AT_GetCurrentMiliSec(ppp_interval_time);
+                AT_GetCurrentMiliSec(&ppp_interval_time);
                 AT_PPP_Proc((u8 **)head_bp);
                 head_bp = NULL;
                 return 1;
             }
             head_bp = NULL;
         } else if (c == 0x7D) {
-            mode |= 1;
+            mode_165 |= 1;
         } else {
             if (head_bp == NULL) {
                 m = pool->mMem;
                 head_bp = (u8 *)m;
                 ((PppRxFrame *)head_bp)->mData = (u8 *)(m + ((pool->mHdrSize + 0x83) & ~3));
                 ((PppRxFrame *)head_bp)->mLen = 0;
-                mode = 0;
-                calc_fcs = 0xFFFF;
+                mode_165 = 0;
+                calc_fcs_166 = 0xFFFF;
             }
-            if (mode & 1) {
-                mode &= ~1;
+            if (mode_165 & 1) {
+                mode_165 &= ~1;
                 c ^= 0x20;
             }
             lp = &((PppRxFrame *)head_bp)->mLen;
             if (*lp < 0x800) {
                 ((PppRxFrame *)head_bp)->mData[(*lp)++] = c;
-                calc_fcs = (calc_fcs >> 8) ^ PP_fcstab[(calc_fcs ^ c) & 0xFF];
+                calc_fcs_166 = (calc_fcs_166 >> 8) ^ PP_fcstab[(calc_fcs_166 ^ c) & 0xFF];
             }
         }
     }
     if ((u16)(PPP_ConnectionStatus - 3) <= 1 && PP_ComLineSence() == 0) {
         if (PPPConnectNotifyCall != NULL && (s16)PPP_ConnectionStatus == 4) {
-            AT_SignalSemaphore(*(u32 *)AT_PppTaskParam);
+            AT_SignalSemaphore(AT_PppTaskParam.mLock);
             PPPConnectNotifyCall(-1, 0);
-            AT_WaitSemaphore(*(u32 *)AT_PppTaskParam);
+            AT_WaitSemaphore(AT_PppTaskParam.mLock);
         }
         PPP_ConnectionStatus = 5;
     }
@@ -205,8 +199,8 @@ void AT_PPP_Proc(u8 **arg0) {
     if (sp8 != NULL) {
         if ((s16) PPP_pppoeFlag == 0) {
             temp_r3 = FIELD(sp8, u8 **, 0);
-            if (((u8) FIELD(temp_r3, u8 *, 0) == 0xFF) && ((u8) FIELD(temp_r3, u8 *, 1) == 3) && (PP_pullup(&sp8, &PP_tpp_buf, 2) == 2)) {
-                PP_get16(&PP_tpp_buf);
+            if (((u8) FIELD(temp_r3, u8 *, 0) == 0xFF) && ((u8) FIELD(temp_r3, u8 *, 1) == 3) && (PP_pullup(&sp8, PP_tpp_buf, 2) == 2)) {
+                PP_get16(PP_tpp_buf);
             }
         }
         var_r4 = 0;
@@ -349,8 +343,8 @@ void AT_PPP_Proc(u8 **arg0) {
                     FIELD(PP_ppp_str, s16 *, 0x142) += 1;
                     return;
                 }
-                if (PP_pullup(&sp30, &PP_tpp_buf, 2) == 2) {
-                    PP_get16(&PP_tpp_buf);
+                if (PP_pullup(&sp30, PP_tpp_buf, 2) == 2) {
+                    PP_get16(PP_tpp_buf);
                 }
                 PP_fsm_send(PP_ppp_str + 4, 8, 0, sp30);
                 return;
@@ -370,8 +364,8 @@ void AT_PPP_Proc(u8 **arg0) {
                 FIELD(PP_ppp_str, s16 *, 0x142) += 1;
                 return;
             }
-            if (PP_pullup(&sp30, &PP_tpp_buf, 2) == 2) {
-                PP_get16(&PP_tpp_buf);
+            if (PP_pullup(&sp30, PP_tpp_buf, 2) == 2) {
+                PP_get16(PP_tpp_buf);
             }
             PP_fsm_send(PP_ppp_str + 4, 8, 0, sp30);
             break;
@@ -750,6 +744,6 @@ s16 ppp_raw(PppRxFrame *frame) {
     if ((s16)PPP_ConnectionStatus == 7 || (s16)PPP_ConnectionStatus == 0) {
         return 0;
     }
-    AT_GetCurrentMiliSec(ppp_interval_time);
+    AT_GetCurrentMiliSec(&ppp_interval_time);
     return PP_ComWrite(out->mLen, out->mData);
 }

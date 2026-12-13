@@ -1,22 +1,20 @@
 /* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_fsm.h"
+#include "ppp_ipcp.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern s16 PPP_iptype;
-extern s32 ipcp_configup_flag;
 extern u8 ipcp_reject[];
 extern u8 ipcp_nak[];
 extern u8 ipcp_ack[];
 extern u8 ipcp_request[];
 extern u8 ipcp_makereq[];
-extern u8 ipcp_default[];
-extern u8 PP_ppp_str[];
-extern u8 ipcp_constants[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -276,6 +274,11 @@ typedef struct PppFsmHead {
     u8 *mPeer;     /* 0xC */
 } PppFsmHead;
 
+u8 cont_ipcp_s[0x9c];
+u8 ipcp_constants[0x3c];
+const u32 ipcp_default[9] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+const u8 ipcp_option_length[20] = {0, 10, 6, 6, 0, 0, 0, 0, 0, 6, 0, 6};
+
 static inline u16 PppStrSize(void* s) {
     return (u16)AT_strlen(s) + 1;
 }
@@ -310,10 +313,10 @@ loop_6:
     }
     if ((s16) FIELD(arg0, s16 *, 8) == 0) {
         var_r27 = PP_ipv6cp_monitor(temp_r4);
-        AT_SignalSemaphore(AT_PppTaskParam[0]);
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(AT_PppTaskParam[0]);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
         goto loop_6;
     }
 block_8:
@@ -330,10 +333,10 @@ block_8:
 loop_15:
     if (var_r27 > 0) {
         var_r27 = PP_ipv6cp_monitor(temp_r4);
-        AT_SignalSemaphore(AT_PppTaskParam[0]);
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(AT_PppTaskParam[0]);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
         goto loop_15;
     }
     switch (var_r27) {                              /* irregular */

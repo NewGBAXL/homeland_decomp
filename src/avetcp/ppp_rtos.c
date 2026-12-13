@@ -1,7 +1,7 @@
 /* AVE-TCP: the default configuration tables (buffer pools and their sizes
  * carved out of one static area) and small accessors. */
 #include "types.h"
-
+#include "ppp_task.h"
 
 typedef struct PoolConfig10 {
     u8* mPools[10];
@@ -74,14 +74,6 @@ typedef struct PoolConfig6 {
     u16 m26;
     u16 m28;
 } PoolConfig6;
-
-typedef struct TimerTask {
-    void* mLock;
-    void* mThread;
-    u8 unk8[8];
-} TimerTask;
-
-extern TimerTask AT_PppTaskParam;
 
 void AT_memset(void* p, int c, u32 n);
 void AT_WaitSemaphore(void* lock);

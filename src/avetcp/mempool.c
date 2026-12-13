@@ -1,13 +1,11 @@
 /* AVE-TCP: mempool (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ip6route.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern u8 AT_Ip6Param[];
-extern u8 AT_Ip6RouteParam[];
 
 s32 AT_IP6_Unassign();
 s32 AT_IP6_Assign();
@@ -169,6 +167,8 @@ typedef struct Ip6InRawTab {
     /* 0x2 */ u8 unk2[2];
     /* 0x4 */ Ip6InRaw *mTable;
 } Ip6InRawTab;
+
+PktTable AT_MpParam[1];
 
 /* Hop-by-hop options: only right after the header; then the options. */
 static inline s16 Ip6InHopOpts(u8 *ext, s16 left, s16 plen, u8 *ip, s32 ifp, u8 *nxtp) {

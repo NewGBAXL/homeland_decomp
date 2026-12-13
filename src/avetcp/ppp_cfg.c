@@ -13,13 +13,6 @@ int AT_strcmp(const char* a, const char* b); /* compares two names (0: equal) */
  * carved out of one static area) and small accessors. */
 #include "types.h"
 
-extern u8 at_ppp_auth_message[];        /* the static pool area */
-extern u8 at_ppp_dl_buffer[];
-extern u16 AT_GC_PppCfgFlag;
-extern u16 at_ppp_auth_message_len;
-extern u8 at_ppp_dial_arg_number[8];
-extern u8 at_ppp_dl_use[8];
-
 typedef struct PoolConfig10 {
     u8* mPools[10];
     u16 mSizes[10];
@@ -92,13 +85,6 @@ typedef struct PoolConfig6 {
     u16 m28;
 } PoolConfig6;
 
-typedef struct TimerTask {
-    void* mLock;
-    void* mThread;
-    u8 unk8[8];
-} TimerTask;
-
-
 void AT_memset(void* p, int c, u32 n);
 void AT_WaitSemaphore(void* lock);
 void AT_SignalSemaphore(void* lock);
@@ -109,6 +95,41 @@ s16 AT_CreateSemaphore(void* lock);
 s16 AT_CreateTask(void (*entry)(void), void* thread);
 void AT_StartTask(void* thread);
 void AT_PppTimerTaskFunc(void);
+
+static u8 at_ppp_auth_message[0x101]; /* the static pool area */
+static u8 at_ppp_chap_cstring2[0x100];
+static u8 at_ppp_chap_cstring1[0x100];
+static u8 at_ppp_chap_mstring2[0x181];
+static u8 at_ppp_chap_mstring1[0x181];
+static u8 at_ppp_chap_value2[0x100];
+static u8 at_ppp_chap_value1[0x100];
+static u8 at_ppp_chap_challenge[0x80];
+static u8 at_ppp_chap_username2[0x80];
+static u8 at_ppp_chap_username1[0x80];
+static u8 at_ppp_pap_password[0x80];
+static u8 at_ppp_pap_username[0x80];
+static u8 at_ppp_dial_default_modem[0x60];
+static u8 at_ppp_dial_wait_string2[0x80];
+static u8 at_ppp_dial_wait_string1[0x80];
+static u8 at_ppp_dial_wait_buffer[0x80];
+static u8 at_ppp_dial_send_buffer[0x80];
+static u8 at_ppp_dial_dial_buffer[0x80];
+static u8 at_ppp_dial_word_buffer[0x80];
+static u8 at_ppp_dial_line_buffer[0x80];
+static u8 at_ppp_dial_arg_pointer[0x10];
+static u8 at_ppp_dial_arg_string[0x200];
+static u8 at_ppp_dial_macro_string[0x18];
+static u8 at_ppp_dl_buffer[0x1770];
+static u8 at_ppp_mbuf_fsm_buffer[0x118];
+static u8 at_ppp_mbuf_recv_buffer[0x898];
+static u8 at_ppp_mbuf_send_buffer[0x898];
+static u8 at_ppp_mbuf_raw_buffer[0x1018];
+static u8 at_ppp_mbuf_lqdata_buffer[0x118];
+static u8 at_ppp_mbuf_work_buffer[0x1134];
+static u16 AT_GC_PppCfgFlag;
+static u16 at_ppp_auth_message_len;
+static u8 at_ppp_dial_arg_number[8];
+static u8 at_ppp_dl_use[8];
 
 void AT_PPP_CHAP_UnAssign(void) {
 }

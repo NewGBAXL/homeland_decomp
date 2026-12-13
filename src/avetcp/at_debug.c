@@ -1,32 +1,12 @@
 /* AVE-TCP: at_debug (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "at_debug.h"
+#include "ppp_dial.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s32 AT_GC_DebugBufferCurrent;
-extern s32 AT_GC_DebugBufferSize;
-extern s32 pDebugBufferRead;
-extern s32 pDebugBufferWrite;
-extern s32 pDebugBufferStart;
-extern s32 pDebugBufferEnd;
-extern s32 DebugBufferFreeSize;
-extern s32 DebugBufferSemaId;
-extern s32 AT_GC_PdumpBufferSize;
-extern s32 PdumpSnapLen;
-extern s32 pPdumpBufferEnd;
-extern s32 PdumpBufferFreeSize;
-extern s32 PdumpCnt;
-extern s32 PdumpOverrideFlag;
-extern u32 AT_GC_PdumpBuffer;
-extern u32 pPdumpBufferRead;
-extern u32 pPdumpBufferWrite;
-extern u32 pPdumpBufferStart;
-extern u8 scr_macro[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
-extern u8 AT_PppDialParam[];
 
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
@@ -59,6 +39,26 @@ s16 WaitNstrRecv();
 void sp_skip(void);
 s32 AT_GC_DebugInit(void);
 void pdump_init(void);
+
+s32 PdumpOverrideFlag;
+s32 PdumpCnt;
+s32 PdumpBufferFreeSize;
+s32 pPdumpBufferEnd;
+u32 pPdumpBufferStart;
+u32 pPdumpBufferWrite;
+u32 pPdumpBufferRead;
+s32 PdumpSnapLen;
+s32 AT_GC_PdumpBufferSize;
+u32 AT_GC_PdumpBuffer;
+s32 DebugBufferSemaId;
+s32 DebugBufferFreeSize;
+s32 pDebugBufferEnd;
+s32 pDebugBufferStart;
+s32 pDebugBufferWrite;
+s32 pDebugBufferRead;
+s32 AT_GC_DebugBufferSize;
+u8 * AT_GC_DebugBufferDisplay;
+s32 AT_GC_DebugBufferCurrent;
 
 /* Throws away whatever the modem has sent. */
 static inline void ScriptDrain(void) {

@@ -611,6 +611,7 @@ cflags_avetcp = [
     *cflags_dolphin,
     "-inline noauto",  # no automatic inlining (avetcp_term, the DHCP callback)
     "-str readonly",  # string literals go to .rodata / .sdata2
+    "-i src/avetcp",  # the per-member headers sit next to the sources
 ]
 
 config.libs += [

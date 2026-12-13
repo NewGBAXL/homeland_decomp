@@ -16,7 +16,6 @@
 #define AT_VP_IncVptr(a, b) AT_VP_IncVptr((BufCursor*)(a), (b))
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
 
-
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();
 s32 AT_REASM_Unassign();

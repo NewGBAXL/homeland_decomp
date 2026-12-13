@@ -1,13 +1,11 @@
 /* AVE-TCP: dix (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "dix.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern u8 AT_ArpParam[];
-extern void (*ArpProbeNotify)(s32 status, u8 *info); /* the link-up callback */
 
 s16 AT_LinkUpStatus();
 s32 AT_DIX_Init();
@@ -118,6 +116,8 @@ typedef struct {
     ArpCache *mAddrs; /* 0x10 */
     ArpEnt *mTable;   /* 0x14 */
 } ArpCacheGlob;
+
+u8 AT_DixParam[0x18];
 
 static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
     s16 ok;

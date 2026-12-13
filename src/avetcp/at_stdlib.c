@@ -6,8 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 AlarmInfo[];
-
 s32 OSCancelAlarm();
 s32 OSCancelThread();
 s32 OSCreateAlarm();

@@ -6,10 +6,7 @@
  * address); the link state is polled by a 100 ms timer task. Then the PPPoE
  * discovery stage: PADI/PADO/PADR/PADS/PADT and their tags. */
 #include "avetcp/avetcp.h"
-
-typedef struct {
-    u8 unk0[0x20];
-} OSMessageQueue;
+#include "ethif.h"
 
 void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount);
 int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags);
@@ -24,66 +21,8 @@ void ETHAddMulticastAddress(u8* mac);
 s32 ETHInit(s32 mode);
 void ETHSetMACAddr(u8* macaddr);
 
-/* A frame's descriptor (from the frame buffer pool). */
-typedef struct EtherDesc {
-    /* 0x00 */ u8 unk0[4];
-    /* 0x04 */ s32 mLen;
-    /* 0x08 */ u8 unk8[0x18 - 0x8];
-    /* 0x18 */ u8* mFrame;
-} EtherDesc;
-
-/* A joined multicast address (8 bytes). */
-typedef struct EtherMulti {
-    /* 0x0 */ s16 mRefs;
-    /* 0x2 */ u8 mAddr[6];
-} EtherMulti;
-
-/* A registered protocol (4 bytes): its kind (1 IP, 2 PPPoE discovery) and
- * ethertype. */
-typedef struct EtherProto {
-    /* 0x0 */ u16 mKind;
-    /* 0x2 */ u16 mType;
-} EtherProto;
-
-/* The interface (0x56 bytes). */
-typedef struct EtherIf {
-    /* 0x00 */ u8 mMac[6];
-    /* 0x06 */ EtherMulti mMulti[6];
-    /* 0x36 */ s16 mProtoCount;
-    /* 0x38 */ EtherProto mProtos[5];
-    /* 0x4C */ u16 mTypes[5]; /* given to ETHSetProtoType */
-} EtherIf;
-
-/* The send, receive and send-done queues, and the interface. */
-typedef struct EtherQueues {
-    /* 0x0000 */ OSMessageQueue mSendQ;
-    /* 0x0020 */ void* mSendMsgs[0x800];
-    /* 0x2020 */ OSMessageQueue mRecvQ;
-    /* 0x2040 */ void* mRecvMsgs[0x800];
-    /* 0x4040 */ OSMessageQueue mDoneQ;
-    /* 0x4060 */ void* mDoneMsgs[0xA];
-    /* 0x4088 */ EtherIf mEth; /* the interface (Dcb) */
-} EtherQueues;
-
-extern EtherQueues gSendQueue;
 #define gEthQ gSendQueue
-extern OSMessageQueue gPppoeRecvQueue; /* gEthQ.mRecvQ */
-extern OSMessageQueue gEthSendQueue; /* gEthQ.mDoneQ */
-extern EtherIf Dcb;        /* the interface */
 #define gEth Dcb
-
-extern s16 gLinkStatus; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
-extern s32 gModuleInitFlag; /* started */
-extern s32 gDixInitFlag; /* opened as an interface */
-extern s32 gPppoeInitFlag; /* opened for PPPoE */
-extern void* gSendThreadId; /* the send thread */
-extern s32 gLinkCurrentStatus; /* the last link state */
-extern u32 gLinkStatusCount; /* polls with the same state */
-extern u32 gLinkStatusThresh; /* polls needed */
-extern u32 gDummyMAC;
-extern s32 gNegoMode; /* the adapter mode */
-extern s32 cbcnt; /* frames being sent */
-extern u8 broadcast[6]; /* ff:ff:ff:ff:ff:ff */
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 void AT_memset(void* dst, s32 c, u32 size);           /* fills bytes */
@@ -108,6 +47,22 @@ void ether_send_callback(u8 status);
 void set_proto_type(EtherIf* e);
 s32 eth_receiver0(u16 type, s32 len);
 void eth_receiver1(u8* frame, s32 len);
+
+u8 dpbuf[0x800];
+EtherQueues gSendQueue;
+static s32 gModuleInitFlag; /* started */
+static s32 gDixInitFlag; /* opened as an interface */
+static s32 gPppoeInitFlag; /* opened for PPPoE */
+static void* gSendThreadId; /* the send thread */
+static s32 gLinkCurrentStatus; /* the last link state */
+static u32 gLinkStatusCount; /* polls with the same state */
+static u32 gLinkStatusThresh; /* polls needed */
+static u32 gDummyMAC;
+static s32 gNegoMode; /* the adapter mode */
+static s32 cbcnt; /* frames being sent */
+static u32 __ETHInterruptTime[0x2];
+s16 gLinkStatus = -1; /* the link state seen by the poll: 1 up, 0 down, -1 unknown */
+const u8 broadcast[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}; /* ff:ff:ff:ff:ff:ff */
 
 /* The link poll (a 100 ms timer task): the state counts once it has been
  * the same for the polls needed. */

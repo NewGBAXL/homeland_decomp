@@ -1,25 +1,11 @@
 /* AVE-TCP: ppp_sci (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s16 gPppoeHandle;
-extern s16 gPppoe;
-extern s32 PP_sendThreadId;
-extern s32 PP_fifoSemaId;
-extern s32 sendbuf;
-extern s32 sendbuf_size;
-extern s32 sendbuf_wp;
-extern s32 sendbuf_rp;
-extern s32 sendbuf_cnt;
-extern s32 gSendDataPendingSize;
-extern s32 PP_ComDialResult;
-extern u8 gSendEventQueue[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
-extern s32 senddata[2];
 
 s32 OSInitMessageQueue();
 s32 OSIsThreadSuspended();
@@ -77,6 +63,22 @@ s32 PP_ComWrite(u16 arg0, s32 arg1);
 void PP_ComClose(void);
 s32 PP_ComOpen(u8 *arg0);
 u32 PP_ComSetBuff(u8 *arg0, s32 arg1, u32 arg2);
+
+static u8 gSendEventQueue[0x20];
+static u8 gSendEventMessageArray[0x28];
+static u8 gPppoeParam[0x200];
+static s32 PP_sendThreadId;
+static s32 PP_fifoSemaId;
+static s32 sendbuf;
+static s32 sendbuf_size;
+static s32 sendbuf_wp;
+static s32 sendbuf_rp;
+static s32 sendbuf_cnt;
+static s32 gSendDataPendingSize;
+static s32 senddata[2];
+static s32 PP_ComDialResult;
+static s16 gPppoe;
+s16 gPppoeHandle = -1;
 
 s32 PP_ComPppoeStatus(void) {
     s16 temp_r3;
@@ -537,9 +539,9 @@ s32 PP_ComOpen(u8 *arg0) {
         } else {
             name = (u8 *) "00";
         }
-        AT_SignalSemaphore(AT_PppTaskParam[0]);
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
         r = MDMInit(name);
-        AT_WaitSemaphore(AT_PppTaskParam[0]);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
         if (r == 1) {
             MDMSetFWT(5);
             OSInitMessageQueue(gb, gb + 0x20, 0xA);

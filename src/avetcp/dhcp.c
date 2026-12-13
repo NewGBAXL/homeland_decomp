@@ -38,40 +38,6 @@ typedef struct DhcpOption {
     /* 0x8 */ u8* mData;
 } DhcpOption;
 
-extern DhcpOption dhcp_inf_tbl[12];
-extern u8 dhcp_sendBuf[];   /* the message buffers */
-extern u8 backoff_511[5];  /* the retry waits, in seconds */
-extern s16 dhcp_ifnum;    /* the interface (-1: not started) */
-extern volatile s32 dhcp_state; /* the state */
-extern s32 dhcp_sub_state;    /* the step within the state */
-extern s32 dhcp_rcvFlag;    /* an answer came */
-extern s32 dhcp_if_up;    /* the interface is up */
-extern s16 dhcp_nh;    /* the socket */
-extern u8 dhcp_mac_addr[8];  /* the MAC address */
-extern s32 dhcp_getServer;    /* the server */
-extern u32 dhcp_getIpAddr;    /* the address */
-extern s32 dhcp_getNetMask;    /* the mask */
-extern s32 dhcp_getBcAddr;    /* the broadcast address */
-extern u32* dhcp_pIpAddr;
-extern u32* dhcp_pNetMask;
-extern u32* dhcp_pBcAddr;
-extern s32 magic_cookie;    /* the magic cookie */
-extern s32 transaction_id;    /* the transaction ID */
-extern s32 dhcp_reqIpAddr;
-extern u32 dhcp_reqLeaseTime;    /* the lease asked for */
-extern s32 dhcp_msTimer;
-extern s32 dhcp_lastTime;
-extern u32 dhcp_leaseTime;    /* the lease, in seconds */
-extern u32 dhcp_t1Time;    /* T1 */
-extern u32 dhcp_t2Time;    /* T2 */
-extern u32 dhcp_leaseTimer;    /* the seconds since bound */
-extern s32 dhcp_retransCount;
-extern s32 dhcp_leaseStart;
-extern s32 dhcp_leaseEnd;
-extern s32 dhcp_timeout;    /* the timeout, in ms */
-extern s16 dhcp_addpara_num;    /* the parameters asked for */
-extern s32 dhcp_broadcast_v;
-extern s32 dhcp_errno;    /* the last error */
 /* the API getters write it as a volatile (their store comes before the state load) */
 #define DHCP_ERR_V (*(volatile s32 *) &dhcp_errno)
 
@@ -95,6 +61,73 @@ s32 DHCP_get_inf(s16 id, void* out);
     if (dhcp_state == 1 || dhcp_state == 2 || dhcp_state == 6) {                                    \
         dhcp_if_up = set_if_state(0);                                                                    \
     }
+
+static u8 dhcp_sendBuf[0x5dc]; /* the message buffers */
+static u8 dhcp_recvBuf[0x5dc];
+static u8 dhcp_tmpRecvBuf[0x5dc];
+static u8 dhcp_getDomain[0x100];
+static u8 dhcp_hostname[0x100];
+static u8 dhcp_addpara_list[0xfc];
+static s32 dhcp_sub_state; /* the step within the state */
+static s32 dhcp_rcvFlag; /* an answer came */
+static s32 dhcp_if_up; /* the interface is up */
+static s16 dhcp_nh; /* the socket */
+static u8 dhcp_mac_addr[8]; /* the MAC address */
+static s32 dhcp_getServer; /* the server */
+static u32 dhcp_getIpAddr; /* the address */
+static s32 dhcp_getNetMask; /* the mask */
+static s32 dhcp_getBcAddr; /* the broadcast address */
+static u8 dhcp_getDnsSrv1[0x4];
+static u8 dhcp_getDnsSrv2[0x4];
+static u8 dhcp_getGateway[0x4];
+static u32* dhcp_pIpAddr;
+static u32* dhcp_pNetMask;
+static u32* dhcp_pBcAddr;
+static s32 magic_cookie; /* the magic cookie */
+static s32 transaction_id; /* the transaction ID */
+static s32 dhcp_reqIpAddr;
+static u32 dhcp_reqLeaseTime; /* the lease asked for */
+static s32 dhcp_msTimer;
+static s32 dhcp_lastTime;
+static u32 dhcp_leaseTime; /* the lease, in seconds */
+static u32 dhcp_t1Time; /* T1 */
+static u32 dhcp_t2Time; /* T2 */
+static u32 dhcp_leaseTimer; /* the seconds since bound */
+static s32 dhcp_retransCount;
+static s32 dhcp_leaseStart;
+static s32 dhcp_leaseEnd;
+static s32 dhcp_timeout; /* the timeout, in ms */
+static s16 dhcp_addpara_num; /* the parameters asked for */
+static s32 dhcp_broadcast_v;
+static s32 lastTime_266;
+static u32 retransCount_267;
+static s32 startTime_268;
+static u32 retransInterval_269;
+static s32 lastTime_288;
+static u32 retransCount_289;
+static s32 retransTime_290;
+static s32 startTime_291;
+static u32 retransInterval_292;
+static s32 lastTime_344;
+static s32 retransCount_345;
+static s32 dhcp_errno; /* the last error */
+s16 dhcp_ifnum = -1; /* the interface (-1: not started) */
+volatile s32 dhcp_state = -2; /* the state */
+static u8 backoff_511[5] = {4, 8, 0x10, 0x20, 0x40}; /* the retry waits, in seconds */
+static DhcpOption dhcp_inf_tbl[12] = {
+    {1, 0, 1, 4, (u8*)&dhcp_getNetMask},
+    {2, 0, 1, 4, (u8*)&dhcp_getBcAddr},
+    {3, 0, 0, 256, (u8*)&dhcp_getDomain},
+    {4, 0, 1, 4, (u8*)&dhcp_getDnsSrv1},
+    {5, 0, 1, 4, (u8*)&dhcp_getDnsSrv2},
+    {6, 0, 1, 4, (u8*)&dhcp_getGateway},
+    {7, 0, 1, 4, (u8*)&dhcp_leaseTime},
+    {8, 0, 1, 4, (u8*)&dhcp_t1Time},
+    {9, 0, 1, 4, (u8*)&dhcp_t2Time},
+    {14, 0, 1, 4, (u8*)&dhcp_getServer},
+    {15, 0, 1, 4, (u8*)&dhcp_getIpAddr},
+    {16, 0, 0, 256, (u8*)&dhcp_hostname},
+};
 
 /* The timer task: steps the state, and counts down the lease. */
 void dhcp_timer(void) {
@@ -451,8 +484,6 @@ s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info);
 /* Inform (state 6): configures the address, then sends DHCPINFORM until
  * the retries run out. */
 s32 dhcp_release(void) {
-    static s32 lastTime;
-    static s32 retransCount;
     s32 now;
     DhcpIfAddr cfg;
     UserPiece piece;
@@ -478,11 +509,11 @@ s32 dhcp_release(void) {
         if (dhcp_open_for_request() != 0) {
             break;
         }
-        retransCount = dhcp_retransCount;
+        retransCount_345 = dhcp_retransCount;
     case 1:
         if (dhcp_sub_state == 0) {
             dhcp_sub_state = 1;
-        } else if ((u32)(now - lastTime) < 300) {
+        } else if ((u32)(now - lastTime_344) < 300) {
             break;
         }
         n = dhcp_compose_release(gMsg);
@@ -501,9 +532,9 @@ s32 dhcp_release(void) {
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
-            retransCount--;
-            lastTime = now;
-            if (retransCount <= 0) {
+            retransCount_345--;
+            lastTime_344 = now;
+            if (retransCount_345 <= 0) {
                 CLOSE_SOCK();
                 dhcp_state = 0;
                 dhcp_sub_state = 0;
@@ -521,11 +552,6 @@ s32 dhcp_release(void) {
 /* Request, renew and rebind (states 2, 4 and 5): sends DHCPREQUEST and
  * waits for the ACK, retrying. */
 s32 dhcp_request(void) {
-    static s32 lastTime;
-    static u32 retransCount;
-    static s32 retransTime;
-    static s32 startTime;
-    static u32 retransInterval;
     s32 now;
     UserPiece piece;
     AveAddr from;
@@ -541,8 +567,8 @@ s32 dhcp_request(void) {
     case 0:
         transaction_id = now;
         if (dhcp_state == 2) {
-            retransCount = 0;
-            AT_GetCurrentMiliSec(&startTime);
+            retransCount_289 = 0;
+            AT_GetCurrentMiliSec(&startTime_291);
         }
         if (dhcp_open_for_request() != 0) {
             break;
@@ -571,29 +597,29 @@ s32 dhcp_request(void) {
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
-            lastTime = now;
+            lastTime_288 = now;
             if (dhcp_state == 2) {
-                if (retransCount >= 5) {
+                if (retransCount_289 >= 5) {
                     wait = backoff_511[4];
                 } else {
-                    wait = backoff_511[retransCount];
+                    wait = backoff_511[retransCount_289];
                 }
                 AT_GetCounter(&r);
-                retransInterval = r % 2000 + wait * 1000 - 1000;
+                retransInterval_292 = r % 2000 + wait * 1000 - 1000;
             }
             if (dhcp_state == 4) {
                 left = dhcp_t2Time - dhcp_leaseTimer;
                 if (left >= 120) {
-                    retransTime = (left >> 1) * 1000;
+                    retransTime_290 = (left >> 1) * 1000;
                 } else {
-                    retransTime = 0;
+                    retransTime_290 = 0;
                 }
             } else if (dhcp_state == 5) {
                 left = dhcp_leaseTime - dhcp_leaseTimer;
                 if (left >= 120) {
-                    retransTime = (left >> 1) * 1000;
+                    retransTime_290 = (left >> 1) * 1000;
                 } else {
-                    retransTime = 0;
+                    retransTime_290 = 0;
                 }
             }
             dhcp_sub_state = 2;
@@ -610,23 +636,23 @@ s32 dhcp_request(void) {
             dhcp_sub_state = 0;
             dhcp_state = 3;
         } else if (dhcp_state == 2) {
-            if (now - startTime >= dhcp_timeout) {
+            if (now - startTime_291 >= dhcp_timeout) {
                 CLOSE_SOCK();
                 dhcp_state = -1;
                 dhcp_sub_state = -1;
                 dhcp_errno = 7;
-            } else if ((u32)(now - lastTime) >= retransInterval) {
+            } else if ((u32)(now - lastTime_288) >= retransInterval_292) {
                 dhcp_sub_state = 1;
-                retransCount++;
+                retransCount_289++;
             }
         } else if (dhcp_state == 4) {
-            if (retransTime != 0 && (u32)(now - lastTime) >= retransTime) {
+            if (retransTime_290 != 0 && (u32)(now - lastTime_288) >= retransTime_290) {
                 dhcp_sub_state = 1;
             } else {
                 dhcp_errno = 8;
             }
         } else if (dhcp_state == 5) {
-            if (retransTime != 0 && (u32)(now - lastTime) >= retransTime) {
+            if (retransTime_290 != 0 && (u32)(now - lastTime_288) >= retransTime_290) {
                 dhcp_sub_state = 1;
             } else {
                 dhcp_errno = 9;
@@ -642,10 +668,6 @@ s32 dhcp_request(void) {
 /* Discover (state 1): brings the interface up with no address, opens the
  * socket and sends DHCPDISCOVER until an offer comes. */
 s32 dhcp_discover(void) {
-    static s32 lastTime;
-    static u32 retransCount;
-    static s32 startTime;
-    static u32 retransInterval;
     s32 now;
     s32 r;
     DhcpIfAddr cfg;
@@ -689,8 +711,8 @@ s32 dhcp_discover(void) {
             dhcp_errno = 4;
             break;
         }
-        retransCount = 0;
-        AT_GetCurrentMiliSec(&startTime);
+        retransCount_267 = 0;
+        AT_GetCurrentMiliSec(&startTime_268);
         dhcp_sub_state = 1;
     case 1:
         n = dhcp_compose_discover(gMsg);
@@ -710,15 +732,15 @@ s32 dhcp_discover(void) {
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
-            lastTime = now;
-            if (retransCount >= 5) {
+            lastTime_266 = now;
+            if (retransCount_267 >= 5) {
                 wait = backoff_511[4];
             } else {
-                wait = backoff_511[retransCount];
+                wait = backoff_511[retransCount_267];
             }
             AT_GetCounter(&r);
-            retransInterval = r % 2000;
-            retransInterval += wait * 1000 - 1000;
+            retransInterval_269 = r % 2000;
+            retransInterval_269 += wait * 1000 - 1000;
             dhcp_sub_state = 2;
         }
         break;
@@ -726,14 +748,14 @@ s32 dhcp_discover(void) {
         if (dhcp_rcvFlag != 0) {
             dhcp_sub_state = 0;
             dhcp_state = 2;
-        } else if (now - startTime >= dhcp_timeout) {
+        } else if (now - startTime_268 >= dhcp_timeout) {
             CLOSE_SOCK();
             dhcp_state = -1;
             dhcp_sub_state = -1;
             dhcp_errno = 6;
-        } else if ((u32)(now - lastTime) >= retransInterval) {
+        } else if ((u32)(now - lastTime_266) >= retransInterval_269) {
             dhcp_sub_state = 1;
-            retransCount++;
+            retransCount_267++;
         }
         break;
     }

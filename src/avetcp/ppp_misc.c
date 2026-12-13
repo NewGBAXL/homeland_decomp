@@ -6,9 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 PP_tpp_buf;
-extern u8 PP_tpp_c;
-
 s32 AT_PPP_MBUF_UnAssign();
 s32 AT_PPP_MBUF_Assign();
 s32 AT_GetCurrentMiliSec();
@@ -43,8 +40,8 @@ u8 *PP_put16(u8 *p, u16 v);
 u8 *PP_put32(u8 *p, u32 v);
 
 #define LCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
-#define LCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
-#define LCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
+#define LCP_GET16(cur) (PP_pullup((cur), PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(PP_tpp_buf))
+#define LCP_GET32(cur) (PP_pullup((cur), PP_tpp_buf, 4) != 4 ? 0 : PP_get32(PP_tpp_buf))
 
 typedef struct BufPiece {
     u8 *mData;

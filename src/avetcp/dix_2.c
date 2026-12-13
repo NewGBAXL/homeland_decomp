@@ -1,6 +1,7 @@
 /* AVE-TCP: dix (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "dix.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
@@ -22,7 +23,6 @@ typedef struct DixState {
     /* 0x8 */ u8* m8;
     /* 0xC */ DixEntry* mEntries;
 } DixState;
-extern u8 AT_DixParam[];
 
 s32 OSDisableInterrupts();
 s32 OSRestoreInterrupts();

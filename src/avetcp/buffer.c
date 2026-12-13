@@ -29,11 +29,6 @@ typedef struct PoolConfig {
     u16 mBlocks; /* level-5 blocks wanted */
 } PoolConfig;
 
-extern FreeList AvailList[];   /* by level */
-extern u8 BufSize[8];        /* each level's size in 32-byte units */
-extern u32 BlockNum;          /* the pool's size in units */
-extern u8* PacketBuffer;          /* the pool */
-
 #define sFree AvailList
 #define sBlockUnits BufSize
 
@@ -66,7 +61,12 @@ extern u8* PacketBuffer;          /* the pool */
         sFree[li].mTail = (b);                    \
     }
 
-void div_buffer(Block* b, Block** left, Block** right); /* splits a block */
+void div_buffer(Block* b, Block** left, Block** right); static FreeList AvailList[6]; /* by level */
+static u32 BlockNum; /* the pool's size in units */
+static u8* PacketBuffer; /* the pool */
+static u8 BufSize[6] = {3, 8, 0xB, 0x13, 0x1E, 0x31}; /* each level's size in 32-byte units */
+
+/* splits a block */
 
 s32 AT_CheckGCBufferParam(PoolConfig* cfg) {
     u32 n = cfg->mBlocks * sBlockUnits[5];

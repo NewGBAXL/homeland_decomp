@@ -6,7 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-
 s32 AT_PPP_AUTH_GetPassword();
 s32 AT_PPP_PAP_UnAssign();
 s32 AT_PPP_PAP_Assign();

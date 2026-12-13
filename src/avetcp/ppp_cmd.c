@@ -6,9 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 ipcp_constants[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
-
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
 s32 * AT_PPP_AUTH_GetPassword();

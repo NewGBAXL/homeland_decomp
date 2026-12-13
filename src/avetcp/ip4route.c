@@ -6,8 +6,6 @@
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 AT_Ip4RouteParam[];
-
 s32 AT_IP4_ROUTE_Unassign();
 s32 AT_IP4_ROUTE_Assign();
 s32 AT_memset();
@@ -33,6 +31,8 @@ s16 AT_IP4_IfUp(u32 arg0, s32 arg1, u32 arg2, s16 arg3);
 s32 AT_IP4_IsReachable(u32 arg0, u32 arg1);
 u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1);
 s32 AT_IP4_RecvRD(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4);
+static u8 AT_Ip4RouteParam[0x18];
+
 static inline s16 IfFindByAddr(u8 *t, u8 *e, u32 a) {
     s16 j;
     u8 *al;

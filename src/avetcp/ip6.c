@@ -1,13 +1,12 @@
 /* AVE-TCP: ip6 (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ip6.h"
+#include "ip6route.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern u8 AT_Ip6Param[];
-extern u8 AT_Ip6RouteParam[];
 
 s32 AT_IP6_Unassign();
 s32 AT_IP6_Assign();
@@ -125,6 +124,8 @@ s32 AT_MP_Term(void);
 s32 AT_MP_Init(void);
 s32 AT_MP_Free(u8 *arg0);
 s32 AT_MP_Alloc(u8 *arg0, s32 arg1, s16 arg2);
+
+u8 AT_Ip6Param[0x40];
 
 s32 AT_IP6_Term(void) {
     AT_TASK_ResetReceiver(0x86DD);

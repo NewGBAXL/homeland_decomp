@@ -11,7 +11,6 @@ typedef struct VjSave {
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-
 s32 AT_PPP_TASK_UnAssign();
 s32 AT_PPP_TASK_Assign();
 s32 AT_GetCurrentMiliSec();

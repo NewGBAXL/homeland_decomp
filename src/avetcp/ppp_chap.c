@@ -1,22 +1,12 @@
 /* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s16 PPP_AuthErr;
-extern s16 PPP_LastError;
-extern s16 PPP_ConnectionStatus;
-extern s32 ppp_open_mode;
-extern u16 chap_value_len;
-extern u8 PP_ppp_str[];
-extern u8 chap_usrname_90[];
-extern u8 AT_PppChapParam[];
-extern u8 ipcp_constants[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
-extern u8 PP_tpp_c;
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -267,6 +257,14 @@ typedef struct PppCb {
     /* 0x10C */ u8 *m10C;
 } PppCb;
 
+static u8 chap_usrname_90[0x80];
+static u8 chap_password_91[0x80];
+static u8 chap_s_pdv[0x14];
+static u8 chap_constants[0x3c];
+static u8 AT_PppChapParam[0x40];
+static u8 PP_tpp_c;
+static u16 chap_value_len;
+
 void AT_PPP_CHAP_Term(void) {
     AT_PPP_CHAP_UnAssign(AT_PppChapParam);
 }
@@ -313,10 +311,10 @@ s32 PP_chap_monitor(PppFsmHead *fsm) {
         if (PP_ppp_str[4] != 5) {
             return -0x12;
         }
-        AT_SignalSemaphore(AT_PppTaskParam[0]);
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
-        AT_WaitSemaphore(AT_PppTaskParam[0]);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
     }
     fsm->mFailed = 0;
     return 0;

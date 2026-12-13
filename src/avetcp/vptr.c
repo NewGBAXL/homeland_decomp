@@ -1,18 +1,7 @@
 /* AVE-TCP: buffer cursors (moving, resolving and copying between them) and
  * a small table of 0x138-byte work slots. */
 #include "avetcp/avetcp.h"
-
-typedef struct Slot {
-    /* 0x00 */ s16 mUsed;
-    /* 0x02 */ u8 unk2[0x9C - 0x2];
-} Slot;
-
-typedef struct SlotTable {
-    /* 0x0 */ s16 mCount;
-    /* 0x4 */ Slot* mSlots;
-} SlotTable;
-
-extern SlotTable AT_BuffsParam;
+#include "vptr.h"
 
 void AT_VP_Unassign(SlotTable* t);
 void AT_VP_Assign(SlotTable* t);
@@ -23,6 +12,8 @@ s16 AT_MP_Free(BufCursor* c);
 #define PKT_ADDR(h, e)                                                            \
     ((e) = (PktBuf*)(gPktTable.mBufs + (s16)((h) >> 24) * 0x3C),                  \
      (e)->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + (e)->mBase))
+
+static SlotTable AT_BuffsParam;
 
 s32 AT_VP_Term(void) {
     AT_VP_Unassign(&AT_BuffsParam);

@@ -1,8 +1,9 @@
 /* AVE-TCP: the UDP layer (its control blocks, "UCB") and the stack's start
  * and stop, the lock wrappers and the timer-task API. */
 #include "avetcp/avetcp.h"
+#include "task.h"
+#include "udp.h"
 
-extern void* AT_TaskParam[]; /* the stack's lock */
 void AT_WaitSemaphore(void* lock);
 void AT_SignalSemaphore(void* lock);
 #define LOCK() AT_WaitSemaphore(AT_TaskParam[0])
@@ -29,33 +30,6 @@ s32 AT_TASK_ResetTimer(void (*task)(void));
 s32 AT_TASK_SetTimer(s32 ms, s32 a, void (*task)(void));
 void OSReport(const char* fmt, ...);
 
-/* A UDP control block (0x44 bytes). */
-typedef struct Ucb {
-    /* 0x00 */ u8 mMagic[3]; /* "UCB" */
-    /* 0x03 */ u8 mIndex;
-    /* 0x04 */ u16 mUsed;
-    /* 0x06 */ u16 mSrcPort; /* the header sent: source port */
-    /* 0x08 */ u16 mDstPort;
-    /* 0x0A */ u16 mLen;
-    /* 0x0C */ u16 mSum;
-    /* 0x0E */ u16 mLocalPort;
-    /* 0x10 */ u16 mRemotePort;
-    /* 0x14 */ AveAddr mLocal;
-    /* 0x28 */ AveAddr mRemote;
-    /* 0x3C */ RecvCallback mRecv;
-    /* 0x40 */ s32 mEvent;
-} Ucb;
-
-/* The UDP layer's state (AT_UdpParam). */
-typedef struct UdpState {
-    /* 0x0 */ s16 mCount;
-    /* 0x2 */ u16 mNextPort;
-    /* 0x4 */ u16 mMaxPort;
-    /* 0x6 */ u16 mMinPort;
-    /* 0x8 */ Ucb* mUcbs;
-} UdpState;
-
-extern UdpState AT_UdpParam;
 #define gUdp AT_UdpParam
 
 /* A UDP header. */
@@ -67,6 +41,13 @@ typedef struct UdpHdr {
 } UdpHdr;
 
 u16 AT_UDP_GenerateMyPort(void);
+
+static u32 call_count_461;
+const char* const AveTcpGcBuild = "\nAVE-TCPv6.0 for GC Ver 1.27 Build:May 18 2004 15:21:00 SDKVER 20Apr2004\n";
+const char AT_Version[] = "AVE-TCPv6.0 SDK Release 2.0";
+const char AT_Copyright[] = "Copyright (C) 1992-2001 ACCESS CO.,LTD. All rights are reserved by ACCESS CO.,LTD., whether the whole or part of the source code including any modifications is concerned. ";
+const char AT_BuildDate[] = "Built on May 18 2004 15:21:00.";
+const char AT_Module[] = "The AVE-TCPv6.0 contains loopback dix arp ppp ipv4 ipv4_forward ipv6 ipv6_forward tcp_fast_recovery tcp_keep_ooo_segment tcp_sack tcp_large_window dns module(s).";
 
 static inline s16 PortUsed(UdpState* st, u16 port) {
     s16 i;
@@ -148,22 +129,20 @@ s32 avetcp_term(void) {
 }
 
 
-extern u8* AveTcpGcBuild;
 
 
 /* Starts the stack, module by module (stopping the started ones when one
  * fails). */
 s16 avetcp_init(void) {
-    static u32 call_count; /* the times started */
     s16 r;
 
     if (*AveTcpGcBuild != 0xA) {
         return -1;
     }
-    if (call_count == 0) {
+    if (call_count_461 == 0) {
         OSReport("<< Network SDK - avetcp.a  Ver.1.27 build:May 18 2004 15:21:00>>\n");
     }
-    r = AT_TASK_Init(call_count++);
+    r = AT_TASK_Init(call_count_461++);
     if (r < 0) {
         return r;
     }

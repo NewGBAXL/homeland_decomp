@@ -11,8 +11,6 @@ typedef struct VjSave {
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
 
-extern u8 _slhc_work_buf[];
-
 s32 AT_PPP_TASK_UnAssign();
 s32 AT_PPP_TASK_Assign();
 s32 AT_GetCurrentMiliSec();
@@ -44,6 +42,11 @@ void PP_stop_timer(u8 *arg0);
 void PP_start_timer(u8 *arg0);
 u32 PP_ntohtcp(u8 *arg0, u8 *arg1);
 u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2);
+
+static u8 _slhc_work_buf[0x38];
+static u8 _rslots_work_buf[0x8c0];
+static u8 _tslots_work_buf[0x8c0];
+static u8 new_seq_29[0x10];
 
 s32 PP_slhc_compress(u8 *arg0, s8 ***arg1, s16 arg2) {
     u8 sp28[0x84]; /* the received headers (IP and TCP), one object: m2c had split it as sp28/sp40/sp60/sp68/sp84 */

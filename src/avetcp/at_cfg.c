@@ -24,30 +24,6 @@ typedef struct Words40 {
 } Words40;
 
 /* The configuration's values (small data). */
-extern s16 AT_use_dix;
-extern u16 udp_port_num;
-extern u16 tcp_port_num;
-extern s32 tcp_window_size_max;
-extern s16 AT_use_ppp;
-extern s32 os_thread_stack_size;
-extern s32 serial_send_buffer_size;
-extern u16 ether_buffer_num;
-extern u32 at_udp_cb; /* the block's start */
-extern u32 at_tcp_cb; /* the connection table */
-extern s32 debug_buffer_size;
-extern s32 dump_buffer_size;
-extern s16 AT_GC_CfgFlag; /* which modules have their settings */
-extern u16 at_dns_interval[3];
-extern u8 at_dns_cb[]; /* the modules' static areas */
-extern u8 at_ip6_header[];
-extern u8 at_ip6_cb[];
-extern u8 at_ip4_cb[];
-extern u8 at_reasm_frgment[];
-extern u8 at_reasm_frgpkt[];
-extern u8 at_mp_mempool[];
-extern u8 at_mp_mcb[];
-extern u8 at_vp_buffs[];
-extern u8 at_dl_tab[];
 
 u32 PP_ComSetBuff(AveConfig* c, u32 p, u32 end);
 u32 AT_SetRtosBuff(AveConfig* c, u32 p, u32 end); /* lays out its pools from p; returns the next free byte */
@@ -64,6 +40,59 @@ void dixif_set_multicast(void);
 void dixif_rm_multicast(void);
 void dixif_get_macaddress(void);
 void dixif_send(void);
+
+static u8 at_dns_cb[0x1e0]; /* the modules' static areas */
+static u8 at_dns_name_cache[0x11c0];
+static u8 at_dns_addr_cache[0x20c0];
+static u8 at_dns_addr[0x500];
+static u8 at_dns_buffer_entry[0x48];
+static u8 at_dns_buffer_data[0x1200];
+static u8 at_dns_name_server[0x28];
+static u8 at_ip6_header[0x28];
+static u8 at_ip6_cb[0x34];
+static u8 at_ip6_pmtu[0xc6];
+static u8 at_ip6_alias[0x18c];
+static u8 at_ip6_addr[0x90];
+static u8 at_ip6_route[0x444];
+static u8 at_ndp_pendata[0xbb8];
+static u8 at_ndp_default[0x120];
+static u8 at_ndp_neigh[0x240];
+static u8 at_ndp_pending[0x70];
+static u8 at_ip4_cb[0x1c];
+static u8 at_ip4_alias[0xd8];
+static u8 at_ip4_addr[0x54];
+static u8 at_ip4_route[0x208];
+static u8 at_reasm_frgment[0x180];
+static u8 at_reasm_frgpkt[0x68];
+static u8 at_mp_mempool[0x4000];
+static u8 at_mp_mcb[0x78];
+static u8 at_vp_buffs[0x30c];
+static u8 at_arp_send[0x1c];
+static u8 at_arp_pendata[0xbb8];
+static u8 at_arp_extaddr[0x6c];
+static u8 at_arp_pending[0x20];
+static u8 at_arp_cb[0x60];
+static u8 at_arp_cache[0x1800];
+static u8 at_dl_tab[0x9c];
+static u8 at_dix_buffer[0x2fc0];
+static u8 at_dix_dh[0x30];
+static u8 at_dix_dev[0x10];
+static u8 at_dix_switch[0x1c];
+static u8 at_lb_buffer[0xa00];
+static s16 AT_GC_CfgFlag; /* which modules have their settings */
+static u32 at_udp_cb; /* the block's start */
+static u32 at_tcp_cb; /* the connection table */
+static s32 debug_buffer_size;
+static s32 dump_buffer_size;
+static u16 at_dns_interval[3];
+s16 AT_use_dix = 1;
+u16 udp_port_num = 8;
+u16 tcp_port_num = 8;
+s32 tcp_window_size_max = 0x2000;
+s16 AT_use_ppp = 1;
+s32 os_thread_stack_size = 0x2000;
+s32 serial_send_buffer_size = 0x2000;
+u16 ether_buffer_num = 0x20;
 
 /* Carves the caller's block (mem, size) into the stack's tables. */
 s32 AT_SetWorkArea(u32 mem, s32 size) {

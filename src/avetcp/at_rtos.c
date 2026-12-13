@@ -1,24 +1,12 @@
 /* AVE-TCP: at_rtos (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "at_debug.h"
+#include "at_rtos.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s32 gTaskPri;
-extern u16 HbufNum;
-extern u16 TaskNum;
-extern u32 AT_GC_DebugBufferSize;
-extern u32 AT_GC_PdumpBufferSize;
-extern u8 * Hbuf;
-extern u8 * TaskInfo;
-extern u8 * AT_GC_DebugBufferCurrent;
-extern u8 * AT_GC_DebugBufferDisplay;
-extern u8 * AT_GC_PdumpBuffer;
-extern u8 AlarmInfo[];
-extern u8 SemInfo[];
-extern u8 MboxInfo[];
 
 s32 OSCancelAlarm();
 s32 OSCancelThread();
@@ -110,6 +98,15 @@ void ipv6cp_closing(void);
 void ipv6cp_stopping(s32 arg0);
 void ipv6cp_reset(u8 *arg0);
 
+u8 MboxInfo[0x750];
+u8 SemInfo[0x100];
+u8 AlarmInfo[0xc00];
+static u16 HbufNum;
+static u8 * Hbuf;
+static u16 TaskNum;
+static u8 * TaskInfo;
+s32 gTaskPri = 0x10;
+
 u8 *AT_SetRtosBuff(u8 *arg0, u8 *arg1, u8 *arg2) {
     u16 var_ctr;
     u16 var_ctr_2;
@@ -175,7 +172,7 @@ loop_13:
     }
 block_16:
     if ((u32) FIELD(arg0, u32 *, 0x14) != 0U) {
-        AT_GC_DebugBufferCurrent = var_r7;
+        AT_GC_DebugBufferCurrent = (s32)var_r7;
         if ((temp_r7 = var_r7 + FIELD(arg0, u32 *, 0x14)) > arg2) {
             return NULL;
         }
@@ -190,7 +187,7 @@ block_16:
     }
 block_22:
     if ((u32) FIELD(arg0, u32 *, 0x18) != 0U) {
-        AT_GC_PdumpBuffer = var_r7;
+        AT_GC_PdumpBuffer = (u32)var_r7;
         temp_r0_2 = FIELD(arg0, u32 *, 0x18);
         var_r7 += temp_r0_2;
         if (var_r7 > arg2) {

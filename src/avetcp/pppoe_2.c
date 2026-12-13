@@ -2,10 +2,9 @@
  * discovery tag or a session ID, the session header for outgoing PPP
  * frames (ethertype 0x8864), closing, and the module start/stop. */
 #include "avetcp/avetcp.h"
+#include "pppoe.h"
 
 #define PPPOE_MAX 1
-
-extern PppoeSession PoeSession[]; /* the sessions */
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 s32 pppoendi_ethSend(void* frame, u16 len);                   /* sends a frame */

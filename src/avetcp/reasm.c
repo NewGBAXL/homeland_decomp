@@ -16,8 +16,6 @@
 #define AT_VP_IncVptr(a, b) AT_VP_IncVptr((BufCursor*)(a), (b))
 #define AT_memcpy(a, b, c) AT_memcpy((void*)(a), (const void*)(b), (c))
 
-extern u8 AT_ReasmParam[];
-
 s32 AT_TCP_Unassign();
 s32 AT_TCP_Assign();
 s32 AT_REASM_Unassign();
@@ -198,6 +196,8 @@ s32 AT_TCP_RecvWindowCc(u8 *arg0);
 s32 AT_TCP_SendWindowCc(u8 *arg0);
 s32 AT_TCP_RecvWindowSpace(u8 *arg0);
 s32 AT_TCP_SendWindowSpace(u8 *arg0);
+
+static u8 AT_ReasmParam[0x18];
 
 s32 AT_REASM_Term(void) {
     u8 *p = AT_ReasmParam;

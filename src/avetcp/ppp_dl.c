@@ -1,18 +1,14 @@
 /* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_dl.h"
+#include "ppp_mbuf.h"
+#include "ppp_task.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s16 PPP_pppoeFlag;
-extern s16 PPP_ConnectionStatus;
-extern u8 PP_ppp_str[];
-extern u8 AT_PppDlParam[];
-extern u8 ipcp_constants[];
-extern u8 AT_PppMbufParam[];
-extern void *AT_PppTaskParam[]; /* the PPP lock */
 
 s32 AT_PPP_AUTH_Term();
 s32 AT_PPP_AUTH_Init();
@@ -272,6 +268,8 @@ typedef struct PppFsmHead {
     u8 *mPeer;     /* 0xC */
 } PppFsmHead;
 
+u8 AT_PppDlParam[0x18];
+
 static inline u16 PppStrSize(void* s) {
     return (u16)AT_strlen(s) + 1;
 }
@@ -341,7 +339,7 @@ s32 AT_PPP_RawSend(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if ((s16) FIELD(AT_PppDlParam, s16 *, 0x14) < temp_r3) {
         return -0x112;
     }
-    AT_WaitSemaphore(AT_PppTaskParam[0]);
+    AT_WaitSemaphore(AT_PppTaskParam.mLock);
     if ((s16) PPP_ConnectionStatus == 4) {
         u8 *buf = FIELD(AT_PppMbufParam, u8 **, 0x14);
         FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
@@ -349,7 +347,7 @@ s32 AT_PPP_RawSend(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
         copyrevbufftoflat(FIELD(temp_r31, s32 *, 0), arg3, buf);
         ppp_send(temp_r31, FIELD((AT_PppDlParam + (arg0 * 4)), s16 *, 4));
     }
-    AT_SignalSemaphore(AT_PppTaskParam[0]);
+    AT_SignalSemaphore(AT_PppTaskParam.mLock);
     return 0;
 }
 
@@ -368,7 +366,7 @@ s32 AT_PPP_Send(s16 arg0, s32 arg1, s32 arg2) {
     if ((s16) FIELD(AT_PppDlParam, s16 *, 0x14) < temp_r3) {
         return -0x112;
     }
-    AT_WaitSemaphore(AT_PppTaskParam[0]);
+    AT_WaitSemaphore(AT_PppTaskParam.mLock);
     if ((s16) PPP_ConnectionStatus == 4) {
         u8 *buf = FIELD(AT_PppMbufParam, u8 **, 0x14);
         FIELD(temp_r31, s32 *, 0) = (s32) (buf + ((FIELD(AT_PppMbufParam, s32 *, 0) + 0x83) & 0xFFFFFFFC));
@@ -376,7 +374,7 @@ s32 AT_PPP_Send(s16 arg0, s32 arg1, s32 arg2) {
         copyrevbufftoflat(FIELD(temp_r31, s32 *, 0), arg2, buf);
         ppp_send(temp_r31, FIELD((AT_PppDlParam + (arg0 * 4)), s16 *, 4));
     }
-    AT_SignalSemaphore(AT_PppTaskParam[0]);
+    AT_SignalSemaphore(AT_PppTaskParam.mLock);
     return 0;
 }
 

@@ -1,16 +1,13 @@
 /* AVE-TCP: ppp_lcp_2 (m2c draft; see docs/avetcp.md).
  * NONMATCHING: m2c draft. */
 #include "avetcp/avetcp.h"
+#include "ppp_api.h"
+#include "ppp_lcp.h"
+#include "ppp_mbuf.h"
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
 #define FIELD_B(expr, type_ptr, offset) (*(type_ptr)((s8*)(expr) + (offset)))
-
-extern s16 PPP_pppoeFlag;
-extern u8 option_length[];
-extern u8 AT_PppMbufParam[];
-extern u8 PP_tpp_buf;
-extern u8 PP_tpp_c;
 
 s32 AT_PPP_MBUF_UnAssign();
 s32 AT_PPP_MBUF_Assign();
@@ -47,6 +44,10 @@ u8 *PP_put32(u8 *p, u32 v);
 
 #pragma push
 #pragma opt_lifetimes off
+static u8 PP_tpp_buf[4];
+static u8 PP_tpp_c;
+const u8 lcp_option_length[9] = {4, 4, 6, 4, 4, 6, 6, 2, 2};
+
 s32 lcp_reject(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *st;
     s32 left;
@@ -153,7 +154,7 @@ s32 lcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
     if (opts == 0) {
     } else {
         mask = *(s16 *)(st + 0x1C);
-        for (i = 1, ids = option_length + 1; i <= 8; ids++, i++) {
+        for (i = 1, ids = lcp_option_length + 1; i <= 8; ids++, i++) {
             if (mask & (1 << i)) {
                 lcp_option(&opts, st + 0x1C, i, *ids, 0);
             }
@@ -231,7 +232,7 @@ s16 lcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
     mask = *(s16 *)(st + 0x38) & ~*(s16 *)(st + 0x50);
     if (res == 3) {
         if (self[6] != 0) {
-            p = option_length + 1;
+            p = lcp_option_length + 1;
             for (i = 1; i <= 8; i++, p++) {
                 if (mask & (1 << i)) {
                     lcp_option(&out, st + 0x50, i, *p, 0);
@@ -248,8 +249,8 @@ s16 lcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 #define LCP_GET8(cur) (PP_pullup((cur), &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c)
-#define LCP_GET16(cur) (PP_pullup((cur), &PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(&PP_tpp_buf))
-#define LCP_GET32(cur) (PP_pullup((cur), &PP_tpp_buf, 4) != 4 ? 0 : PP_get32(&PP_tpp_buf))
+#define LCP_GET16(cur) (PP_pullup((cur), PP_tpp_buf, 2) != 2 ? -1 : (u16)PP_get16(PP_tpp_buf))
+#define LCP_GET32(cur) (PP_pullup((cur), PP_tpp_buf, 4) != 4 ? 0 : PP_get32(PP_tpp_buf))
 
 
 /* Checks one received LCP option against our settings (2: ack, 3: nak, 4: reject). */
@@ -382,7 +383,7 @@ u32 lcp_makereq(u8 *arg0) {
         return 0;
     }
     mask = *(s16 *)(st + 0x1C);
-    for (i = 1, ids = option_length + 1; i <= 8; ids++, i++) {
+    for (i = 1, ids = lcp_option_length + 1; i <= 8; ids++, i++) {
         if (mask & (1 << i)) {
             lcp_option(&opts, st + 0x1C, i, *ids, 0);
         }
