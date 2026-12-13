@@ -467,7 +467,7 @@ SDK_PREFIX = r'(?:GX|OS|DVD|PAD|VI|AI|AR|ARQ|CARD|DSP|EXI|SI|MTX|PSMTX|C_MTX|PSV
 FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type)]
 # tricks that change a declaration's meaning: accepted only when they make a function exact,
 # even with --keep-gains
-EXACT_ONLY = {'decl_widen', 'ret_type'}
+EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local'}
 
 
 def t_ternary_if(b):

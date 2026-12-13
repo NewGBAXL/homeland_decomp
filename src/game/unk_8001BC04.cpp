@@ -546,7 +546,7 @@ void fn_8001BCF4(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), int
         gKtieOptions[1] = 1;
         gKtieOptions[2] = 1;
         gKtieOptions[3] = 1;
-        if (lbl_804D58A0 == -1 || !gKtieOptions[lbl_804D58A0]) {
+        if (-1 == lbl_804D58A0 || !gKtieOptions[lbl_804D58A0]) {
             lbl_804D58A0 = 1;
         }
         break;
@@ -554,7 +554,7 @@ void fn_8001BCF4(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), int
         gKtieOptions[1] = 1;
         gKtieOptions[2] = 1;
         gKtieOptions[3] = 0;
-        if (lbl_804D58A0 == -1 || !gKtieOptions[lbl_804D58A0]) {
+        if (-1 == lbl_804D58A0 || !gKtieOptions[lbl_804D58A0]) {
             lbl_804D58A0 = 1;
         }
         lbl_804D58B3 = 0;
@@ -563,7 +563,7 @@ void fn_8001BCF4(int maxLen, u8 port, s32 (*change)(u16*), s32 (*done)(s32), int
         gKtieOptions[3] = 1;
         gKtieOptions[1] = 0;
         gKtieOptions[2] = 0;
-        if (lbl_804D58A0 == -1 || !gKtieOptions[lbl_804D58A0]) {
+        if (-1 == lbl_804D58A0 || !gKtieOptions[lbl_804D58A0]) {
             lbl_804D58A0 = 3;
         }
         lbl_804D58B2 = 0;

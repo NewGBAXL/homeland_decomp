@@ -519,7 +519,7 @@ void CModeGameFigure::Setup() {
         mAnims[i]->mAnim->mLoop = true;
     }
     mTaken = NULL;
-    int shown = lbl_804D6DAC;
+    const int shown = lbl_804D6DAC;
     if (shown != 0xFF && fn_80006D30(shown)) {
         mGone[0] = fn_80036FB8(0x975, 0, 0, 5);
         if (!mGone[0]) {

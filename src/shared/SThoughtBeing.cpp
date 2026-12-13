@@ -43,7 +43,7 @@ void SThoughtBeing::V90(int noWarp) {
     u8 m44 = this->m44;
     f32 b = m5C;
     Facing facing = *(const Facing*)&mFacing;
-    u8 c = m162;
+    const u8 c = m162;
     s8 d = m161;
     u16 kind = unk2;
     f32 x = mPos.x;

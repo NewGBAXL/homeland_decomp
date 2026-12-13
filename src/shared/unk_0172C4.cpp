@@ -130,7 +130,7 @@ extern "C" void fn_3_17478(CameraFollow* f) {
         ModelSkeleton* m = f->mOverride;
         TFHSubstNodeTransform* target = (TFHSubstNodeTransform*)Bone(m, 2);
         TFHSubstNodeTransform* eye = (TFHSubstNodeTransform*)Bone(m, 1);
-        void* camera = Bone(m, 3);
+        void* const camera = Bone(m, 3);
         f32 b[3][4];
         f32 a[3][4];
         eye->CalcWorldMatrix(a);

@@ -267,7 +267,7 @@ extern "C" void fn_3_83D74(MusicSlot* s, int slot, int id, u8 volume, int fade) 
         if (slot >= 0 && id != 0xFF) {
             fn_80028E48(id, slot);
         }
-    } else if (s->mVolume != volume) {
+    } else if (volume != s->mVolume) {
         if (sPlaying == id && id != 0xFF) {
             fn_800297D8(id, volume, fade);
         }

@@ -239,7 +239,7 @@ u8 SActionQueue::IsTurn(ActionKey* key) {
             }
         }
     } else {
-        u16 actor = key->mActorId;
+        const u16 actor = key->mActorId;
         for (ActionPool::Iterator it = begin; !Same(it, self); ++it) {
             if ((*it).b == actor || (*it).a == key->mTargetId || (*it).b == key->mTargetId) {
                 return 0;

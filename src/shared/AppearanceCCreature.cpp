@@ -1596,7 +1596,7 @@ void StoreArenaA(u32 key, void* data, u32 size) {
         while (true) {
         }
     }
-    u32 aligned = (size + 31) & ~31;
+    const u32 aligned = (size + 31) & ~31;
     if (gArenaA.mNext - 0xA04000 + aligned > 0x310000) {
         return;
     }

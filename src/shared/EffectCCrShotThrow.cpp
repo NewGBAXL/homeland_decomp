@@ -57,7 +57,7 @@ u8 EffectCCrShotThrow::IsDone() {
         return 1;
     }
     EffectModelInstance* inst = model->Instance();
-    if (target != owner) {
+    if (owner != target) {
         Vec3 joint;
         target->mModel->GetJoint(&joint, (u8)mJoint);
         f32 y = joint.y;
@@ -77,9 +77,9 @@ u8 EffectCCrShotThrow::IsDone() {
         fn_80008738(&dest, &mDest);
         mHeight = fn_8000874C(&owner->mPos, &dest) / 2.0f;
     } else {
+        EffectScale cur = inst->mPos;
         f32 k = 1.0f / (left + 1);
         f32 p = t / (mFrames / 2.0f);
-        EffectScale cur = inst->mPos;
         EffectScale dest = mDest;
         Vec3 d;
         SubScale(&d, (Vec3*)&dest, &cur, k);

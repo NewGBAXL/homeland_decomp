@@ -1330,7 +1330,7 @@ void ScriptObj::FillArray(ScriptValue v) {
         }
     }
     ScriptObject* obj = (ScriptObject*)ScriptValueText(&v);
-    u8 n = *mPc++;
+    const u8 n = *mPc++;
     SetScriptSlot(obj, 0, ScriptValue::Make((n << 2) | 1));
     for (u32 i = 0; i < n; i++) {
         int value = Read32();

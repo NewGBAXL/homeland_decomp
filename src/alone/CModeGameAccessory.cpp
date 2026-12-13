@@ -874,7 +874,7 @@ void CModeGameAccessory::UpdateView(u8 a) {
     }
     if (mFigure) {
         for (u32 i = 0; i < 4; i++) {
-            if (mShown[i] != mWorn[i]) {
+            if (mWorn[i] != mShown[i]) {
                 mShown[i] = mWorn[i];
                 if (mParts[i]) {
                     fn_800370C8(mParts[i]);

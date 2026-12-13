@@ -706,6 +706,8 @@ static inline u8 SentPosDiffers(const CCreature* c) {
 
 // Sends the creature's control (and the chain it leads) when it changed.
 // The facing is sent from a word copy of the sent facing.
+// Identity inline: passing a value through it changes MWCC's register allocation (docs/permuter.md).
+template <class T> static inline T ReadRef(T& v) { return v; }
 u8 CCreature::SetControl(int control, int b, int c, int d) {
     u8 changed = 0;
     if (!(u8)control || (u8)c) {
@@ -757,7 +759,7 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
             if (n == 1) {
                 u32 facing = CF(u32, 0x378);
                 Vec2 pos = *(Vec2*)((u8*)this + 0x370);
-                u16 id = mId;
+                u16 id = ReadRef(mId);
                 if (NetMsgBegin(0x138)) {
                     NetMsgWriteU16(id);
                     NetMsgWriteU8(b);
@@ -779,7 +781,7 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
         } else if (n == 1) {
             u32 facing = CF(u32, 0x378);
             Vec2 pos = *(Vec2*)((u8*)this + 0x370);
-            u16 id = mId;
+            u16 id = ReadRef(mId);
             if (NetMsgBegin(0x13A)) {
                 NetMsgWriteU16(id);
                 NetMsgWriteU8(b);
