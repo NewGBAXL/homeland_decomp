@@ -82,7 +82,8 @@ class Source:
         open(os.path.join(ROOT, self.path), 'w', newline='', encoding='latin-1').write(text.replace('\n', self.nl))
         self.text = text
 
-    def score(self, text, debug=False):
+    def score(self, text, debug=False, only=None):
+        # only: indices of self.units to score (default all)
         with _lock:
             self._n += 1
             tag = 't%d' % self._n
@@ -93,7 +94,9 @@ class Source:
         open(src, 'w', newline='', encoding='latin-1').write(text.replace('\n', self.nl))
         res = {}
         try:
-            for u, c in zip(self.units, self.cmds):
+            for k, (u, c) in enumerate(zip(self.units, self.cmds)):
+                if only is not None and k not in only:
+                    continue
                 od = os.path.join(d, u['name'].replace('/', '_'))
                 os.makedirs(od)
                 toks = [t for t in shlex.split(c) if t != '-MMD']

@@ -533,11 +533,84 @@ def t_ternary_if(b):
     return sub_each(b, r'^([ \t]*)return ([^;?\n]+?) \? ([^;:\n]+?) : ([^;\n]+);', r, re.M)
 
 
+def _switch_blocks(lines, i):
+    """For a `switch (...) {` at lines[i], return (label_indent, [(start, end)], close) or None:
+    each block is its case/default labels plus body, up to the next label at the same indent."""
+    ind = len(lines[i]) - len(lines[i].lstrip())
+    j = i + 1
+    blocks = []
+    lab = None
+    while j < len(lines):
+        l = lines[j]
+        s = l.strip()
+        li = len(l) - len(l.lstrip())
+        if s.startswith('}') and li == ind:
+            if lab is not None:
+                blocks.append((lab, j))
+            return blocks, j
+        if li in (ind, ind + 4) and re.match(r'(case\b.*|default\s*):\s*$', s):
+            if lab is not None and not re.match(r'(case\b.*|default\s*):\s*$', lines[j - 1].strip()):
+                blocks.append((lab, j))
+                lab = j
+            elif lab is None:
+                lab = j
+        elif lab is None and s:
+            return None
+        j += 1
+    return None
+
+
+def t_case_order(b):
+    # move one case block of a switch to another position; only when no block falls through
+    # (each ends in break/return/continue/an endless loop, or is last and gets a break)
+    lines = b.split('\n')
+    out = []
+    for i, l in enumerate(lines):
+        if not re.match(r'\s*switch\s*\(.*\)\s*\{\s*$', l):
+            continue
+        r = _switch_blocks(lines, i)
+        if not r or len(r[0]) < 2:
+            continue
+        blocks, close = r
+        ind = ' ' * (len(lines[blocks[0][0]]) - len(lines[blocks[0][0]].lstrip()) + 4)
+        bodies = []
+        ok = True
+        for k, (a, e) in enumerate(blocks):
+            body = lines[a:e]
+            last = next((x.strip() for x in reversed(body) if x.strip()), '')
+            if not re.match(r'(break|continue|return\b[^;]*|goto \w+);$|\}$', last):
+                if k == len(blocks) - 1:
+                    body = body + [ind + 'break;']
+                else:
+                    ok = False
+                    break
+            if last == '}' and not any(re.match(r'\s*(while \(true\)|for \(;;\))', x) for x in body):
+                ok = False  # a block ending in a brace: can't tell whether it falls through
+                break
+            bodies.append(body)
+        if not ok:
+            continue
+        n = len(bodies)
+        for src in range(n):
+            for dst in range(n):
+                if src == dst or dst == src + 1 and False:
+                    continue
+                order = list(range(n))
+                order.insert(dst, order.pop(src))
+                if order == list(range(n)):
+                    continue
+                new = lines[:blocks[0][0]] + [x for k in order for x in bodies[k]] + lines[close:]
+                out.append('\n'.join(new))
+        if len(out) > 40:
+            break
+    return out
+
+
 TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_half), ('swap_cmp', t_swap_cmp),
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
           ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
           ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if),
-          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt)]
+          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order)]
 
 
 MIN_PCT = 0.0
@@ -605,8 +678,19 @@ def run_source(path, jobs, apply, rounds, only, keep_gains, log):
         vs = variants(src, base, only)
         if not vs:
             break
+        # screen in one module when every module's copy has the same non-exact scores (the
+        # shared-source case); rescore only the variants that gain there in all modules
+        names = src.names()
+        sig = {u: sorted(round(p, 3) for p in fs.values() if p < 100) for u, fs in base.items()}
+        screen = len(names) > 1 and len({tuple(s) for s in sig.values()}) == 1
         with ThreadPoolExecutor(jobs) as ex:
-            res = list(ex.map(lambda v: src.score(v[2]), vs))
+            if screen:
+                b0 = {names[0]: base[names[0]]}
+                pre = list(ex.map(lambda v: src.score(v[2], only=[0]), vs))
+                keep = [r is not None and (lambda g: g[0] and not g[1])(pscore.compare(b0, r)) for r in pre]
+                res = list(ex.map(lambda kv: src.score(kv[1][2]) if keep[kv[0]] else None, enumerate(vs)))
+            else:
+                res = list(ex.map(lambda v: src.score(v[2]), vs))
         best = None
         for (tn, nm, t), r in zip(vs, res):
             if r is None:
