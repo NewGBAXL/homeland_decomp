@@ -14,9 +14,9 @@
 #   - an old name that would disappear is referenced from src/ or include/,
 #   - one of our global names already exists elsewhere in the module's symbols.txt,
 #   - our section is larger than the split range (e.g. weak copies the linker drops).
-# --aligned also takes NonMatching units, but only where our symbols sit at exactly the offsets
-# of the existing symbols.txt entries (each ours no larger): only names and sizes change, the
-# layout is the one dtk derived from the original's references.
+# --aligned also takes NonMatching units, but only where every existing symbols.txt entry starts
+# at one of our symbols and none of ours crosses into the next entry: dtk's boundaries (derived
+# from the original's references) all stay; a dtk blob may be split into our statics.
 # Report-only unless --write. Afterwards: ninja (all targets rebuild), 5 sha1 OK, check report.
 import json, os, re, struct, sys, subprocess, collections
 
@@ -145,9 +145,12 @@ for mod, units in sorted(bymod.items()):
             if [(v, s, n) for v, s, n, _ in want] == cur:
                 continue
             if not u.get('metadata', {}).get('complete'):
-                # NonMatching: same offsets as the existing entries, each ours no larger
-                if [v for v, _, _, _ in want] != [v for v, _, _ in cur] or \
-                        any(s > cs for (_, s, _, _), (_, cs, _) in zip(want, cur)):
+                # NonMatching: every existing entry starts where one of ours does, and none of
+                # ours crosses the start of the next entry (dtk blobs may be split, not merged)
+                starts = sorted(v for v, _, _ in cur)
+                ours_at = {v for v, _, _, _ in want}
+                if not set(starts) <= ours_at or any(
+                        any(v < c < v + s for c in starts) for v, s, _, _ in want):
                     tot['skip_layout'] += 1; continue
             gone = oldnames - {n for _, _, n, _ in want}
             if any(n in words for n in gone):
