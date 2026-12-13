@@ -36,6 +36,8 @@ function match, how to land it, and which tools exist. Details live in the linke
 2. Read the unit's `NONMATCHING` comment first: it records what was tried.
 3. Compare with `python3 tools/permuter/fs.py <module> <Unit> [function]` (left: original,
    right: ours).
+   `python3 tools/permuter/regdiag.py <module> <Unit> <function>` says what kind of miss it
+   is and hints at the usual cause.
 4. Try known source tricks. `tools/permuter/ptry.py <source> 'old' 'new'` scores an edit in
    every module without touching the tree (`|||` separates alternatives).
    `tools/permuter/tricks.py <source-regex>` tries the whole trick library on every

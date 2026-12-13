@@ -311,6 +311,134 @@ def t_name_member(b):
     return out
 
 
+def t_swap_stmt(b):
+    # swap two adjacent simple statements (assignments or calls) at the same indentation
+    out = []
+    lines = b.split('\n')
+    st = re.compile(r'^(\s+)(?!return\b|break\b|continue\b|if\b|else\b|for\b|while\b|case\b|default\b|goto\b)[^{};/]*[^{};\s]\s*;\s*$')
+    for i in range(1, len(lines) - 1):
+        a, c = st.match(lines[i]), st.match(lines[i + 1])
+        if a and c and a.group(1) == c.group(1) and _independent(lines[i], lines[i + 1]):
+            n = list(lines); n[i], n[i + 1] = n[i + 1], n[i]
+            out.append('\n'.join(n))
+    return out
+
+
+_KEYWORDS = {'if', 'while', 'for', 'switch', 'return', 'sizeof', 'int', 'u8', 's8', 'u16', 's16', 'u32', 's32', 'f32',
+             'const', 'void', 'char', 'bool', 'unsigned', 'signed', 'short', 'long', 'float', 'double'}
+
+
+def _lhs(s):
+    """The assignment target text of a simple statement ('' if none), ++/-- included."""
+    s = s.strip().rstrip(';').strip()
+    m = re.match(r'^(.*?)\s*(?:[-+*/%&|^]|<<|>>)?=(?!=)', s)
+    if m:
+        lhs = m.group(1).strip()
+        dm = re.match(r'^(?:const\s+)?[A-Za-z_][\w:<>]*[\s*&]+([A-Za-z_]\w*)$', lhs)  # declaration
+        return dm.group(1) if dm else lhs
+    m = re.match(r'^(?:\+\+|--)?\s*(.*?)\s*(?:\+\+|--)?$', s)
+    return m.group(1) if m and re.search(r'\+\+|--', s) else ''
+
+
+def _conflict(lhs, other, other_lhs):
+    """Does writing lhs interfere with a statement whose text is other?"""
+    if not lhs:
+        return False
+    base = re.match(r'[*&(\s]*([A-Za-z_]\w*)', lhs)
+    base = base.group(1) if base else lhs
+    path = re.sub(r'\s+', '', lhs)
+    o = re.sub(r'\s+', '', other)
+    if path in o:
+        return True
+    # the base used as a whole object (not just another member of it)
+    for m in re.finditer(r'(?<![\w.>])%s\b(?!\s*(?:\.|->)\s*[A-Za-z_])' % re.escape(base), other):
+        return True
+    if '->' in lhs or lhs.lstrip().startswith('*') or '[' in lhs:
+        # stores through pointers or arrays may alias the other's pointer stores/loads
+        if other_lhs and ('->' in other_lhs or other_lhs.lstrip().startswith('*') or '[' in other_lhs):
+            return True
+        if re.search(r'->|\*\s*\(|\[', other.split('=', 1)[-1] if other_lhs else other):
+            return True
+    # a pointer base read on the other side of an assignment to the same base's members
+    return False
+
+
+def _independent(x, y):
+    """True if swapping two simple statements cannot change what they do: neither writes a name
+    the other mentions, they do not both call functions (side-effect order), and neither is a
+    store through a FIFO/volatile-looking target or a constructor declaration."""
+    for s in (x, y):
+        if re.search(r'FIFO|volatile|GX', s) or re.match(r'^\s*[A-Za-z_][\w:<>]*\s+[A-Za-z_]\w*\s*\(', s):
+            return False
+    calls = [bool(re.search(r'[A-Za-z_]\w*\s*\((?!\s*(?:u8|s8|u16|s16|u32|s32|int|f32|[A-Z]\w*)\s*\*?\s*\))', s)) for s in (x, y)]
+    if calls[0] and calls[1]:
+        return False
+    lx, ly = _lhs(x), _lhs(y)
+    if _conflict(lx, y, ly) or _conflict(ly, x, lx):
+        return False
+    if (calls[0] and ly) or (calls[1] and lx):
+        # a call may read or write any global or member the other statement writes
+        return False
+    return True
+
+
+# ---- file-level tricks: take (full text, [(a, e)] spans of the non-exact functions), return full texts ----
+
+def _in_extern_c(text, pos):
+    """Is pos inside an extern "C" { } block, or on an extern "C" declaration line?"""
+    ls = text.rfind('\n', 0, pos) + 1
+    if text[ls:pos + 40].lstrip().startswith('extern "C"'):
+        return True
+    depth = 0
+    for m in re.finditer(r'extern "C"\s*\{|\{|\}', text[:pos]):
+        pass
+    stack = []
+    for m in re.finditer(r'extern "C"\s*\{|\{|\}', text[:pos]):
+        if m.group(0) == '}':
+            if stack:
+                stack.pop()
+        else:
+            stack.append(m.group(0).startswith('extern'))
+    return any(stack)
+
+
+def path_is_cpp(text):
+    # C sources have no C++ mangling; a heuristic, since the trick sees only the text
+    return bool(re.search(r'\bclass\b|\bextern "C"|::|\btemplate\b|\bnamespace\b', text))
+
+
+def ft_decl_widen(text, spans):
+    # widen one narrow parameter (s8/u8/s16/u16/bool) of a function *declaration* (ends in ';')
+    # that a non-exact function calls: a caller-side view, as CPlayer.cpp declares the callee
+    called = set()
+    for a, e in spans:
+        called |= set(re.findall(r'\b(%s)\s*\(' % ID, text[a:e]))
+    out = []
+    for m in re.finditer(r'^[^\n;{}]*?\b(%s)\s*\(([^()\n]*)\)\s*;' % ID, text, re.M):
+        if m.group(1) not in called or 'return' in m.group(0):
+            continue
+        # file-scope declarations of game functions only: not class members (indented or
+        # virtual), not SDK/library prototypes, whose real types are known
+        if m.group(0)[:1].isspace() or 'virtual' in m.group(0) or re.match(SDK_PREFIX, m.group(1)):
+            continue
+        # C++ declarations mangle their parameter types: widening one names another function
+        # (objdiff ignores relocation names, so only the link would notice). extern "C" only.
+        if not _in_extern_c(text, m.start()) and not text.lstrip().startswith('#') and path_is_cpp(text):
+            continue
+        ps, pe = m.start(2), m.end(2)
+        for pm in re.finditer(r'(?:(?<=\()|(?<=, )|^)(const )?(s8|u8|s16|u16|bool)(?= \w+|$|,)', text[ps:pe]):
+            s, e = ps + pm.start(2), ps + pm.end(2)
+            out.append(text[:s] + 'int' + text[e:])
+    return out
+
+
+SDK_PREFIX = r'(?:GX|OS|DVD|PAD|VI|AI|AR|ARQ|CARD|DSP|EXI|SI|MTX|PSMTX|C_MTX|PSVEC|VEC|SO|IP|DC|IC|LC|THP|mem|str|sprintf|printf|sin|cos|tan|sqrt|atan|fabs|floor|ceil)'
+FILE_TRICKS = [('decl_widen', ft_decl_widen)]
+# tricks that change a declaration's meaning: accepted only when they make a function exact,
+# even with --keep-gains
+EXACT_ONLY = {'decl_widen'}
+
+
 def t_ternary_if(b):
     # return c ? a : b;  ->  if (c) { return a; } return b;
     def r(m):
@@ -325,7 +453,7 @@ TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_hal
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
           ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
           ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if),
-          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member)]
+          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt)]
 
 
 MIN_PCT = 0.0
@@ -364,6 +492,18 @@ def variants(src, base, only):
                 if t not in seen:
                     seen.add(t)
                     out.append((tn, nm, t))
+    for tn, fn in FILE_TRICKS:
+        if only and tn not in only:
+            continue
+        try:
+            vs = fn(src.text, list(spans))
+        except Exception as ex:
+            print('  trick %s failed: %s' % (tn, ex))
+            continue
+        for t in vs:
+            if t not in seen:
+                seen.add(t)
+                out.append((tn, '(file)', t))
     return out
 
 
@@ -390,7 +530,7 @@ def run_source(path, jobs, apply, rounds, only, keep_gains, log):
             gains, losses, exact = pscore.compare(base, r)
             if losses or not gains:
                 continue
-            if not exact and not keep_gains:
+            if not exact and (not keep_gains or tn in EXACT_ONLY):
                 continue
             key = (len(exact), sum(q - p for _, _, p, q in gains))
             if best is None or key > best[0]:

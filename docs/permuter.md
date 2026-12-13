@@ -36,7 +36,20 @@ in worktrees that link `build/` tools in.
 | `diffkind.py <tsv>` | Classifies each function's diff (TSV of unit, symbol, %, size, as `lanefns.py` prints) as `slot` (only `r1` offsets differ), `reg` (only registers) or `other`. Finds stack-layout misses, which the rules below can often fix by hand. |
 | `pscore.py` (library) | Compiles a source variant in a temp directory with each sharing unit's own ninja command and scores every function with objdiff, **without touching the tree or ninja**, so many variants run at once (10 two-module scorings in ~2.5 s on 12 cores). `Source(path).score(text)` returns `{unit: {symbol: %}}`; `compare(base, var)` gives gains, losses and new exact functions. Use it for any new search tool instead of editing the real file. |
 | `tricks.py [-j N] [--apply] [--only t1,t2] [--keep-gains] [--min PCT] <source-regex>...` | Applies the trick library (ternary returns, `!x` vs `x == 0`, swapped comparison operands, compound assignment, widened or const locals, `for` declarations, swapped declarations, split `&&`, naming a call argument, wrapping a call, member read or argument in an identity inline) at every site in every non-exact function, in parallel, across all modules sharing the source. Keeps a variant only if a function becomes exact and nothing drops; greedy over several rounds. Report-only unless `--apply`; results in `build/scratch/tricks_last.json`. Winners from `name_arg` use `__typeof__`: write the real type in before landing. Still run the full gate afterwards. Add new tricks as functions in `TRICKS`. `--min PCT` limits it to functions at PCT% or better. |
+| `regdiag.py <mod> <Unit> <mangled-fn> [--no-debug] [--fpr]` | Diagnoses one near-miss. Classifies it as `reg` (a register permutation), `mixed`, `slot`, `sched` (same instructions, other order) or `other` (structural). For structural misses it prints each opcode hunk with the usual cause (an extra `mr` = a named temp or hidden argument, `extsh`/`clrlwi` = a type width, an extra `b` = a `case N: break;`, ...). For register misses it runs `mwcc_debug.sh` and names the virtual registers (variable, source line, colouring position, neighbours) that got the wrong register, and which rival took it. Run it first: it says which kind of fix to try. |
 | `ptry.py <source> 'old' 'new' [--apply]` | Scores one edit in every module sharing the source with pscore (tree untouched) and prints the functions that changed. Separate alternatives in `new` with `\|\|\|` to score several at once. |
+
+## What the near-misses are (census, 2026-12-12)
+
+`regdiag.py`'s classifier over the 846 functions at 97-99.99%: 504 structural (431 of them
+one or two opcode hunks: an extra or missing `mr`, `addi`, `li`, `b`, or an `extsh`/`extsb`/`clrlwi`
+type width), 204 mixed (registers plus a copy or propagation difference), 77 pure GPR and 22 pure
+FPR permutations, 36 scheduling only, 3 stack slots only. So most near-misses are small source
+shape or type differences, not register luck: read the hunk hints before reaching for the
+permuter. Example (CAbio_2 fn_3_EA78, 97.4% -> 100%): `extsh` hint -> declare the callees with
+`int` frames (as CPlayer.cpp does); extra `mr` hint -> name the `GetEquipped` result; then swap
+two adjacent assignments. tricks.py has these as `decl_widen`, `name_arg` and `swap_stmt`; run
+them with `--keep-gains` so fixes can chain over rounds.
 
 ## Workflow per function
 
