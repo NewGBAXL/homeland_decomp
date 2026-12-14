@@ -1,6 +1,9 @@
 // The network library's cipher manager: the session handshake and the
 // packet encryption.
-// NONMATCHING: draft.
+// NONMATCHING: draft. PacketChecksum (inlined in six functions): the original
+// tests both loop counts with cmplwi x,0 + ble (an unsigned > 0 kept as is);
+// `words >= 1` gets closest (cmplwi 1 + blt); > 0, != 0, 0 <, (int) casts and
+// counted for-loops give beq or a different loop. Tricks and pragmas: no win.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -34,7 +37,7 @@ static inline u16 PacketChecksum(const u8* p, u32 n) {
     u32 words = n >> 2;
     sum.w = 0;
     u32 rest = n & 3;
-    for (; words > 0; words--) {
+    for (; words >= 1; words--) {
         sum.w ^= *(u32*)p;
         p += 4;
     }
