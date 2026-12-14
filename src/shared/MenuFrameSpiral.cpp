@@ -29,7 +29,7 @@ void fn_8002FA24(int a, int b);
 void fn_80030228(f32* uv, int a, const void* rect); // a texture rectangle's UVs
 void fn_8000B180(int a, const void* style, int b, const void* rect, f32 t); // a window (unk_8000A918.cpp)
 int fn_8002D72C(const char* text);
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int fn_8002DF28(int x, int y, int color, const char* format, ...);
 void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXSetChanMatColor(int chan, Color color);
@@ -459,7 +459,7 @@ void MenuFrameSpiral::Draw() {
             GXSetChanMatColor(4, lbl_804D5C8C);
             lbl_804D7CDC = 0x140;
             lbl_804D7CE6 = 2;
-            fn_8002DF28(box.mX0 + 8, box.mY0 + 8, 0, help);
+            fn_8002DF28((s16)(box.mX0 + 8), (s16)(box.mY0 + 8), 0, help);
         }
     }
 }
