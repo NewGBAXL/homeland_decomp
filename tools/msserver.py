@@ -8,8 +8,9 @@
 #     0x35  S->C  reply,   Blowfish(handshake key)
 #     0x36  C->S  confirm, Blowfish(handshake key)
 #     0x30  both  data,    Blowfish(client key) C->S / Blowfish(session key) S->C
-#     0x31  C->S  random filler (ignored)
 #   decrypted data packet: u16 checksum | u32 seq | u16 len | payload
+#   payload 0x31 + key bytes: rekey; later packets use the new key, with the
+#   sequence starting again (mpsClientCipherManager::EndSend, SetRecvKey)
 #   payload: u16 message id + fields (big-endian)
 #
 # The Blowfish variant uses the standard pi-derived tables with every byte
@@ -227,9 +228,8 @@ class Session:
         elif oid == 0x36:
             self._confirm(data)
         elif oid == 0x30:
-            return [self._data(data)]
-        elif oid == 0x31:
-            pass
+            payload = self._data(data)
+            return [payload] if payload is not None else []
         else:
             self.log(f'outer id 0x{oid:04X} ignored: {data.hex()}')
         return []
@@ -263,7 +263,14 @@ class Session:
         if self.in_seq is not None and seq <= self.in_seq:
             raise ValueError(f'replayed seq {seq}')
         self.in_seq = seq
-        return body[6:6 + n]
+        payload = body[6:6 + n]
+        if payload[:2] == b'\x00\x31':
+            # The client's send sequence passed 0x80000000: take its new key.
+            self.client = Blowfish(payload[2:])
+            self.in_seq = 0
+            self.log(f'rekey: client key {payload[2:].hex()}')
+            return None
+        return payload
 
     def send(self, payload):
         body = struct.pack('>IH', self.out_seq, len(payload)) + bytes(payload)
@@ -464,6 +471,13 @@ def selftest():
         assert seq > last
         last = seq
         print('  client got', p[8:8 + n].hex())
+    # Rekey: 0x31 + a new key under the old one, then the sequence restarts.
+    nkey = os.urandom(16)
+    rk = struct.pack('>H', 0x31) + nkey
+    body = struct.pack('>IH', 3, len(rk)) + rk
+    assert srv.on_frame(struct.pack('>H', 0x30) + cbf.encrypt(seal(body))) == []
+    body = struct.pack('>IH', 1, len(req)) + req
+    assert srv.on_frame(struct.pack('>H', 0x30) + Blowfish(nkey).encrypt(seal(body))) == [req]
     print('selftest ok')
 
 

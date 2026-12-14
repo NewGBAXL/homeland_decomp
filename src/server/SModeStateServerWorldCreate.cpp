@@ -22,7 +22,7 @@ void fn_4_A1AEC(void* menu, void* ctx, int a, void (*done)(void*, const MsWorldR
                 MsWorldRecord* world); // the world-creation menu (MenuWorldCreateStrategy; placeholder)
 void fn_4_64DF0(); // starts the god system (placeholder)
 void fn_4_64D60(); // its frame
-extern u8 lbl_804D6DCC;           // offline
+extern u8 lbl_804D6DCC;           // direct-IP mode (no master server)
 extern s8 lbl_804D6D58;           // the world record is set
 extern void* lbl_804D6FB8;
 extern MsWorldRecord lbl_8017C690; // the world's record

@@ -121,6 +121,14 @@ fold to 16 bits (`hi ^ lo`), then byte-swap.
   **client key**:
   `u16 checksum | u32 sequence | u16 length | length bytes payload`. The
   sequence increments per packet; past 0x80000000 a wrap flag is set.
+- **Rekey (payload 0x31).** When the wrap flag is set, the next send
+  (`mpsClientCipherManager::EndSend`) follows the data with a packet whose
+  payload is `u16 0x31` + 16 random bytes, still under the old key. The
+  sender then switches its send key to those bytes and restarts its sequence
+  at 1; the receiver (`Receive` -> `SetRecvKey`) installs them as its receive
+  key and resets its last accepted sequence to 0. Either side can do this
+  (the host's link cipher has the same flag). This is an inner message, not
+  an outer frame type; older notes here called it "random filler".
 - **Data packet in** (vtable 0x20, `fn_3_A55DC`), decrypted with the
   **session key**, same layout. Packets whose sequence is not greater than
   the last accepted one are dropped (replay protection), as are bad
@@ -156,8 +164,7 @@ Established from the mps library (client `mtStreamOutputBuffer.cpp` and
   | 0x35 | server -> client | handshake reply, handshake key |
   | 0x36 | client -> server | confirm: `u16 checksum, u16 n, n bytes session key`, handshake key |
   | 0x30 | both | encrypted data packet (client key outgoing, session key incoming) |
-  | 0x31 | client -> server | random filler bytes (sent after data when a flag is set) |
-  | registered game IDs | both | **sent unencrypted**: `mpsEndSend` (`fn_3_A0B54`) skips encryption when the message ID is in the registered-ID bitmap |
+    | registered game IDs | both | **sent unencrypted**: `mpsEndSend` (`fn_3_A0B54`) skips encryption when the message ID is in the registered-ID bitmap |
 
   The 0x35 reply's checksum covers `n1, key1, n2, key2, seq`. The client
   checks the echoed key, installs the session key, sets its last accepted
@@ -193,6 +200,24 @@ Master-server reply layouts the stub relies on:
 | 0x2010 | master -> host, unprompted: s8, s32, u16. After a host logs in, its connect sequence (`unk_0E1864` `fn_4_E2E34`) waits up to 10 s (main.dol `0x804D9580`) for this, polling `ISocketMS` slot 0x24 (`fn_4_700F0`, "0x2010 received"); without it the host fails with internal error 1050 and world creation returns to the room. The host echoes the s32 and u16 back as 0x2010. |
 | 0x7000 | (client -> server, library-level, `fn_3_AC234`) u16 len + data, twice; sent before some requests (4 zero bytes each on first contact). The client ignores 0x7001 and 0x701D, and no reply is needed. |
 
+### Library-level messages
+
+These belong to the network library (the mps layer), not to Homeland, so
+the same IDs appear in other games built on it (see "Other games on the
+same library" below).
+
+| ID | Direction | Fields | Homeland code |
+|---|---|---|---|
+| 0x0040 | server -> client | u16 value | `CSocketMS::OnPing` reads it (`mpsReadPing`) and echoes it |
+| 0x0041 | client -> server | u16 value (the echo) | `mpsSendPing` (`mpsPing.cpp`) |
+| 0x7000 | client -> server | u16 len + data, twice (logon / auth) | `mpsSendAuth`; the host sends it too (`mpsAuth.inc`) |
+| 0x7001 | server -> client | logon accepted; .hack//fragment's server sends a u16 player ID | ignored by client and host |
+| 0x701C | server -> client | a message relayed from another player (per .hack//fragment) | not handled |
+| 0x701D | server -> host | s16 kind, s32 len, text (at most 0x100 bytes) | client ignores it; the host (`SSocketMS::OnNotice`) passes the text to its notice callback, so the master server can send announcements to world hosts |
+
+The master server does not have to ping: the client's only timeout is for a
+request whose reply never comes (`CSocketMS`, error 0x41A).
+
 Strings sent by the master server are an s32 length followed by
 NUL-terminated bytes. Strings written by the GameCube (`mtNetStream`
 slot 0x2C) are NUL-terminated with no length.
@@ -223,7 +248,7 @@ when the reply arrives.
 
 | ID | Client sends (`fn_3_...`) | Client receives (handler) |
 |---|---|---|
-| 0x0040 | - | `7EF04` |
+| 0x0040 | - | `7EF04` (ping: echoed as 0x0041) |
 | 0x2000 | `7E8D8`: s32, data, u8 (0), s8 | `7EF4C`: s8, u32, data, s8, s8, u32, string, u32, string |
 | 0x2002 | `7EDF0`: s16, s8, string, s8 x5 | `7F288`: s8, s8, u32 |
 | 0x2003 | - | `7F350`: u32, u32, u32, string, string, u16, s16, u32, u32, string, u32, string, s8, s8, u32, s8, u16; formats an IPv4 address (probably one world-list entry) |
@@ -282,7 +307,7 @@ are dispatched by `fn_4_6E188`; IDs it doesn't list are dropped.
 | 0x2015 | `6F2EC`: s8, s32 | `6FF80`: s8 |
 | 0x2016 | - | `70070`: s8 |
 | 0x201B | `6F4D8`: string | `6F9E4`: s8 |
-| 0x701D | - | `6FFB4`: s16, s32 |
+| 0x701D | - | `6FFB4`: s16 kind, s32 len + text: a notice for the host (see library-level messages) |
 | 0x7001, other | - | ignored |
 
 What this shows about the protocol:
@@ -425,6 +450,31 @@ sockets.
   (`lbl_804D6DCC`, wrapped as `IsDirectIPMode()` in
   `src/client/CModeGameInit.cpp`). Joining a world then goes through
   `CModeStateWorldIn`.
+
+### Direct-IP mode
+
+The game can run with no master server at all. `lbl_804D6DCC` (main.dol,
+`src/game/unk_80005D38.cpp`) is the connection mode: 0 = through the master
+server, 1 = direct IP.
+
+- It is saved with the game (`WriteU8`/`ReadU8` in the save code), and
+  changing it (`fn_80005FE0`) clears the world data (`ClearWorld`). This is
+  the in-game connection switch (接続切替) that players used after the
+  official service ended; the 2010 community guide warns that switching
+  loses the saved world.
+- **Client:** shows the IP entry screen (`CModeStateInputServerIP`) instead
+  of the world list, then connects straight to the host on port 9003.
+- **Host:** skips registering with the master server
+  (`SModeStateServerWorldCreate::Enter` jumps to step 6) and skips
+  withdrawing the world (`SModeStateWorldDestroy`).
+- **Joining:** the host refuses a client whose mode differs from its own
+  (`StateClientCreateAccount`, error 0x3F1). It checks the master-server
+  join token only when not in direct-IP mode (error 0x3F3).
+
+So two GameCubes, or two Dolphin instances that can accept incoming
+connections, can play without `msserver.py`. That makes direct-IP mode the
+shortest path to testing the world-host protocol (`psserver.py` and the
+port-9003 session).
 - `CModeStateInit` waits for the connect sequence (*`NetConnectTask`*) to
   report success or failure.
 
@@ -474,6 +524,46 @@ connection broke; here because the 0x2009 reply pointed at a dead address).
 The display code is `20000 + n` for n >= 1000 and `10000 + n` for the
 library's negative codes (`fn_3_3308`).
 
+## Other games on the same library
+
+.hack//fragment (PS2, 2005) uses the same network library. Its community
+server, PSRewired/FragmentServer (GPL-3.0; facts only, no code copied),
+documents the same framing (0x30 data, 0x34/0x35/0x36 key exchange), the
+same packet layout (u16 checksum, u32 sequence, u16 length, u16 ID), the
+same XOR checksum and the same Blowfish variant (its P[0] is 0x25406B89:
+the standard 0x243F6A88 with each byte +1). Differences: its handshake key
+is "hackOnline" where Homeland's is "abcdefgh", and it encrypts every
+message. Two rules from its notes that our code also follows: a new key
+takes effect only after the confirm (0x36), and one read can hold several
+frames, which must be handled one at a time. Its strings are CP932
+(Microsoft Shift-JIS); Homeland's text is Shift-JIS too, and CP932 is
+unchecked. Homeland's own messages (0x2000 range, in-world 0x100-0x2EA) are
+not in Fragment.
+
+## History of online play
+
+From the official site and player sources:
+
+- **Official service:** free, with the game; matching ended on 2007-04-30
+  (the official site), with fan posts giving 2007-05-07. The official FAQ
+  gives communication port 9003 for god play (神さまプレイ): a host is
+  reachable from the internet if that port is open at its global IP, and
+  two GameCubes on one LAN can connect by local IP. Up to 35 players per
+  world were planned. The FAQ also lists DHCP, PPPoE and static IP, and no
+  dial-up.
+- **After the shutdown:** players kept playing with direct-IP mode (above).
+  A 5ch thread (2010-2011, "HOMELAND 24人目【ｵﾝﾗｲﾝ可】", online possible)
+  explains the method: switch the connection mode, type the host's IP, and
+  the host opens its port.
+- **Fan "matching server":** kamisaba.info ("HOMELAND Matching Server by
+  はやぽん", 2010 onward) was a web page listing the IPs of player-hosted
+  worlds, for typing into the game. It was not a replacement master server:
+  the game never talked to it, and no DNS redirect was involved. The page
+  was still up in 2026 with an empty list.
+- **No protocol-level master-server replacement is known.** `tools/msserver.py`
+  appears to be the first, so world-list and hosting features that need the
+  master server (search, god play registration) have not worked since 2007.
+
 ## Open questions
 
 - The world-host connection (port 9003) between two instances: blocked by
@@ -481,7 +571,7 @@ library's negative codes (`fn_3_3308`).
   "Tested against the real client").
 - Login reply semantics (the meaning of the s32, the 16-byte block and the
   two strings), and the result codes the client accepts.
-- 0x2004, 0x2005, 0x2007-0x2009, 0x200F-0x2016, 0x201B and 0x701D: field
+- 0x2004, 0x2005, 0x2007-0x2009, 0x200F-0x2016 and 0x201B: field
   meanings, and whether the host or client stalls without a real answer.
 - 0x2010 (the one message the master server starts): when it is expected,
   and what its s32 and u16 are.

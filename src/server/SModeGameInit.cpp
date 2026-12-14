@@ -47,7 +47,7 @@ public:
 
 extern "C" {
 extern int lbl_804D6D48; // boot mode
-extern u8 lbl_804D6DCC;  // offline
+extern u8 lbl_804D6DCC;  // direct-IP mode (no master server)
 void fn_8000586C(int, int);
 void fn_8002D144(int);
 void fn_8002D19C(void);

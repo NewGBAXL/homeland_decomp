@@ -96,6 +96,7 @@ void StateClientCreateAccount::Start() {
         Fail(0x3F2);
         return;
     }
+    // The client must use the same connection mode (direct IP or master server).
     if ((int)mVersion != (int)gDirectIp) {
         Fail(0x3F1);
         return;
