@@ -8,7 +8,7 @@
 // parameter), Reply (89%: the answer copy's stack slot), AskItems (74%)
 // ReplyObject (99.9%: stack slots), Notice148E9C (90%, as Notice147E20),
 // ReplyList (97.5%), ReplyObjects (93%: frame size), AskRecord (99%) and ShowText (90%, as
-// Notice147E20), AskPairs (99.8%: temporaries' slots), AskText (94%) and
+// Notice147E20), AskPairs (99.8%: temporaries' slots) and
 // AskTeamMembers (92%): register order. All functions are written; the
 // 8-byte .data and .rodata are not matched yet.
 #include "types.h"
@@ -71,7 +71,9 @@ struct HostStream3 {
     virtual void V2C();
 };
 #define SEND_F32(x) ((HostStream3*)SBD_4ACB8)->WriteFloat(x)
-#define SEND_U8(x) ((HostStream3*)SBD_4ACB8)->WriteU8(x)
+// The byte sends go through an int helper (the original masks the value).
+static inline void SendU8(int v) { ((HostStream3*)SBD_4ACB8)->WriteU8(v); }
+#define SEND_U8(x) SendU8(x)
 #define HOST ((HostStream*)SBD_4ACB8)
 #define SEND_S8(x) ((HostStream2*)SBD_4ACB8)->WriteS8(x)
 struct HostStream2 {
@@ -95,7 +97,9 @@ extern "C" void fn_4_EFD3C(void* stream, void* data, u32 size, int, int);
 #define SEND_ID(x) SBC_80018A94(SBD_4ACB8, (s16)(x))
 #define SEND_S8(x) SBC_80018A64((void*)SBD_4ACB8, x)
 #define SEND_F32(x) SBC_80018B2C(SBD_4ACB8, x)
-#define SEND_U8(x) SBC_80018A7C(SBD_4ACB8, x)
+// The byte sends go through an int helper (the original masks the value).
+static inline void SendU8(int v) { SBC_80018A7C(SBD_4ACB8, v); }
+#define SEND_U8(x) SendU8(x)
 #define SEND_S16(x) SBC_80018A94(SBD_4ACB8, x)
 #define SEND_U32(x) SBC_80018ACC(SBD_4ACB8, x)
 #define SEND_DATA(p, n) SBC_80018B8C((void*)SBD_4ACB8, p, n)
@@ -786,8 +790,9 @@ char* AskText(Request* r, int a, int b, u32 c, const char* text1, const char* te
     }
     r->mWaiter = running;
     HostSendEscaped(r->mPlayer);
-    u32 len1 = strlen(text1) + 1;
+    u32 len1;
     u32 len2 = strlen(text2) + 1;
+    len1 = strlen(text1) + 1;
     SPlayer* p = r->mPlayer;
     u16 id = p->mId;
     if ((u8)SBC_A35EC(0x22B)) {
