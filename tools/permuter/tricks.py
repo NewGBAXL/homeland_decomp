@@ -517,7 +517,29 @@ def ft_pragma_alt(text, spans):
 
 
 SDK_PREFIX = r'(?:GX|OS|DVD|PAD|VI|AI|AR|ARQ|CARD|DSP|EXI|SI|MTX|PSMTX|C_MTX|PSVEC|VEC|SO|IP|DC|IC|LC|THP|mem|str|sprintf|printf|sin|cos|tan|sqrt|atan|fabs|floor|ceil)'
-FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type), ('pragma', ft_pragma), ('pragma_alt', ft_pragma_alt)]
+def ft_const_table(text, spans):
+    # add a top-level const to an extern pointer array read by a non-exact function
+    # (`extern const char* T[]` -> `extern const char* const T[]`: HostSystem GodName, where it
+    # reorders the address loads); every declaration of that name in the file changes together
+    out = []
+    used = set()
+    for a, e in spans:
+        used |= set(re.findall(r'\b(%s)\b' % ID, text[a:e]))
+    pat = re.compile(r'^(extern\s+(?:const\s+)?%s\s*\*)\s*(%s)\s*(\[[^\]]*\]\s*;)' % (ID, ID), re.M)
+    names = {}
+    for m in pat.finditer(text):
+        names.setdefault(m.group(2), []).append(m)
+    # names reached through a #define alias count too
+    used |= {v for k, v in re.findall(r'^#define\s+(%s)\s+(%s)\s*$' % (ID, ID), text, re.M) if k in used}
+    for nm in sorted(names):
+        if nm not in used:
+            continue
+        out.append(re.sub(r'^(extern\s+(?:const\s+)?%s\s*\*)\s*(%s)\s*(\[[^\]]*\]\s*;)' % (ID, re.escape(nm)),
+                          lambda m: m.group(1) + ' const ' + m.group(2) + m.group(3), text, flags=re.M))
+    return out
+
+
+FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type), ('pragma', ft_pragma), ('pragma_alt', ft_pragma_alt), ('const_table', ft_const_table)]
 # tricks that change a declaration's meaning: accepted only when they make a function exact,
 # even with --keep-gains
 EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local', 'pragma', 'pragma_alt', 'hoist_const'}
