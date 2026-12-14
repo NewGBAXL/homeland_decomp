@@ -673,11 +673,54 @@ def t_hoist_const(b):
     return [o for o in out if o]
 
 
+def t_merge_temp(b):
+    # `T d = E; ...uses of d...; x = d + Y;` -> `x = E; ...x...; x += Y;` when d is dead after and
+    # x is unused in between (Geometry RandomPointInTriangle: the result reuses the temp's register)
+    out = []
+    lines = b.split('\n')
+    for i, ln in enumerate(lines):
+        m = re.match(r'(\s*)(?:const )?(?:f32|f64|int|s32|u32|s16|u16|u8|s8)\s+(%s)\s*=\s*(.+);\s*$' % ID, ln)
+        if not m:
+            continue
+        ind, d, e = m.groups()
+        for j in range(i + 1, min(i + 12, len(lines))):
+            mm = re.match(r'(\s*)(%s)\s*=\s*(?:%s\s*([-+*])\s*(.+)|(.+?)\s*([+*])\s*%s)\s*;\s*$' % (ID, re.escape(d), re.escape(d)), lines[j])
+            if not mm or mm.group(1) != ind:
+                continue
+            x = mm.group(2)
+            op = mm.group(3) or mm.group(6)
+            y = mm.group(4) or mm.group(5)
+            if x == d or re.search(r'\b%s\b' % re.escape(d), y):
+                break
+            mid = lines[i + 1:j]
+            if any(re.search(r'\b%s\b' % re.escape(x), s) for s in mid):
+                break
+            rest = '\n'.join(lines[j + 1:])
+            # d must be dead after: no use until the end of its block
+            depth = 0
+            dead = True
+            for s in lines[j + 1:]:
+                depth += s.count('{') - s.count('}')
+                if depth < 0:
+                    break
+                if re.search(r'\b%s\b' % re.escape(d), s):
+                    dead = False
+                    break
+            if not dead:
+                break
+            nl_ = lines[:i] + ['%s%s = %s;' % (ind, x, e)]
+            nl_ += [re.sub(r'\b%s\b' % re.escape(d), x, s) for s in mid]
+            nl_ += ['%s%s %s= %s;' % (ind, x, op, y)] + lines[j + 1:]
+            out.append('\n'.join(nl_))
+            break
+    return out
+
+
 TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_half), ('swap_cmp', t_swap_cmp),
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
           ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
           ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if),
-          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order), ('decl_assign', t_decl_assign), ('hoist_const', t_hoist_const)]
+          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order), ('decl_assign', t_decl_assign), ('hoist_const', t_hoist_const), ('merge_temp', t_merge_temp)]
 
 
 MIN_PCT = 0.0
