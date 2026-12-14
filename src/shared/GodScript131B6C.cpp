@@ -21,7 +21,7 @@ extern "C" {
 void fn_80006A80(void);
 void fn_80029A78(int screen, int a, int b, int c, int d, int e);
 }
-extern u8 lbl_4_bss_53370[]; // the god flag bits
+extern u8 sMarked[]; // the god flag bits (SZoneManager.cpp)
 extern s32 lbl_804D6DB0;
 extern u8 lbl_8017CCD0[];
 extern u8 lbl_804D6DFA;
@@ -49,7 +49,7 @@ void ClearGodFlag(int id) {
     if ((u32)i >= GOD_FLAG_MAX) {
         HANG();
     }
-    lbl_4_bss_53370[(u32)i >> 3] &= ~(1 << (i & 7));
+    sMarked[(u32)i >> 3] &= ~(1 << (i & 7));
     if (((GodState*)gActingList.mState)->GetId() == 1) {
         GodAreaTile* tile = FindMapTile(id);
         if (tile != 0) {
@@ -66,7 +66,7 @@ void SetGodFlag(int id) {
     if ((u32)i >= GOD_FLAG_MAX) {
         HANG();
     }
-    lbl_4_bss_53370[(u32)i >> 3] |= 1 << (i & 7);
+    sMarked[(u32)i >> 3] |= 1 << (i & 7);
     GodAreaTile* tile;
     if (((GodState*)gActingList.mState)->GetId() == 1 && (tile = ShowMapTile(id)) != 0) {
         AddLines(tile);

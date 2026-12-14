@@ -135,7 +135,7 @@ s8 gWorldFlagB;          // message 0x2C1
 s8 gWorldFlagC;
 static s8 s1CB;
 u8 s1CC;                 // the highest Luki cause (SPlayer.cpp)
-static s8 s1CD;
+s8 s1CD;                 // global: SPlayer.cpp reads it (gLukiWarned)
 
 void ZoneManagerInit() {
     sZones.Create(2, sizeof(SZone), ZONE_MAX, (int)"SZoneManager");

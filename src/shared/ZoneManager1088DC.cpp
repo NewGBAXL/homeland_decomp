@@ -73,14 +73,14 @@ extern "C" void* memset(void* dst, int c, u32 n);
 #define PLAYER_MAX 0x23
 #define ZONE_MAP 0x104   // SZone: its map id
 #define ZONE_STATE 0x524 // SZone: 1 while it unloads
-extern u8 lbl_4_bss_5339C[];
-#define ZONE_FLAGS lbl_4_bss_5339C // zones' flags (0x146 bits)
+extern u8 sBitsAC[];
+#define ZONE_FLAGS sBitsAC // zones' flags (0x146 bits; SZoneManager.cpp)
 #else
 #define PLAYER_MAX 0x12
 #define ZONE_MAP 0xC0
 #define ZONE_STATE 0x4E4
-extern u8 lbl_2_bss_57B4C[];
-#define ZONE_FLAGS lbl_2_bss_57B4C
+extern u8 sBitsAC[];
+#define ZONE_FLAGS sBitsAC
 #endif
 #define ZONE_FLAG_MAX 0x146
 

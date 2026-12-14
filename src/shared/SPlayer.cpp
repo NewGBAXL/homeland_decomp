@@ -3129,11 +3129,7 @@ struct MapBits {
     }
     s8 mBits[(N + 7) / 8];
 };
-#ifdef MODULE_SERVER
-#define gVisitedMaps lbl_4_bss_53370
-#else
-#define gVisitedMaps lbl_2_bss_57B20
-#endif
+#define gVisitedMaps sMarked // SZoneManager.cpp
 extern MapBits<0x146> gVisitedMaps;
 extern const ZonePoint gJumpPoints[];
 
@@ -3519,11 +3515,7 @@ public:
     virtual void V10(SCreature* c);
 };
 
-#ifdef MODULE_SERVER
-#define gLukiWarned lbl_4_bss_534BD
-#else
-#define gLukiWarned lbl_2_bss_57C6D
-#endif
+#define gLukiWarned s1CD // SZoneManager.cpp
 extern s8 gLukiWarned;
 
 // The memo list's insertion (as game/main/PoolList.inc's): a position and

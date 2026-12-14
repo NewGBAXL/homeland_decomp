@@ -244,6 +244,9 @@ int fn_2_22884(TechniqueArray* a, u8* out) {
 
 // The techniques kind learns going from level from to level to (or loses
 // going back), sorted; returns how many.
+// The server link stripped this (nothing calls it there), and the server has
+// no SortTechniques/CompareTechniques, so the full-source build leaves it out.
+#if !(defined(MODULE_SERVER) && defined(LINK_ALL))
 int fn_2_22904(u8* out, int kind, u8 from, u8 to) {
     if (kind < 1 || kind > 0x26) {
         while (true) {
@@ -268,6 +271,7 @@ int fn_2_22904(u8* out, int kind, u8 from, u8 to) {
     SortTechniques(out, n);
     return n;
 }
+#endif
 
 // The number of techniques in a saved list.
 int fn_2_229F8(const u8* ids) {
@@ -283,9 +287,13 @@ int fn_2_229F8(const u8* ids) {
 
 }
 
+// The server link stripped this (nothing calls it there), and the server has
+// no SortTechniques/CompareTechniques, so the full-source build leaves it out.
+#if !(defined(MODULE_SERVER) && defined(LINK_ALL))
 void TechniqueArray::Sort() {
     qsort(mIds, mCount, 1, CompareTechniques);
 }
+#endif
 
 extern "C" {
 
