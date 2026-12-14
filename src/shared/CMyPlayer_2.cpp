@@ -2072,16 +2072,20 @@ int fn_3_2F5A4(CControllablePlayer* player, MenuBondItem* menu);
 void fn_3_2F69C(CControllablePlayer* player, MenuBondItem* menu);
 }
 
-// The bond item menu (MenuBondItem_Strategy.cpp).
-class MenuBondItem : public Menu {
+// The bond item menu (MenuBondItem_Strategy.cpp, which owns its vtable,
+// RTTI and destructor). This view is a plain class with the same layout, so
+// this unit emits none of them: GetResult is really the class's inline
+// virtual (the weak copy the link keeps is this one), and defining it as a
+// virtual here made it the key function, a second strong vtable that broke
+// the --link-all build.
+class MenuBondItem {
 public:
     typedef int (*ConfirmHandler)(CControllablePlayer* player, MenuBondItem* menu);
     typedef void (*CloseHandler)(CControllablePlayer* player, MenuBondItem* menu);
     MenuBondItem(const MenuPoint& pos, CControllablePlayer* player, MenuStack* stack, CCreature* target,
                  ConfirmHandler onConfirm, CloseHandler onClose);
-    // Really its inline virtual (the weak copy the link keeps is this one);
-    // declared plainly here so this view has no vtable.
     int GetResult();
+    /* 0x00 */ u8 mMenu[0x10]; // the Menu base (vtable pointer and fields)
 #ifdef MODULE_ALONE
     /* 0x10 */ u8 unk10[0x168]; // fewer bond entries (MenuBondItem_Strategy.cpp)
 #else
@@ -2091,8 +2095,8 @@ public:
 
 // Opens the bond item menu for a bond item.
 extern "C" void fn_3_2F524(CMyPlayer* p, CItem* item) {
-    p->mBondMenu =
-        new MenuBondItem(MenuPoint(240, 120), p, PlayerMenu(p), (CCreature*)item, fn_3_2F5A4, fn_3_2F69C);
+    p->mBondMenu = (Menu*)new MenuBondItem(MenuPoint(240, 120), p, PlayerMenu(p), (CCreature*)item,
+                                           fn_3_2F5A4, fn_3_2F69C);
 }
 
 class MenuBondSub : public Menu {
