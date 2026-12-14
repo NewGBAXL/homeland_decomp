@@ -2016,6 +2016,9 @@ avetcp/ppp_v6cp.c:
 	.sdata      start:0x804D6AE0 end:0x804D6AE8
 	.sdata2     start:0x804D9F08 end:0x804D9F10
 
+avetcp/ppp_crc.c:
+	.data       start:0x80175F90 end:0x80176190
+
 avetcp/ppp_v6cp_2.c:
 	.text       start:0x80074D74 end:0x800758FC
 	.sbss       start:0x804D8B48 end:0x804D8B50
@@ -2037,9 +2040,6 @@ avetcp/ppp_chap.c:
 
 avetcp/ppp_cmd.c:
 	.text       start:0x80077B3C end:0x80077B70
-
-avetcp/ppp_crc.c:
-	.data       start:0x80175F90 end:0x80176190
 
 avetcp/ppp_dl.c:
 	.text       start:0x80077B70 end:0x800781F4
