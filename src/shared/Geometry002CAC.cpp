@@ -145,7 +145,9 @@ bool InTriangleXZ(const Vec3* p, const Vec3* a, const Vec3* b, const Vec3* c) {
 
 // Positive when c and d are on the same side of the line a-b (x/z).
 f32 SideProduct(const Vec3* a, const Vec3* b, const Vec3* c, const Vec3* d) {
-    f32 ez = a->z - b->z;
-    f32 ex = a->x - b->x;
-    return (ex * (c->z - a->z) + ez * (a->x - c->x)) * (ex * (d->z - a->z) + ez * (a->x - d->x));
+    f32 az = a->z;
+    f32 ax = a->x;
+    f32 ez = az - b->z;
+    f32 ex = ax - b->x;
+    return (ex * (c->z - az) + ez * (ax - c->x)) * (ex * (d->z - az) + ez * (ax - d->x));
 }

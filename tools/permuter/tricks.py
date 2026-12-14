@@ -520,7 +520,7 @@ SDK_PREFIX = r'(?:GX|OS|DVD|PAD|VI|AI|AR|ARQ|CARD|DSP|EXI|SI|MTX|PSMTX|C_MTX|PSV
 FILE_TRICKS = [('decl_widen', ft_decl_widen), ('ret_type', ft_ret_type), ('pragma', ft_pragma), ('pragma_alt', ft_pragma_alt)]
 # tricks that change a declaration's meaning: accepted only when they make a function exact,
 # even with --keep-gains
-EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local', 'pragma', 'pragma_alt'}
+EXACT_ONLY = {'decl_widen', 'ret_type', 'widen_local', 'pragma', 'pragma_alt', 'hoist_const'}
 
 
 def t_ternary_if(b):
@@ -631,11 +631,53 @@ def t_decl_assign(b):
     return out
 
 
+def t_hoist_const(b):
+    # read p->m into a local at the top of the body, for a `const T* p` parameter whose member
+    # is read at least twice and never written (Geometry SideProduct); one hoist, then all of
+    # them in first-use order, then in reverse order
+    m = re.match(r'([^{]*\()([^)]*)\)[^{]*\{\n', b)
+    if not m:
+        return []
+    params = re.findall(r'(?:const )?(%s)\s*\*\s*(%s)' % (ID, ID), m.group(2))
+    head, body = b[:m.end()], b[m.end():]
+    ind = re.match(r'[ \t]*', body).group(0) or '    '
+    reads = []
+    for ty, p in params:
+        for mm in re.finditer(r'\b%s->(%s)\b(?!\s*\()' % (re.escape(p), ID), body):
+            key = (p, mm.group(1))
+            if key not in [k for k, _ in reads]:
+                reads.append((key, mm.start()))
+    cands = []
+    for (p, f), pos in reads:
+        use = r'\b%s->%s\b' % (re.escape(p), f)
+        if len(re.findall(use, body)) < 2 or re.search(use + r'\s*([-+*/|&^]?=(?!=)|\+\+|--)', body):
+            continue
+        cands.append((p, f))
+    def hoist(keys):
+        nb = body
+        decl = ''
+        for p, f in keys:
+            nm = p + f[0].upper() + f[1:] if not f.startswith('m') else p + f[1:]
+            nm = re.sub(r'\W', '', nm)
+            if re.search(r'\b%s\b' % nm, b):
+                return None
+            nb = re.sub(r'\b%s->%s\b' % (re.escape(p), f), nm, nb)
+            decl += '%s__typeof__(%s->%s) %s = %s->%s;\n' % (ind, p, f, nm, p, f)
+        return head + decl + nb
+    out = []
+    for k in cands:
+        out.append(hoist([k]))
+    if len(cands) > 1:
+        out.append(hoist(cands))
+        out.append(hoist(cands[::-1]))
+    return [o for o in out if o]
+
+
 TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_half), ('swap_cmp', t_swap_cmp),
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
           ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
           ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if),
-          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order), ('decl_assign', t_decl_assign)]
+          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order), ('decl_assign', t_decl_assign), ('hoist_const', t_hoist_const)]
 
 
 MIN_PCT = 0.0
