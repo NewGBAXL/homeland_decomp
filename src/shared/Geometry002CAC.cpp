@@ -6,7 +6,6 @@
 // NONMATCHING: CircleIntersect and MakePlane: the original addresses all of
 // this file's constants (including sqrtf's 0.5/3.0) through one rodata
 // base register, as one pooled object; ours emits separate constants.
-// RandomPointInTriangle and SideProduct (98%): float register choice.
 #include "types.h"
 #include "game/common.h"
 #include "game/Random.h"
