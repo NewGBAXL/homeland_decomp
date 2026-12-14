@@ -28,6 +28,8 @@ MotionStateCCFeatRemoteAttack::MotionStateCCFeatRemoteAttack(int technique, cons
 // Declaring Apply(CCreature*, s16, ...) makes this and CCreature fn_2_420EC
 // exact but breaks ~25 matching callers that pass ints; a (s16) cast or an
 // inline taking s16 narrows before the argument moves instead.
+// Also tried: Apply(s16) with every caller's `int frame` local made s16 (8 up,
+// 48 down). ThrowItem Enter (98.1%) has the same miss.
 #pragma push
 #pragma optimization_level 2
 void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
