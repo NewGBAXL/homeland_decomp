@@ -9,7 +9,7 @@ main	0x80017B54	0x5C	OSFreeToHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc
 main	0x80017BB0	0x10	OSSetCurrentHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
 main	0x80017BC0	0x70	OSInitAlloc	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
 main	0x80017C30	0x74	OSCreateHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
-main	0x8002D390	0x110	LoadSheet	game/unk_8002D31C (Font.cpp)	dolsdk2004 src/demo/DEMOPuts.c	GUESS: 0.94; rest of unit is game ROM-font code, only this helper copied
+main	0x8002D390	0x110	LoadSheet	game/Font.cpp (Font.cpp)	dolsdk2004 src/demo/DEMOPuts.c	GUESS: 0.94; rest of unit is game ROM-font code, only this helper copied
 start	0x7DC4	0x614	_readTree	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	0.84 (version diff)
 start	0x83D8	0x60	getByte	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00
 start	0x8438	0x40	getBit	hvqm4dec.c (HVQM4 1.5)	lm-decomp libs/hvqm4 (=pikmin hvqm4dec.c) built GC/2.6 SDK flags; also lsw1-decomp src/dolphin/hvqm4	1.00

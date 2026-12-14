@@ -38,7 +38,7 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 void GXSetChanMatColor(u32 chan, TextColor color);
 void GXSetTevOp(int stage, int mode);
-// Text (unk_8002D31C).
+// Text (Font.cpp).
 int fn_8002D72C(const char* text); // width
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 void fn_8002E0D4(int a);
@@ -63,7 +63,7 @@ int GetModeIndex();
 
 extern const char* const lbl_804D95EC; // unk_800215D0
 
-// Icon texture coordinates (unk_8002D31C's .rodata).
+// Icon texture coordinates (Font.cpp's .rodata).
 extern const TexRect lbl_800F4B98;
 extern const TexRect lbl_800F4BA8;
 extern const TexRect lbl_800F4BB8;

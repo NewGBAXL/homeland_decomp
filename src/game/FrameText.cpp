@@ -16,7 +16,7 @@ int fn_8000AED0(const char* text, s16 size); // height of text
 int fn_8001B854(char** lines, int count, u32 width, const char* text);
 }
 
-extern TextColor lbl_804D5C8C; // unk_8002D31C
+extern TextColor lbl_804D5C8C; // Font.cpp
 
 FrameText::FrameText(s16 x, s16 y, u16 width, u16 height, const char* text)
     : Frame(x, y, 0, width, height, 0) {

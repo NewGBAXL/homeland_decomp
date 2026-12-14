@@ -1,6 +1,6 @@
 #ifndef GAME_OBJARRAY_H
 #define GAME_OBJARRAY_H
-// ObjArray (main.dol unk_80019524.cpp, which has its own copy): a CellArray
+// ObjArray (main.dol ObjArray.cpp, which has its own copy): a CellArray
 // addressed by 16-bit IDs, and TObjArray<T>, the typed pools the REL code
 // embeds (TObjArray<SItem>, TObjArray<AmeThread>, ...; class names from
 // their RTTI). Both destructors are implicit.

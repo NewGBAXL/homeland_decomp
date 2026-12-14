@@ -5,7 +5,7 @@
 extern "C" {
 s64 OSGetTime(void);
 int sprintf(char* buf, const char* format, ...);
-// unk_80018648: reads size raw bytes (the REL sources name it by address).
+// MemReader.cpp: reads size raw bytes (the REL sources name it by address).
 void fn_8001878C(mpsStream* stream, char* out, u32 size);
 }
 

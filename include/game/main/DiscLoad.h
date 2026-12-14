@@ -4,7 +4,7 @@
 #include "types.h"
 
 // One queued file read of the disc system (main.dol unk_8002327C), allocated
-// from its queue (unk_800241D8 has the methods). The class name is from its
+// from its queue (DiscLoad.cpp has the methods). The class name is from its
 // RTTI; method and member names are guesses.
 class DiscLoad {
 public:
@@ -50,7 +50,7 @@ public:
 };
 
 // The request ring of the disc system (unk_8002327C). Its constructor is
-// the first function of unk_800241D8, right after unk_8002327C's __sinit.
+// the first function of DiscLoad.cpp, right after unk_8002327C's __sinit.
 class DiscQueue {
 public:
     DiscQueue();

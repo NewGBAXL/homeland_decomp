@@ -6,7 +6,7 @@
 class StatLog;
 
 extern "C" {
-// unk_80018648: reads size raw bytes.
+// MemReader.cpp: reads size raw bytes.
 void fn_800187B8(mpsStream* stream, void* out, u32 size);
 // StatLog's Clear (the REL sources call it by address).
 void fn_8000777C(StatLog* log);

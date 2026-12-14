@@ -388,7 +388,7 @@ public:
 };
 
 extern "C" {
-// Draws text at (x, y) on the 2D layer (unk_8002D31C).
+// Draws text at (x, y) on the 2D layer (Font.cpp).
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
 }
 
@@ -478,7 +478,7 @@ public:
     /* 0x10 */ Strategy mStrategy;
 };
 
-// Text colors (unk_8002D31C).
+// Text colors (Font.cpp).
 extern TextColor lbl_804D5C8C; // normal
 extern TextColor lbl_804D5CA4; // greyed out
 

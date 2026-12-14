@@ -2,7 +2,7 @@
 // buffer is filled from ARAM.
 #include "game/main/SerLoader.h"
 
-// unk_80024A3C.
+// AMemManager.cpp.
 class AMemManager {
 public:
     static int Load(void* dst, u32 aramAddr, u32 size);

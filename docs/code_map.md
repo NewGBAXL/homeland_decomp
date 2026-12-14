@@ -64,17 +64,17 @@ its unit; the server's copy sits at another address, which the header comment gi
 
 | Area | Files | Notes |
 |---|---|---|
-| Memory | `unk_80017D84.cpp` (heaps), `OSAlloc.cpp`, `unk_80018CF0.cpp` (`CellArray`), `unk_80019524.cpp` (`ObjArray`) | Almost every game object comes from a fixed pool of cells. A pool's name (for example "SZoneManager") is often how a class got its name. |
-| Loading | `unk_8002327C.cpp` (disc queue), `unk_800241D8.cpp` (`DiscLoad`), `unk_80024600.cpp` (COMP decompression), `unk_80024A3C.cpp` (ARAM), `unk_8002BF6C.cpp` (streamed reads), `unk_800199FC.cpp`... (`SerLoader*`) | Disc formats are described in [disc_layout.md](disc_layout.md). |
+| Memory | `unk_80017D84.cpp` (heaps), `OSAlloc.cpp`, `CellArray.cpp` (`CellArray`), `ObjArray.cpp` (`ObjArray`) | Almost every game object comes from a fixed pool of cells. A pool's name (for example "SZoneManager") is often how a class got its name. |
+| Loading | `unk_8002327C.cpp` (disc queue), `DiscLoad.cpp` (`DiscLoad`), `unk_80024600.cpp` (COMP decompression), `AMemManager.cpp` (ARAM), `unk_8002BF6C.cpp` (streamed reads), `SerLoader.cpp`... (`SerLoader*`) | Disc formats are described in [disc_layout.md](disc_layout.md). |
 | Models (TFH) | `TFH*.cpp`, `unk_8003A200.cpp` through `unk_8004ADE4.cpp` | A model file is a list of nodes (`TFHNode*`: transforms, meshes, materials, lights, cameras, constraints, animations). Each node gets an instance (`TFHSubstNode*`) when the model is used, and f-curves (`TFHFCurve*`) animate them. |
 | Screen and 2D | `unk_8001AEA8.cpp` (video), `unk_8002EFF4.cpp` (2D drawing), `unk_8002E8E8.cpp` (2D textures), `unk_800308CC.cpp` (fades), `unk_8002CBA0.cpp` (loading screen) | |
-| Text | `unk_8002D31C.cpp` (font), `unk_8001B4AC.cpp` (number formatting), `ChargeSheet.cpp` (`ChargeSheet`, text broken into lines), `SysMsgSheet.cpp` (system message log), `unk_800317CC.cpp` (on-screen message log) | Text is Shift-JIS, drawn with the console's boot ROM font. |
+| Text | `Font.cpp` (font), `unk_8001B4AC.cpp` (number formatting), `ChargeSheet.cpp` (`ChargeSheet`, text broken into lines), `SysMsgSheet.cpp` (system message log), `unk_800317CC.cpp` (on-screen message log) | Text is Shift-JIS, drawn with the console's boot ROM font. |
 | Windows | `Frame.cpp` (`Frame`) and the `Frame*` windows from `FrameText.cpp` to `unk_8000D598.cpp` | Frames are the windows. Menus sit on top of them. |
 | Menus | `MenuManager.cpp` (`MenuManager`), `Menu.cpp` (`Menu`), `MenuFrame.cpp` through `MenuRingYesNo.cpp` | Menu kinds: fixed lists, scroll, switch, yes/no, shortcut, and ring. Pad handling is in `MenuStrategy*`. The game's own menus are in the RELs (below). |
-| Text entry | `unk_8001BC04.cpp` (`KtieEditor`, a phone-keypad style editor), `unk_800203F4.cpp` to `unk_80020B38.cpp` (its modes), `unk_80020D54.cpp` (the entry window) | Includes the quick-chat words. |
+| Text entry | `KtieEditor.cpp` (`KtieEditor`, a phone-keypad style editor), `KtieEditorReelWord.cpp` to `unk_80020B38.cpp` (its modes), `unk_80020D54.cpp` (the entry window) | Includes the quick-chat words. |
 | Input | `unk_80021900.cpp` | The controllers, with a two-frame history. |
 | Sound | `unk_800287C0.cpp` (sound groups on MusyX), `unk_8002A3E4.cpp` (positional effects), `unk_8002A6D0.cpp` to `unk_8002B1C8.cpp` (streamed music) | MusyX itself is in `src/musyx/` ([musyx.md](musyx.md)). |
-| Save data | `unk_80005D38.cpp` (system save data), `unk_800265A4.cpp` (the save buffer), `unk_80024F80.cpp` and `unk_800255B4.cpp` (memory card), `unk_800267D8.cpp` to `unk_80027FC0.cpp` (one `MemoryCardState*` per operation) | |
+| Save data | `unk_80005D38.cpp` (system save data), `unk_800265A4.cpp` (the save buffer), `unk_80024F80.cpp` and `unk_800255B4.cpp` (memory card), `MemoryCardStateCreate.cpp` to `MemoryCardStateNetConfigLoad.cpp` (one `MemoryCardState*` per operation) | |
 | Maths | `angle.cpp`, `unk_80008738.cpp` and `unk_80008E84.cpp` (vectors), `unk_800091C0.cpp` (splines), `unk_8001A608.cpp` (random numbers), `unk_80007CF4.cpp` (colours) | |
 | Network settings | `unk_80021170.cpp`, `unk_800214A8.cpp`, `src/netcfg/` | The stack itself is under Network, below. |
 

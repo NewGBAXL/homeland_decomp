@@ -2,7 +2,7 @@
 // text that closes itself after a while.
 #include "game/main/Frame.h"
 
-extern TextColor lbl_804D5C8C; // unk_8002D31C
+extern TextColor lbl_804D5C8C; // Font.cpp
 
 FrameNotice::FrameNotice() {
     Init(320, 280, 0, 0, 0x24, 1);

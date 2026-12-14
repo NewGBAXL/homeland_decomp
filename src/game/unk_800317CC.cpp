@@ -14,7 +14,7 @@ void GXSetChanMatColor(u32 chan, TextColor color);
 void GXSetTevColorIn(int stage, int a, int b, int c, int d);
 void GXSetTevColorOp(int stage, int op, int bias, int scale, int clamp, int reg);
 void GXSetBlendMode(int type, int src, int dst, int op);
-// Text (unk_8002D31C).
+// Text (Font.cpp).
 int fn_8002D72C(const char* text); // width
 int fn_8002D9D8(s16 x, s16 y, int color, const char* text);
 extern s16 lbl_804D7CDC;
@@ -56,7 +56,7 @@ static inline bool IsLeadByte(u32 c) {
     return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xEF) || c == 0xFD || c == 0xFE || c >= 0x100;
 }
 
-// Sets the 2D text size (unk_8002D31C's state).
+// Sets the 2D text size (Font.cpp's state).
 static inline void SetTextSize(s16 size) {
     lbl_804D7CE6 = 2;
     lbl_804D7CDC = size << 4;

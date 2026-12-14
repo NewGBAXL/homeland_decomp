@@ -60,7 +60,7 @@ public:
 // MenuItemSpiral's default methods are this unit's (its vtable is not:
 // they are declared here without it; see CMyPlayer_2.cpp for the class).
 // A colour copied as one word (the original's Color copies so; see
-// src/game/unk_8001BC04.cpp's KColorWord). Same layout as Color.
+// src/game/KtieEditor.cpp's KColorWord). Same layout as Color.
 struct SpiralColor {
     u8 r, g, b, a;
     SpiralColor(const Color& c) { *(u32*)this = *(const u32*)&c; }

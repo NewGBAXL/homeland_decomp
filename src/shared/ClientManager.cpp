@@ -8,7 +8,7 @@
 
 #define HANG() while (true) {}
 
-// A CellArray addressed by 16-bit IDs (main.dol unk_80019524.cpp).
+// A CellArray addressed by 16-bit IDs (main.dol ObjArray.cpp).
 class ObjArray : public CellArray {
 public:
     ObjArray();

@@ -2,7 +2,7 @@
 // between values with left/right.
 #include "game/main/Menu.h"
 
-extern "C" void fn_8002E174(int a, int width, int height); // unk_8002D31C
+extern "C" void fn_8002E174(int a, int width, int height); // Font.cpp
 
 inline u8 PadPressed(PlayerPad* pad, int bit) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mPressed >> bit) & 1 : 0;

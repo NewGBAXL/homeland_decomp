@@ -165,7 +165,7 @@ Data layout notes for OS, GX and texPalette:
 
 ## NETCFG
 
-NETCFG ("<< Dolphin SDK - NETCFG release build: Aug  2 2004 09:58:44 (0x2301) >>") was written from the asm only (2026-11-27). Cuyler36/dolnetbp was not consulted. It reads the `__NETCONFIG.INF` memory card file, which the game loads itself (`src/game/unk_80027FC0.cpp`). The file holds a 0x2000-byte card header and two copies of the settings, each a 0x200-byte header plus 0x1E00 bytes of data. `NETCFGLoad` keeps the newer copy whose MD5 digest checks out; the digest uses AVE-TCP's MD5 (`fn_8007CA5C`/`C96C`/`C7E0`).
+NETCFG ("<< Dolphin SDK - NETCFG release build: Aug  2 2004 09:58:44 (0x2301) >>") was written from the asm only (2026-11-27). Cuyler36/dolnetbp was not consulted. It reads the `__NETCONFIG.INF` memory card file, which the game loads itself (`src/game/MemoryCardStateNetConfigLoad.cpp`). The file holds a 0x2000-byte card header and two copies of the settings, each a 0x200-byte header plus 0x1E00 bytes of data. `NETCFGLoad` keeps the newer copy whose MD5 digest checks out; the digest uses AVE-TCP's MD5 (`fn_8007CA5C`/`C96C`/`C7E0`).
 
 The library has no public header, so the names in `include/netcfg/netcfg.h` describe what each function reads. The split into three units follows data ownership:
 

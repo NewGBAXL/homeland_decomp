@@ -33,7 +33,7 @@ u32 fn_8001AC88(void* rng);
 s8 fn_800214EC();
 void fn_80028354();
 void fn_8002836C(char* name);
-// Reads size raw bytes (unk_80018648).
+// Reads size raw bytes (MemReader.cpp).
 void fn_8001878C(mpsStream* s, void* out, u32 size);
 void fn_800187B8(mpsStream* s, void* out, u32 size);
 // Memory card front end (unk_80024F80).

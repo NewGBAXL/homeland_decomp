@@ -28,7 +28,7 @@ void GXSetScissorBoxOffset(s32 x, s32 y);
 // The scroll arrows (Frame.cpp; the color is by value there).
 void fn_8000B338(s16 visible, s16 total, s16 top, u8 flag, const int* rect, const TextColor& color);
 void fn_80021F5C(PlayerPad* pad);
-// Text (unk_8002D31C).
+// Text (Font.cpp).
 TextColor fn_8002E7E0(u16 color);
 // 2D drawing (unk_8002EFF4).
 void fn_8002F108();

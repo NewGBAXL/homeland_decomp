@@ -14,7 +14,7 @@ void fn_80009E24(void* p);
 bool fn_8000A534(Frame* frame);
 bool fn_8000A5EC(Frame* frame);
 
-// Text (unk_8002D31C).
+// Text (Font.cpp).
 int fn_8002D72C(const char* text); // width
 int fn_8002D8B0(int cols);         // width of cols characters
 int fn_8002D980(int lines);        // height of lines lines
@@ -22,7 +22,7 @@ int fn_8002D9B4(const char* text); // height
 void fn_8002DF28(s16 x, s16 y, s16 z, const char* format, ...);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
-// Window and icon textures (unk_8002D31C's .rodata).
+// Window and icon textures (Font.cpp's .rodata).
 extern u8 lbl_800F4508[];
 extern u8 lbl_800F4528[];
 extern u8 lbl_800F4538[];

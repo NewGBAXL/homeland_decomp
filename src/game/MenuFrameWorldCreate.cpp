@@ -12,7 +12,7 @@ void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetScissorBoxOffset(s32 x, s32 y);
 // Draws a window background (Frame.cpp).
 void fn_8000AF08(int a, const Color& color, int style, const int* rect);
-// Text (unk_8002D31C).
+// Text (Font.cpp).
 int fn_8002D72C(const char* text); // width
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
@@ -74,7 +74,7 @@ static inline const TextColor& WindowColor(const MenuFrame* frame) {
     return *((frame->mFrameFlags & 1) ? &lbl_804D5400 : &lbl_804D91A4);
 }
 
-// Sets the 2D text size (unk_8002D31C's state).
+// Sets the 2D text size (Font.cpp's state).
 static inline void SetTextSize(s16 size) {
     lbl_804D7CE6 = 2;
     lbl_804D7CDC = size << 4;

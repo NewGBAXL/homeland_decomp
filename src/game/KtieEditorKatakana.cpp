@@ -1,6 +1,6 @@
 // main.dol 0x800207C4-0x80020950: KtieEditorKatakana, the katakana mode of
 // the keypad editor. Its reels: stock phrases and punctuation on the first
-// keys, then the kana rows (as Hiragana, unk_80020638).
+// keys, then the kana rows (as Hiragana, KtieEditorHiragana.cpp).
 #include "game/main/KtieEditor.h"
 
 static const char* const sReel0[] = {"\201\341", "\203I\201[\203P\201[", "\202\240\202\350\202\252\202\306\202\244", "\202\275\202\267\202\257\202\304\201[", "\202\251\202\335\202\263\202\334\201`", "\201\343", "\201\342", "\201\340", "\201\337", 0};

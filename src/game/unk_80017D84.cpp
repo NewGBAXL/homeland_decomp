@@ -2,7 +2,7 @@
 // the arena (5 shares heap 4's handle; its blocks are tracked and capped at
 // 3 MiB), operator new/delete, and placement allocation. The REL sources
 // call fn_800182A8 (allocate) and fn_80018378 (free) by address, and
-// unk_800241D8 sets lbl_804D73E1; other names are guesses.
+// DiscLoad.cpp sets lbl_804D73E1; other names are guesses.
 
 typedef int OSHeapHandle;
 

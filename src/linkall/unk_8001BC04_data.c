@@ -1,4 +1,4 @@
-/* Link-all only (docs/full_source_build.md): the data of game/unk_8001BC04 (KtieEditor)
+/* Link-all only (docs/full_source_build.md): the data of game/KtieEditor.cpp (KtieEditor)
    that its C++ source declares with other types or does not define. Raw bytes from
    the original (tools/codegen/data2c.py). Not built in the matching build. */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned long long u64;

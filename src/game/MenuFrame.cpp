@@ -14,7 +14,7 @@ extern "C" {
 void* fn_80009DEC(unsigned long size); // the frame heap (FrameManager.cpp)
 // Draws a window background (Frame.cpp).
 void fn_8000AF08(int a, TextColor color, int style, const int* rect);
-// 2D drawing (unk_8002D31C, unk_8002EF60).
+// 2D drawing (Font.cpp, unk_8002EF60).
 void fn_8002E174(int a, int width, int height);
 void fn_8002F108();
 void fn_8002FAA4(int a, int b, TextColor color);
@@ -40,7 +40,7 @@ static inline const TextColor& WindowColor(const MenuFrame* frame) {
     return *((frame->mFrameFlags & 1) ? &lbl_804D5400 : &lbl_804D91A4);
 }
 
-// Sets the 2D text size (unk_8002D31C's state).
+// Sets the 2D text size (Font.cpp's state).
 static inline void SetTextSize(s16 size) {
     lbl_804D7CE6 = 2;
     lbl_804D7CDC = size << 4;

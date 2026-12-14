@@ -3,7 +3,7 @@
 #include "game/main/Frame.h"
 
 extern "C" unsigned long strlen(const char* s);
-extern TextColor lbl_804D5C8C; // unk_8002D31C
+extern TextColor lbl_804D5C8C; // Font.cpp
 
 FrameTextArray::FrameTextArray(s16 x, s16 y, const char** lines, int count) {
     Init(x, y, 0, 0, CalcHeight(), 0);

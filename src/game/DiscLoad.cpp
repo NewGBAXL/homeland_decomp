@@ -20,7 +20,7 @@ extern int lbl_804D78B4;
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
 extern u8 lbl_804D73E1;
-// unk_80024A3C: decompression.
+// AMemManager.cpp: decompression.
 void* fn_800248C8(void* data, u32 size);
 }
 

@@ -701,7 +701,11 @@ main.dol's game code: the engine the RELs run on.
 
 | File | Lines | What it is |
 |---|---|---|
+| `AMemManager.cpp` | 146 | AMemManager, asynchronous transfers between main memory and ARAM through the ARQ. |
+| `CellArray.cpp` | 157 | CellArray, a fixed pool of equal-sized cells with one "used" byte per cell. |
 | `ChargeSheet.cpp` | 216 | ChargeSheet, the base of the text sheets: splitting a message into lines of up to 50 bytes (keeping Shift-JIS characters whole) and appending them to the ring of... |
+| `DiscLoad.cpp` | 118 | DiscLoad (the class name from its RTTI), one queued file read of the disc system (unk_8002327C), allocated from its own pool. |
+| `Font.cpp` | 774 | Font.cpp, text drawn with the boot ROM's Shift-JIS font (after the demo library's DEMOPuts: LoadSheet and DrawFontChar are near-copies). |
 | `Frame.cpp` | 301 | Frame, the base of the UI windows (its set-up, destructor, heap and placement), and the window drawing helpers: text in a window, the window background (nine pieces... |
 | `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
 | `FrameManager.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
@@ -709,6 +713,19 @@ main.dol's game code: the engine the RELs run on.
 | `FrameSystemMessage.cpp` | 474 | FrameSystemMessage, the message window at the bottom of the screen. |
 | `FrameText.cpp` | 148 | FrameText, a window showing a block of text, either of a fixed size or sized to fit its text. |
 | `FrameTextArray.cpp` | 44 | FrameTextArray, a window listing lines of text, sized to fit them. |
+| `KtieEditor.cpp` | 2393 | The phone-keypad text entry (KtieEditor) of main.dol: the editor state (static), the input of text a reel at a time, its drawing, and the quick-chat words. |
+| `KtieEditorAlphabetL.cpp` | 53 | KtieEditorAlphabetL, the Latin letter mode of the keypad editor: a 4x4 grid of keys, each a string of two-byte cells (SJIS characters, or ASCII followed by a zero),... |
+| `KtieEditorHiragana.cpp` | 42 | KtieEditorHiragana, the hiragana mode of the keypad editor. |
+| `KtieEditorKatakana.cpp` | 42 | KtieEditorKatakana, the katakana mode of the keypad editor. |
+| `KtieEditorReelWord.cpp` | 34 | KtieEditorReelWord, the base of the keypad modes whose reels are lists of strings. |
+| `MemReader.cpp` | 98 | MemReader, a read cursor over a buffer, and mpsStream's big-endian readers (the writers are in unk_800189CC). |
+| `MemoryCardStateCreate.cpp` | 97 | MemoryCardStateCreate, writing a new save file (the system area plus two copies of the slot areas) to the memory card. |
+| `MemoryCardStateFind.cpp` | 81 | MemoryCardStateFind, listing this game's save files on the memory card. |
+| `MemoryCardStateFormat.cpp` | 114 | MemoryCardStateFormat, asking twice whether to format the memory card and then formatting it. |
+| `MemoryCardStateLoad.cpp` | 137 | MemoryCardStateLoad, reading a save file into the save data buffer and handing one slot to the callback. |
+| `MemoryCardStateNetConfigLoad.cpp` | 97 | MemoryCardStateNetConfigLoad, reading the network settings file from the memory card. |
+| `MemoryCardStateRemove.cpp` | 50 | MemoryCardStateRemove, deleting a file from the memory card. |
+| `MemoryCardStateSave.cpp` | 100 | MemoryCardStateSave, writing the save data buffer back to an existing save file (both copies of the slot areas, then the system area if it changed). |
 | `Menu.cpp` | 110 | Menu, the base of the menus: registration with the menu manager and the player's menu stack, and the per-frame pad handling that drives its frame. |
 | `MenuFix.cpp` | 9 | MenuFix, a fixed list of items, each with a handler (TMenuStrategyFix<void, MenuFix>). |
 | `MenuFrame.cpp` | 210 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
@@ -728,6 +745,12 @@ main.dol's game code: the engine the RELs run on.
 | `MenuStrategyShortcut.cpp` | 74 | MenuStrategyShortcut, the pad handling of a shortcut menu: an entry is chosen by confirm or by its own buttons. |
 | `MenuYesNo.cpp` | 117 | MenuYesNo, a two-item yes/no menu with an optional series of text pages shown above it. |
 | `OSAlloc.cpp` | 265 | Homeland's private copy of the Dolphin SDK heap allocator (os/OSAlloc.c). |
+| `ObjArray.cpp` | 134 | ObjArray (the class name from its RTTI), a CellArray whose cells are addressed by 16-bit IDs: the cell index shifted left by two plus a 2-bit generation that changes... |
+| `SerLoader.cpp` | 39 | SerLoader and SerLoaderBuffered, the base loaders. |
+| `SerLoaderAMem.cpp` | 19 | SerLoaderAMem, a buffered loader whose buffer is filled from ARAM. |
+| `SerLoaderDisk.cpp` | 31 | SerLoaderDisk, a buffered loader over a whole disc file read into a heap block. |
+| `SerLoaderMem.cpp` | 72 | SerLoaderMem, a loader over a list of memory blocks read as one stream. |
+| `SerLoaderPackTfhFile.cpp` | 52 | SerLoaderPackTfhFile, a buffered loader over one entry of a TFH pack file: the file is read whole, and the entry is looked up by id in its table of big-endian offsets. |
 | `SysMsgSheet.cpp` | 33 | SysMsgSheet, the log of system messages: a hundred lines read back from the newest. |
 | `TFHFCurve.cpp` | 206 | TFHFCurve, the base of the TFH animation curves: key loading and evaluation (step, linear or Hermite spline per key), plus the TFHFCurveState playback cache and the... |
 | `TFHFCurveMaterialColor.cpp` | 11 |  |
@@ -779,28 +802,15 @@ main.dol's game code: the engine the RELs run on.
 | `unk_80014334.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |
 | `unk_80015418.cpp` | 217 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
 | `unk_80017D84.cpp` | 309 | the game heaps. Six OS heaps carved from the arena (5 shares heap 4's handle; its blocks are tracked and capped at 3 MiB), operator new/delete, and placement allocation. |
-| `unk_80018648.cpp` | 98 | MemReader, a read cursor over a buffer, and mpsStream's big-endian readers (the writers are in unk_800189CC). |
 | `unk_800189CC.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
-| `unk_80018CF0.cpp` | 157 | CellArray, a fixed pool of equal-sized cells with one "used" byte per cell. |
 | `unk_80019344.cpp` | 38 | CellArray::Iterator. Names are guesses. |
-| `unk_80019524.cpp` | 134 | ObjArray (the class name from its RTTI), a CellArray whose cells are addressed by 16-bit IDs: the cell index shifted left by two plus a 2-bit generation that changes... |
-| `unk_800199FC.cpp` | 39 | SerLoader and SerLoaderBuffered, the base loaders. |
-| `unk_80019C8C.cpp` | 72 | SerLoaderMem, a loader over a list of memory blocks read as one stream. |
-| `unk_80019FA8.cpp` | 31 | SerLoaderDisk, a buffered loader over a whole disc file read into a heap block. |
-| `unk_8001A1A4.cpp` | 19 | SerLoaderAMem, a buffered loader whose buffer is filled from ARAM. |
-| `unk_8001A354.cpp` | 52 | SerLoaderPackTfhFile, a buffered loader over one entry of a TFH pack file: the file is read whole, and the entry is looked up by id in its table of big-endian offsets. |
 | `unk_8001A608.cpp` | 173 | a Tausworthe ("taus88") random number generator and its range helpers, with the game's generator (lbl_801ACAA4, seeded from the clock at startup). |
 | `unk_8001AD78.cpp` | 32 | early system setup. Resets the interrupt lock depth (unk_8001B364), initializes the memory card library, calls fn_8001AEA8(2) and sets up the paired-single... |
 | `unk_8001AEA8.cpp` | 186 | video setup and the double-buffered frame swap: the render mode, GX FIFO and two external frame buffers, and the pre-retrace callback that shows a finished frame... |
 | `unk_8001B364.cpp` | 23 | a nesting interrupt lock. The first Lock disables interrupts and the matching last Unlock restores them. |
 | `unk_8001B4AC.cpp` | 237 | number and string formatting: decimal digits, full-width (Shift-JIS) numbers, bounded string copies (plain and Shift-JIS aware), word wrapping into lines, and a... |
-| `unk_8001BC04.cpp` | 2393 | The phone-keypad text entry (KtieEditor) of main.dol: the editor state (static), the input of text a reel at a time, its drawing, and the quick-chat words. |
-| `unk_800203F4.cpp` | 34 | KtieEditorReelWord, the base of the keypad modes whose reels are lists of strings. |
-| `unk_80020638.cpp` | 42 | KtieEditorHiragana, the hiragana mode of the keypad editor. |
-| `unk_800207C4.cpp` | 42 | KtieEditorKatakana, the katakana mode of the keypad editor. |
-| `unk_80020950.cpp` | 53 | KtieEditorAlphabetL, the Latin letter mode of the keypad editor: a 4x4 grid of keys, each a string of two-byte cells (SJIS characters, or ASCII followed by a zero),... |
 | `unk_80020B38.cpp` | 60 | the digit and symbol mode of the keypad editor (a KtieEditorReelWord). |
-| `unk_80020D54.cpp` | 92 | a text entry window: an optional caption, a frame echoing the text, and the software keyboard (unk_8001BC04) below it. |
+| `unk_80020D54.cpp` | 92 | a text entry window: an optional caption, a frame echoing the text, and the software keyboard (KtieEditor.cpp) below it. |
 | `unk_800210A4.cpp` | 4 | a unit with no code of its own, only the prefix's common statics and their initializer (__sinit). |
 | `unk_80021170.cpp` | 138 | the network settings read from the system's network configuration (NETCFG, src/netcfg): connection type, DHCP host name, PPPoE user and password, or a static address. |
 | `unk_800214A8.cpp` | 41 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/NETWORK.md); src/client/CNetStartupTask.cpp refers to the keys... |
@@ -812,20 +822,11 @@ main.dol's game code: the engine the RELs run on.
 | `unk_800231B0.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_8002327C.cpp` | 555 | the disc system. Reads are queued as DiscLoad requests in a ring of 255 (sQueue) and run one after another from the DVD callback; the files are numbered: below 0x3C0F... |
 | `unk_8002327C_data.inc` | 212 | Texture data must be 32-byte aligned for GX and DMA. |
-| `unk_800241D8.cpp` | 118 | DiscLoad (the class name from its RTTI), one queued file read of the disc system (unk_8002327C), allocated from its own pool. |
 | `unk_80024600.cpp` | 131 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
-| `unk_80024A3C.cpp` | 146 | AMemManager, asynchronous transfers between main memory and ARAM through the ARQ. |
 | `unk_80024EB4.cpp` | 5 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80024F80.cpp` | 194 | the memory card front end. Each request constructs its MemoryCardState in the one state buffer and records which operation is running (lbl_804D7984); fn_800252E0... |
 | `unk_800255B4.cpp` | 685 | the memory card driver. One operation at a time (mount, create, write, read, format, error report) runs as a state machine in lbl_804D79BC; each step function runs it... |
 | `unk_800265A4.cpp` | 54 | helpers over the save data buffer at 0x8031CF80 (defined here): the four slot areas, clearing it, and the player name stored in it. |
-| `unk_800267D8.cpp` | 97 | MemoryCardStateCreate, writing a new save file (the system area plus two copies of the slot areas) to the memory card. |
-| `unk_80026C24.cpp` | 81 | MemoryCardStateFind, listing this game's save files on the memory card. |
-| `unk_80026FA8.cpp` | 50 | MemoryCardStateRemove, deleting a file from the memory card. |
-| `unk_80027274.cpp` | 100 | MemoryCardStateSave, writing the save data buffer back to an existing save file (both copies of the slot areas, then the system area if it changed). |
-| `unk_80027654.cpp` | 137 | MemoryCardStateLoad, reading a save file into the save data buffer and handing one slot to the callback. |
-| `unk_80027B98.cpp` | 114 | MemoryCardStateFormat, asking twice whether to format the memory card and then formatting it. |
-| `unk_80027FC0.cpp` | 97 | MemoryCardStateNetConfigLoad, reading the network settings file from the memory card. |
 | `unk_80028354.cpp` | 14 | Seven empty functions, presumably hooks whose bodies were compiled out of the release build. |
 | `unk_8002843C.cpp` | 81 | the play time clock: accumulated OS ticks, saved as 8 bytes and shown as "hhh:mm". |
 | `unk_800287C0.cpp` | 1148 | the sound system on MusyX: the sound groups (pushed and popped as a stack, their sample data streamed from the disc through a 256 KiB window), the two background... |
@@ -836,7 +837,6 @@ main.dol's game code: the engine the RELs run on.
 | `unk_8002BF6C.cpp` | 369 | streamed file reads with an ARAM cache. Up to eight files (the first 128 KB of each) can be preloaded into ARAM slots, one at a time, through two 32 KB staging... |
 | `unk_8002CA60.cpp` | 30 | an integer value that moves linearly to a target over a number of steps. |
 | `unk_8002CBA0.cpp` | 252 | the loading screen: a progress text and three lamps that light up as the load advances. |
-| `unk_8002D31C.cpp` | 774 | Font.cpp, text drawn with the boot ROM's Shift-JIS font (after the demo library's DEMOPuts: LoadSheet and DrawFontChar are near-copies). |
 | `unk_8002E8E8.cpp` | 265 | the 2D texture table. Textures 0-12 come from the palette built into main.dol; 13-82 are palette files loaded from the disc (or handed over in memory) into slots. |
 | `unk_8002EFF4.cpp` | 612 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
 | `unk_800308CC.cpp` | 436 | full-screen overlays (fades). Four layers, each drawn in one of three passes (its group), show a plain color, a fade to or from black or white, a fade between two... |

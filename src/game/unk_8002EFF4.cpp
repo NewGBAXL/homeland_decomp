@@ -85,11 +85,11 @@ u16 GXGetTexObjHeight(const GXTexObj* obj);
 
 extern GXRenderModeObj lbl_801ACACC; // the render mode (unk_8001AEA8)
 
-// Textures (unk_8002E8E8, unk_8002D31C).
+// Textures (unk_8002E8E8, Font.cpp).
 void fn_8002E174(int a, int width, int height);
 void fn_8002EC24(int texture);
 GXTexObj* fn_8002ED08(int texture);
-extern const TexRect lbl_800F4508; // the whole texture (unk_8002D31C)
+extern const TexRect lbl_800F4508; // the whole texture (Font.cpp)
 }
 
 typedef union {

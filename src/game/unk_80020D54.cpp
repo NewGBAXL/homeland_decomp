@@ -1,12 +1,12 @@
 // main.dol 0x80020D54-0x800210A4: a text entry window: an optional caption,
-// a frame echoing the text, and the software keyboard (unk_8001BC04) below
+// a frame echoing the text, and the software keyboard (KtieEditor.cpp) below
 // it. The entered text is copied into the caller's buffer. Names are
 // guesses.
 #include "game/main/Menu.h"
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-// unk_8001BC04: the software keyboard.
+// KtieEditor.cpp: the software keyboard.
 void fn_8001BCF4(int maxLength, int port, void (*onChange)(), void (*onDone)(), int a, const char* text,
                  int b, int c);
 void fn_8001BF98(int port); // closes it
@@ -18,7 +18,7 @@ extern u16 lbl_804D58AA;
 extern u8 lbl_804D58B0;
 }
 
-// Places the keyboard's cursor window (unk_8001BC04).
+// Places the keyboard's cursor window (KtieEditor.cpp).
 static inline void SetKeyboardPos(u16 x, u16 y) {
     lbl_804D7639 = 1;
     lbl_804D58A8 = x;

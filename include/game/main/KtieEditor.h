@@ -2,12 +2,12 @@
 #define GAME_MAIN_KTIEEDITOR_H
 
 // The phone-keypad ("keitai") text entry of main.dol: KtieEditor
-// (unk_8001BC04) and its input modes, one TU each: KtieEditorReelWord
-// (unk_800203F4), KtieEditorHiragana (unk_80020638), KtieEditorKatakana
-// (unk_800207C4), KtieEditorAlphabetL (unk_80020950) and one more reel mode
+// (KtieEditor.cpp) and its input modes, one TU each: KtieEditorReelWord
+// (KtieEditorReelWord.cpp), KtieEditorHiragana (KtieEditorHiragana.cpp), KtieEditorKatakana
+// (KtieEditorKatakana.cpp), KtieEditorAlphabetL (KtieEditorAlphabetL.cpp) and one more reel mode
 // (unk_80020B38, whose RTTI name the fan translation overwrote). Class names
 // come from their RTTI; method and member names are guesses. The editor
-// state is static (globals in unk_8001BC04); the mode objects only carry a
+// state is static (globals in KtieEditor.cpp); the mode objects only carry a
 // vtable.
 
 // The cursor on the 4x4 grid of reels.
@@ -16,7 +16,7 @@ extern s8 gKtieRow; // lbl_804D7633
 extern int gKtieKana; // lbl_804D7624: 1 while entering kana
 extern s8 gKtieOptions[4];
 extern int gKtieDefaultMode;
-// Per-mode settings (unk_8001BC04's .data, initially -1).
+// Per-mode settings (KtieEditor.cpp's .data, initially -1).
 extern int gKtieModeConfig[3];
 
 class KtieEditor {

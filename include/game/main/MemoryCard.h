@@ -2,7 +2,7 @@
 #define GAME_MAIN_MEMORYCARD_H
 
 // The memory card operations of main.dol (unk_80024F80 through
-// unk_80027FC0). Each operation is a MemoryCardState (class names from the
+// MemoryCardStateNetConfigLoad.cpp). Each operation is a MemoryCardState (class names from the
 // RTTI) living in one static buffer; Update runs it a step at a time and
 // deletes it once the callback has been told the result. Method and member
 // names are guesses.
@@ -30,7 +30,7 @@ public:
     /* 0x04 */ int mStep; // 0: waiting for the card
 };
 
-// Writes a new save file (unk_800267D8): the system area and two copies of
+// Writes a new save file (MemoryCardStateCreate.cpp): the system area and two copies of
 // the slot areas.
 class MemoryCardStateCreate : public MemoryCardState {
 public:
@@ -49,7 +49,7 @@ public:
     /* 0x30 */ u8* mData;
 };
 
-// Writes the save data buffer back to an existing save file (unk_80027274):
+// Writes the save data buffer back to an existing save file (MemoryCardStateSave.cpp):
 // both copies of the slot areas, then the system area if it changed.
 class MemoryCardStateSave : public MemoryCardState {
 public:
@@ -68,7 +68,7 @@ public:
 class MemReader;
 
 // Reads a save file into the save data buffer and hands one slot to the
-// callback (unk_80027654).
+// callback (MemoryCardStateLoad.cpp).
 class MemoryCardStateLoad : public MemoryCardState {
 public:
     // The result: 0 (or a checksum/name error, still with the slot), or a
@@ -85,7 +85,7 @@ public:
     /* 0x2C */ Callback mCallback;
 };
 
-// Asks twice whether to format the card, then formats it (unk_80027B98).
+// Asks twice whether to format the card, then formats it (MemoryCardStateFormat.cpp).
 class MemoryCardStateFormat : public MemoryCardState {
 public:
     // The result: 0 (formatted, or cancelled at the second question) or -6
@@ -103,7 +103,7 @@ public:
     /* 0x08 */ Callback mCallback;
 };
 
-// Deletes a file (unk_80026FA8).
+// Deletes a file (MemoryCardStateRemove.cpp).
 class MemoryCardStateRemove : public MemoryCardState {
 public:
     // The result: 0 or a CARD error code (negative).
@@ -125,7 +125,7 @@ struct MemoryCardFile {
 };
 
 // Lists this game's files whose names start with (or, if exact, are) the
-// given name (unk_80026C24).
+// given name (MemoryCardStateFind.cpp).
 class MemoryCardStateFind : public MemoryCardState {
 public:
     typedef void (*Callback)(int result, MemoryCardFile* files, int count);
@@ -142,7 +142,7 @@ public:
     /* 0x1C0 */ Callback mCallback;
 };
 
-// Loads the network settings file (unk_80027FC0) into a heap buffer that
+// Loads the network settings file (MemoryCardStateNetConfigLoad.cpp) into a heap buffer that
 // lives as long as the state.
 class MemoryCardStateNetConfigLoad : public MemoryCardState {
 public:

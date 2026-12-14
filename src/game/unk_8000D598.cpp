@@ -16,7 +16,7 @@ void fn_8000AF08(int a, const TextColor& color, int style, const int* rect);
 void fn_80021F5C(PlayerPad* pad);
 void fn_80022D50(PlayerPad* pad);
 void fn_80022D90(PlayerPad* pad);
-// Text (unk_8002D31C).
+// Text (Font.cpp).
 int fn_8002D72C(const char* text); // width
 int fn_8002D8DC(const char* text); // line count
 void fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
@@ -28,7 +28,7 @@ void fn_8002FC3C(u8* texture, s16 x0, s16 y0, s16 x1, s16 y1, int flags);
 void fn_8002FF78();
 void fn_8002FFD4();
 void GXSetChanMatColor(u32 chan, TextColor color);
-extern TextColor lbl_804D5C8C; // unk_8002D31C
+extern TextColor lbl_804D5C8C; // Font.cpp
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern u8 lbl_800F47C8[]; // the arrow icon

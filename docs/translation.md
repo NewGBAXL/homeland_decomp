@@ -29,7 +29,7 @@ The full per-string listing came from a survey run with these columns: module, a
 | Item names | 325 | 4.7 | `char*` table |
 | Item descriptions | 323 | 11.5 | struct pointer |
 | Area/zone names | 302 | 5.4 | mixed; 154 in fixed `char[0x30]` (server `GodStateHandler`) |
-| Chat word list (main `unk_8001BC04`) | 160 | 1.6 | `char*` table |
+| Chat word list (main `KtieEditor.cpp`) | 160 | 1.6 | `char*` table |
 | God-mode/hosting UI | 148 | 4.3 | mixed |
 | Accessory/costume names | 120 | 3.5 | struct pointer |
 | Network error messages | 88 | 5.5 | fixed `char[0x104]` (~60 bytes used) |

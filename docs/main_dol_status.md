@@ -11,7 +11,7 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 - `unk_800210A4` and `unk_800215D0`: they hold only orphan `.sdata2` constants.
 
 ### Drafted, being polished (2026-11-28)
-- `unk_8001BC04` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 67/96 exact (50 before batch 45); `__sinit` matches. The rest are m2c-derived drafts: look for implicit arguments (calls the original makes with r3 left over, e.g. fn_8001E0EC takes none and fn_8001E628 takes the editor), wrong pointer widths, and leaf-function declaration order.
+- `KtieEditor.cpp` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 67/96 exact (50 before batch 45); `__sinit` matches. The rest are m2c-derived drafts: look for implicit arguments (calls the original makes with r3 left over, e.g. fn_8001E0EC takes none and fn_8001E628 takes the editor), wrong pointer widths, and leaf-function declaration order.
 - `unk_80036870`: the 14 KB TFH renderer, 36/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. fn_80037130/800373BC/80037A88 (99.9%) differ only in the stack slots of TCellArray::PushBack's temporaries.
 - `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); fn_800124D8 is at 92%.
 
@@ -31,7 +31,7 @@ These differ only in register allocation or scheduling unless noted.
 | `unk_80024600` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
 | `unk_8002CBA0` | loading screen | a callee-saved permutation from strength-reduced temporaries |
 | `unk_800317CC` | message log | regalloc in 3 functions |
-| `unk_8002D31C` | Font.cpp | 14/22; mostly regalloc, plus structural differences in fn_8002D9D8, fn_8002DD7C and fn_8002E5A0 |
+| `Font.cpp` | Font.cpp | 14/22; mostly regalloc, plus structural differences in fn_8002D9D8, fn_8002DD7C and fn_8002E5A0 |
 | `unk_80007CF4`, `unk_800091C0` | colour lerp, spline point | float register and scheduling differences (unk_8002A3E4 matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
 | `unk_800446DC`, `unk_80045260`, `unk_80046844`, `unk_80048174`, `unk_80049620` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
 

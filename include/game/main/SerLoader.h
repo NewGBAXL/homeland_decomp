@@ -2,9 +2,9 @@
 #define GAME_MAIN_SERLOADER_H
 
 // Serial loaders: sequential readers over a data source. SerLoader and
-// SerLoaderBuffered are in unk_800199FC, SerLoaderMem in unk_80019C8C,
-// SerLoaderDisk in unk_80019FA8, SerLoaderAMem in unk_8001A1A4 and
-// SerLoaderPackTfhFile in unk_8001A354. Class names come from their RTTI;
+// SerLoaderBuffered are in SerLoader.cpp, SerLoaderMem in SerLoaderMem.cpp,
+// SerLoaderDisk in SerLoaderDisk.cpp, SerLoaderAMem in SerLoaderAMem.cpp and
+// SerLoaderPackTfhFile in SerLoaderPackTfhFile.cpp. Class names come from their RTTI;
 // method and member names are guesses.
 
 extern "C" void fn_80018378(void* p); // frees to the game heap
@@ -63,7 +63,7 @@ public:
         mPos = 0;
     }
     // The destructor and Tell are inline: their copies come after the
-    // other methods in unk_80019C8C, as the vtable needs them.
+    // other methods in SerLoaderMem.cpp, as the vtable needs them.
     virtual ~SerLoaderMem() {}
     virtual void Read(void* dst, u32 size);
     virtual bool IsEnd();
