@@ -79,10 +79,10 @@ void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* 
     f32 lo;
     f32 hi;
     if (fn_8001AA98(&lbl_801ACAA4, p0->x, p2->x) < p1->x) {
-        f32 d = (p1->x - p0->x) * fn_8001ABE4(&lbl_801ACAA4);
-        lo = p0->y + d * (p2->y - p0->y) / (p2->x - p0->x);
-        hi = p0->y + d * (p1->y - p0->y) / (p1->x - p0->x);
-        x = d + p0->x;
+        x = (p1->x - p0->x) * fn_8001ABE4(&lbl_801ACAA4);
+        lo = p0->y + x * (p2->y - p0->y) / (p2->x - p0->x);
+        hi = p0->y + x * (p1->y - p0->y) / (p1->x - p0->x);
+        x += p0->x;
     } else {
         f32 d = (p2->x - p1->x) * fn_8001ABE4(&lbl_801ACAA4);
         x = p2->x - d;
