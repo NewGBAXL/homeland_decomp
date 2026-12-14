@@ -834,27 +834,71 @@ s32 fn_80094978(void) {
     return 0;
 }
 
+/* A periodic timer of the stack's timer thread (0x14 bytes, from
+   lbl_804A2378 + 0x2C). */
+typedef struct NetTimer {
+    /* 0x00 */ s16 mUsed;
+    /* 0x02 */ s16 mUnlock;    /* run the handler outside the stack lock */
+    /* 0x04 */ s32 mPeriod;
+    /* 0x08 */ u32 mLast;
+    /* 0x0C */ u32 mNext;
+    /* 0x10 */ void (*mFunc)(void);
+} NetTimer;
+
+/* A message to the IP input thread (12 bytes). */
+typedef struct IpMsg {
+    /* 0x0 */ s16 m0;
+    /* 0x2 */ s16 m2;
+    /* 0x4 */ u16 mType;
+    /* 0x6 */ s16 m6;
+    /* 0x8 */ s32 m8;
+} IpMsg;
+
+typedef void (*IpMsgHandler)(s32 a, s16 b, s16 c, s16 d);
+
+/* The handlers by message type (3 of 8 bytes at lbl_804A2378 + 0x14). */
+typedef struct IpMsgSlot {
+    /* 0x0 */ s16 mUsed;
+    /* 0x2 */ u16 mType;
+    /* 0x4 */ IpMsgHandler mFunc;
+} IpMsgSlot;
+
+/* The stack's globals (lbl_804A2378, 0x108 bytes): its lock, the IP input
+   mailbox, the two thread handles, the timer tick, the message handlers and
+   the timers. The original takes member addresses (&AVT.mbox), which MWCC
+   keeps in registers as base + offset. */
+typedef struct AvtGlobals {
+    /* 0x00 */ s32 lock;
+    /* 0x04 */ s32 mbox;
+    /* 0x08 */ s32 task8;     /* the IP input thread */
+    /* 0x0C */ s32 taskC;     /* the timer thread */
+    /* 0x10 */ s32 tick;      /* ms between runs of the timer thread */
+    /* 0x14 */ IpMsgSlot slots[3];
+    /* 0x2C */ NetTimer timers[11];
+} AvtGlobals;
+#define AVT (*(AvtGlobals *)lbl_804A2378)
+
 s32 fn_80094A00(void) {
-    if (fn_800740D4(lbl_804A2378 + 4) < 0) {
+    if (fn_800740D4(&AVT.mbox) < 0) {
         return -0x100;
     }
-    if (fn_80074290(lbl_804A2378) < 0) {
-        fn_80074084(FIELD(lbl_804A2378, s32 *, 4));
+    if (fn_80074290(&AVT.lock) < 0) {
+        fn_80074084(AVT.mbox);
         return -0x100;
     }
-    if (fn_80074614(fn_80094EA4, lbl_804A2378 + 8) < 0) {
-        fn_80074084(FIELD(lbl_804A2378, s32 *, 4));
-        fn_800741C8(FIELD(lbl_804A2378, s32 *, 0));
+    if (fn_80074614(fn_80094EA4, &AVT.task8) < 0) {
+        fn_80074084(AVT.mbox);
+        fn_800741C8(AVT.lock);
         return -0x100;
     }
-    if (fn_80074614(fn_80094B68, lbl_804A2378 + 0xC) < 0) {
-        fn_800745C8(FIELD(lbl_804A2378, s32 *, 8));
-        fn_80074084(FIELD(lbl_804A2378, s32 *, 4));
-        fn_800741C8(FIELD(lbl_804A2378, s32 *, 0));
+    if (fn_80074614(fn_80094B68, &AVT.taskC) < 0) {
+        fn_800745C8(AVT.task8);
+        fn_80074084(AVT.mbox);
+        fn_800741C8(AVT.lock);
         return -0x100;
     }
-    fn_800745A8(FIELD(lbl_804A2378, s32 *, 8));
-    fn_800745A8(FIELD(lbl_804A2378, s32 *, 0xC));
+    fn_800745A8(AVT.task8);
+    fn_800745A8(AVT.taskC);
     return 0;
 }
 
@@ -870,24 +914,7 @@ void fn_80094B04(void) {
     }
 }
 
-/* A periodic timer of the stack's timer thread (0x14 bytes, from
-   lbl_804A2378 + 0x2C). */
-typedef struct NetTimer {
-    /* 0x00 */ s16 mUsed;
-    /* 0x02 */ s16 mUnlock;    /* run the handler outside the stack lock */
-    /* 0x04 */ s32 mPeriod;
-    /* 0x08 */ u32 mLast;
-    /* 0x0C */ u32 mNext;
-    /* 0x10 */ void (*mFunc)(void);
-} NetTimer;
 
-typedef struct NetTimers {
-    /* 0x00 */ s32 mLock;
-    /* 0x04 */ u8 unk4[0xC];
-    /* 0x10 */ s32 mTick;      /* ms between runs of the timer thread */
-    /* 0x14 */ u8 unk14[0x18];
-    /* 0x2C */ NetTimer mTimers[11];
-} NetTimers;
 
 /* The timer thread: every tick, run each timer that is due. */
 void fn_80094B68(void) {
@@ -895,39 +922,38 @@ void fn_80094B68(void) {
     s16 i;
     s16 due;
     u32 next;
-    NetTimers *g = (NetTimers *)lbl_804A2378;
 
     for (;;) {
-        fn_800743CC(g->mTick);
+        fn_800743CC(AVT.tick);
         for (i = 0; i < 0xB; i++) {
-            if (g->mTimers[i].mUsed == 0 || g->mTimers[i].mFunc == 0) {
+            if (AVT.timers[i].mUsed == 0 || AVT.timers[i].mFunc == 0) {
                 continue;
             }
             fn_80073DF8(&now);
             due = 0;
-            if (g->mTimers[i].mLast < g->mTimers[i].mNext) {
-                if (g->mTimers[i].mNext <= now || now < g->mTimers[i].mLast) {
+            if (AVT.timers[i].mLast < AVT.timers[i].mNext) {
+                if (AVT.timers[i].mNext <= now || now < AVT.timers[i].mLast) {
                     due = 1;
                 }
-            } else if (g->mTimers[i].mNext <= now && now < g->mTimers[i].mLast) {
+            } else if (AVT.timers[i].mNext <= now && now < AVT.timers[i].mLast) {
                 due = 1;
             }
             if (due == 0) {
                 continue;
             }
-            if (g->mTimers[i].mUnlock != 0) {
-                fn_800741A8(g->mLock);
+            if (AVT.timers[i].mUnlock != 0) {
+                fn_800741A8(AVT.lock);
             }
-            g->mTimers[i].mFunc();
-            if (g->mTimers[i].mUnlock != 0) {
-                fn_80074188(g->mLock);
+            AVT.timers[i].mFunc();
+            if (AVT.timers[i].mUnlock != 0) {
+                fn_80074188(AVT.lock);
             }
-            next = g->mTimers[i].mNext + g->mTimers[i].mPeriod;
+            next = AVT.timers[i].mNext + AVT.timers[i].mPeriod;
             if ((s32)(next - now) <= 0) {
-                next = now + g->mTimers[i].mPeriod;
+                next = now + AVT.timers[i].mPeriod;
             }
-            g->mTimers[i].mLast = now;
-            g->mTimers[i].mNext = next;
+            AVT.timers[i].mLast = now;
+            AVT.timers[i].mNext = next;
         }
     }
 }
@@ -958,29 +984,22 @@ s32 fn_80094C80(void (*fn)()) {
 }
 
 s32 fn_80094D08(s32 arg0, s16 arg1, void (*arg2)()) {
-    u8 *tbl;
+    AvtGlobals *g = &AVT;
     s16 slot;
-    s32 *q;
     s32 now;
-    u8 *e;
     s16 i;
     u32 when;
-    s32 quantum;
 
-    tbl = lbl_804A2378;
     if (arg2 == 0) {
         return -0x100;
     }
-    q = (s32 *)(tbl + 0x10);
-    quantum = *q;
-    if (arg0 < quantum) {
-        arg0 = quantum;
+    if (arg0 < g->tick) {
+        arg0 = g->tick;
     }
-    e = tbl;
     slot = -1;
-    for (i = 0; i < 11; e += 0x14, i++) {
-        if (*(s16 *)(e + 0x2C) != 0) {
-            if (*(void (**)())(e + 0x3C) == arg2) {
+    for (i = 0; i < 11; i++) {
+        if (g->timers[i].mUsed != 0) {
+            if (g->timers[i].mFunc == arg2) {
                 return -0x100;
             }
         } else if (slot < 0) {
@@ -991,43 +1010,25 @@ s32 fn_80094D08(s32 arg0, s16 arg1, void (*arg2)()) {
         return -0x100;
     }
     fn_80073DF8(&now);
-    quantum = *q;
     when = now + arg0;
-    if (arg0 > quantum) {
-        e = tbl;
-        for (i = 0; i < 11; e += 0x14, i++) {
-            if (*(s16 *)(e + 0x2C) != 0 && *(u32 *)(e + 0x38) == when && *(s32 *)(e + 0x30) > quantum) {
-                when += quantum;
+    if (arg0 > g->tick) {
+        for (i = 0; i < 11; i++) {
+            if (g->timers[i].mUsed != 0 && g->timers[i].mNext == when && g->timers[i].mPeriod > g->tick) {
+                when += g->tick;
             }
         }
     }
-    e = tbl + slot * 0x14;
-    *(s32 *)(e + 0x30) = arg0;
-    *(s32 *)(e + 0x34) = now;
-    *(u32 *)(e + 0x38) = when;
-    *(s16 *)(e + 0x2E) = arg1;
-    *(void (**)())(e + 0x3C) = arg2;
-    *(s16 *)(e + 0x2C) = 1;
+    g->timers[slot].mPeriod = arg0;
+    g->timers[slot].mLast = now;
+    g->timers[slot].mNext = when;
+    g->timers[slot].mUnlock = arg1;
+    g->timers[slot].mFunc = arg2;
+    g->timers[slot].mUsed = 1;
     return 0;
 }
 
-/* A message to the IP input thread (12 bytes). */
-typedef struct IpMsg {
-    /* 0x0 */ s16 m0;
-    /* 0x2 */ s16 m2;
-    /* 0x4 */ s16 mType;
-    /* 0x6 */ s16 m6;
-    /* 0x8 */ s32 m8;
-} IpMsg;
 
-typedef void (*IpMsgHandler)(s32 a, s16 b, s16 c, s16 d);
 
-/* The handlers by message type (3 of 8 bytes at lbl_804A2378 + 0x14). */
-typedef struct IpMsgSlot {
-    /* 0x0 */ s16 mUsed;
-    /* 0x2 */ u16 mType;
-    /* 0x4 */ IpMsgHandler mFunc;
-} IpMsgSlot;
 
 void fn_80094E5C(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     IpMsg m;
@@ -1041,24 +1042,22 @@ void fn_80094E5C(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
 }
 
 void fn_80094EA4(void) {
-    u8 *gb = (u8 *)lbl_804A2378;
+    AvtGlobals *g = &AVT;
     IpMsg m;
-    IpMsgSlot* slot;
     s16 i;
 
     for (;;) {
-        fn_80073E7C(FIELD(gb, s32 *, 4), &m, 0xC);
-        fn_800741A8(FIELD(gb, s32 *, 0));
-        slot = (IpMsgSlot*)(gb + 0x14);
-        for (i = 0; i < 3; i++, slot++) {
-            if (slot->mUsed != 0 && slot->mType == (u16)m.mType) {
-                if (((IpMsgSlot*)(gb + 0x14))[i].mFunc != 0) {
-                    ((IpMsgSlot*)(gb + 0x14))[i].mFunc(m.m8, m.m6, m.m0, m.m2);
+        fn_80073E7C(g->mbox, &m, 0xC);
+        fn_800741A8(g->lock);
+        for (i = 0; i < 3; i++) {
+            if (AVT.slots[i].mUsed != 0 && AVT.slots[i].mType == m.mType) {
+                if (g->slots[i].mFunc != 0) {
+                    g->slots[i].mFunc(m.m8, m.m6, m.m0, m.m2);
                 }
                 break;
             }
         }
-        fn_80074188(FIELD(gb, s32 *, 0));
+        fn_80074188(g->lock);
         fn_80084C44(m.m0, m.m2, m.m8);
         fn_80074508();
     }
