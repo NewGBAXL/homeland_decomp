@@ -65,6 +65,7 @@ def search(job):
         cur = start
         best = start
         accepted = 0
+        partial_saved = False
         tried = 0
         body_tricks = [t for t in tricks.TRICKS]
         for it in range(iters):
@@ -99,7 +100,17 @@ def search(job):
                 if full is None:
                     continue
                 gains, losses, exact = pscore.compare(base, full)
-                if losses:
+                if losses or not any(s_ == sym for _, s_, _, _ in exact):
+                    if not partial_saved:  # keep the first one for a look: what it costs elsewhere
+                        partial_saved = True
+                        os.makedirs(OUT, exist_ok=True)
+                        stem = re.sub(r'\W', '_', '%s_%s' % (os.path.basename(path), nm))[:80]
+                        open(os.path.join(OUT, stem + '.partial.diff'), 'w').write(''.join(difflib.unified_diff(
+                            src.text.splitlines(True), t.splitlines(True), path, path, n=2)))
+                        json.dump({'source': path, 'function': nm, 'symbol': sym,
+                                   'exact': [(u, s_) for u, s_, _, _ in exact],
+                                   'losses': [(u, s_, p, q) for u, s_, p, q in losses]},
+                                  open(os.path.join(OUT, stem + '.partial.json'), 'w'), indent=1)
                     cur_text, cur = src.text, start  # restart from the original
                     continue
                 diff = ''.join(difflib.unified_diff(src.text.splitlines(True), t.splitlines(True),
