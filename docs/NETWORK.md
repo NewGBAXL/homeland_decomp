@@ -428,28 +428,44 @@ where noted below.
 | 0x201B | HomeLandUpdateComment | string; answered 0x0E if the world is not published |
 | 0x701D | UrgentAnnouncement | **their sample sends the text alone**, but the host's handler (`6FFB4`) reads s16 kind and s32 length first, so that sample would not display |
 
-Result codes (the s8 that starts most replies), as HomeLandServer defines
-them:
+Result codes (the s8 that starts most replies). main.dol `fn_800214A8`
+(`src/game/unk_800214A8.cpp`) maps each to a network error, and the error
+texts (`src/shared/ErrorTexts.inc`) give the game's own meaning. The player
+sees 20000 + the error. HomeLandServer's code list matches this table.
 
-| Code | Meaning | Code | Meaning |
-|---|---|---|---|
-| 0x00 | OK | 0x0C | join: world suspended |
-| 0x01 | failed | 0x0D | join: world removed |
-| 0x02 | maintenance | 0x0E | update: world not published |
-| 0x03 | account not found | 0x0F | update: lobby not published |
-| 0x04 | matching server full | 0x10 | delete: world not published |
-| 0x06 | matching server not started | 0x11 | delete: world published |
-| 0x07 | publishing failed | 0x12 | matching server not found |
-| 0x08 | publishing failed: firewall | 0x15 | account information error |
-| 0x09 | publishing failed (2) | 0x16 | beta test not started |
-| 0x0A | publishing failed: wait one hour | 0x17 | account information OK |
-| 0x0B | firewall check failed | | |
+| Code | Error shown | The game's text (summarised) |
+|---|---|---|
+| 0x00 | - | OK |
+| 0x01 | 21049 | the request to the matching server failed |
+| 0x02 | 21052 | the matching server is under maintenance; see the official site |
+| 0x03 | 21034 | no such account on the matching server |
+| 0x04 | 21035 | the matching server's accounts are full; contact user support |
+| 0x06 | 21053 | the matching service is still being prepared |
+| 0x07 | 21036 | publishing the Homeland failed; destroy it at home and create it again |
+| 0x08 | 21037 | publishing the Homeland failed; check the router and firewall settings |
+| 0x09 | 21038 | as 0x07 |
+| 0x0A | 21039 | publishing failed; a Homeland can't be republished until an hour after it was destroyed |
+| 0x0B | 21042 | you can't become a god; check the router and firewall settings |
+| 0x0C | 21040 | this Homeland is stopped at the moment (the client's join code handles it apart: `MsConnect::OnJoin`) |
+| 0x0D | 21041 | the Homeland you were in is gone; withdraw your mascot at home and choose a new one |
+| 0x0E | 21043 | system error: updated an unpublished Homeland |
+| 0x0F | 21044 | system error: updated an unpublished lobby |
+| 0x10 | 21045 | tried to destroy a Homeland that isn't published; contact user support |
+| 0x11 | 21046 | tried to destroy a published Homeland |
+| 0x12 | 21047 | no matching server to connect to; wait and try again |
+| 0x16 | 21048 | please wait for the beta test |
+| other | 21054 | unknown matching-server error |
+
+0x17 (23) is not in the table: the host's login code (`fn_4_E2D90`) accepts
+0 and 23 as success. A request whose reply never comes (`CSocketMS`, 0x41A)
+shows as 21050, "disconnected from the matching server".
 
 Other facts from it:
 
-- **Version byte** (the last field of login, registration and search; the
-  decomp's `fn_800214EC`): 6 = retail, 2 = test disc. It also treats 3 and
-  7 as overseas, which the translation uses, and then maps the location
+- **Version byte** (the last field of login, registration and search;
+  `fn_800214EC`): the retail game always sends 6 (its init sets
+  `lbl_804D6D59` to 2), otherwise 2, a test disc according to
+  HomeLandServer. It also treats 3 and 7 as overseas, which the translation uses, and then maps the location
   index 0-8 onto world regions 2933-2941 (the end of the decomp's
   2942-entry location table). 5000 = any location.
 - **World states:** 0 = waiting to start, 1 = running, 2 = dormant (the

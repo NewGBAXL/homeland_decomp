@@ -2,6 +2,16 @@
 // docs/NETWORK.md. Unlike the client's CSocketMS, this drives the server-side
 // mps library directly: messages come from the system's pool and are written
 // through mtNetStream readers/writers.
+//
+// Message meanings (IDs from 0x2000). The handlers keep ID-based names. The
+// meanings come from the game's error texts where those apply, otherwise
+// from HomeLandServer, a community server (GPL-3.0; facts only):
+//   0x2000 login             0x2001 publish the world   0x2002/0x2003 search
+//   0x2004 player counts     0x2005 destroy the world   0x2006 a world's address
+//   0x2007 withdraw a mascot 0x2008 pending withdrawals 0x2009 matching server
+//   0x200F start countdown   0x2010 echo (server-sent)  0x2011 login ready
+//   0x2013 a player left     0x2014 firewall check      0x2015 a player joined
+//   0x201B update comment    0x701D notice               (0x2012, 0x2016: open)
 #ifdef MODULE_SERVER
 #define lbl_4_bss_544AC gClientsActive // link-all: the server name (tools/linkall/map_nowhere.py)
 #endif

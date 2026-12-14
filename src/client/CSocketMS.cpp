@@ -1,5 +1,15 @@
 // Client connection to the master server (njzbnpup.chunsoft.co.jp:12417).
 // Protocol notes: docs/NETWORK.md.
+//
+// Message meanings (IDs from 0x2000). The handlers keep ID-based names. The
+// meanings come from the game's error texts where those apply, otherwise
+// from HomeLandServer, a community server (GPL-3.0; facts only):
+//   0x2000 login             0x2001 publish the world   0x2002/0x2003 search
+//   0x2004 player counts     0x2005 destroy the world   0x2006 a world's address
+//   0x2007 withdraw a mascot 0x2008 pending withdrawals 0x2009 matching server
+//   0x200F start countdown   0x2010 echo (server-sent)  0x2011 login ready
+//   0x2013 a player left     0x2014 firewall check      0x2015 a player joined
+//   0x201B update comment    0x701D notice               (0x2012, 0x2016: open)
 #include "types.h"
 #include "game/CSocket.h"
 #include "game/NetMessage.h"
