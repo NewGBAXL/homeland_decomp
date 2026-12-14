@@ -752,6 +752,7 @@ main.dol's game code: the engine the RELs run on.
 | `SerLoaderMem.cpp` | 72 | SerLoaderMem, a loader over a list of memory blocks read as one stream. |
 | `SerLoaderPackTfhFile.cpp` | 52 | SerLoaderPackTfhFile, a buffered loader over one entry of a TFH pack file: the file is read whole, and the entry is looked up by id in its table of big-endian offsets. |
 | `SysMsgSheet.cpp` | 33 | SysMsgSheet, the log of system messages: a hundred lines read back from the newest. |
+| `TFHBase.cpp` | 11 | TFHBase::operator delete, a one-line wrapper around the game's heap free (fn_80018378). |
 | `TFHFCurve.cpp` | 206 | TFHFCurve, the base of the TFH animation curves: key loading and evaluation (step, linear or Hermite spline per key), plus the TFHFCurveState playback cache and the... |
 | `TFHFCurveMaterialColor.cpp` | 11 |  |
 | `TFHFCurveMaterialColorA.cpp` | 5 |  |
@@ -782,7 +783,47 @@ main.dol's game code: the engine the RELs run on.
 | `TFHFCurveTransformScaleY.cpp` | 10 |  |
 | `TFHFCurveTransformScaleZ.cpp` | 10 |  |
 | `TFHFCurveTransformVisibility.cpp` | 9 |  |
+| `TFHModelSubstance.cpp` | 328 | TFHModelSubstance, the instance of a model: one TFHSubstNode per node of its module, plus helpers that apply a setting to all of its material substances (type 5). |
+| `TFHModule.cpp` | 93 | TFHModule, the node list of a model file: Load is the node factory (one TFHNode subclass per type id, constructed in the load heap) and CalcSize sizes the heap for it. |
+| `TFHNode.cpp` | 13 | TFHNode::Load and CalcSize, which read and skip the node id. |
+| `TFHNodeAnimation.cpp` | 129 | TFHNodeAnimation, the node that owns the f-curves animating one object. |
+| `TFHNodeConstraintAim.cpp` | 31 | TFHNodeConstraintAim, the aim constraint node: a reference to its target and two words, and the factory of its TFHSubstNodeConstraintAim. |
+| `TFHNodeConstraintChild.cpp` | 26 | TFHNodeConstraintChild, the child constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintChild. |
+| `TFHNodeConstraintOrient.cpp` | 26 | TFHNodeConstraintOrient, the orient constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintOrient. |
+| `TFHNodeConstraintPoint.cpp` | 26 | TFHNodeConstraintPoint, the point constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintPoint. |
+| `TFHNodeConstraintScale.cpp` | 26 | TFHNodeConstraintScale, the scale constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintScale. |
+| `TFHNodeMaterial.cpp` | 18 | TFHNodeMaterial::Load and CalcSize, the base of the material nodes. |
+| `TFHNodeMaterialEx.cpp` | 114 | TFHNodeMaterialEx, an extended material node: three record arrays (the first with a word table each, the last with a texture reference each) carved from the load... |
+| `TFHNodeMaterialStandard.cpp` | 177 | TFHNodeMaterialStandard, a material node with a word table and up to mSlotCount texture slots plus three optional texture layers, all carved from the load heap; and... |
+| `TFHNodeObjectCamera.cpp` | 32 | TFHNodeObjectCamera, a node with three camera parameters and the factory of its TFHSubstNodeObjectCamera. |
+| `TFHNodeObjectLight.cpp` | 18 | TFHNodeObjectLight, the base of the light nodes (type 3, one word). |
+| `TFHNodeObjectLightAmbient.cpp` | 18 | TFHNodeObjectLightAmbient's instance functions. |
+| `TFHNodeObjectLightPoint.cpp` | 31 | TFHNodeObjectLightPoint, the point light node, and the factory of its TFHSubstNodeObjectLightPoint. |
+| `TFHNodeObjectPolygon.cpp` | 305 | TFHNodeObjectPolygon, a polygon mesh node (type 4): vertex arrays in the second heap (flushed from the data cache), morph targets, groups and primitives carved from... |
+| `TFHNodeTexture.cpp` | 83 | TFHNodeTexture, a texture node (type 6): image and palette data loaded into the second (texture) heap, heap[1], and flushed from the data cache; the factory of its... |
+| `TFHNodeTransform.cpp` | 84 | TFHNodeTransform, a scene-graph transform node (type 0): position, rotation and scale, a parent reference and two reference arrays carved from the load heap; and the... |
+| `TFHNodeTransformJoint.cpp` | 55 | TFHNodeTransformJoint, a transform node with a joint orientation (three angles turned into a rotation matrix on load) and another matrix; the factory of its... |
+| `TFHPrimitive.cpp` | 99 | TFHPrimitive, one display list of a polygon mesh: its vertex attribute counts, the matrix indices it uses and the display list itself (in the second heap, flushed... |
+| `TFHReference.cpp` | 20 | TFHReference, a reference from one TFH object to another by (id, index), with its resolve, load and skip functions. |
+| `TFHSubstFCurve.cpp` | 49 | TFHSubstFCurve, one f-curve of a playing animation: the curve, the object its reference resolves to, and the curve's playback state carved from the instance heap. |
+| `TFHSubstNodeAnimation.cpp` | 101 | TFHSubstNodeAnimation, the playback of a TFHNodeAnimation. |
 | `TFHSubstNodeConstraint.inc` | 63 | The part every TFHSubstNodeConstraint* unit shares: the constructor and the target binding. |
+| `TFHSubstNodeConstraintAim.cpp` | 159 | TFHSubstNodeConstraintAim, the instance of an aim constraint: it rotates the constrained matrix so that one axis points at the target's position, with a second axis... |
+| `TFHSubstNodeConstraintChild.cpp` | 18 | TFHSubstNodeConstraintChild, the instance of a child-of constraint: it binds to the transform substance its node references and hands out that transform's matrix. |
+| `TFHSubstNodeConstraintOrient.cpp` | 34 | TFHSubstNodeConstraintOrient, the instance of an orient constraint: it gives the constrained matrix the target's rotation (both stripped of translation and scale). |
+| `TFHSubstNodeConstraintPoint.cpp` | 34 | TFHSubstNodeConstraintPoint, the instance of a point constraint: it moves the constrained matrix to the target's position. |
+| `TFHSubstNodeConstraintScale.cpp` | 47 | TFHSubstNodeConstraintScale, the instance of a scale constraint: it scales the constrained matrix by the lengths of the target matrix's axes. |
+| `TFHSubstNodeMaterial.cpp` | 296 | the non-virtual part of TFHSubstNodeMaterial, the base of the material substances: the constructor, the draw pass, and the GX setup shared by the standard and... |
+| `TFHSubstNodeMaterialEx.cpp` | 353 | TFHSubstNodeMaterialEx, the substance of an extended material: lighting channels, textures and TEV stages set up directly from the node's GX records, with animatable... |
+| `TFHSubstNodeMaterialStandard.cpp` | 519 | TFHSubstNodeMaterialStandard, the substance of a standard material: texture slots blended in TEV stages over the lit material color, then an environment map and a... |
+| `TFHSubstNodeObjectCamera.cpp` | 125 | TFHSubstNodeObjectCamera, the substance of a camera node: builds the renderer's projection and view matrices. |
+| `TFHSubstNodeObjectLightAmbient.cpp` | 23 | TFHSubstNodeObjectLightAmbient, the substance of an ambient light. |
+| `TFHSubstNodeObjectLightPoint.cpp` | 83 | TFHSubstNodeObjectLightPoint, the substance of a point (or spot) light. |
+| `TFHSubstNodeObjectPolygon.cpp` | 333 | TFHSubstNodeObjectPolygon, the substance of a polygon mesh: binds its materials and joints, morphs its vertex arrays, builds the skinning matrices and draws its... |
+| `TFHSubstNodeTexture.cpp` | 45 | TFHSubstNodeTexture, the substance of a texture node: the GX texture (and palette) objects of the selected image. |
+| `TFHSubstNodeTransform.cpp` | 414 | TFHSubstNodeTransform, the substance of a transform node: binds its children, constraints and object, and builds its matrix from the animated pose, the constraints... |
+| `TFHSubstNodeTransformJoint.cpp` | 46 | TFHSubstNodeTransformJoint, a transform substance with a joint orientation and a skinning matrix. |
+| `TFHSubstPrimitive.cpp` | 57 | TFHSubstPrimitive, the instance of one primitive (display list) of a polygon mesh. |
 | `angle.cpp` | 122 | Angle helpers (radians). main.dol 0x800082B4-0x80008738. |
 | `main.cpp` | 18 | the program entry. Sets up the heap (unk_80017D84) and the system (unk_8001AD78), initializes the game (unk_80005794) and runs frames until the frame function returns... |
 | `unk_80005794.cpp` | 223 | game initialization and the mode loop. Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run through its prolog and epilog, and unlinked; fn_8000586C... |
@@ -842,49 +883,8 @@ main.dol's game code: the engine the RELs run on.
 | `unk_800308CC.cpp` | 436 | full-screen overlays (fades). Four layers, each drawn in one of three passes (its group), show a plain color, a fade to or from black or white, a fade between two... |
 | `unk_800317CC.cpp` | 308 | the message log: up to 15 lines of text on screen that fade in one after another (or type out a character at a time) and fade out together. |
 | `unk_800321D4.cpp` | 326 | an animated model group: one TFH animation (the TFHNodeAnimation of its data) and the models it animates, loaded from the ids the animation leaves unbound. |
-| `unk_80032A70.cpp` | 11 | TFHBase::operator delete, a one-line wrapper around the game's heap free (fn_80018378). |
 | `unk_80032B5C.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80036870.cpp` | 2005 | m2c draft (build/scratch/tfhconv.py) |
-| `unk_8003A200.cpp` | 328 | TFHModelSubstance, the instance of a model: one TFHSubstNode per node of its module, plus helpers that apply a setting to all of its material substances (type 5). |
-| `unk_8003AC5C.cpp` | 93 | TFHModule, the node list of a model file: Load is the node factory (one TFHNode subclass per type id, constructed in the load heap) and CalcSize sizes the heap for it. |
-| `unk_8003B73C.cpp` | 13 | TFHNode::Load and CalcSize, which read and skip the node id. |
-| `unk_8003B87C.cpp` | 129 | TFHNodeAnimation, the node that owns the f-curves animating one object. |
-| `unk_8003CC18.cpp` | 31 | TFHNodeConstraintAim, the aim constraint node: a reference to its target and two words, and the factory of its TFHSubstNodeConstraintAim. |
-| `unk_8003CFC4.cpp` | 26 | TFHNodeConstraintChild, the child constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintChild. |
-| `unk_8003D284.cpp` | 26 | TFHNodeConstraintOrient, the orient constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintOrient. |
-| `unk_8003D544.cpp` | 26 | TFHNodeConstraintPoint, the point constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintPoint. |
-| `unk_8003D804.cpp` | 26 | TFHNodeConstraintScale, the scale constraint node: a reference to the object it constrains to, and the factory of its TFHSubstNodeConstraintScale. |
-| `unk_8003DAC4.cpp` | 18 | TFHNodeMaterial::Load and CalcSize, the base of the material nodes. |
-| `unk_8003DC40.cpp` | 177 | TFHNodeMaterialStandard, a material node with a word table and up to mSlotCount texture slots plus three optional texture layers, all carved from the load heap; and... |
-| `unk_8003E6B8.cpp` | 114 | TFHNodeMaterialEx, an extended material node: three record arrays (the first with a word table each, the last with a texture reference each) carved from the load... |
-| `unk_8003F148.cpp` | 32 | TFHNodeObjectCamera, a node with three camera parameters and the factory of its TFHSubstNodeObjectCamera. |
-| `unk_8003F408.cpp` | 18 | TFHNodeObjectLight, the base of the light nodes (type 3, one word). |
-| `unk_8003F5BC.cpp` | 18 | TFHNodeObjectLightAmbient's instance functions. |
-| `unk_8003F948.cpp` | 31 | TFHNodeObjectLightPoint, the point light node, and the factory of its TFHSubstNodeObjectLightPoint. |
-| `unk_8003FC80.cpp` | 305 | TFHNodeObjectPolygon, a polygon mesh node (type 4): vertex arrays in the second heap (flushed from the data cache), morph targets, groups and primitives carved from... |
-| `unk_80040ECC.cpp` | 83 | TFHNodeTexture, a texture node (type 6): image and palette data loaded into the second (texture) heap, heap[1], and flushed from the data cache; the factory of its... |
-| `unk_800415E8.cpp` | 84 | TFHNodeTransform, a scene-graph transform node (type 0): position, rotation and scale, a parent reference and two reference arrays carved from the load heap; and the... |
-| `unk_80041C4C.cpp` | 55 | TFHNodeTransformJoint, a transform node with a joint orientation (three angles turned into a rotation matrix on load) and another matrix; the factory of its... |
-| `unk_80042090.cpp` | 99 | TFHPrimitive, one display list of a polygon mesh: its vertex attribute counts, the matrix indices it uses and the display list itself (in the second heap, flushed... |
-| `unk_80042580.cpp` | 20 | TFHReference, a reference from one TFH object to another by (id, index), with its resolve, load and skip functions. |
-| `unk_80042738.cpp` | 49 | TFHSubstFCurve, one f-curve of a playing animation: the curve, the object its reference resolves to, and the curve's playback state carved from the instance heap. |
-| `unk_800429F4.cpp` | 101 | TFHSubstNodeAnimation, the playback of a TFHNodeAnimation. |
-| `unk_80043010.cpp` | 159 | TFHSubstNodeConstraintAim, the instance of an aim constraint: it rotates the constrained matrix so that one axis points at the target's position, with a second axis... |
-| `unk_80043850.cpp` | 18 | TFHSubstNodeConstraintChild, the instance of a child-of constraint: it binds to the transform substance its node references and hands out that transform's matrix. |
-| `unk_80043B1C.cpp` | 34 | TFHSubstNodeConstraintOrient, the instance of an orient constraint: it gives the constrained matrix the target's rotation (both stripped of translation and scale). |
-| `unk_80043FC8.cpp` | 34 | TFHSubstNodeConstraintPoint, the instance of a point constraint: it moves the constrained matrix to the target's position. |
-| `unk_800442F8.cpp` | 47 | TFHSubstNodeConstraintScale, the instance of a scale constraint: it scales the constrained matrix by the lengths of the target matrix's axes. |
-| `unk_800446DC.cpp` | 296 | the non-virtual part of TFHSubstNodeMaterial, the base of the material substances: the constructor, the draw pass, and the GX setup shared by the standard and... |
-| `unk_80045260.cpp` | 519 | TFHSubstNodeMaterialStandard, the substance of a standard material: texture slots blended in TEV stages over the lit material color, then an environment map and a... |
-| `unk_80046844.cpp` | 353 | TFHSubstNodeMaterialEx, the substance of an extended material: lighting channels, textures and TEV stages set up directly from the node's GX records, with animatable... |
-| `unk_800476E8.cpp` | 125 | TFHSubstNodeObjectCamera, the substance of a camera node: builds the renderer's projection and view matrices. |
-| `unk_80047BB0.cpp` | 23 | TFHSubstNodeObjectLightAmbient, the substance of an ambient light. |
-| `unk_80047CBC.cpp` | 83 | TFHSubstNodeObjectLightPoint, the substance of a point (or spot) light. |
-| `unk_80048174.cpp` | 333 | TFHSubstNodeObjectPolygon, the substance of a polygon mesh: binds its materials and joints, morphs its vertex arrays, builds the skinning matrices and draws its... |
-| `unk_80049388.cpp` | 45 | TFHSubstNodeTexture, the substance of a texture node: the GX texture (and palette) objects of the selected image. |
-| `unk_80049620.cpp` | 414 | TFHSubstNodeTransform, the substance of a transform node: binds its children, constraints and object, and builds its matrix from the animated pose, the constraints... |
-| `unk_8004AB40.cpp` | 46 | TFHSubstNodeTransformJoint, a transform substance with a joint orientation and a skinning matrix. |
-| `unk_8004ADE4.cpp` | 57 | TFHSubstPrimitive, the instance of one primitive (display list) of a polygon mesh. |
 
 ## src/alone (62 files)
 

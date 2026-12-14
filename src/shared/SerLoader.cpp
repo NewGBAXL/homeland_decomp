@@ -759,7 +759,7 @@ void fn_80037494(FieldAnim* anim);
 f32 fn_8001A9D8(Random* r, int lo, int hi);
 }
 
-// The models drawn (unk_8003A200's list).
+// The models drawn (TFHModelSubstance.cpp's list).
 template <class T, int N>
 struct TFHModelList {
     struct Node {

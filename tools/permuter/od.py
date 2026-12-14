@@ -2,7 +2,7 @@
 # od.py <unit> <symbol-prefix> [all]: rebuild one unit's object and print one function's
 # match and its instructions side by side (left: original, right: ours). Lines that differ
 # start with '*'; without "all" only those are printed.
-# <unit> is the report.json unit name, e.g. alone/alone/CAbio or main/game/unk_80046844.
+# <unit> is the report.json unit name, e.g. alone/alone/CAbio or main/game/TFHSubstNodeMaterialEx.cpp.
 import json, os, subprocess, sys, tempfile
 unit, pre = sys.argv[1:3]
 show_all = len(sys.argv) > 3

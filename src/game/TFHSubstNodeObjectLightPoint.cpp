@@ -1,7 +1,7 @@
 // main.dol 0x80047CBC-0x80048174: TFHSubstNodeObjectLightPoint, the
 // substance of a point (or spot) light. GetId is its key function, so this
 // unit holds its RTTI and vtable; the kept copy of its (weak) destructor is
-// in unk_8003F948.
+// in TFHNodeObjectLightPoint.cpp.
 #include "game/main/TFHSubstNodeReady.h"
 
 extern "C" {

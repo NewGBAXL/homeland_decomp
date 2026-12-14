@@ -1,6 +1,6 @@
 // main.dol 0x8003F408-0x8003F5BC: TFHNodeObjectLight, the base of the light
 // nodes (type 3, one word). Load is its key function, so the unit owns its
-// vtable; the weak destructor is kept in unk_8003AC5C.
+// vtable; the weak destructor is kept in TFHModule.cpp.
 #include "game/main/TFHNode.h"
 
 TFHNodeObjectLight::TFHNodeObjectLight() {

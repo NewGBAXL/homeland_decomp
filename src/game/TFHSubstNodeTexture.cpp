@@ -1,7 +1,7 @@
 // main.dol 0x80049388-0x80049620: TFHSubstNodeTexture, the substance of a
 // texture node: the GX texture (and palette) objects of the selected image.
 // GetId is its key function, so this unit holds its RTTI and vtable; the
-// kept copy of its (weak) destructor is in unk_80040ECC.
+// kept copy of its (weak) destructor is in TFHNodeTexture.cpp.
 #include "game/main/TFHSubstNode.h"
 
 void TFHSubstNodeTexture::Load(u32 map, u32 image, u32 palette) {

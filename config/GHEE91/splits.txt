@@ -930,7 +930,7 @@ game/unk_800321D4.cpp:
 	.sbss       start:0x804D7DB8 end:0x804D7DD8
 	.sdata2     start:0x804D99E0 end:0x804D99E8
 
-game/unk_80032A70.cpp:
+game/TFHBase.cpp:
 	.text       start:0x80032A70 end:0x80032B5C
 	.ctors      start:0x800E261C end:0x800E2620
 	.bss        start:0x804609F8 end:0x80460A08
@@ -1225,7 +1225,7 @@ game/unk_80036870.cpp:
 	.sdata2     start:0x804D9B68 end:0x804D9BE8
 	.sbss2      start:0x804DA778 end:0x804DA780
 
-game/unk_8003A200.cpp:
+game/TFHModelSubstance.cpp:
 	.text       start:0x8003A200 end:0x8003AC5C
 	.ctors      start:0x800E26A0 end:0x800E26A4
 	.data       start:0x80171508 end:0x80171588
@@ -1234,7 +1234,7 @@ game/unk_8003A200.cpp:
 	.sbss       start:0x804D8250 end:0x804D8270
 	.sdata2     start:0x804D9BE8 end:0x804D9BF0
 
-game/unk_8003AC5C.cpp:
+game/TFHModule.cpp:
 	.text       start:0x8003AC5C end:0x8003B73C
 	.ctors      start:0x800E26A4 end:0x800E26A8
 	.data       start:0x80171588 end:0x801716B0
@@ -1243,7 +1243,7 @@ game/unk_8003AC5C.cpp:
 	.sbss       start:0x804D8270 end:0x804D8290
 	.sdata2     start:0x804D9BF0 end:0x804D9BF8
 
-game/unk_8003B73C.cpp:
+game/TFHNode.cpp:
 	.text       start:0x8003B73C end:0x8003B87C
 	.ctors      start:0x800E26A8 end:0x800E26AC
 	.data       start:0x801716B0 end:0x801716D8
@@ -1252,7 +1252,7 @@ game/unk_8003B73C.cpp:
 	.sbss       start:0x804D8290 end:0x804D82B0
 	.sdata2     start:0x804D9BF8 end:0x804D9C00
 
-game/unk_8003B87C.cpp:
+game/TFHNodeAnimation.cpp:
 	.text       start:0x8003B87C end:0x8003CC18
 	.ctors      start:0x800E26AC end:0x800E26B0
 	.data       start:0x801716D8 end:0x801717F8
@@ -1261,7 +1261,7 @@ game/unk_8003B87C.cpp:
 	.sbss       start:0x804D82B0 end:0x804D82D0
 	.sdata2     start:0x804D9C00 end:0x804D9C08
 
-game/unk_8003CC18.cpp:
+game/TFHNodeConstraintAim.cpp:
 	.text       start:0x8003CC18 end:0x8003CFC4
 	.ctors      start:0x800E26B0 end:0x800E26B4
 	.data       start:0x801717F8 end:0x80171950
@@ -1270,7 +1270,7 @@ game/unk_8003CC18.cpp:
 	.sbss       start:0x804D82D0 end:0x804D82F0
 	.sdata2     start:0x804D9C08 end:0x804D9C10
 
-game/unk_8003CFC4.cpp:
+game/TFHNodeConstraintChild.cpp:
 	.text       start:0x8003CFC4 end:0x8003D284
 	.ctors      start:0x800E26B4 end:0x800E26B8
 	.data       start:0x80171950 end:0x801719D0
@@ -1279,7 +1279,7 @@ game/unk_8003CFC4.cpp:
 	.sbss       start:0x804D82F0 end:0x804D8310
 	.sdata2     start:0x804D9C10 end:0x804D9C18
 
-game/unk_8003D284.cpp:
+game/TFHNodeConstraintOrient.cpp:
 	.text       start:0x8003D284 end:0x8003D544
 	.ctors      start:0x800E26B8 end:0x800E26BC
 	.data       start:0x801719D0 end:0x80171A50
@@ -1288,7 +1288,7 @@ game/unk_8003D284.cpp:
 	.sbss       start:0x804D8310 end:0x804D8330
 	.sdata2     start:0x804D9C18 end:0x804D9C20
 
-game/unk_8003D544.cpp:
+game/TFHNodeConstraintPoint.cpp:
 	.text       start:0x8003D544 end:0x8003D804
 	.ctors      start:0x800E26BC end:0x800E26C0
 	.data       start:0x80171A50 end:0x80171AD0
@@ -1297,7 +1297,7 @@ game/unk_8003D544.cpp:
 	.sbss       start:0x804D8330 end:0x804D8350
 	.sdata2     start:0x804D9C20 end:0x804D9C28
 
-game/unk_8003D804.cpp:
+game/TFHNodeConstraintScale.cpp:
 	.text       start:0x8003D804 end:0x8003DAC4
 	.ctors      start:0x800E26C0 end:0x800E26C4
 	.data       start:0x80171AD0 end:0x80171B50
@@ -1306,7 +1306,7 @@ game/unk_8003D804.cpp:
 	.sbss       start:0x804D8350 end:0x804D8370
 	.sdata2     start:0x804D9C28 end:0x804D9C30
 
-game/unk_8003DAC4.cpp:
+game/TFHNodeMaterial.cpp:
 	.text       start:0x8003DAC4 end:0x8003DC40
 	.ctors      start:0x800E26C4 end:0x800E26C8
 	.data       start:0x80171B50 end:0x80171B98
@@ -1315,7 +1315,7 @@ game/unk_8003DAC4.cpp:
 	.sbss       start:0x804D8370 end:0x804D8390
 	.sdata2     start:0x804D9C30 end:0x804D9C38
 
-game/unk_8003DC40.cpp:
+game/TFHNodeMaterialStandard.cpp:
 	.text       start:0x8003DC40 end:0x8003E6B8
 	.ctors      start:0x800E26C8 end:0x800E26CC
 	.data       start:0x80171B98 end:0x80171C18
@@ -1324,7 +1324,7 @@ game/unk_8003DC40.cpp:
 	.sbss       start:0x804D8390 end:0x804D83B0
 	.sdata2     start:0x804D9C38 end:0x804D9C40
 
-game/unk_8003E6B8.cpp:
+game/TFHNodeMaterialEx.cpp:
 	.text       start:0x8003E6B8 end:0x8003F148
 	.ctors      start:0x800E26CC end:0x800E26D0
 	.data       start:0x80171C18 end:0x80171D68
@@ -1333,7 +1333,7 @@ game/unk_8003E6B8.cpp:
 	.sbss       start:0x804D83B0 end:0x804D83D0
 	.sdata2     start:0x804D9C40 end:0x804D9C48
 
-game/unk_8003F148.cpp:
+game/TFHNodeObjectCamera.cpp:
 	.text       start:0x8003F148 end:0x8003F408
 	.ctors      start:0x800E26D0 end:0x800E26D4
 	.data       start:0x80171D68 end:0x80171DE0
@@ -1342,7 +1342,7 @@ game/unk_8003F148.cpp:
 	.sbss       start:0x804D83D0 end:0x804D83F0
 	.sdata2     start:0x804D9C48 end:0x804D9C50
 
-game/unk_8003F408.cpp:
+game/TFHNodeObjectLight.cpp:
 	.text       start:0x8003F408 end:0x8003F5BC
 	.ctors      start:0x800E26D4 end:0x800E26D8
 	.data       start:0x80171DE0 end:0x80171E58
@@ -1351,7 +1351,7 @@ game/unk_8003F408.cpp:
 	.sbss       start:0x804D83F0 end:0x804D8410
 	.sdata2     start:0x804D9C50 end:0x804D9C58
 
-game/unk_8003F5BC.cpp:
+game/TFHNodeObjectLightAmbient.cpp:
 	.text       start:0x8003F5BC end:0x8003F948
 	.ctors      start:0x800E26D8 end:0x800E26DC
 	.data       start:0x80171E58 end:0x80172030
@@ -1360,7 +1360,7 @@ game/unk_8003F5BC.cpp:
 	.sbss       start:0x804D8410 end:0x804D8430
 	.sdata2     start:0x804D9C58 end:0x804D9C60
 
-game/unk_8003F948.cpp:
+game/TFHNodeObjectLightPoint.cpp:
 	.text       start:0x8003F948 end:0x8003FC80
 	.ctors      start:0x800E26DC end:0x800E26E0
 	.data       start:0x80172030 end:0x801720E8
@@ -1369,7 +1369,7 @@ game/unk_8003F948.cpp:
 	.sbss       start:0x804D8430 end:0x804D8450
 	.sdata2     start:0x804D9C60 end:0x804D9C68
 
-game/unk_8003FC80.cpp:
+game/TFHNodeObjectPolygon.cpp:
 	.text       start:0x8003FC80 end:0x80040ECC
 	.ctors      start:0x800E26E0 end:0x800E26E4
 	.data       start:0x801720E8 end:0x80172168
@@ -1378,7 +1378,7 @@ game/unk_8003FC80.cpp:
 	.sbss       start:0x804D8450 end:0x804D8470
 	.sdata2     start:0x804D9C68 end:0x804D9C70
 
-game/unk_80040ECC.cpp:
+game/TFHNodeTexture.cpp:
 	.text       start:0x80040ECC end:0x800415E8
 	.ctors      start:0x800E26E4 end:0x800E26E8
 	.data       start:0x80172168 end:0x801721B0
@@ -1387,7 +1387,7 @@ game/unk_80040ECC.cpp:
 	.sbss       start:0x804D8470 end:0x804D8490
 	.sdata2     start:0x804D9C70 end:0x804D9C78
 
-game/unk_800415E8.cpp:
+game/TFHNodeTransform.cpp:
 	.text       start:0x800415E8 end:0x80041C4C
 	.ctors      start:0x800E26E8 end:0x800E26EC
 	.data       start:0x801721B0 end:0x80172200
@@ -1396,7 +1396,7 @@ game/unk_800415E8.cpp:
 	.sbss       start:0x804D8490 end:0x804D84B0
 	.sdata2     start:0x804D9C78 end:0x804D9C80
 
-game/unk_80041C4C.cpp:
+game/TFHNodeTransformJoint.cpp:
 	.text       start:0x80041C4C end:0x80042090
 	.ctors      start:0x800E26EC end:0x800E26F0
 	.data       start:0x80172200 end:0x80172280
@@ -1405,7 +1405,7 @@ game/unk_80041C4C.cpp:
 	.sbss       start:0x804D84B0 end:0x804D84D0
 	.sdata2     start:0x804D9C80 end:0x804D9C88
 
-game/unk_80042090.cpp:
+game/TFHPrimitive.cpp:
 	.text       start:0x80042090 end:0x80042580
 	.ctors      start:0x800E26F0 end:0x800E26F4
 	.data       start:0x80172280 end:0x801722A8
@@ -1414,14 +1414,14 @@ game/unk_80042090.cpp:
 	.sbss       start:0x804D84D0 end:0x804D84F0
 	.sdata2     start:0x804D9C88 end:0x804D9C90
 
-game/unk_80042580.cpp:
+game/TFHReference.cpp:
 	.text       start:0x80042580 end:0x80042738
 	.ctors      start:0x800E26F4 end:0x800E26F8
 	.bss        start:0x80486B38 end:0x80486B48
 	.sbss       start:0x804D84F0 end:0x804D8510
 	.sdata2     start:0x804D9C90 end:0x804D9C98
 
-game/unk_80042738.cpp:
+game/TFHSubstFCurve.cpp:
 	.text       start:0x80042738 end:0x800429F4
 	.ctors      start:0x800E26F8 end:0x800E26FC
 	.data       start:0x801722A8 end:0x801722D0
@@ -1430,7 +1430,7 @@ game/unk_80042738.cpp:
 	.sbss       start:0x804D8510 end:0x804D8530
 	.sdata2     start:0x804D9C98 end:0x804D9CA0
 
-game/unk_800429F4.cpp:
+game/TFHSubstNodeAnimation.cpp:
 	.text       start:0x800429F4 end:0x80043010
 	.ctors      start:0x800E26FC end:0x800E2700
 	.data       start:0x801722D0 end:0x80172340
@@ -1439,7 +1439,7 @@ game/unk_800429F4.cpp:
 	.sbss       start:0x804D8530 end:0x804D8550
 	.sdata2     start:0x804D9CA0 end:0x804D9CA8
 
-game/unk_80043010.cpp:
+game/TFHSubstNodeConstraintAim.cpp:
 	.text       start:0x80043010 end:0x80043850
 	.ctors      start:0x800E2700 end:0x800E2704
 	.rodata     start:0x800F4E60 end:0x800F4E78
@@ -1449,7 +1449,7 @@ game/unk_80043010.cpp:
 	.sbss       start:0x804D8550 end:0x804D8570
 	.sdata2     start:0x804D9CA8 end:0x804D9CB8
 
-game/unk_80043850.cpp:
+game/TFHSubstNodeConstraintChild.cpp:
 	.text       start:0x80043850 end:0x80043B1C
 	.ctors      start:0x800E2704 end:0x800E2708
 	.data       start:0x80172430 end:0x80172520
@@ -1458,7 +1458,7 @@ game/unk_80043850.cpp:
 	.sbss       start:0x804D8570 end:0x804D8590
 	.sdata2     start:0x804D9CB8 end:0x804D9CC0
 
-game/unk_80043B1C.cpp:
+game/TFHSubstNodeConstraintOrient.cpp:
 	.text       start:0x80043B1C end:0x80043FC8
 	.ctors      start:0x800E2708 end:0x800E270C
 	.data       start:0x80172520 end:0x80172610
@@ -1467,7 +1467,7 @@ game/unk_80043B1C.cpp:
 	.sbss       start:0x804D8590 end:0x804D85B0
 	.sdata2     start:0x804D9CC0 end:0x804D9CC8
 
-game/unk_80043FC8.cpp:
+game/TFHSubstNodeConstraintPoint.cpp:
 	.text       start:0x80043FC8 end:0x800442F8
 	.ctors      start:0x800E270C end:0x800E2710
 	.data       start:0x80172610 end:0x80172700
@@ -1476,7 +1476,7 @@ game/unk_80043FC8.cpp:
 	.sbss       start:0x804D85B0 end:0x804D85D0
 	.sdata2     start:0x804D9CC8 end:0x804D9CD0
 
-game/unk_800442F8.cpp:
+game/TFHSubstNodeConstraintScale.cpp:
 	.text       start:0x800442F8 end:0x800446DC
 	.ctors      start:0x800E2710 end:0x800E2714
 	.data       start:0x80172700 end:0x801727F0
@@ -1485,7 +1485,7 @@ game/unk_800442F8.cpp:
 	.sbss       start:0x804D85D0 end:0x804D85F0
 	.sdata2     start:0x804D9CD0 end:0x804D9CD8
 
-game/unk_800446DC.cpp:
+game/TFHSubstNodeMaterial.cpp:
 	.text       start:0x800446DC end:0x80045260
 	.ctors      start:0x800E2714 end:0x800E2718
 	.rodata     start:0x800F4E78 end:0x800F4EA0
@@ -1494,7 +1494,7 @@ game/unk_800446DC.cpp:
 	.sbss       start:0x804D85F0 end:0x804D8610
 	.sdata2     start:0x804D9CD8 end:0x804D9CE8
 
-game/unk_80045260.cpp:
+game/TFHSubstNodeMaterialStandard.cpp:
 	.text       start:0x80045260 end:0x80046844
 	.ctors      start:0x800E2718 end:0x800E271C
 	.data       start:0x80172870 end:0x80172990
@@ -1503,7 +1503,7 @@ game/unk_80045260.cpp:
 	.sbss       start:0x804D8610 end:0x804D8630
 	.sdata2     start:0x804D9CE8 end:0x804D9CF8
 
-game/unk_80046844.cpp:
+game/TFHSubstNodeMaterialEx.cpp:
 	.text       start:0x80046844 end:0x800476E8
 	.ctors      start:0x800E271C end:0x800E2720
 	.rodata     start:0x800F4EA0 end:0x800F4EB0
@@ -1513,7 +1513,7 @@ game/unk_80046844.cpp:
 	.sbss       start:0x804D8630 end:0x804D8650
 	.sdata2     start:0x804D9CF8 end:0x804D9D10
 
-game/unk_800476E8.cpp:
+game/TFHSubstNodeObjectCamera.cpp:
 	.text       start:0x800476E8 end:0x80047BB0
 	.ctors      start:0x800E2720 end:0x800E2724
 	.rodata     start:0x800F4EB0 end:0x800F4EC8
@@ -1523,7 +1523,7 @@ game/unk_800476E8.cpp:
 	.sbss       start:0x804D8650 end:0x804D8670
 	.sdata2     start:0x804D9D10 end:0x804D9D30
 
-game/unk_80047BB0.cpp:
+game/TFHSubstNodeObjectLightAmbient.cpp:
 	.text       start:0x80047BB0 end:0x80047CBC
 	.ctors      start:0x800E2724 end:0x800E2728
 	.data       start:0x80172B90 end:0x80172CC8
@@ -1532,7 +1532,7 @@ game/unk_80047BB0.cpp:
 	.sbss       start:0x804D8670 end:0x804D8690
 	.sdata2     start:0x804D9D30 end:0x804D9D38
 
-game/unk_80047CBC.cpp:
+game/TFHSubstNodeObjectLightPoint.cpp:
 	.text       start:0x80047CBC end:0x80048174
 	.ctors      start:0x800E2728 end:0x800E272C
 	.rodata     start:0x800F4EC8 end:0x800F4EF8
@@ -1542,7 +1542,7 @@ game/unk_80047CBC.cpp:
 	.sbss       start:0x804D8690 end:0x804D86B0
 	.sdata2     start:0x804D9D38 end:0x804D9D48
 
-game/unk_80048174.cpp:
+game/TFHSubstNodeObjectPolygon.cpp:
 	.text       start:0x80048174 end:0x80049388
 	.ctors      start:0x800E272C end:0x800E2730
 	.data       start:0x80172E00 end:0x80172F18
@@ -1551,7 +1551,7 @@ game/unk_80048174.cpp:
 	.sbss       start:0x804D86B0 end:0x804D86D0
 	.sdata2     start:0x804D9D48 end:0x804D9D50
 
-game/unk_80049388.cpp:
+game/TFHSubstNodeTexture.cpp:
 	.text       start:0x80049388 end:0x80049620
 	.ctors      start:0x800E2730 end:0x800E2734
 	.data       start:0x80172F18 end:0x80172FB8
@@ -1560,7 +1560,7 @@ game/unk_80049388.cpp:
 	.sbss       start:0x804D86D0 end:0x804D86F0
 	.sdata2     start:0x804D9D50 end:0x804D9D60
 
-game/unk_80049620.cpp:
+game/TFHSubstNodeTransform.cpp:
 	.text       start:0x80049620 end:0x8004AB40
 	.ctors      start:0x800E2734 end:0x800E2738
 	.rodata     start:0x800F4EF8 end:0x800F4F28
@@ -1570,7 +1570,7 @@ game/unk_80049620.cpp:
 	.sbss       start:0x804D86F0 end:0x804D8710
 	.sdata2     start:0x804D9D60 end:0x804D9D78
 
-game/unk_8004AB40.cpp:
+game/TFHSubstNodeTransformJoint.cpp:
 	.text       start:0x8004AB40 end:0x8004ADE4
 	.ctors      start:0x800E2738 end:0x800E273C
 	.data       start:0x80173060 end:0x80173148
@@ -1579,7 +1579,7 @@ game/unk_8004AB40.cpp:
 	.sbss       start:0x804D8710 end:0x804D8730
 	.sdata2     start:0x804D9D78 end:0x804D9D80
 
-game/unk_8004ADE4.cpp:
+game/TFHSubstPrimitive.cpp:
 	.text       start:0x8004ADE4 end:0x8004B0CC
 	.ctors      start:0x800E273C end:0x800E2740
 	.bss        start:0x80486C78 end:0x80486C88

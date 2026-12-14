@@ -1,6 +1,6 @@
 // main.dol 0x8004ADE4-0x8004B0CC: TFHSubstPrimitive, the instance of one
 // primitive (display list) of a polygon mesh. Its destructor, and so its
-// vtable, are in unk_80048174.
+// vtable, are in TFHSubstNodeObjectPolygon.cpp.
 #include "game/main/TFHSubstNode.h"
 
 extern "C" {

@@ -46,7 +46,7 @@ static inline f32 Wrap(f32 a) {
     return a;
 }
 
-// The models drawn (unk_8003A200's list; as in SerLoader.cpp).
+// The models drawn (TFHModelSubstance.cpp's list; as in SerLoader.cpp).
 template <class T, int N>
 struct TFHModelList {
     struct Node {

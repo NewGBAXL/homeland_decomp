@@ -1,7 +1,7 @@
 // main.dol 0x80047BB0-0x80047CBC: TFHSubstNodeObjectLightAmbient, the
 // substance of an ambient light. GetId is its key function, so this unit
 // holds its RTTI and vtable; the kept copy of its (weak) destructor is in
-// unk_8003F5BC.
+// TFHNodeObjectLightAmbient.cpp.
 #include "game/main/TFHSubstNode.h"
 
 // Applies an ambient light color (unk_80036870).

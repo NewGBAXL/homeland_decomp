@@ -12,7 +12,7 @@
 // animated property, some through TFHFCurveMaterialColor or
 // TFHFCurveMaterialTexture (which add the index of the channel they drive).
 
-// Root of the TFH object classes. Its operator delete (unk_80032A70) frees
+// Root of the TFH object classes. Its operator delete (TFHBase.cpp) frees
 // to the game heap. Loaded objects are placement-constructed in a load heap
 // (a bump pointer) with new (heap) T.
 class TFHBase {
@@ -32,7 +32,7 @@ public:
 class TFHSubstNode;
 class TFHModule;
 
-// The instance of a model (unk_8003A200): the TFHSubstNode built for each
+// The instance of a model (TFHModelSubstance.cpp): the TFHSubstNode built for each
 // node of its module, which TFHReferences resolve into.
 class TFHModelSubstance : public TFHBase {
 public:
@@ -63,7 +63,7 @@ public:
     /* 0x20 */ f32 m20;
 };
 
-// Reference to another TFH object by (id, index); see unk_80042580.
+// Reference to another TFH object by (id, index); see TFHReference.cpp.
 class TFHReference : public TFHBase {
 public:
     TFHReference() : mId(0xFFFFFFFF), mIndex(0xFFFFFFFF) {}

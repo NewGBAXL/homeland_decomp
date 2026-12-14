@@ -23,7 +23,7 @@ void PSVECCrossProduct(const Vec* a, const Vec* b, Vec* axb);
 // TFH "substance" nodes: the per-instance objects a TFHNode creates with
 // CreateInstance. Class names come from their RTTI; method and member names
 // are guesses. TFHSubstNode has no key function: its vtable and inline
-// virtuals are weak, and the kept copies are the first ones (unk_8003A200).
+// virtuals are weak, and the kept copies are the first ones (TFHModelSubstance.cpp).
 // An explicit binding: the node (id, index) to bind to target (index
 // 0xFFFFFFFF: any).
 struct TFHSubstLink {
@@ -95,7 +95,7 @@ public:
 };
 
 // One f-curve bound to the object it animates, with its playback state
-// (unk_80042738).
+// (TFHSubstFCurve.cpp).
 class TFHSubstFCurve : public TFHBase {
 public:
     static void operator delete(void*) {
@@ -120,7 +120,7 @@ public:
     /* 0xC */ TFHFCurveState* mState;
 };
 
-// Playback of a TFHNodeAnimation (unk_800429F4): one TFHSubstFCurve per
+// Playback of a TFHNodeAnimation (TFHSubstNodeAnimation.cpp): one TFHSubstFCurve per
 // curve of the node, and a clock that stops or loops at the node's end time.
 class TFHSubstNodeAnimation : public TFHSubstNode {
 public:
@@ -153,7 +153,7 @@ public:
 class TFHSubstNodeConstraint;
 class TFHSubstNodeObject;
 
-// The substance of a transform node (unk_80049620): its children, the
+// The substance of a transform node (TFHSubstNodeTransform.cpp): its children, the
 // constraints on it and the object it carries, the animatable pose and the
 // matrices built from them.
 class TFHSubstNodeTransform : public TFHSubstNodeModel {
@@ -218,7 +218,7 @@ public:
         return (TFHNodeTransformJoint*)mNode;
     }
 
-    // The skinning matrix, computed on first use each frame (unk_8004AB40,
+    // The skinning matrix, computed on first use each frame (TFHSubstNodeTransformJoint.cpp,
     // which has the class's vtable).
     void CalcSkinMatrix();
     MtxPtr GetSkinMatrix() {
@@ -243,7 +243,7 @@ public:
     virtual void Vfunc30(MtxPtr mtx, u8 world) const = 0;
 };
 
-// One per TFHNodeConstraint* class (unk_80043010 .. unk_800442F8): the node
+// One per TFHNodeConstraint* class (TFHSubstNodeConstraintAim.cpp .. TFHSubstNodeConstraintScale.cpp): the node
 // and the transform substance it constrains to.
 #define TFH_SUBST_NODE_CONSTRAINT(name, node, v2c, extra)                       \
     class name : public TFHSubstNodeConstraint {                           \
@@ -296,7 +296,7 @@ public:
     virtual void Update();
 
     // Loads image `image` with palette `palette` into texture map `map`
-    // (unk_80049388); the GX objects are rebuilt only when they change.
+    // (TFHSubstNodeTexture.cpp); the GX objects are rebuilt only when they change.
     void Load(u32 map, u32 image, u32 palette);
 
     /* 0x0C */ TFHNodeTexture* mNode;
@@ -320,8 +320,8 @@ struct TFHUVXform {
 };
 
 // Substances of the material nodes; the non-virtual methods are in
-// unk_800446DC. TFHSubstNodeMaterial's vtable is weak; the kept copies of
-// it, GetId and the destructor are in unk_8003E6B8. The virtuals from 0x28
+// TFHSubstNodeMaterial.cpp. TFHSubstNodeMaterial's vtable is weak; the kept copies of
+// it, GetId and the destructor are in TFHNodeMaterialEx.cpp. The virtuals from 0x28
 // are the ones the material f-curves call (see TFHMaterialTarget).
 class TFHSubstNodeMaterial : public TFHSubstNodeModel {
 public:
@@ -376,7 +376,7 @@ struct TFHExTexture {
     /* 0x08 */ TFHUVXform mUV;
 };
 
-// The substance of an extended material (unk_80046844): GX channel, texture
+// The substance of an extended material (TFHSubstNodeMaterialEx.cpp): GX channel, texture
 // and TEV setup straight from the node's records.
 class TFHSubstNodeMaterialEx : public TFHSubstNodeMaterial {
 public:
@@ -421,7 +421,7 @@ struct TFHTexBinding {
     /* 0x4 */ u32 mImage;
 };
 
-// The substance of a standard material (unk_80045260): up to eight texture
+// The substance of a standard material (TFHSubstNodeMaterialStandard.cpp): up to eight texture
 // slots, the rasterized color, an environment map and a specular light,
 // built into TEV stages. Texture channels are 0-7 (slots), 8 (specular
 // map), 9 (environment map) and 10.
@@ -469,7 +469,7 @@ class TFHSubstNodeObject : public TFHSubstNodeModel {
 public:
     TFHSubstNodeObject(TFHModelSubstance* owner) : TFHSubstNodeModel(owner) {}
     virtual ~TFHSubstNodeObject() {}
-    // The transform node the object hangs from (called by unk_80049620).
+    // The transform node the object hangs from (called by TFHSubstNodeTransform.cpp).
     virtual void SetTransform(TFHSubstNodeTransform* transform) {}
     virtual void ClearTransform() {}
     // Called for each object hanging from a drawn transform node.
@@ -478,7 +478,7 @@ public:
     }
 };
 
-// The substance of a camera (unk_800476E8): it looks down the -Z axis of
+// The substance of a camera (TFHSubstNodeObjectCamera.cpp): it looks down the -Z axis of
 // its transform node, or at mTarget if mHasTarget.
 class TFHSubstNodeObjectCamera : public TFHSubstNodeObject {
 public:
@@ -505,8 +505,8 @@ public:
 
 class TFHSubstNodeObjectPolygon;
 
-// The instance of one primitive of a polygon mesh (unk_8004ADE4). Its
-// destructor, the key function, is in unk_80048174.
+// The instance of one primitive of a polygon mesh (TFHSubstPrimitive.cpp). Its
+// destructor, the key function, is in TFHSubstNodeObjectPolygon.cpp.
 class TFHSubstPrimitive : public TFHBase {
 public:
     static void operator delete(void*) {
@@ -523,7 +523,7 @@ public:
     /* 0x8 */ void* mDList; // a copy in the second heap, if the primitive asks
 };
 
-// The substance of a polygon mesh (unk_80048174): the bound materials and
+// The substance of a polygon mesh (TFHSubstNodeObjectPolygon.cpp): the bound materials and
 // joints, morphed vertex arrays and the skinning matrices.
 class TFHSubstNodeObjectPolygon : public TFHSubstNodeObject {
 public:
@@ -569,7 +569,7 @@ public:
     /* 0x10 */ u8 mKind; // 3
 };
 
-// Methods in unk_80047BB0.
+// Methods in TFHSubstNodeObjectLightAmbient.cpp.
 class TFHSubstNodeObjectLightAmbient : public TFHSubstNodeObjectLight {
 public:
     TFHSubstNodeObjectLightAmbient(TFHNodeObjectLightAmbient* node, u32* heap, TFHModelSubstance* owner)

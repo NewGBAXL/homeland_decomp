@@ -12,7 +12,7 @@ struct TFHColor {
 };
 
 // TFH scene-graph nodes. Class names come from their RTTI; method and member
-// names are guesses. TFHNode's key function is Load (unk_8003B73C), which
+// names are guesses. TFHNode's key function is Load (TFHNode.cpp), which
 // therefore owns its vtable.
 class TFHNode : public TFHBase {
 public:
@@ -51,7 +51,7 @@ public:
 
 // Constraint nodes: a TFHNode type 1 whose subclasses reference the object
 // they constrain to. It has no key function; the kept copies of its weak
-// vtable and Load are in unk_8003AC5C.
+// vtable and Load are in TFHModule.cpp.
 class TFHNodeConstraint : public TFHNode {
 public:
     TFHNodeConstraint() {
@@ -166,8 +166,8 @@ public:
     /* 0x44 */ TFHTexLayer* mLayerC;
 };
 
-// The three record arrays of an extended material (unk_8003E6B8): its
-// lighting channels, TEV stages and textures, in GX terms (unk_80046844).
+// The three record arrays of an extended material (TFHNodeMaterialEx.cpp): its
+// lighting channels, TEV stages and textures, in GX terms (TFHSubstNodeMaterialEx.cpp).
 struct TFHMatExA {
     /* 0x00 */ int mLighting;  // 0 lit, 1 lit by nearby lights, 2 fixed, 3 off
     /* 0x04 */ Color mMatColor;
@@ -226,7 +226,7 @@ public:
     /* 0x30 */ TFHMatExTex* mTexs;
 };
 
-// Object nodes (camera, lights, polygon meshes); Load is in unk_8003AC5C.
+// Object nodes (camera, lights, polygon meshes); Load is in TFHModule.cpp.
 class TFHNodeObject : public TFHNode {
 public:
     virtual void Load(DataStream* stream, u32* heap);
@@ -273,7 +273,7 @@ public:
 
 class TFHNodeObjectPolygon;
 
-// One display list of a polygon mesh (unk_80042090) with the vertex
+// One display list of a polygon mesh (TFHPrimitive.cpp) with the vertex
 // attributes it uses.
 class TFHPrimitive : public TFHBase {
 public:
@@ -324,7 +324,7 @@ struct TFHVtxDescEntry {
     /* 0x04 */ GXVtxDescList mList[13];
 };
 
-// A polygon mesh (type 4, unk_8003FC80): vertex arrays in the second heap,
+// A polygon mesh (type 4, TFHNodeObjectPolygon.cpp): vertex arrays in the second heap,
 // morph targets, groups and primitives carved from the load heap.
 class TFHNodeObjectPolygon : public TFHNodeObject {
 public:

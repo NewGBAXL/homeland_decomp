@@ -33,7 +33,7 @@ These differ only in register allocation or scheduling unless noted.
 | `unk_800317CC` | message log | regalloc in 3 functions |
 | `Font.cpp` | Font.cpp | 14/22; mostly regalloc, plus structural differences in fn_8002D9D8, fn_8002DD7C and fn_8002E5A0 |
 | `unk_80007CF4`, `unk_800091C0` | colour lerp, spline point | float register and scheduling differences (unk_8002A3E4 matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
-| `unk_800446DC`, `unk_80045260`, `unk_80046844`, `unk_80048174`, `unk_80049620` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
+| `TFHSubstNodeMaterial.cpp`, `TFHSubstNodeMaterialStandard.cpp`, `TFHSubstNodeMaterialEx.cpp`, `TFHSubstNodeObjectPolygon.cpp`, `TFHSubstNodeTransform.cpp` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
 
 ## Lessons
 

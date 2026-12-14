@@ -1,6 +1,6 @@
 // main.dol 0x8003DAC4-0x8003DC40: TFHNodeMaterial::Load and CalcSize, the
 // base of the material nodes. Load is the key function, so the unit owns
-// the TFHNodeMaterial vtable; its weak destructor is kept in unk_8003AC5C.
+// the TFHNodeMaterial vtable; its weak destructor is kept in TFHModule.cpp.
 #include "game/main/TFHNode.h"
 
 void TFHNodeMaterial::Load(DataStream* stream, u32* heap) {
