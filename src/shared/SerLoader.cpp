@@ -1678,7 +1678,7 @@ u16 RouteFirstStep(CameraField* f, const Vec2* from, const Vec2* to, RouteGates*
 // and where.
 u16 RouteNextStep(CameraField* f, u16 node, const Vec2* from, const Vec2* to, RouteGates* gates, Vec2* hit) {
     u16 index;
-    int n = RouteNodeCount16(f);
+    u16 n = RouteNodeCount16(f);
     RouteNode* nodes = f->mRoute.mNodes;
     for (u16 i = node + 1; i < n; i++) {
         if (!nodes[i].mUsed) {
