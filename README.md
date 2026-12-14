@@ -40,16 +40,16 @@ shared sources and the landing gate (`python3 tools/gate.py`) work, and which to
 
 ## Status
 
-As of 2026-12-13 (`57dff04f`), counting only byte-exact functions and fully matching units (data: 94.0% matched):
+As of 2026-12-14 (`46bfcb00`), counting only byte-exact functions and fully matching units (data: 95.5% matched):
 
 | Module | Code matched | Functions | Units complete |
 |--------|-------------:|----------:|---------------:|
-| `main.dol` | 78.52% | 3,593 / 3,976 | 370 / 442 |
+| `main.dol` | 78.60% | 3,596 / 3,976 | 372 / 470 |
 | `start.rel` | 83.35% | 265 / 280 | 27 / 33 |
-| `alone.rel` | 77.35% | 8,487 / 9,199 | 521 / 680 |
-| `client.rel` | 72.11% | 3,928 / 4,361 | 270 / 378 |
-| `server.rel` | 78.62% | 6,283 / 6,760 | 355 / 473 |
-| **Total** | **77.12%** | **22,556 / 24,576** | **1,543 / 2,006** |
+| `alone.rel` | 77.57% | 8,497 / 9,199 | 525 / 680 |
+| `client.rel` | 72.44% | 3,935 / 4,361 | 272 / 378 |
+| `server.rel` | 78.74% | 6,289 / 6,760 | 358 / 473 |
+| **Total** | **77.31%** | **22,582 / 24,576** | **1,554 / 2,034** |
 
 - The matching build reproduces all five binaries byte for byte.
 - **Full-source build:** `python3 configure.py --non-matching --link-all && ninja` links every
@@ -60,6 +60,35 @@ As of 2026-12-13 (`57dff04f`), counting only byte-exact functions and fully matc
   being polished toward a match (`docs/avetcp.md`).
 - Open near-misses and what has been tried on them are kept in `NONMATCHING` comments in the
   source and in `docs/main_dol_status.md`. Techniques that closed functions are in `docs/permuter.md`.
+
+## How this decompilation is made
+
+This project is developed by one person working with AI coding agents (Claude, via Claude Code).
+The agents write most of the source, tools and documentation, and most commits are co-authored
+by Claude. We say so plainly because it matters to how much you can trust the result, and to
+what the decompilation community expects.
+
+What keeps the output honest:
+
+- **The compiler is the judge.** A function counts only when the original compiler (MWCC
+  GC/2.6) turns our source into the same bytes. objdiff scores every function, and a unit
+  is linked from source only when all of it matches.
+- **Every landing passes the gate.** `tools/gate.py` rebuilds, requires all five binaries to
+  match their SHA-1 byte for byte, and rejects any change that makes a function worse.
+- **No fake matches.** Code that exists only to steer the compiler, and does nothing, is not
+  accepted (see `docs/workflow.md`). Automated rewrites of non-matching functions are reviewed
+  for changes in behaviour before they land.
+- **The full-source build runs.** Linking every unit, including the ones that don't match yet,
+  produces a game that boots in Dolphin. That checks the logic of code the byte comparison
+  can't vouch for yet.
+- **Names are only as good as their evidence.** Many functions and fields still have
+  placeholder names (`fn_`, `unk_`, `lbl_`). Names come from strings in the game, SDK headers,
+  RTTI and other evidence; names an agent inferred from behaviour alone may be wrong, and
+  corrections are welcome.
+- **No outside code without a licence**, and never any game data.
+
+Rules for agents working in this repository are in [`AGENTS.md`](AGENTS.md). Contributions are
+welcome whether or not you use AI tools; the same gate applies to everyone.
 
 ## Progress
 
