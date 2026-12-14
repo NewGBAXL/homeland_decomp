@@ -23,6 +23,11 @@ MotionStateCCFeatRemoteAttack::MotionStateCCFeatRemoteAttack(int technique, cons
     mMotion = 0x1C;
 }
 
+// NONMATCHING: Enter (98.9%): the original narrows the frame to s16 at the
+// call, after the other arguments (as if ActionTarget::Apply took an s16).
+// Declaring Apply(CCreature*, s16, ...) makes this and CCreature fn_2_420EC
+// exact but breaks ~25 matching callers that pass ints; a (s16) cast or an
+// inline taking s16 narrows before the argument moves instead.
 #pragma push
 #pragma optimization_level 2
 void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
@@ -40,7 +45,7 @@ void MotionStateCCFeatRemoteAttack::Enter(CCreature* owner) {
     int kind = owner->unk2;
     int travel = EffectCCrShotRemoteAttack::TravelFrames(owner, target);
     s16 len = MotionLength(1, kind);
-    s16 frame = len + travel;
+    int frame = len + travel;
     mTargets[0].Apply(owner, frame, &mParam);
 }
 #pragma pop
