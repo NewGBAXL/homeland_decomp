@@ -84,6 +84,7 @@ shared headers before editing someone else's. Rebase onto `main` before landing.
 | `tools/gate.py` | The landing gate (above). |
 | `tools/progress.py` | Progress per module; `--record` logs history, `--export` writes dashboard CSVs. Warns when the report is older than the sources. |
 | `tools/datasync.py` | Rewrites data symbols in `symbols.txt` from our objects for complete units whose bytes already match (bookkeeping: lets objdiff pair data). |
+| `tools/codemap.py` | Regenerates `docs/code_index.md` (`--check` reports if it is stale). |
 | `tools/nmlint.py` | Lists `NONMATCHING` comments in sources whose units are all Matching. |
 | `tools/permuter/` | Matching tools: `fs.py`, `ptry.py`, `tricks.py`, `pscore.py`, `autowrap.py`, `dbgvar.py` and more. See `docs/permuter.md`. |
 | `tools/share_unit.py`, `tools/share_client_unit.py` | Turn a matched unit into a shared source for another module. |
@@ -92,6 +93,8 @@ shared headers before editing someone else's. Rebase onto `main` before landing.
 
 ## Further reading
 
+- `docs/code_map.md`: where each game system lives; `docs/code_index.md` (from
+  `tools/codemap.py`): every source file in one line.
 - `docs/permuter.md`: register allocation, stack slots, tricks, decomp-permuter.
 - `docs/weak_vtables.md`: link-level mismatches when every function is at 100%.
 - `docs/main_dol_status.md`: open main.dol near-misses.

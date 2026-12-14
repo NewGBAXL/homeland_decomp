@@ -100,5 +100,5 @@ module (`--units` lists the complete units). To log a commit, build it and run
 ## Layout
 
 - `config/GHEE91/` — `config.yml`, plus per-module `symbols.txt` / `splits.txt`
-- `src/`, `include/` — decompiled source (as it's written)
+- `src/`, `include/` — decompiled source (as it's written). [`docs/code_map.md`](docs/code_map.md) says which files hold which game systems; [`docs/code_index.md`](docs/code_index.md) lists every file
 - `build/GHEE91/<module>/asm/` — generated disassembly for reference / decomp.me
