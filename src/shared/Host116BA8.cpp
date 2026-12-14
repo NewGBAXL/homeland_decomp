@@ -3,7 +3,7 @@
 // the five-team assignment of the players. Callees without stable names go
 // through game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: AssignTeams (93%), SendTeamList (92%), CollectTeams (99.8%),
-// TeamCall117950 (96.7%), ZoneOccupied (96%), TeamCall117D8C (96.6%: frame),
+// TeamCall117950 (96.7%), ZoneOccupied (99.9%: the script argument and value swap stack slots; declaration orders tried), TeamCall117D8C (96.6%: frame),
 // TeamCall117194, TeamCall1173DC, TeamCall1174EC, ResetTeams, CountTeamPlayers
 // and PickSmallestTeam (90-99%: register choice and ordering);
 // all functions are written, and the data sections match.
@@ -132,7 +132,7 @@ TeamInfo* GetTeam(s8 team);
 int TeamCall117150();
 u8 TeamCall11739C(s8 team);
 int TeamCall11745C(s8 team);
-int TeamCall1174EC(s16 id);
+s8 TeamCall1174EC(s16 id);
 
 int MemberIdOf(void* player) {
     int i = *(int*)((u8*)player + 4);
@@ -247,10 +247,10 @@ TeamInfo* GetTeam(s8 team) {
     return 0;
 }
 
-int TeamCall1174EC(s16 id) {
+s8 TeamCall1174EC(s16 id) {
     int index = sTeamMembers.IndexOf(id);
     if (index != -1) {
-        int team = 0;
+        s8 team = 0;
         for (TeamIter it = sTeams.Begin(); it.mNode != 0; ++it, team++) {
             TeamInfo& info = *it;
             if (info.mFirst <= index && index < info.mFirst + info.mCount) {
