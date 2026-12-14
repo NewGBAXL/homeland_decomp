@@ -3,8 +3,6 @@
 // memory card slots, option flags, the reboot, player lookup and three
 // name tables. The server keeps the alone-only ones as stubs. Callees
 // without stable names keep their address names. Names are placeholders.
-// NONMATCHING: GodName (99.4%): the table and buffer addresses load in the
-// other order.
 #include "types.h"
 #include "game/common.h"
 #include "game/ScriptBuiltinCallees.h"
@@ -76,13 +74,15 @@ int fn_4_145F4(void);
 #else
 void* fn_2_91120(void* mode); // the mode's menu
 void fn_2_90D90(void* menu, int id, int a);
-void fn_2_A04BC(void);
-void fn_2_A053C(void);
 void fn_2_91068(void* menu);
 void fn_2_910B4(void* menu);
 int fn_2_C9954(void);
 #endif
 }
+#ifndef MODULE_SERVER
+void HostA04BC(); // Host0A00F8.cpp
+void HostA053C(); // Host0A00F8.cpp
+#endif
 
 extern u8 gNetObjects[];
 extern void* gCurrentMode;
@@ -109,7 +109,7 @@ struct NameEntry16 {
 #ifdef MODULE_SERVER
 extern NameEntry12 lbl_4_rodata_4204[];
 extern NameEntry16 lbl_4_rodata_3AE0[];
-extern const char* lbl_4_rodata_29FE8[];
+extern const char* const lbl_4_rodata_29FE8[];
 extern s32 lbl_4_bss_53FAC;
 #define NAMES12 lbl_4_rodata_4204
 #define NAMES16 lbl_4_rodata_3AE0
@@ -117,7 +117,7 @@ extern s32 lbl_4_bss_53FAC;
 #else
 extern NameEntry12 lbl_2_rodata_420C[];
 extern NameEntry16 lbl_2_rodata_3AE8[];
-extern const char* lbl_2_rodata_5F140[];
+extern const char* const lbl_2_rodata_5F140[];
 #define NAMES12 lbl_2_rodata_420C
 #define NAMES16 lbl_2_rodata_3AE8
 #define GOD_NAMES lbl_2_rodata_5F140
@@ -262,7 +262,7 @@ void OpenMenuD() {
 }
 
 void CallA04BC() {
-    ALONE_OR_HANG(fn_2_A04BC();)
+    ALONE_OR_HANG(HostA04BC();)
 }
 
 void OpenMenu9() {
@@ -286,7 +286,7 @@ void OpenMenuF() {
 }
 
 void CallA053C() {
-    ALONE_OR_HANG(fn_2_A053C();)
+    ALONE_OR_HANG(HostA053C();)
 }
 
 void OpenMenu11() {
