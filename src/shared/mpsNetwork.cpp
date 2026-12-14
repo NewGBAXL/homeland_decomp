@@ -74,8 +74,8 @@ void dix_term();                                  // Ethernet down
 void dns_term();
 void OSInitMutex(OSMutex* m);
 void avetcp_term();
-int avetcp_init();
-int AT_SetWorkArea(void* heap, u32 size);               // the stack's heap
+s16 avetcp_init();                                     // short in AVE-TCP (api.c)
+s16 AT_SetWorkArea(void* heap, u32 size);              // the callers test a short result               // the stack's heap
 int EXIGetType(int channel, int device, u32* type);
 void AT_GetInitParam(void* settings);                    // the stack's defaults
 int AT_SetInitParam(void* settings);                     // the heap the stack needs
@@ -747,7 +747,7 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
             mtHeapUnreserve(bytes);
             mtHeapUnreserve(bytes);
         }
-        u16 count2 = sDefaults.mTable2Size;
+        u32 count2 = sDefaults.mTable2Size;
         if (count2) {
             mtHeapUnreserve(count2 * 2);
             mtHeapUnreserve(count2 * 4);
@@ -817,7 +817,7 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
         mtHeapReserve(bytes);
         mtHeapReserve(bytes);
     }
-    u16 count2 = sDefaults.mTable2Size;
+    u32 count2 = sDefaults.mTable2Size;
     if (count2) {
         mtHeapReserve(count2 * 2);
         mtHeapReserve(count2 * 4);
@@ -867,12 +867,12 @@ u8 mpsNetInit() {
             return 0;
         }
     }
-    int count2 = sDefaults.mTable2Size;
+    u32 count2 = sDefaults.mTable2Size;
     if (count2) {
         if (!(sTable2 = (s16*)mtHeapAlloc(count2 * 2))) {
             return 0;
         }
-        for (i = 0; i < count2; i++) {
+        for (i = 0; i < (int)count2; i++) {
             sTable2[i] = -1;
         }
         sTable2Count = count2;
