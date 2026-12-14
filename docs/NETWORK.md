@@ -193,7 +193,7 @@ Master-server reply layouts the stub relies on:
 
 | ID | Reply fields (client handler) |
 |---|---|
-| 0x2000 | s8 result, s32, data[16], u8, s8 status, s32 len + string, s32 len + string (`7EF4C`; host `fn_4_6F588`). The u8 is stored at `SSocketMS`+0x144 and used x30 (`fn_4_700E0`). Status: in the host's world-creation login (`unk_0E1864` `fn_4_E2D90`) result 0 with status 1 fails with internal error 1049; otherwise (result 0 or 23) the host moves to waiting for 0x2010. In the other login path (`fn_4_E2044` -> `fn_4_E2670`) a non-zero status shows the strings as an announcement. Send 0. |
+| 0x2000 | s8 result, s32, data[16], u8, s8 status, s32 len + string, s32 len + string (`7EF4C`; host `fn_4_6F588`). The u8 is stored at `SSocketMS`+0x144 and used x30 (`fn_4_700E0`). Status: in the host's world-creation login (`unk_0E1864` `fn_4_E2D90`) result 0 with status 1 fails with internal error 1049; otherwise (result 0 or 23, i.e. 0x17: "account information OK" in HomeLandServer's codes) the host moves to waiting for 0x2010. In the other login path (`fn_4_E2044` -> `fn_4_E2670`) a non-zero status shows the strings as an announcement. Send 0. |
 | 0x2002 | s8 result, s8 world count (stored at +0x19C; 0 completes at once), u32 (`7F288`); then one 0x2003 per world, at most about 50 |
 | 0x2006 | s8 result, u32 host IPv4, u32 (`7F568`) |
 | 0x2009 | s8 result, u32 IPv4, u16 port (`7F058`): the **matching server** to use. The connect sequence (`unk_089E14` `fn_3_8A36C` -> `fn_3_8A474`) stores them, drops the connection and calls `SocketBase::ConnectTo(ip, port)`. So port 12417 is a directory server that redirects. |
@@ -398,6 +398,65 @@ host.
 The password reaches every client in the world list, so the check happens
 on the client or the host, not on the master server.
 
+### HomeLandServer's message names
+
+HomeLandServer (see "History of online play") names every master-server
+message. The names are its authors', not Chunsoft's: they come from
+watching traffic, not from symbols. They are listed here as meanings only.
+Its field layouts match the decomp's tables above, field for field, except
+where noted below.
+
+| ID | HomeLandServer name | Meaning, and what it adds |
+|---|---|---|
+| 0x2000 | AccountInfo | login. The reply's u8 after the 16-byte key is a "heartbeat mode" (it sends 0xFF), and the s8 is a message type (it sends 2) for the two strings, which are shown to the player. Retail discs expect result 0x17 (account info OK); test discs expect 0. New accounts get an ID from 1,000,000,000 up, shown to the player as letters (digit d -> letter A + d, skipping I) |
+| 0x2001 | HomeLandCreate | world registration. The server then tries a TCP connection back to the host on port 9003 and answers 0x08 if it fails. After the reply it also sends 0x2016 with value 1 |
+| 0x2002 / 0x2003 | HomeLandSearch / SearchResult | search request: u16 location, u8 distance, name, u8 players, u8 time, u8 has-password, u8 order, u8 version. Reply: s8 result, u8 count sent (at most 50), u32 total matches. Their entry layout is the decomp's 0x2003 table (their +0x9C is "is most recent"; the decomp's drawing code shows it as the repeat icon) |
+| 0x2004 | HomeLandUpdateUserCnt | u8 registered players, u8 max players |
+| 0x2005 | HomeLandDestroy | the host removes its world |
+| 0x2006 | HomeLandGetIp | join: u32 world ID, u16 (the decomp's join token; HomeLandServer ignores it). Reply s8 result + u32 host address. **It sends no second u32**, but the client and host both read one (`7F568`, `6F908`) |
+| 0x2007 | HomeLandMascotWithdraw | take back a mascot left in a world (the "seated mascot" from the official pages) |
+| 0x2008 | HomeLandGetPendingWithdraws | reply s8 result, s8 count, s32; HomeLandServer always answers 0 |
+| 0x2009 | GetMatchingServer | it answers address 0 and port 12417 (0x3081) |
+| 0x200F | HomeLandActivate | s32 countdown, u8 registered, u8 max: the world's start countdown and counts. Countdown 0 marks the world started |
+| 0x2010 | Echo | the server sends `s8 1, s32 2, u16 3` right after the login reply; the host echoes it |
+| 0x2011 | LoginReady | answered with `s8 1` |
+| 0x2012 | (unnamed) | - |
+| 0x2013 | PlayerWithdrawFromHomeLand | server -> host |
+| 0x2014 | FirewallCheck | u32 the host's address. The server connects to it on port 9003 within 5 s and answers 0 or 0x0B |
+| 0x2015 | HomeLandPlayerJoined | host -> server |
+| 0x2016 | HL2016Response | server -> host, s8; meaning unknown to them too |
+| 0x201B | HomeLandUpdateComment | string; answered 0x0E if the world is not published |
+| 0x701D | UrgentAnnouncement | **their sample sends the text alone**, but the host's handler (`6FFB4`) reads s16 kind and s32 length first, so that sample would not display |
+
+Result codes (the s8 that starts most replies), as HomeLandServer defines
+them:
+
+| Code | Meaning | Code | Meaning |
+|---|---|---|---|
+| 0x00 | OK | 0x0C | join: world suspended |
+| 0x01 | failed | 0x0D | join: world removed |
+| 0x02 | maintenance | 0x0E | update: world not published |
+| 0x03 | account not found | 0x0F | update: lobby not published |
+| 0x04 | matching server full | 0x10 | delete: world not published |
+| 0x06 | matching server not started | 0x11 | delete: world published |
+| 0x07 | publishing failed | 0x12 | matching server not found |
+| 0x08 | publishing failed: firewall | 0x15 | account information error |
+| 0x09 | publishing failed (2) | 0x16 | beta test not started |
+| 0x0A | publishing failed: wait one hour | 0x17 | account information OK |
+| 0x0B | firewall check failed | | |
+
+Other facts from it:
+
+- **Version byte** (the last field of login, registration and search; the
+  decomp's `fn_800214EC`): 6 = retail, 2 = test disc. It also treats 3 and
+  7 as overseas, which the translation uses, and then maps the location
+  index 0-8 onto world regions 2933-2941 (the end of the decomp's
+  2942-entry location table). 5000 = any location.
+- **World states:** 0 = waiting to start, 1 = running, 2 = dormant (the
+  host disconnected), 3 = removed. Search lists states 0 and 1.
+- **Text** is Shift-JIS (its database stores it as cp932).
+- It never sends 0x7001; the client and host ignore it anyway.
+
 ### Joining a world (client)
 
 `CModeGameInit` takes the selected entry (`GetSelectedWorld`) into
@@ -560,9 +619,18 @@ From the official site and player sources:
   worlds, for typing into the game. It was not a replacement master server:
   the game never talked to it, and no DNS redirect was involved. The page
   was still up in 2026 with an empty list.
-- **No protocol-level master-server replacement is known.** `tools/msserver.py`
-  appears to be the first, so world-list and hosting features that need the
-  master server (search, god play registration) have not worked since 2007.
+- **HomeLandServer (2025-2026).** DOL-Translations/HomeLandServer
+  (GPL-3.0; facts only here, no code copied) is a working replacement master
+  server by NewGBAXL and Sierron, built on the .hack//fragment server
+  (PSRewired/FragmentServer). It covers login and accounts, world search,
+  registration, joining, and the port-9003 firewall check, and keeps worlds
+  in a database. Its welcome text calls it a beta test. The translation
+  (DOL-Translations/homeland, `tools/patch_server.py`) writes the server's
+  host name over the original at file offset 0x100010 of the disc image.
+  No public host name is in either repo. Its message names and result codes
+  are in "HomeLandServer's message names" below. `tools/msserver.py` is a
+  test stub for checking the decomp's reading of the protocol, not a server
+  for play.
 
 ## Open questions
 
@@ -571,7 +639,8 @@ From the official site and player sources:
   "Tested against the real client").
 - Login reply semantics (the meaning of the s32, the 16-byte block and the
   two strings), and the result codes the client accepts.
-- 0x2004, 0x2005, 0x2007-0x2009, 0x200F-0x2016 and 0x201B: field
+- 0x2012 and 0x2016 (unknown to HomeLandServer too), and the 0x2006
+  reply's second u32 (see "HomeLandServer's message names"). Other field
   meanings, and whether the host or client stalls without a real answer.
 - 0x2010 (the one message the master server starts): when it is expected,
   and what its s32 and u16 are.

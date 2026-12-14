@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # Minimal Homeland master-server ("MS", njzbnpup.chunsoft.co.jp:12417) stub.
 #
+# A test tool for the decomp's reading of the protocol. For a full server
+# (accounts, a world database, the firewall check) see DOL-Translations/
+# HomeLandServer (GPL-3.0; docs/NETWORK.md lists the facts taken from it).
+#
 # Implements the wire protocol documented in docs/NETWORK.md:
 #   TCP stream of frames: u16 length (big-endian) + body
 #   body: u16 outer id + data
