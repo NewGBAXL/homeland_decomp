@@ -2,7 +2,7 @@
 # globover.py <unit> <base> <var> [--print]: rewrite FIELD(<base>, T *, off)
 # accesses in src/avetcp/<unit>.c as <var>.mXX members (named by offset)
 # and print the struct fields they need. <base> is the expression as it
-# appears (e.g. '&lbl_804A2480' or 'lbl_804A2360'), <var> the struct
+# appears (e.g. '&lbl_804A2480' or 'AT_ReasmParam'), <var> the struct
 # lvalue to use (e.g. 'lbl_804A2480'). An offset used with two types gets
 # the majority type; the other accesses read it through a cast. Only the
 # FIELD/FIELD_B forms are touched.

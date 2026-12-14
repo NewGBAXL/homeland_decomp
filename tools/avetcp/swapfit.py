@@ -1,7 +1,7 @@
 # swapfit.py <unit> <fn>: hill-climbs a function's leading plain declarations by
 # pairwise swaps (any number of them), keeping each swap that raises the
 # function's odiff score. Saved-register assignment follows declaration order,
-# so this fixes register-permutation near-misses (fn_8008B19C, fn_80086410).
+# so this fixes register-permutation near-misses (AT_IP4_IsMyAddr, AT_DNS_TimerAddrCache).
 import itertools,subprocess,re,sys
 from pathlib import Path
 u,fn=sys.argv[1],sys.argv[2]; nfix=int(sys.argv[3]) if len(sys.argv)>3 else -1

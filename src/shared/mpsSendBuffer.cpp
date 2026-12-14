@@ -31,11 +31,11 @@ s16 tcp_connect(s16 socket, void* address, u16 port, int flags);
 s16 tcp_send(s16 socket, void* callback, int count, void* buffers);
 s16 tcp_receive(s16 socket, void* callback, s16 size, void* buffer);
 s16 tcp_cancel(s16 socket, int which);
-s16 tcp_abort(s16 socket);
+s16 tcp_close(s16 socket);
 s16 tcp_delete(s16 socket);
-s16 fn_8009E4F0(s16 socket, int option, void* value);   // set an option
-s16 fn_8009E628(s16 socket, s16* state, int, int, int); // the state
-s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
+s16 tcp_set_opt(s16 socket, int option, void* value);   // set an option
+s16 tcp_stat(s16 socket, s16* state, int, int, int); // the state
+s16 tcp_get_addr(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
 }
 #define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4)
 

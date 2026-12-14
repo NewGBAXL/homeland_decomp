@@ -1,13 +1,13 @@
 /* Dolphin SDK NETCFG: the settings file's checks (see NETCFG.c). The MD5
- * functions are AVE-TCP's (src/avetcp/unk_8007B768.c). */
+ * functions are AVE-TCP's (src/avetcp/ppp_md5.c). */
 #include <string.h>
 
 #include <netcfg/netcfg.h>
 
 /* AVE-TCP's MD5: init, update, final. */
-void fn_8007CA5C(u8* ctx);
-void fn_8007C96C(u8* ctx, const void* data, u32 length);
-void fn_8007C7E0(u8* digest, u8* ctx);
+void MD5Init(u8* ctx);
+void MD5Update(u8* ctx, const void* data, u32 length);
+void MD5Final(u8* digest, u8* ctx);
 
 /* The password's byte orders: the first is the stored order, and the sum of
  * the scrambled bytes picks the one it was scrambled with. */
@@ -116,7 +116,7 @@ static inline void Unscatter(u8* dst, const u8* src, const u8* order) {
     }
 }
 
-void NETCFGDescramble(u8* buf) {
+void NETCFGDecode(u8* buf) {
     u8 tmp[0x100];
     u8 unused[8]; /* the original frame has 8 more bytes below tmp */
 
@@ -124,13 +124,13 @@ void NETCFGDescramble(u8* buf) {
     Unscatter(buf, tmp, Orders[0]);
 }
 
-BOOL NETCFGCheckDigest(const void* data, u32 length, const u8* digest) {
+BOOL NETCFGCheckData(const void* data, u32 length, const u8* digest) {
     u8 ctx[0x58];
     u8 result[16];
 
-    fn_8007CA5C(ctx);
-    fn_8007C96C(ctx, data, length);
-    fn_8007C7E0(result, ctx);
+    MD5Init(ctx);
+    MD5Update(ctx, data, length);
+    MD5Final(result, ctx);
     if (memcmp(result, digest, sizeof(result)) != 0) {
         return FALSE;
     }

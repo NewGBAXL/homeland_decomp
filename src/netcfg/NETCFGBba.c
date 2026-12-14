@@ -1,5 +1,5 @@
 /* Dolphin SDK NETCFG: the getters for the selected copy's settings (see
- * NETCFG.c). Each returns NETCFG_RESULT_NOT_INIT before NETCFGLoad. */
+ * NETCFG.c). Each returns NETCFG_RESULT_NOT_INIT before NETCFGSetConfigData. */
 #include <netcfg/netcfg.h>
 
 s32 NETCFGGetConnectionType(u8* type) {
@@ -36,7 +36,7 @@ static inline u16 GetDnsFlag(NETCFGData* data) {
     }
 }
 
-s32 NETCFGGetDnsServer(s32 index, u32* address) {
+s32 NETCFGGetDnsAddress(s32 index, u32* address) {
     s32 result = NETCFG_RESULT_READY;
     NETCFGData* data = __NETCFGWork->data;
 
@@ -60,7 +60,7 @@ s32 NETCFGGetDnsServer(s32 index, u32* address) {
     return result;
 }
 
-s32 NETCFGGetPppoeUser(char** user) {
+s32 NETCFGGetConnectionId(char** user) {
     s32 result = NETCFG_RESULT_READY;
     NETCFGData* data = __NETCFGWork->data;
 
@@ -72,7 +72,7 @@ s32 NETCFGGetPppoeUser(char** user) {
     return result;
 }
 
-s32 NETCFGGetPppoePassword(char** password) {
+s32 NETCFGGetConnectionPassword(char** password) {
     s32 result = NETCFG_RESULT_READY;
     NETCFGData* data = __NETCFGWork->data;
 
@@ -136,7 +136,7 @@ s32 NETCFGGetNetmask(u32* netmask) {
     return result;
 }
 
-s32 NETCFGGetGateway(u32* gateway) {
+s32 NETCFGGetDefaultRouter(u32* gateway) {
     s32 result = NETCFG_RESULT_READY;
     NETCFGData* data = __NETCFGWork->data;
 
@@ -148,7 +148,7 @@ s32 NETCFGGetGateway(u32* gateway) {
     return result;
 }
 
-s32 NETCFGGetDhcpHostName(char** name) {
+s32 NETCFGGetDhcpHostname(char** name) {
     s32 result = NETCFG_RESULT_READY;
     NETCFGData* data = __NETCFGWork->data;
 

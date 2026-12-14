@@ -7,7 +7,7 @@
 # does not simply follow declaration order, so when a function differs only
 # in its frame size or in where its address-taken locals sit, a small search
 # over declaration orders and fillers finds the original's layout
-# (fn_800A3574: `u16 t; u16 n; s16 f; s32 f;`). Only the declaration block
+# (createEndOfListTag: `u16 t; u16 n; s16 f; s32 f;`). Only the declaration block
 # (the lines between the opening brace and the first blank line) changes.
 # Searches all orders for up to 5 declarations (with fillers), else only
 # filler placements.

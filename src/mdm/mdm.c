@@ -4,16 +4,15 @@
  * with a 16-bit command (reg << 8) and written with (0x4000 | reg << 8); the
  * receive FIFO is read with 0x28000000 | (n << 8), the transmit FIFO written
  * with 0x68000000 (data) or 0x63000000 (AT commands), and responses come
- * through 0x23000000. Function names are placeholders: AVE-TCP calls them by
- * address (src/avetcp/unk_80072404.c).
+ * through 0x23000000. AVE-TCP calls them by address (src/avetcp/ppp_sci.c).
  * NONMATCHING: 7 functions; 5 differ only in stack slots or frame size
- * (fn_800A5994, fn_800A5B4C, fn_800A6920, fn_800A7260, fn_800A79CC).
+ * (recvsub1, recvsub2, MDMInit, MDMRecvSync, sendsub3).
  * Batch 59: with this compiler an unused but assigned local (ReadReg/
  * WriteReg's `ret`) still takes a stack slot; dropping WriteReg's `ret`
- * fixes fn_800A5B4C's frame (0x38 -> 0x30) but breaks fn_800A7260's, so the
+ * fixes recvsub2's frame (0x38 -> 0x30) but breaks MDMRecvSync's, so the
  * original probably used different helpers per function. All 24 orders/forms
  * of ReadReg's and WriteReg's locals: the current one scores best overall.
- * fn_800A5994: moving cmd's declaration doesn't move its slot. */
+ * recvsub1: moving cmd's declaration doesn't move its slot. */
 #include <string.h>
 
 #include <dolphin/exi.h>
@@ -27,9 +26,9 @@ int sscanf(const char* s, const char* format, ...);
 
 const char* __MDMVersion = "<< Dolphin SDK - MDM\trelease build: Aug  2 2004 09:58:27 (0x2301) >>";
 
-static BOOL fn_800A82E4(BOOL final);
+static BOOL OnReset(BOOL final);
 
-static OSResetFunctionInfo ResetFunctionInfo = { fn_800A82E4, 127 };
+static OSResetFunctionInfo ResetFunctionInfo = { OnReset, 127 };
 
 /* The modem's settings (sbss) */
 typedef struct MDMRegs {
@@ -48,7 +47,7 @@ typedef struct MDMLine {
     /* 0x14 */ u8 buf[0x80];
 } MDMLine;
 
-typedef struct MDMSend {
+typedef struct MDMSendInfo {
     /* 0x00 */ BOOL busy;
     /* 0x04 */ u8* ptr;
     /* 0x08 */ s32 remain;
@@ -60,7 +59,7 @@ typedef struct MDMSend {
     /* 0x20 */ u8* tail;
     /* 0x24 */ s32 tailLen;
     /* 0x28 */ void (*callback)(s32 len);
-} MDMSend;
+} MDMSendInfo;
 
 typedef struct MDMRecv {
     /* 0x00 */ u8* buf;
@@ -83,7 +82,7 @@ typedef struct MDMRecv {
 
 static MDMStatus Status;
 static MDMLine Line;
-static MDMSend Send;
+static MDMSendInfo Send;
 static MDMRecv Recv;
 
 static MDMRegs Regs;
@@ -92,11 +91,11 @@ static BOOL InCallback;
 static BOOL PulseFix;
 static OSThreadQueue ThreadQueue;
 
-static void fn_800A5B4C(s32 chan, OSContext* context);
-static void fn_800A5D0C(s32 chan, OSContext* context);
-static void fn_800A6300(void);
-static void fn_800A78A0(void);
-static void fn_800A79CC(s32 chan, OSContext* context);
+static void recvsub2(s32 chan, OSContext* context);
+static void exiinthandler(s32 chan, OSContext* context);
+static void checkatrxbuf(void);
+static void sendsub2(void);
+static void sendsub3(s32 chan, OSContext* context);
 
 static inline u8 ReadReg(u8 reg) {
     BOOL ret;
@@ -130,17 +129,17 @@ static inline s32 Min4(s32 x) {
     return x < 4 ? x : 4;
 }
 
-static void fn_800A5970(s32 chan, OSContext* context) {
+static void unlockcallback(s32 chan, OSContext* context) {
     OSWakeupThread(&ThreadQueue);
 }
 
-/* Waits for the EXI lock; fn_800A5970 wakes the thread when it is free. */
+/* Waits for the EXI lock; unlockcallback wakes the thread when it is free. */
 static inline void WaitLock(void) {
     BOOL enabled;
 
     enabled = OSDisableInterrupts();
     while (TRUE) {
-        if (EXILock(0, 2, fn_800A5970) == TRUE) {
+        if (EXILock(0, 2, unlockcallback) == TRUE) {
             OSRestoreInterrupts(enabled);
             return;
         }
@@ -150,7 +149,7 @@ static inline void WaitLock(void) {
 }
 
 /* Starts reading len bytes from the receive FIFO into Recv.buf. */
-static void fn_800A5994(s32 len) {
+static void recvsub1(s32 len) {
     s32 n;
     u32 start;
     u32 end;
@@ -194,13 +193,13 @@ static void fn_800A5994(s32 len) {
         Recv.headLen -= 4;
     }
     if (Recv.dmaLen > 0) {
-        EXIDma(0, Recv.dma, Recv.dmaLen, EXI_READ, fn_800A5B4C);
+        EXIDma(0, Recv.dma, Recv.dmaLen, EXI_READ, recvsub2);
         return;
     }
-    fn_800A5B4C(0, NULL);
+    recvsub2(0, NULL);
 }
 
-static void fn_800A5B4C(s32 chan, OSContext* context) {
+static void recvsub2(s32 chan, OSContext* context) {
     s32 i;
     s32 n;
     void (*callback)(s32);
@@ -237,13 +236,13 @@ static void fn_800A5B4C(s32 chan, OSContext* context) {
 }
 
 /* The modem's EXI interrupt. */
-static void fn_800A5D0C(s32 chan, OSContext* context) {
+static void exiinthandler(s32 chan, OSContext* context) {
     u8 isr;
     u32 cmd;
     s32 n;
     s32 left;
 
-    if (EXILock(0, 2, fn_800A5D0C)) {
+    if (EXILock(0, 2, exiinthandler)) {
         isr = ReadReg(0x02) & Regs.imr;
         if (isr == 0) {
             EXIUnlock(0);
@@ -252,7 +251,7 @@ static void fn_800A5D0C(s32 chan, OSContext* context) {
         WriteReg(0x01, 0);
         switch (__cntlzw(isr)) {
         case 27:
-            fn_800A78A0();
+            sendsub2();
             return;
         case 26:
             if (Recv.first == FALSE) {
@@ -263,7 +262,7 @@ static void fn_800A5D0C(s32 chan, OSContext* context) {
                 return;
             }
             if (Recv.active) {
-                fn_800A5994(Regs.fifoLevel);
+                recvsub1(Regs.fifoLevel);
                 return;
             }
             Regs.imr &= ~0x20;
@@ -283,7 +282,7 @@ static void fn_800A5D0C(s32 chan, OSContext* context) {
                 Recv.avail = left;
             }
             Recv.last = TRUE;
-            fn_800A5994(Recv.avail);
+            recvsub1(Recv.avail);
             return;
         case 30:
             Line.count = ReadReg(0x05);
@@ -299,7 +298,7 @@ static void fn_800A5D0C(s32 chan, OSContext* context) {
                 Line.len += n;
             }
             EXIDeselect(0);
-            fn_800A6300();
+            checkatrxbuf();
             WriteReg(0x01, Regs.imr);
             EXIUnlock(0);
             if (Line.pending == TRUE && Line.callback) {
@@ -321,7 +320,7 @@ static inline void Notify(s32 result) {
 }
 
 /* Parses the result lines in Line.buf. */
-static void fn_800A6300(void) {
+static void checkatrxbuf(void) {
     u8* buf;
     u8* q;
     u8* p;
@@ -410,7 +409,7 @@ static inline u8 ReadResponse(void) {
     return c;
 }
 
-static s32 fn_800A678C(void) {
+static s32 WaitResult(void) {
     u8 c;
     u8 count;
     s32 i;
@@ -449,7 +448,7 @@ static s32 fn_800A678C(void) {
     }
 }
 
-static void fn_800A7124(const char* s);
+static void atcommand(const char* s);
 
 static inline u32 GetID(void) {
     u32 id;
@@ -477,7 +476,7 @@ static inline void Reset(void) {
     EXIDeselect(0);
 }
 
-s32 fn_800A6920(const char* country) {
+s32 MDMInit(const char* country) {
     static BOOL initialized;
     static BOOL first = TRUE;
     s32 result;
@@ -529,25 +528,25 @@ s32 fn_800A6920(const char* country) {
     strcpy(buf, "AT+GCI=");
     strcat(buf, country);
     strcat(buf, "\r");
-    fn_800A7124(buf);
-    result = fn_800A678C();
-    fn_800A7124("ATZ\r");
-    result = fn_800A678C();
-    fn_800A7124("ATE0\r");
-    result = fn_800A678C();
-    fn_800A7124("ATW1\\V0\r");
-    result = fn_800A678C();
-    fn_800A7124("ATS95=44\r");
-    result = fn_800A678C();
+    atcommand(buf);
+    result = WaitResult();
+    atcommand("ATZ\r");
+    result = WaitResult();
+    atcommand("ATE0\r");
+    result = WaitResult();
+    atcommand("ATW1\\V0\r");
+    result = WaitResult();
+    atcommand("ATS95=44\r");
+    result = WaitResult();
     WriteReg(0x01, Regs.imr);
-    EXISetExiCallback(2, fn_800A5D0C);
+    EXISetExiCallback(2, exiinthandler);
     EXIUnlock(0);
     return 1;
 }
 
 /* Sends an AT command and waits for its result; refuses the commands that
  * would change the driver's settings. */
-s32 fn_800A6F1C(char* command) {
+s32 MDMATCommand(char* command) {
     static char* Reserved[] = {
         "Z", "+V", "+G", "&F", "&Y", "&W", "&Z", "E", "Q", "V", "W",
         "L", "M", "&V", "\\V", "*B", "*D", "+MS?", "#UD", "S24", "S95", "!",
@@ -577,24 +576,24 @@ s32 fn_800A6F1C(char* command) {
         }
     }
     WaitLock();
-    fn_800A7124(command);
-    result = fn_800A678C();
+    atcommand(command);
+    result = WaitResult();
     EXIUnlock(0);
     return result;
 }
 
 /* Hangs up. */
-void fn_800A7084(void) {
+void MDMHangUp(void) {
 
     memset(&Status, 0, sizeof(Status));
     State = 1;
     WaitLock();
-    fn_800A7124("ATH0\r");
+    atcommand("ATH0\r");
     EXIUnlock(0);
 }
 
 /* Writes a command string to the modem. */
-static void fn_800A7124(const char* s) {
+static void atcommand(const char* s) {
     s32 len;
     u32 cmd;
     s32 n;
@@ -617,7 +616,7 @@ static void fn_800A7124(const char* s) {
 }
 
 /* Reads what the modem has received into buf; returns the length. */
-s32 fn_800A7260(u8* buf) {
+s32 MDMRecvSync(u8* buf) {
     u32 cmd;
     u32 start;
     u32 end;
@@ -709,10 +708,10 @@ s32 fn_800A7260(u8* buf) {
     return len;
 }
 
-static void fn_800A7864(s32 chan, OSContext* context);
+static void sendsub1(s32 chan, OSContext* context);
 
 /* Sends len bytes; callback(len) when done. */
-s32 fn_800A77F0(u8* buf, s32 len, void (*callback)(s32)) {
+s32 MDMSend(u8* buf, s32 len, void (*callback)(s32)) {
     if (Send.busy) {
         return -4;
     }
@@ -724,17 +723,17 @@ s32 fn_800A77F0(u8* buf, s32 len, void (*callback)(s32)) {
     Send.total = len;
     Send.remain = len;
     Send.callback = callback;
-    fn_800A7864(0, NULL);
+    sendsub1(0, NULL);
     return 1;
 }
 
-static void fn_800A7864(s32 chan, OSContext* context) {
-    if (EXILock(0, 2, fn_800A7864)) {
-        fn_800A78A0();
+static void sendsub1(s32 chan, OSContext* context) {
+    if (EXILock(0, 2, sendsub1)) {
+        sendsub2();
     }
 }
 
-static void fn_800A78A0(void) {
+static void sendsub2(void) {
     s32 len;
     s32 room;
     u8* p;
@@ -777,10 +776,10 @@ static void fn_800A78A0(void) {
     }
     EXISelect(0, 2, 4);
     cmd = 0x68000000 | ((u16)len << 8);
-    EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, fn_800A79CC);
+    EXIImm(0, &cmd, sizeof(cmd), EXI_WRITE, sendsub3);
 }
 
-static void fn_800A79CC(s32 chan, OSContext* context) {
+static void sendsub3(s32 chan, OSContext* context) {
     s32 i;
     s32 n;
     void (*callback)(s32);
@@ -794,7 +793,7 @@ static void fn_800A79CC(s32 chan, OSContext* context) {
         Send.headLen -= 4;
     }
     if (Send.dmaLen > 0) {
-        EXIDma(0, Send.dma, Send.dmaLen, EXI_WRITE, fn_800A79CC);
+        EXIDma(0, Send.dma, Send.dmaLen, EXI_WRITE, sendsub3);
         Send.dmaLen = 0;
         return;
     }
@@ -827,7 +826,7 @@ static void fn_800A79CC(s32 chan, OSContext* context) {
 }
 
 /* TRUE if the transmit FIFO has room. */
-BOOL fn_800A7C04(void) {
+BOOL MDMSendBusy(void) {
     u16 n;
 
     if (Send.busy == TRUE) {
@@ -848,7 +847,7 @@ BOOL fn_800A7C04(void) {
 }
 
 /* Dials number: mode 1 tone, 2 and 3 pulse. */
-s32 fn_800A7DA0(const char* number, s32 mode, void (*callback)(s32)) {
+s32 MDMDial(const char* number, s32 mode, void (*callback)(s32)) {
     char buf[0x40];
     s32 result;
 
@@ -866,13 +865,13 @@ s32 fn_800A7DA0(const char* number, s32 mode, void (*callback)(s32)) {
         break;
     case 2:
         if (PulseFix) {
-            result = fn_800A6F1C("AT&P0\r");
+            result = MDMATCommand("AT&P0\r");
         }
         strcpy(buf, "ATDP");
         break;
     case 3:
         if (PulseFix) {
-            result = fn_800A6F1C("AT&P2\r");
+            result = MDMATCommand("AT&P2\r");
         }
         strcpy(buf, "ATDP");
         break;
@@ -881,13 +880,13 @@ s32 fn_800A7DA0(const char* number, s32 mode, void (*callback)(s32)) {
     strcat(buf, "\r");
     State = 2;
     WaitLock();
-    fn_800A7124(buf);
+    atcommand(buf);
     EXIUnlock(0);
     return 1;
 }
 
 /* Sets the speaker volume (register 0x13). */
-void fn_800A7F20(s32 volume) {
+void MDMSetFWT(s32 volume) {
 
     Regs.volume = volume;
     WaitLock();
@@ -895,7 +894,7 @@ void fn_800A7F20(s32 volume) {
     EXIUnlock(0);
 }
 
-s32 fn_800A8014(s32 mode) {
+s32 MDMConnectMode(s32 mode) {
     char buf[0x80];
     s32 result;
     char* tbl[6] = { "", "V90", "V34", "V32B", "V22B", "" };
@@ -906,11 +905,11 @@ s32 fn_800A8014(s32 mode) {
     strcpy(buf, "AT+MS=");
     strcat(buf, tbl[mode]);
     strcat(buf, "\r");
-    result = fn_800A6F1C(buf);
+    result = MDMATCommand(buf);
     return 1;
 }
 
-s32 fn_800A80C0(s32 mode) {
+s32 MDMErrorCorrectMode(s32 mode) {
     char buf[0x80];
     s32 result;
     char* tbl[4] = { "", "3", "4", "0" };
@@ -921,11 +920,11 @@ s32 fn_800A80C0(s32 mode) {
     strcpy(buf, "AT+ES=");
     strcat(buf, tbl[mode]);
     strcat(buf, "\r");
-    result = fn_800A6F1C(buf);
+    result = MDMATCommand(buf);
     return 1;
 }
 
-s32 fn_800A815C(s32 mode) {
+s32 MDMCompressMode(s32 mode) {
     char buf[0x80];
     s32 result;
     char* tbl[5] = { "", "2", "1", "0", "3" };
@@ -936,18 +935,18 @@ s32 fn_800A815C(s32 mode) {
     strcpy(buf, "AT%C");
     strcat(buf, tbl[mode]);
     strcat(buf, "\r");
-    result = fn_800A6F1C(buf);
+    result = MDMATCommand(buf);
     return 1;
 }
 
-s32 fn_800A8200(MDMStatus* status) {
+s32 MDMGetStatus(MDMStatus* status) {
     if (status) {
         *status = Status;
     }
     return State;
 }
 
-s32 fn_800A8250(s32 mode) {
+s32 MDMWaitToneMode(s32 mode) {
     char buf[0x80];
     char* tbl[3] = { "", "3", "4" };
     s32 result;
@@ -958,18 +957,18 @@ s32 fn_800A8250(s32 mode) {
     strcpy(buf, "ATX");
     strcat(buf, tbl[mode]);
     strcat(buf, "\r");
-    result = fn_800A6F1C(buf);
+    result = MDMATCommand(buf);
     return 1;
 }
 
-static BOOL fn_800A82E4(BOOL final) {
+static BOOL OnReset(BOOL final) {
     if (final == FALSE) {
         if (State == 3) {
             State = 1;
             if (EXILock(0, 2, NULL) == FALSE) {
                 return TRUE;
             }
-            fn_800A7124("ATH0\r");
+            atcommand("ATH0\r");
             EXIUnlock(0);
         }
         EXISetExiCallback(2, NULL);

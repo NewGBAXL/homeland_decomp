@@ -1,6 +1,5 @@
 /* AVE-TCP 1.27 (main.dol, 0x80071F20-0x800A5970): shared structures and
- * helpers, worked out from the code (no public source). Names are
- * placeholders. See docs/avetcp.md. */
+ * helpers, worked out from the code (no public source). */
 #ifndef AVETCP_AVETCP_H
 #define AVETCP_AVETCP_H
 
@@ -31,11 +30,11 @@ typedef struct PktTable {
     /* 0x8 */ u32 mPool;    /* the buffers' memory */
 } PktTable;
 
-extern PktTable lbl_804A2320[]; /* the packet buffers */
-#define gPktTable (lbl_804A2320[0])
+extern PktTable AT_MpParam[]; /* the packet buffers */
+#define gPktTable (AT_MpParam[0])
 
 /* A list of buffer pieces (a length and a cursor each, 0xC bytes): the
- * 0x9C-byte work slots of unk_80081418 (up to 12 pieces). */
+ * 0x9C-byte work slots of vptr (up to 12 pieces). */
 typedef struct IoVec {
     /* 0x0 */ s16 mLen;
     /* 0x2 */ u8 unk2[2];
@@ -59,7 +58,7 @@ typedef struct TcbWait {
 } TcbWait;
 
 /* A TCP connection (0x55C bytes); the table's base pointer is
- * lbl_804A2480, a connection's number is its index. */
+ * AT_TcpParam, a connection's number is its index. */
 /* A byte range [start, end) of the sequence space. */
 typedef struct TcbRange {
     u32 mStart;
@@ -148,7 +147,7 @@ typedef struct Tcb {
 } Tcb;
 
 /* The TCP state (in .bss): the connection table first, then the table's
- * size and the settings and counters unk_80093978 uses. */
+ * size and the settings and counters the TCP files (tcp.c etc.) use. */
 typedef struct TcpState {
     /* 0x00 */ Tcb* mTable;
     /* 0x04 */ s16 mCount;
@@ -159,17 +158,17 @@ typedef struct TcpState {
     /* 0x20 */ s16 m20;
     /* 0x22 */ u8 unk22[2];
     /* 0x24 */ s16 m24;
-    /* 0x26 */ u8 unk26[0xB0 - 0x26];
+    /* 0x26 */ u8 unk26[0xA8 - 0x26];
 } TcpState;
 
-extern TcpState lbl_804A2480;
-#define gTcbTable (lbl_804A2480.mTable)
+extern TcpState AT_TcpParam;
+#define gTcbTable (AT_TcpParam.mTable)
 
 #define TCB_INDEX(t) ((s16)((t) - gTcbTable))
 
-void fn_80074960(void* dst, const void* src, u32 size); /* copies bytes */
-void fn_800817EC(BufCursor* c, u32 n);                 /* advances a cursor */
-void fn_8008190C(); /* copies between cursors */
+void AT_memcpy(void* dst, const void* src, u32 size); /* copies bytes */
+void AT_VP_IncVptr(BufCursor* c, u32 n);                 /* advances a cursor */
+void AT_VP_Vmemcpy(); /* copies between cursors */
 
 
 /* An address (0x14 bytes: its family, 4 or 6, then the address). */
@@ -213,7 +212,7 @@ typedef struct PppoeConfig {
 #define PPPOE_AC_NAME(s) ((u8*)(s)->mConfig.mWords)
 #define PPPOE_SERVICE(s) ((u8*)(s)->mConfig.mWords + 0x100)
 
-/* A PPPoE session (0xE18 bytes): unk_800A3F0C.c (sessions) and ether.c
+/* A PPPoE session (0xE18 bytes): pppoe_2.c (sessions) and pppoe.c
  * (discovery). */
 typedef struct PppoeSession {
     /* 0x000 */ s16 mState;   /* -1 free, 0 PADI, 1 PADO wait, 2 PADR, 3 PADS wait,

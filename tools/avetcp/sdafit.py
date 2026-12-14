@@ -5,7 +5,7 @@
 # time, keeping each only if no function in the unit scores lower and one
 # rises. An unsized extern array is addressed with lis/addi; a sized one in
 # .sdata/.sbss gets r13-relative (sda21) addressing like the original, which
-# also changes register use (fn_80072544 87.6 -> 100%).
+# also changes register use (popfromfifo 87.6 -> 100%).
 import json, re, subprocess, sys
 from pathlib import Path
 

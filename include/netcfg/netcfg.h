@@ -82,21 +82,21 @@ typedef struct NETCFGWork {
 extern NETCFGWork* __NETCFGWork;
 
 void NETCFGInit(void);
-s32 NETCFGLoad(const u8* file);
+s32 NETCFGSetConfigData(const u8* file);
 
 s32 NETCFGGetConnectionType(u8* type);
-s32 NETCFGGetDnsServer(s32 index, u32* address);
-s32 NETCFGGetPppoeUser(char** user);
-s32 NETCFGGetPppoePassword(char** password);
+s32 NETCFGGetDnsAddress(s32 index, u32* address);
+s32 NETCFGGetConnectionId(char** user);
+s32 NETCFGGetConnectionPassword(char** password);
 s32 NETCFGGetMtu(u32* mtu);
 s32 NETCFGGetIpAddress(u32* address);
 s32 NETCFGGetNetmask(u32* netmask);
-s32 NETCFGGetGateway(u32* gateway);
-s32 NETCFGGetDhcpHostName(char** name);
+s32 NETCFGGetDefaultRouter(u32* gateway);
+s32 NETCFGGetDhcpHostname(char** name);
 s32 NETCFGGetPppoeServiceName(char** name);
 
-void NETCFGDescramble(u8* buf);
-BOOL NETCFGCheckDigest(const void* data, u32 length, const u8* digest);
+void NETCFGDecode(u8* buf);
+BOOL NETCFGCheckData(const void* data, u32 length, const u8* digest);
 BOOL NETCFGIsConfigFile(u8 attr, const CARDStat* stat);
 
 #ifdef __cplusplus

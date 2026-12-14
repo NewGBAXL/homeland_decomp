@@ -6,7 +6,7 @@
 # each only if its function's objdiff score does not fall (greedy). GC/1.2.5
 # compiles the two differently: the plain form can fold the address into an
 # update load (lbzu), the compound form indexes the base like the original
-# (fn_8009976C 98.1 -> 100%).
+# (AT_TCP_Close 98.1 -> 100%).
 import re, subprocess, sys
 from pathlib import Path
 

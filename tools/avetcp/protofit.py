@@ -5,7 +5,7 @@
 # a time, keeping each only if no function in the unit scores lower (objdiff,
 # whole unit). Unprototyped calls promote short arguments (an extsh/extsb
 # before the call); with the prototype a raw s16 is passed as the original
-# does (fn_8008C6EC/fn_8008C768 93 -> 100%).
+# does (AT_IP6_PktSend/AT_IP6_PktMultiSend 93 -> 100%).
 import json, re, subprocess, sys
 from pathlib import Path
 

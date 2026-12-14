@@ -28,11 +28,11 @@ s16 tcp_connect(s16 socket, void* address, u16 port, int flags);
 s16 tcp_send(s16 socket, void* callback, int count, void* buffers);
 s16 tcp_receive(s16 socket, void* callback, s16 size, void* buffer);
 s16 tcp_cancel(s16 socket, int which);
-s16 tcp_abort(s16 socket);
+s16 tcp_close(s16 socket);
 s16 tcp_delete(s16 socket);
-s16 fn_8009E4F0(s16 socket, int option, void* value);   // set an option
-s16 fn_8009E628(s16 socket, s16* state, int, int, int); // the state
-s16 fn_8009E6CC(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
+s16 tcp_set_opt(s16 socket, int option, void* value);   // set an option
+s16 tcp_stat(s16 socket, s16* state, int, int, int); // the state
+s16 tcp_get_addr(s16 socket, void* local, u16* localPort, void* remote, u16* remotePort);
 }
 static const u32 npos = (u32)-1;
 static inline u32 max_size() { return (u32)-2; }
@@ -43,20 +43,20 @@ struct OSMutex;
 
 extern "C" {
 int printf(const char* format, ...);
-int fn_800A0998();                                   // the DHCP state
-int fn_800A0FD4(int, u32 address, int);              // DHCP release
+int DHCP_timer();                                   // the DHCP state
+int DHCP_release_nb(int, u32 address, int);              // DHCP release
 int DHCP_get_gateway(int, u32* out);
 int DHCP_get_dns(int, int, u32* dns1, u32* dns2);
 void DHCP_terminate();
-s16 GetEtherLinkState();
+s16 AT_LinkUpStatus();
 s16 ppp_init();
 s16 ppp_start(void* config);
 s16 ppp_stop(void* how);
 void ppp_term();
-void fn_80075BB4(void* options, int);               // PPP options
-void fn_80075C40(void* state);                      // the PPP state
-int fn_800A0990();                                   // the DHCP lease state
-s16 some_if_init(s16 handle, int, u16 mtu);
+void AT_ReadDebugBuffer(void* options, int);               // PPP options
+void ppp_stat(void* state);                      // the PPP state
+int DHCP_get_state();                                   // the DHCP lease state
+s16 if_set_opt(s16 handle, int, u16 mtu);
 s16 if_config(s16 handle, void* config);
 s16 route4_add(int, int, u32 gateway);
 s16 dns_init();
@@ -68,19 +68,19 @@ u32 strlen(const char* s);
 int dns_open_addr(const char* host, u32 length, int type);
 int dns_get_addr(int handle, void* out, s16* count, int, u32* ttl, int timeout);
 void dns_close(int handle);
-s16 fn_80082234();                                   // Ethernet init
-void fn_800821D4();                                  // Ethernet term
-void fn_800836E4();                                  // Ethernet down
+s16 arp_init();                                   // Ethernet init
+void arp_term();                                  // Ethernet term
+void dix_term();                                  // Ethernet down
 void dns_term();
 void OSInitMutex(OSMutex* m);
 void avetcp_term();
 int avetcp_init();
-int fn_80072EFC(void* heap, u32 size);               // the stack's heap
+int AT_SetWorkArea(void* heap, u32 size);               // the stack's heap
 int EXIGetType(int channel, int device, u32* type);
-void fn_800730F4(void* settings);                    // the stack's defaults
-int fn_80073010(void* settings);                     // the heap the stack needs
+void AT_GetInitParam(void* settings);                    // the stack's defaults
+int AT_SetInitParam(void* settings);                     // the heap the stack needs
 s16 if_down(s16 handle, int);
-s16 fn_80083704();                                   // the Ethernet interface
+s16 dix_init();                                   // the Ethernet interface
 int DHCP_init(s16 handle);
 int DHCP_hostname(u32 name);
 int DHCP_request_nb(int, int, u32 lease, int, u32* address, u32* netmask, u32* broadcast, int retries);
@@ -112,7 +112,7 @@ struct mpsNetSettings {
     /* 0x44 */ u32 mDns2;
 };
 
-// The stack's settings (fn_800730F4's).
+// The stack's settings (AT_GetInitParam's).
 struct mpsNetDefaults {
     /* 0x00 */ u8 mOnline;
     /* 0x01 */ u8 mLocal;
@@ -168,7 +168,7 @@ static s16 sIfHandle = -1;
 static s16 sPppHandle = -1;
 static s16 sEtherHandle = -1;
 
-// The PPP state (fn_80075C40).
+// The PPP state (ppp_stat).
 struct mpsPppState {
     /* 0x00 */ s16 mResult;
     /* 0x02 */ s16 unk2;
@@ -193,13 +193,13 @@ static inline int Report() {
 // Gives the DHCP lease back (1 when done).
 static inline u8 ReleaseDhcpInline() {
     if (sAddress) {
-        if (fn_800A0FD4(0, sAddress, 1) != 0) {
+        if (DHCP_release_nb(0, sAddress, 1) != 0) {
             return 0;
         }
         int state;
         do {
             OSYieldThread();
-            state = fn_800A0998();
+            state = DHCP_timer();
             switch (state) {
             case 1:
             case 2:
@@ -242,7 +242,7 @@ static inline void StopPpp() {
     u8 waiting = 1;
     do {
         OSYieldThread();
-        fn_80075C40(&q);
+        ppp_stat(&q);
         switch (q.mState) {
         case 0:
         case 5:
@@ -255,15 +255,15 @@ static inline void StopPpp() {
 }
 
 static inline void StopEther() {
-    fn_800836E4();
+    dix_term();
     sEtherHandle = -1;
-    fn_800821D4();
+    arp_term();
 }
 
 // Waits on DHCP.
 static inline int WaitDhcp() {
     OSYieldThread();
-    int state = fn_800A0998();
+    int state = DHCP_timer();
     switch (state) {
     case 0:
         sStatus = 1;
@@ -286,7 +286,7 @@ static inline int WaitDhcp() {
     case 6:
         return 0x14;
     case -1:
-        if (GetEtherLinkState() == 1) {
+        if (AT_LinkUpStatus() == 1) {
             printf("DHCP_request_nb timeout\n\n");
             return 0x13;
         }
@@ -373,7 +373,7 @@ static inline int StartPppWith(mpsNetSettings* settings) {
     options.m4C = 0;
     options.m50 = 0;
     options.m54 = 0;
-    fn_80075BB4(&options, 1);
+    AT_ReadDebugBuffer(&options, 1);
     memset(&config, 0, 0x6C);
     u32 device = sDevice;
     config.mFlags = 1;
@@ -422,22 +422,22 @@ static inline int LinkUpInline() {
     case 1: {
         mpsPppState p;
         memset(&p, 0, 0x38);
-        fn_80075C40(&p);
+        ppp_stat(&p);
         if (p.mState == 4) {
             return 1;
         }
         return 0;
     }
     case 2:
-        if (GetEtherLinkState() != 1) {
+        if (AT_LinkUpStatus() != 1) {
             return 0;
         }
-        if (fn_800A0990() == 3) {
+        if (DHCP_get_state() == 3) {
             return 1;
         }
         return 0;
     case 3:
-        if (GetEtherLinkState() == 1) {
+        if (AT_LinkUpStatus() == 1) {
             return 1;
         }
         return 0;
@@ -534,10 +534,10 @@ static inline void WaitMs(u32 ms) {
 }
 
 static inline int StartEther() {
-    if (fn_80082234() < 0) {
+    if (arp_init() < 0) {
         return 0x14;
     }
-    s16 handle = fn_80083704();
+    s16 handle = dix_init();
     if (handle < 0) {
         return 0x14;
     }
@@ -691,7 +691,7 @@ void mpsNetGetDefaults(mpsNetDefaults* out) {
         u16 m1C;
         u8 unk1E[2];
     } settings;
-    fn_800730F4(&settings);
+    AT_GetInitParam(&settings);
     sDefaults.mOnline = settings.mOnline != 0;
     sDefaults.mLocal = settings.mLocal != 0;
     sDefaults.m2 = settings.m4;
@@ -790,7 +790,7 @@ u8 mpsNetConfigure(mpsNetDefaults* d) {
     settings.mC = sDefaults.mC;
     settings.m10 = sDefaults.m10;
     settings.m1C = sDefaults.m14;
-    int size = fn_80073010(&settings);
+    int size = AT_SetInitParam(&settings);
     if (size < 0) {
         return 0;
     }
@@ -886,7 +886,7 @@ u8 mpsNetInit() {
     if (!(sHeap = mtHeapAlloc(sHeapSize))) {
         return 0;
     }
-    if (fn_80072EFC(sHeap, sHeapSize)) {
+    if (AT_SetWorkArea(sHeap, sHeapSize)) {
         return 0;
     }
     if (EXIGetType(0, 2, &sDevice) == 0) {
@@ -1049,7 +1049,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
         case 1:
             error = mpsConnectPpp(settings);
             if (error != 0) {
-                if (GetEtherLinkState() != 1) {
+                if (AT_LinkUpStatus() != 1) {
                     return 0xC;
                 }
                 return error;
@@ -1063,7 +1063,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
             }
             error = mpsConnectDhcp(settings);
             if (error != 0) {
-                if (GetEtherLinkState() != 1) {
+                if (AT_LinkUpStatus() != 1) {
                     return 0xC;
                 }
                 return error;
@@ -1107,7 +1107,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
     } else {
         return 0x14;
     }
-    if (settings->mC && some_if_init(sIfHandle, 1, settings->mC)) {
+    if (settings->mC && if_set_opt(sIfHandle, 1, settings->mC)) {
         return 5;
     }
     error = ConfigureInterface();
@@ -1158,19 +1158,19 @@ int mpsIsLinkUp() {
     case 1: {
         mpsPppState p;
         memset(&p, 0, 0x38);
-        fn_80075C40(&p);
+        ppp_stat(&p);
         if (p.mState == 4) {
             return 1;
         }
         return 0;
     }
     case 2:
-        if (GetEtherLinkState() != 1) {
+        if (AT_LinkUpStatus() != 1) {
             return 0;
         }
-        return fn_800A0990() == 3 ? 1 : 0;
+        return DHCP_get_state() == 3 ? 1 : 0;
     case 3:
-        return GetEtherLinkState() == 1 ? 1 : 0;
+        return AT_LinkUpStatus() == 1 ? 1 : 0;
     }
     return 0;
 }
@@ -1240,7 +1240,7 @@ int mpsConnectPpp(mpsNetSettings* s) {
     options.m4C = 0;
     options.m50 = 0;
     options.m54 = 0;
-    fn_80075BB4(&options, 1);
+    AT_ReadDebugBuffer(&options, 1);
     memset(&config, 0, 0x6C);
     u32 device = sDevice;
     config.mFlags = 1;
@@ -1274,7 +1274,7 @@ int mpsConnectPpp(mpsNetSettings* s) {
     int status = 0;
     do {
         OSYieldThread();
-        fn_80075C40(&p);
+        ppp_stat(&p);
         switch (p.mState) {
         case 1:
             status = 1;
@@ -1373,7 +1373,7 @@ int mpsConnectDhcp(mpsNetSettings* s) {
     int status = 0;
     for (;;) {
         OSYieldThread();
-        int state = fn_800A0998();
+        int state = DHCP_timer();
         switch (state) {
         case 0:
             status = 1;
@@ -1721,7 +1721,7 @@ int mpsNetPoll() {
     }
     if (sStatus == 6) {
         mpsNetSettings* s = &sSettings;
-        if (s->mC && some_if_init(sIfHandle, 1, s->mC)) {
+        if (s->mC && if_set_opt(sIfHandle, 1, s->mC)) {
             return 5;
         }
         error = ConfigureInterface();
@@ -1743,7 +1743,7 @@ static int StartPpp() {
 static int PollPpp() {
     OSYieldThread();
     mpsPppState p;
-    fn_80075C40(&p);
+    ppp_stat(&p);
     switch (p.mState) {
     case 1:
         sStatus = 1;

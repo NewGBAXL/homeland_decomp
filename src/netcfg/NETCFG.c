@@ -1,7 +1,7 @@
 /* Dolphin SDK NETCFG, the network settings library ("<< Dolphin SDK - NETCFG
  * release build: Aug  2 2004 09:58:44 (0x2301) >>"). No public source:
  * written from the asm. The game reads the "__NETCONFIG.INF" memory card file
- * itself and hands it to NETCFGLoad, which picks the newer of the file's two
+ * itself and hands it to NETCFGSetConfigData, which picks the newer of the file's two
  * copies whose MD5 digest checks out. The getters are in NETCFGBba.c, the
  * digest, descrambling and file check in NETCFGEtc.c. The names are
  * descriptive (the library has no public header). */
@@ -25,7 +25,7 @@ void NETCFGInit(void) {
     OSRegisterVersion(__NETCFGVersion);
 }
 
-s32 NETCFGLoad(const u8* file) {
+s32 NETCFGSetConfigData(const u8* file) {
     /* The digest covers the card header, the copy's data and the first copy's
      * header start, read into these consecutive buffers (the stack keeps them
      * in reverse declaration order). */
@@ -53,7 +53,7 @@ s32 NETCFGLoad(const u8* file) {
         memcpy(body, data[i], NETCFG_DATA_SIZE);
         memcpy(headerA, header[0]->unk0, sizeof(headerA));
         memcpy(headerB, header[0]->unk20, sizeof(headerB));
-        ok[i] = NETCFGCheckDigest(card, NETCFG_CARD_HEADER_SIZE + NETCFG_DATA_SIZE + 0x40, header[i]->digest);
+        ok[i] = NETCFGCheckData(card, NETCFG_CARD_HEADER_SIZE + NETCFG_DATA_SIZE + 0x40, header[i]->digest);
     }
 
     if (!ok[0] && !ok[1]) {
@@ -73,7 +73,7 @@ s32 NETCFGLoad(const u8* file) {
 
     if (__NETCFGWork->data->flags & NETCFG_FLAG_PASSWORD) {
         memcpy(__NETCFGWork->password, __NETCFGWork->data->password, sizeof(__NETCFGWork->password));
-        NETCFGDescramble(__NETCFGWork->password);
+        NETCFGDecode(__NETCFGWork->password);
     }
 
     if (__NETCFGWork->data->flags & NETCFG_FLAG_JOIN) {
