@@ -4,15 +4,15 @@
 // computes x + 12 before x - 12 and keeps y + mArrowFrame in r4.
 // mwcc_debug: ay (a named local, or a low CSE temp without one) is coloured
 // after the four argument temps, so it gets r7. Batch 60 tried (also for
-// unk_80010248's copy): 48 int/s16 x0/y0/x1/y1 declaration orders, ay
+// MenuFrameWorldCreate.cpp's copy): 48 int/s16 x0/y0/x1/y1 declaration orders, ay
 // through an inline or template getter, no ay at all, s16 ay, x0/x1 named
 // before ay (copy-propagated away), and a 15-minute permuter run on an exact
 // minimal harness (best 50, no zero).
 #include "game/main/Menu.h"
 
 extern "C" {
-void* fn_80009DEC(unsigned long size); // the frame heap (unk_80009DEC)
-// Draws a window background (unk_8000A918).
+void* fn_80009DEC(unsigned long size); // the frame heap (FrameManager.cpp)
+// Draws a window background (Frame.cpp).
 void fn_8000AF08(int a, TextColor color, int style, const int* rect);
 // 2D drawing (unk_8002D31C, unk_8002EF60).
 void fn_8002E174(int a, int width, int height);

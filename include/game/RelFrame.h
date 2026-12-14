@@ -77,7 +77,7 @@ public:
     /* 0x120 */ Menu* mMenu;
 };
 
-// A window listing lines of text (main.dol unk_8000C100).
+// A window listing lines of text (main.dol FrameTextArray.cpp).
 class FrameTextArray : public Frame {
 public:
     FrameTextArray(s16 x, s16 y, const char** lines, int count);

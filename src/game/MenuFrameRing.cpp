@@ -1,5 +1,5 @@
 // main.dol 0x800111BC-0x80012F64: MenuFrameRing, the window of a ring menu
-// (MenuRing, unk_800168CC): up to eight items around a ring, one per
+// (MenuRing, MenuRing.cpp): up to eight items around a ring, one per
 // direction pair of the stick, with the selection grown and turned to the
 // top, a caption and the selected item's help box. Item buttons choose
 // their item directly. Names are placeholders.

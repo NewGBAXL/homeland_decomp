@@ -25,7 +25,7 @@ unsigned long strlen(const char* s);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetScissorBoxOffset(s32 x, s32 y);
 
-// The scroll arrows (unk_8000A918; the color is by value there).
+// The scroll arrows (Frame.cpp; the color is by value there).
 void fn_8000B338(s16 visible, s16 total, s16 top, u8 flag, const int* rect, const TextColor& color);
 void fn_80021F5C(PlayerPad* pad);
 // Text (unk_8002D31C).

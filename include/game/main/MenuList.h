@@ -9,7 +9,7 @@ extern "C" {
 void* memset(void* dst, int c, unsigned long n);
 }
 
-// The menus' pool list (unk_80009558; MenuStack, unk_80015418, is one too,
+// The menus' pool list (MenuManager.cpp; MenuStack, unk_80015418, is one too,
 // and unk_800321D4 inlines the same code for other values).
 #define POOL_LIST MenuList
 #define POOL_LIST_T Menu*

@@ -85,7 +85,7 @@ extern "C" bool fn_80015558(MenuStack* stack, Menu* menu) {
 extern "C" void fn_800156A4(MenuStack* stack, Menu* menu) {
     MenuList::Iterator last = stack->Last();
     if (!last.AtEnd() && menu == *last) {
-        // This one calls unk_80009558's copy of Advance; fn_80015AAC calls
+        // This one calls MenuManager.cpp's copy of Advance; fn_80015AAC calls
         // the one below.
         MenuList::Iterator below = stack->MenuList::Advance(last, -1, false);
         if (below.mList && *below) {

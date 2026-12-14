@@ -91,7 +91,7 @@ struct MsWorldRecord {
 typedef void (*WorldCreatedCallback)(void* ctx, const MsWorldRecord* world);
 typedef void (*WorldCancelCallback)(void* ctx);
 
-// The shortcut frame of the menu (main.dol unk_80010248.cpp).
+// The shortcut frame of the menu (main.dol MenuFrameWorldCreate.cpp).
 class MenuFrameWorldCreate : public MenuFrameDiscrete {
 public:
     MenuFrameWorldCreate(const MenuPoint& pos, const MenuShortcutDesc* desc, Menu* menu, MenuStrategy* strategy) {

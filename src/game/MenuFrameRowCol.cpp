@@ -30,7 +30,7 @@ struct RenderMode {
 };
 extern RenderMode lbl_801ACACC;
 
-// Item and window colors (unk_8000DAF0).
+// Item and window colors (MenuFrame.cpp).
 extern TextColor lbl_804D5400;
 extern const TextColor lbl_804D91A4;
 

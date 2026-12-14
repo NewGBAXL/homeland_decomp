@@ -8,7 +8,7 @@
 extern "C" {
 long labs(long x);
 
-// The frame manager (unk_80009DEC).
+// The frame manager (FrameManager.cpp).
 void* fn_80009DEC(unsigned long size);
 void fn_80009E24(void* p);
 bool fn_8000A534(Frame* frame);

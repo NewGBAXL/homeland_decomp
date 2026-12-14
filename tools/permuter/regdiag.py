@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """regdiag.py <module> <Unit> <mangled-function> [--fpr] [--no-debug]
 
-(module: main, start, alone, client, server; Unit as in report.json, e.g. main unk_80016B04)
+(module: main, start, alone, client, server; Unit as in report.json, e.g. main MenuRingYesNo)
 
 Diagnoses a near-miss: what kind of difference it is, and for register misses, which of
 MWCC's virtual registers got the wrong physical register and why.

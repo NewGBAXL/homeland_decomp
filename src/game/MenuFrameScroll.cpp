@@ -10,11 +10,11 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-// Draws a scroll bar along the right edge of rect (unk_8000A918).
+// Draws a scroll bar along the right edge of rect (Frame.cpp).
 void fn_8000B338(s16 visible, s16 total, s16 top, u8 flag, const int* rect, TextColor color);
 }
 
-// Item and window colors (unk_8000DAF0).
+// Item and window colors (MenuFrame.cpp).
 extern TextColor lbl_804D5400;
 extern const TextColor lbl_804D91A4;
 

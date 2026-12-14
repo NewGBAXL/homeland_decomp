@@ -9,7 +9,7 @@ void fn_8002FAA4(int a, int b, TextColor color);
 void fn_8002FC38();
 }
 
-// Item and button colors (unk_8000DAF0 and unk_8002D31C).
+// Item and button colors (MenuFrame.cpp and unk_8002D31C).
 extern TextColor lbl_804D91A4;
 extern TextColor lbl_804D5400;
 

@@ -36,7 +36,7 @@ int fn_3_1CEDC(void* user);                               // CControllablePlayer
 }
 extern const char* const lbl_3_rodata_26B0C; // the balloon of an idle player (placeholder)
 
-// A shortcut menu and its layout (unk_80015FB8 in main.dol).
+// A shortcut menu and its layout (MenuShortcut.cpp in main.dol).
 struct MenuShortcutDesc {
     /* 0x00 */ u16 mCount;
     /* 0x02 */ u16 mFontSize;

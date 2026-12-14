@@ -15,7 +15,7 @@ public:
     ~TCellArray() {}
 };
 
-// The message window (unk_8000C408).
+// The message window (FrameSystemMessage.cpp).
 class FrameSystemMessage : public Frame {
 public:
     FrameSystemMessage(s16 lines, u8 flag);
@@ -26,7 +26,7 @@ public:
 };
 
 extern "C" {
-void fn_800095C4();  // updates the menus (unk_80009558)
+void fn_800095C4();  // updates the menus (MenuManager.cpp)
 void fn_8002F108();  // unk_8002EFF4
 extern int lbl_804D7D30; // unk_8002EFF4
 

@@ -123,7 +123,7 @@ game/unk_800091C0.cpp:
 	.sbss       start:0x804D6F50 end:0x804D6F70
 	.sdata2     start:0x804D9100 end:0x804D9118
 
-game/unk_80009558.cpp:
+game/MenuManager.cpp:
 	.text       start:0x80009558 end:0x80009DEC
 	.ctors      start:0x800E24A0 end:0x800E24A4
 	.data       start:0x800F68F8 end:0x800F6948
@@ -132,7 +132,7 @@ game/unk_80009558.cpp:
 	.sbss       start:0x804D6F70 end:0x804D6F98
 	.sdata2     start:0x804D9118 end:0x804D9120
 
-game/unk_80009DEC.cpp:
+game/FrameManager.cpp:
 	.text       start:0x80009DEC end:0x8000A918
 	.ctors      start:0x800E24A4 end:0x800E24A8
 	.data       start:0x800F6948 end:0x800F69A0
@@ -141,7 +141,7 @@ game/unk_80009DEC.cpp:
 	.sbss       start:0x804D6F98 end:0x804D6FC8
 	.sdata2     start:0x804D9120 end:0x804D9128
 
-game/unk_8000A918.cpp:
+game/Frame.cpp:
 	.text       start:0x8000A918 end:0x8000B738
 	.ctors      start:0x800E24A8 end:0x800E24AC
 	.data       start:0x800F69A0 end:0x800F69B8
@@ -150,7 +150,7 @@ game/unk_8000A918.cpp:
 	.sbss       start:0x804D6FC8 end:0x804D6FE8
 	.sdata2     start:0x804D9128 end:0x804D9158
 
-game/unk_8000B738.cpp:
+game/FrameText.cpp:
 	.text       start:0x8000B738 end:0x8000BF78
 	.ctors      start:0x800E24AC end:0x800E24B0
 	.data       start:0x800F69B8 end:0x800F69E8
@@ -159,7 +159,7 @@ game/unk_8000B738.cpp:
 	.sbss       start:0x804D6FE8 end:0x804D7008
 	.sdata2     start:0x804D9158 end:0x804D9160
 
-game/unk_8000BF78.cpp:
+game/FrameAttachmentCaption.cpp:
 	.text       start:0x8000BF78 end:0x8000C100
 	.ctors      start:0x800E24B0 end:0x800E24B4
 	.data       start:0x800F69E8 end:0x800F6A48
@@ -168,7 +168,7 @@ game/unk_8000BF78.cpp:
 	.sbss       start:0x804D7008 end:0x804D7028
 	.sdata2     start:0x804D9160 end:0x804D9168
 
-game/unk_8000C100.cpp:
+game/FrameTextArray.cpp:
 	.text       start:0x8000C100 end:0x8000C408
 	.ctors      start:0x800E24B4 end:0x800E24B8
 	.data       start:0x800F6A48 end:0x800F6A80
@@ -177,7 +177,7 @@ game/unk_8000C100.cpp:
 	.sbss       start:0x804D7028 end:0x804D7048
 	.sdata2     start:0x804D9168 end:0x804D9170
 
-game/unk_8000C408.cpp:
+game/FrameSystemMessage.cpp:
 	.text       start:0x8000C408 end:0x8000D380
 	.ctors      start:0x800E24B8 end:0x800E24BC
 	.data       start:0x800F6A80 end:0x800F6AB8
@@ -186,7 +186,7 @@ game/unk_8000C408.cpp:
 	.sbss       start:0x804D7048 end:0x804D7068
 	.sdata2     start:0x804D9170 end:0x804D9180
 
-game/unk_8000D380.cpp:
+game/FrameNotice.cpp:
 	.text       start:0x8000D380 end:0x8000D598
 	.ctors      start:0x800E24BC end:0x800E24C0
 	.data       start:0x800F6AB8 end:0x800F6AE8
@@ -203,7 +203,7 @@ game/unk_8000D598.cpp:
 	.sbss       start:0x804D7088 end:0x804D70C0
 	.sdata2     start:0x804D9188 end:0x804D9198
 
-game/unk_8000DAF0.cpp:
+game/MenuFrame.cpp:
 	.text       start:0x8000DAF0 end:0x8000E38C
 	.ctors      start:0x800E24C4 end:0x800E24C8
 	.data       start:0x800F6AE8 end:0x800F6B28
@@ -212,7 +212,7 @@ game/unk_8000DAF0.cpp:
 	.sbss       start:0x804D70C0 end:0x804D70E0
 	.sdata2     start:0x804D9198 end:0x804D91D0
 
-game/unk_8000E38C.cpp:
+game/MenuFrameRowCol.cpp:
 	.text       start:0x8000E38C end:0x8000F21C
 	.ctors      start:0x800E24C8 end:0x800E24CC
 	.data       start:0x800F6B28 end:0x800F6BA0
@@ -221,7 +221,7 @@ game/unk_8000E38C.cpp:
 	.sbss       start:0x804D70E0 end:0x804D7100
 	.sdata2     start:0x804D91D0 end:0x804D91F0
 
-game/unk_8000F21C.cpp:
+game/MenuFrameScroll.cpp:
 	.text       start:0x8000F21C end:0x8000FBE4
 	.ctors      start:0x800E24CC end:0x800E24D0
 	.data       start:0x800F6BA0 end:0x800F6C48
@@ -230,7 +230,7 @@ game/unk_8000F21C.cpp:
 	.sbss       start:0x804D7100 end:0x804D7120
 	.sdata2     start:0x804D91F0 end:0x804D9200
 
-game/unk_8000FBE4.cpp:
+game/MenuFrameDiscrete.cpp:
 	.text       start:0x8000FBE4 end:0x80010248
 	.ctors      start:0x800E24D0 end:0x800E24D4
 	.data       start:0x800F6C48 end:0x800F6CF0
@@ -239,7 +239,7 @@ game/unk_8000FBE4.cpp:
 	.sbss       start:0x804D7120 end:0x804D7140
 	.sdata2     start:0x804D9200 end:0x804D9208
 
-game/unk_80010248.cpp:
+game/MenuFrameWorldCreate.cpp:
 	.text       start:0x80010248 end:0x800111BC
 	.ctors      start:0x800E24D4 end:0x800E24D8
 	.data       start:0x800F6CF0 end:0x800F6DD8
@@ -248,7 +248,7 @@ game/unk_80010248.cpp:
 	.sbss       start:0x804D7140 end:0x804D7168
 	.sdata2     start:0x804D9208 end:0x804D9228
 
-game/unk_800111BC.cpp:
+game/MenuFrameRing.cpp:
 	.text       start:0x800111BC end:0x80012F64
 	.ctors      start:0x800E24D8 end:0x800E24DC
 	.rodata     start:0x800E27C0 end:0x800E27F0
@@ -258,7 +258,7 @@ game/unk_800111BC.cpp:
 	.sbss       start:0x804D7168 end:0x804D7198
 	.sdata2     start:0x804D9228 end:0x804D92D8
 
-game/unk_80012F64.cpp:
+game/MenuStrategy.cpp:
 	.text       start:0x80012F64 end:0x80013120
 	.ctors      start:0x800E24DC end:0x800E24E0
 	.data       start:0x800F6E38 end:0x800F6E60
@@ -267,7 +267,7 @@ game/unk_80012F64.cpp:
 	.sbss       start:0x804D7198 end:0x804D71B8
 	.sdata2     start:0x804D92D8 end:0x804D92E0
 
-game/unk_80013120.cpp:
+game/MenuStrategyShortcut.cpp:
 	.text       start:0x80013120 end:0x800135C0
 	.ctors      start:0x800E24E0 end:0x800E24E4
 	.data       start:0x800F6E60 end:0x800F6EA8
@@ -276,7 +276,7 @@ game/unk_80013120.cpp:
 	.sbss       start:0x804D71B8 end:0x804D71D8
 	.sdata2     start:0x804D92E0 end:0x804D92E8
 
-game/unk_800135C0.cpp:
+game/Menu.cpp:
 	.text       start:0x800135C0 end:0x800139F4
 	.ctors      start:0x800E24E4 end:0x800E24E8
 	.data       start:0x800F6EA8 end:0x800F6EC0
@@ -285,7 +285,7 @@ game/unk_800135C0.cpp:
 	.sbss       start:0x804D71D8 end:0x804D71F8
 	.sdata2     start:0x804D92E8 end:0x804D9300
 
-game/unk_800139F4.cpp:
+game/MenuFix.cpp:
 	.text       start:0x800139F4 end:0x80013DF0
 	.ctors      start:0x800E24E8 end:0x800E24EC
 	.data       start:0x800F6EC0 end:0x800F6F30
@@ -294,7 +294,7 @@ game/unk_800139F4.cpp:
 	.sbss       start:0x804D71F8 end:0x804D7218
 	.sdata2     start:0x804D9300 end:0x804D9308
 
-game/unk_80013DF0.cpp:
+game/MenuGray.cpp:
 	.text       start:0x80013DF0 end:0x80014334
 	.ctors      start:0x800E24EC end:0x800E24F0
 	.data       start:0x800F6F30 end:0x800F7000
@@ -312,7 +312,7 @@ game/unk_80014334.cpp:
 	.sbss       start:0x804D7238 end:0x804D7258
 	.sdata2     start:0x804D9310 end:0x804D9340
 
-game/unk_80014AE4.cpp:
+game/MenuScroll.cpp:
 	.text       start:0x80014AE4 end:0x80014EE4
 	.ctors      start:0x800E24F4 end:0x800E24F8
 	.data       start:0x800F7078 end:0x800F70F8
@@ -321,7 +321,7 @@ game/unk_80014AE4.cpp:
 	.sbss       start:0x804D7258 end:0x804D7278
 	.sdata2     start:0x804D9340 end:0x804D9348
 
-game/unk_80014EE4.cpp:
+game/MenuScrollVariable.cpp:
 	.text       start:0x80014EE4 end:0x80015418
 	.ctors      start:0x800E24F8 end:0x800E24FC
 	.data       start:0x800F70F8 end:0x800F7178
@@ -338,7 +338,7 @@ game/unk_80015418.cpp:
 	.sbss       start:0x804D7298 end:0x804D72C0
 	.sdata2     start:0x804D9350 end:0x804D9358
 
-game/unk_80015FB8.cpp:
+game/MenuShortcut.cpp:
 	.text       start:0x80015FB8 end:0x800161CC
 	.ctors      start:0x800E2500 end:0x800E2504
 	.data       start:0x800F7178 end:0x800F71A8
@@ -347,7 +347,7 @@ game/unk_80015FB8.cpp:
 	.sbss       start:0x804D72C0 end:0x804D72E0
 	.sdata2     start:0x804D9358 end:0x804D9360
 
-game/unk_800161CC.cpp:
+game/MenuYesNo.cpp:
 	.text       start:0x800161CC end:0x800168CC
 	.ctors      start:0x800E2504 end:0x800E2508
 	.rodata     start:0x800E27F0 end:0x800E2808
@@ -357,7 +357,7 @@ game/unk_800161CC.cpp:
 	.sbss       start:0x804D72E0 end:0x804D7300
 	.sdata2     start:0x804D9360 end:0x804D9370
 
-game/unk_800168CC.cpp:
+game/MenuRing.cpp:
 	.text       start:0x800168CC end:0x80016B04
 	.ctors      start:0x800E2508 end:0x800E250C
 	.data       start:0x800F7218 end:0x800F7248
@@ -366,7 +366,7 @@ game/unk_800168CC.cpp:
 	.sbss       start:0x804D7300 end:0x804D7320
 	.sdata2     start:0x804D9370 end:0x804D9378
 
-game/unk_80016B04.cpp:
+game/MenuRingYesNo.cpp:
 	.text       start:0x80016B04 end:0x80016DDC
 	.ctors      start:0x800E250C end:0x800E2510
 	.data       start:0x800F7248 end:0x800F7360
@@ -375,7 +375,7 @@ game/unk_80016B04.cpp:
 	.sbss       start:0x804D7320 end:0x804D7350
 	.sdata2     start:0x804D9378 end:0x804D9380
 
-game/unk_80016DDC.cpp:
+game/ChargeSheet.cpp:
 	.text       start:0x80016DDC end:0x800176F0
 	.ctors      start:0x800E2510 end:0x800E2514
 	.data       start:0x800F7360 end:0x800F7390
@@ -384,7 +384,7 @@ game/unk_80016DDC.cpp:
 	.sbss       start:0x804D7350 end:0x804D7370
 	.sdata2     start:0x804D9380 end:0x804D9388
 
-game/unk_800176F0.cpp:
+game/SysMsgSheet.cpp:
 	.text       start:0x800176F0 end:0x80017894
 	.ctors      start:0x800E2514 end:0x800E2518
 	.data       start:0x800F7390 end:0x800F73D8

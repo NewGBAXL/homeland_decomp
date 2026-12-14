@@ -2,8 +2,8 @@
 #define GAME_MAIN_SHEET_H
 
 // Text "sheets": ring buffers of lines shown by the message frames.
-// ChargeSheet is in unk_80016DDC, SysMsgSheet (the system message log,
-// gSysMsgSheet) in unk_800176F0. Class names come from their RTTI; method
+// ChargeSheet is in ChargeSheet.cpp, SysMsgSheet (the system message log,
+// gSysMsgSheet) in SysMsgSheet.cpp. Class names come from their RTTI; method
 // and member names are guesses.
 class ChargeSheet {
 public:

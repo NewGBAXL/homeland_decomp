@@ -701,7 +701,34 @@ main.dol's game code: the engine the RELs run on.
 
 | File | Lines | What it is |
 |---|---|---|
+| `ChargeSheet.cpp` | 216 | ChargeSheet, the base of the text sheets: splitting a message into lines of up to 50 bytes (keeping Shift-JIS characters whole) and appending them to the ring of... |
+| `Frame.cpp` | 301 | Frame, the base of the UI windows (its set-up, destructor, heap and placement), and the window drawing helpers: text in a window, the window background (nine pieces... |
+| `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
+| `FrameManager.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
+| `FrameNotice.cpp` | 30 | FrameNotice, a window with one line of text that closes itself after a while. |
+| `FrameSystemMessage.cpp` | 474 | FrameSystemMessage, the message window at the bottom of the screen. |
+| `FrameText.cpp` | 148 | FrameText, a window showing a block of text, either of a fixed size or sized to fit its text. |
+| `FrameTextArray.cpp` | 44 | FrameTextArray, a window listing lines of text, sized to fit them. |
+| `Menu.cpp` | 110 | Menu, the base of the menus: registration with the menu manager and the player's menu stack, and the per-frame pad handling that drives its frame. |
+| `MenuFix.cpp` | 9 | MenuFix, a fixed list of items, each with a handler (TMenuStrategyFix<void, MenuFix>). |
+| `MenuFrame.cpp` | 210 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
+| `MenuFrameDiscrete.cpp` | 110 | MenuFrameDiscrete, a row/column frame whose cursor skips the empty cells of its shortcut grid and which slides between two positions. |
+| `MenuFrameRing.cpp` | 579 | MenuFrameRing, the window of a ring menu (MenuRing, MenuRing.cpp): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
+| `MenuFrameRowCol.cpp` | 319 | MenuFrameRowCol, a menu window whose items sit in a grid of rows and columns, with a pad-driven cursor. |
+| `MenuFrameScroll.cpp` | 235 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
+| `MenuFrameWorldCreate.cpp` | 327 | MenuFrameWorldCreate, the shortcut frame of the server's world creation menu. |
+| `MenuGray.cpp` | 10 | MenuGray, a fixed list menu whose disabled items are drawn grey and refuse confirm (TMenuStrategyGray). |
+| `MenuManager.cpp` | 119 | MenuManager (the name its cell pool is given), the heap the menus are allocated from (TCellArray<Menu>, named by its RTTI) and the list of live menus, which it... |
+| `MenuRing.cpp` | 18 | MenuRing, a menu whose items sit on a ring (its frame is a MenuFrameRing). |
+| `MenuRingYesNo.cpp` | 61 | MenuRingYesNo, a yes/no menu on a ring, with its two ring items. |
+| `MenuScroll.cpp` | 9 | MenuScroll, a fixed list menu in a scrolling frame (TMenuStrategyFix<void, MenuScroll>). |
+| `MenuScrollVariable.cpp` | 61 | MenuScrollVariable, a scrolling menu whose items can be enabled and relabelled by per-item checks. |
+| `MenuShortcut.cpp` | 13 | MenuShortcut, a menu of shortcuts drawn in a MenuFrameDiscrete. |
+| `MenuStrategy.cpp` | 22 | MenuStrategy, the default pad handling of a menu. |
+| `MenuStrategyShortcut.cpp` | 74 | MenuStrategyShortcut, the pad handling of a shortcut menu: an entry is chosen by confirm or by its own buttons. |
+| `MenuYesNo.cpp` | 117 | MenuYesNo, a two-item yes/no menu with an optional series of text pages shown above it. |
 | `OSAlloc.cpp` | 265 | Homeland's private copy of the Dolphin SDK heap allocator (os/OSAlloc.c). |
+| `SysMsgSheet.cpp` | 33 | SysMsgSheet, the log of system messages: a hundred lines read back from the newest. |
 | `TFHFCurve.cpp` | 206 | TFHFCurve, the base of the TFH animation curves: key loading and evaluation (step, linear or Hermite spline per key), plus the TFHFCurveState playback cache and the... |
 | `TFHFCurveMaterialColor.cpp` | 11 |  |
 | `TFHFCurveMaterialColorA.cpp` | 5 |  |
@@ -748,36 +775,9 @@ main.dol's game code: the engine the RELs run on.
 | `unk_80008738.cpp` | 146 | 2D vector helpers (Vec2 on the ground plane): distance, facing angle, moving along an angle, normalizing, segment intersection and point-to-segment distance. |
 | `unk_80008E84.cpp` | 67 | small vector helpers on the ground plane (x, z) and in 3D. |
 | `unk_800091C0.cpp` | 33 | a point on a Catmull-Rom spline through four control points. |
-| `unk_80009558.cpp` | 119 | MenuManager (the name its cell pool is given), the heap the menus are allocated from (TCellArray<Menu>, named by its RTTI) and the list of live menus, which it... |
-| `unk_80009DEC.cpp` | 216 | FrameManager (the name its cell pool is given), the heap the frames are allocated from (TCellArray<Frame>, named by its RTTI) and the list of live frames, which it... |
-| `unk_8000A918.cpp` | 301 | Frame, the base of the UI windows (its set-up, destructor, heap and placement), and the window drawing helpers: text in a window, the window background (nine pieces... |
-| `unk_8000B738.cpp` | 148 | FrameText, a window showing a block of text, either of a fixed size or sized to fit its text. |
-| `unk_8000BF78.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
-| `unk_8000C100.cpp` | 44 | FrameTextArray, a window listing lines of text, sized to fit them. |
-| `unk_8000C408.cpp` | 474 | FrameSystemMessage, the message window at the bottom of the screen. |
-| `unk_8000D380.cpp` | 30 | FrameNotice, a window with one line of text that closes itself after a while. |
 | `unk_8000D598.cpp` | 193 | the system message box, a window with a text that closes on a button press (type 0, with a blinking arrow), after a timeout (type 1) or when its owner closes it (type 2). |
-| `unk_8000DAF0.cpp` | 210 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
-| `unk_8000E38C.cpp` | 319 | MenuFrameRowCol, a menu window whose items sit in a grid of rows and columns, with a pad-driven cursor. |
-| `unk_8000F21C.cpp` | 235 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
-| `unk_8000FBE4.cpp` | 110 | MenuFrameDiscrete, a row/column frame whose cursor skips the empty cells of its shortcut grid and which slides between two positions. |
-| `unk_80010248.cpp` | 327 | MenuFrameWorldCreate, the shortcut frame of the server's world creation menu. |
-| `unk_800111BC.cpp` | 579 | MenuFrameRing, the window of a ring menu (MenuRing, unk_800168CC): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
-| `unk_80012F64.cpp` | 22 | MenuStrategy, the default pad handling of a menu. |
-| `unk_80013120.cpp` | 74 | MenuStrategyShortcut, the pad handling of a shortcut menu: an entry is chosen by confirm or by its own buttons. |
-| `unk_800135C0.cpp` | 110 | Menu, the base of the menus: registration with the menu manager and the player's menu stack, and the per-frame pad handling that drives its frame. |
-| `unk_800139F4.cpp` | 9 | MenuFix, a fixed list of items, each with a handler (TMenuStrategyFix<void, MenuFix>). |
-| `unk_80013DF0.cpp` | 10 | MenuGray, a fixed list menu whose disabled items are drawn grey and refuse confirm (TMenuStrategyGray). |
 | `unk_80014334.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |
-| `unk_80014AE4.cpp` | 9 | MenuScroll, a fixed list menu in a scrolling frame (TMenuStrategyFix<void, MenuScroll>). |
-| `unk_80014EE4.cpp` | 61 | MenuScrollVariable, a scrolling menu whose items can be enabled and relabelled by per-item checks. |
 | `unk_80015418.cpp` | 217 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
-| `unk_80015FB8.cpp` | 13 | MenuShortcut, a menu of shortcuts drawn in a MenuFrameDiscrete. |
-| `unk_800161CC.cpp` | 117 | MenuYesNo, a two-item yes/no menu with an optional series of text pages shown above it. |
-| `unk_800168CC.cpp` | 18 | MenuRing, a menu whose items sit on a ring (its frame is a MenuFrameRing). |
-| `unk_80016B04.cpp` | 61 | MenuRingYesNo, a yes/no menu on a ring, with its two ring items. |
-| `unk_80016DDC.cpp` | 216 | ChargeSheet, the base of the text sheets: splitting a message into lines of up to 50 bytes (keeping Shift-JIS characters whole) and appending them to the ring of... |
-| `unk_800176F0.cpp` | 33 | SysMsgSheet, the log of system messages: a hundred lines read back from the newest. |
 | `unk_80017D84.cpp` | 309 | the game heaps. Six OS heaps carved from the arena (5 shares heap 4's handle; its blocks are tracked and capped at 3 MiB), operator new/delete, and placement allocation. |
 | `unk_80018648.cpp` | 98 | MemReader, a read cursor over a buffer, and mpsStream's big-endian readers (the writers are in unk_800189CC). |
 | `unk_800189CC.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
@@ -1041,7 +1041,7 @@ server.rel only (the built-in host and the god view).
 | `SSocketMS.cpp` | 507 | The end of a hosted world (server.rel): the god's "end the game" sequence. |
 | `SSocketMS_2.cpp` | 968 | A host's connection to the master server (server.rel). |
 | `SSocketMS_3.cpp` | 80 | WorldPublisher (placeholder name): registers the host's world with the master server. |
-| `StateClientCreateAccount.cpp` | 198 | A client making a new account (server only): the server checks the client's version, the world's password and the host, makes the account's player and puts it in the... |
+| `StateClientCreateAccount.cpp` | 199 | A client making a new account (server only): the server checks the client's version, the world's password and the host, makes the account's player and puts it in the... |
 | `TState_GodSystem.cpp` | 654 | The god system's screen machine (server TState_GodSystem; gActingList, a GodStateHandler): the world, dungeon and detail screens it switches between, the countdown to... |
 | `mpsGameObject.cpp` | 26 | mpsGameObject (server.rel, the network library): the base of the game's message sink; its data callbacks run the connection that called back. |
 | `mpsPSCipherManager.cpp` | 261 | mpsPSCipherManager (server.rel, the network library): the players' ciphers (a shared send key, a receive key per player), and the library heap. |

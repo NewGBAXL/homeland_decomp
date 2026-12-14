@@ -27,7 +27,7 @@ void fn_8002FFD4();
 void fn_8002FC38();
 void fn_8002FA24(int a, int b);
 void fn_80030228(f32* uv, int a, const void* rect); // a texture rectangle's UVs
-void fn_8000B180(int a, const void* style, int b, const void* rect, f32 t); // a window (unk_8000A918.cpp)
+void fn_8000B180(int a, const void* style, int b, const void* rect, f32 t); // a window (Frame.cpp)
 int fn_8002D72C(const char* text);
 int fn_8002DF28(int x, int y, int color, const char* format, ...);
 void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);

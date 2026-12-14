@@ -1,8 +1,8 @@
 #ifndef GAME_MAIN_MENU_H
 #define GAME_MAIN_MENU_H
 
-// The menus of main.dol (unk_800135C0 through unk_80016B04) and the frames
-// they draw in (MenuFrame, unk_8000DAF0 onwards). Class names come from their
+// The menus of main.dol (Menu.cpp through MenuRingYesNo.cpp) and the frames
+// they draw in (MenuFrame, MenuFrame.cpp onwards). Class names come from their
 // RTTI; method and member names are guesses.
 //
 // A Menu is the logic (0x10 bytes plus subclass data, from the menu heap); it
@@ -43,7 +43,7 @@ public:
 };
 
 extern "C" {
-// unk_80009558 (MenuManager): the menu heap and the list of live menus.
+// MenuManager.cpp (MenuManager): the menu heap and the list of live menus.
 void* fn_8000996C(unsigned long size);
 void fn_80009998(void* p);
 bool fn_800099E0(Menu* menu);
@@ -60,7 +60,7 @@ Menu* fn_80015AAC(MenuStack* stack, Menu* menu, s16 offset);
 void* fn_80013694(unsigned long size);
 }
 
-// The window of a menu (unk_8000DAF0).
+// The window of a menu (MenuFrame.cpp).
 class MenuFrame : public Frame {
 public:
     static void* operator new(unsigned long size);
@@ -138,7 +138,7 @@ struct MenuPos {
     s16 y;
 };
 
-// A row/column menu frame (unk_8000E38C): mRows x mCols cells of
+// A row/column menu frame (MenuFrameRowCol.cpp): mRows x mCols cells of
 // mItemWidth x mItemHeight, the item cursor (mCursor) moved with the pad.
 class MenuFrameRowCol : public MenuFrame {
 public:
@@ -179,7 +179,7 @@ public:
 };
 
 // A row/column frame that scrolls through more items than it shows
-// (unk_8000F21C).
+// (MenuFrameScroll.cpp).
 class MenuFrameScroll : public MenuFrameRowCol {
 public:
     MenuFrameScroll(const MenuPoint& pos, const MenuGrid* grid, Menu* menu, MenuStrategy* strategy) {
@@ -218,7 +218,7 @@ struct MenuShortcutDesc : MenuGrid {
     /* 0x14 */ int (*mCancel)(void* user);
 };
 
-// A row/column frame whose cursor jumps between items (unk_8000FBE4).
+// A row/column frame whose cursor jumps between items (MenuFrameDiscrete.cpp).
 class MenuFrameDiscrete : public MenuFrameRowCol {
 public:
     MenuFrameDiscrete(const MenuPoint& pos, const MenuShortcutDesc* desc, Menu* menu,
@@ -241,7 +241,7 @@ public:
 };
 
 // An item of a ring menu. Its virtuals are inline: the kept copies are in
-// unk_800111BC (after its first virtual calls), the vtable in unk_80016B04.
+// MenuFrameRing.cpp (after its first virtual calls), the vtable in MenuRingYesNo.cpp.
 class MenuItemRing {
 public:
     MenuItemRing() : m0(0) {}
@@ -259,14 +259,14 @@ public:
 
 // The layout of a ring menu: its items around the ring, the callback run on
 // a choice and the ring's radius. The items are MenuItemRing objects
-// (unk_800111BC; not declared yet).
+// (MenuFrameRing.cpp; not declared yet).
 struct MenuLayout {
     /* 0x00 */ void* mItems[8];
     /* 0x20 */ void* mCallback;
     /* 0x24 */ f32 mRadius;
 };
 
-// The window of a ring menu (unk_800111BC).
+// The window of a ring menu (MenuFrameRing.cpp).
 extern "C" unsigned long strlen(const char* s);
 
 class MenuFrameRing : public MenuFrame {
@@ -318,7 +318,7 @@ public:
     /* 0x0B7 */ char mText[0x81];
 };
 
-// Base of the menus (unk_800135C0).
+// Base of the menus (Menu.cpp).
 class Menu {
 public:
     static void* operator new(unsigned long size) { return fn_80013694(size); }
@@ -355,7 +355,7 @@ public:
     virtual bool IsUsable(void* user);
 };
 
-// The pad handling of a shortcut menu (unk_80013120): besides confirm on
+// The pad handling of a shortcut menu (MenuStrategyShortcut.cpp): besides confirm on
 // the cursor, each entry's own buttons choose it.
 class MenuStrategyShortcut : public MenuStrategy {
 public:
@@ -377,7 +377,7 @@ public:
     /* 0x1C */ CancelHandler mCancel;
 };
 
-// A menu of shortcuts (unk_80015FB8).
+// A menu of shortcuts (MenuShortcut.cpp).
 class MenuShortcut : public Menu {
 public:
     MenuShortcut(const MenuPoint& pos, void* user, MenuStack* stack, const MenuShortcutDesc* desc);
@@ -465,7 +465,7 @@ struct TMenuFixDesc : MenuGrid {
     /* 0x10 */ typename TMenuStrategyFix<T, M>::CancelHandler mCancel;
 };
 
-// A fixed list menu (unk_800139F4).
+// A fixed list menu (MenuFix.cpp).
 class MenuFix : public Menu {
 public:
     typedef TMenuStrategyFix<void, MenuFix> Strategy;
@@ -484,7 +484,7 @@ extern TextColor lbl_804D5CA4; // greyed out
 
 extern "C" void GXSetChanMatColor(u32 chan, TextColor color);
 
-// Item colors (unk_8000DAF0).
+// Item colors (MenuFrame.cpp).
 extern const TextColor lbl_804D919C; // lit
 extern const TextColor lbl_804D91A0; // unlit
 
@@ -526,7 +526,7 @@ void TMenuStrategyGray<T, M>::DrawItem(int index, const MenuPoint& pos, MenuFram
     }
 }
 
-// A fixed list menu with greyed-out items (unk_80013DF0).
+// A fixed list menu with greyed-out items (MenuGray.cpp).
 class MenuGray : public Menu {
 public:
     typedef TMenuStrategyGray<void, MenuGray> Strategy;
@@ -540,7 +540,7 @@ public:
     /* 0x10 */ Strategy mStrategy;
 };
 
-// A fixed list menu that scrolls (unk_80014AE4).
+// A fixed list menu that scrolls (MenuScroll.cpp).
 class MenuScroll : public Menu {
 public:
     typedef TMenuStrategyFix<void, MenuScroll> Strategy;
@@ -586,7 +586,7 @@ public:
 };
 
 // A scrolling menu whose items can be disabled or relabelled
-// (unk_80014EE4).
+// (MenuScrollVariable.cpp).
 class MenuScrollVariable : public Menu {
 public:
     typedef MenuScrollVariableStrategy::Desc Desc;
@@ -645,7 +645,7 @@ public:
 // closed.
 typedef int (*MenuYesNoCallback)(void* user, int choice);
 
-// A yes/no menu (unk_800161CC), optionally preceded by a series of pages of
+// A yes/no menu (MenuYesNo.cpp), optionally preceded by a series of pages of
 // text that "yes" steps through.
 class MenuYesNo : public Menu {
 public:
@@ -680,7 +680,7 @@ public:
     /* 0x34 */ FrameText* mText;
 };
 
-// A menu of items laid out on a ring around a point (unk_800168CC). The REL
+// A menu of items laid out on a ring around a point (MenuRing.cpp). The REL
 // code calls the constructor fn_800168CC.
 class MenuRing : public Menu {
 public:
@@ -699,7 +699,7 @@ class MenuRingYesNo;
 // 3 closed.
 typedef int (*MenuRingYesNoCallback)(void* user, int choice, MenuRingYesNo* menu);
 
-// A yes/no menu on a ring (unk_80016B04): "yes" and "no" sit on opposite
+// A yes/no menu on a ring (MenuRingYesNo.cpp): "yes" and "no" sit on opposite
 // sides, swapped when swap is set.
 class MenuRingYesNo : public MenuRing {
 public:

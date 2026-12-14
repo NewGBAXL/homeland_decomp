@@ -10,7 +10,7 @@ typedef void (*MessageCallback)(void* arg);
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-// Draws a window background (unk_8000A918).
+// Draws a window background (Frame.cpp).
 void fn_8000AF08(int a, const TextColor& color, int style, const int* rect);
 // Pad focus (unk_80021900).
 void fn_80021F5C(PlayerPad* pad);

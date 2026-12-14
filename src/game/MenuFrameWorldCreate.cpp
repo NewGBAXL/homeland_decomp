@@ -10,7 +10,7 @@ extern "C" {
 long labs(long x);
 void GXSetScissor(u32 left, u32 top, u32 width, u32 height);
 void GXSetScissorBoxOffset(s32 x, s32 y);
-// Draws a window background (unk_8000A918).
+// Draws a window background (Frame.cpp).
 void fn_8000AF08(int a, const Color& color, int style, const int* rect);
 // Text (unk_8002D31C).
 int fn_8002D72C(const char* text); // width
@@ -51,7 +51,7 @@ struct RenderMode {
 };
 extern RenderMode lbl_801ACACC;
 
-// Item and window colors (unk_8000DAF0).
+// Item and window colors (MenuFrame.cpp).
 extern TextColor lbl_804D5400;
 extern const TextColor lbl_804D91A4;
 

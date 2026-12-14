@@ -7,7 +7,7 @@ char* strcpy(char* dst, const char* src);
 unsigned long strlen(const char* s);
 void* memcpy(void* dst, const void* src, unsigned long n);
 
-// Text measuring (unk_8000A918), in pixels at the given font size.
+// Text measuring (Frame.cpp), in pixels at the given font size.
 int fn_8000AE2C(const char* text);           // width of text
 int fn_8000AE60(int cols, s16 size);         // width of cols characters
 int fn_8000AED0(const char* text, s16 size); // height of text

@@ -14,7 +14,7 @@ The units below contain patched strings. Their code can match, but their data se
 
 | Module | Units (writes) |
 |---|---|
-| main | `game/unk_800255B4` (19), `game/unk_8001BC04` (14), `game/unk_8002327C` (5), `game/unk_80016D5C` (3), `game/unk_800161CC` (2), `game/unk_80020B38` (2), `game/unk_80024F80` (1) |
+| main | `game/unk_800255B4` (19), `game/unk_8001BC04` (14), `game/unk_8002327C` (5), `game/unk_80016D5C` (3), `game/MenuYesNo.cpp` (2), `game/unk_80020B38` (2), `game/unk_80024F80` (1) |
 | start | `unk_0062EC` (6), `unk_006200` (5), `ModeStartSelectPlayData` (5), `ModeStartCreatePlayData` (5), `ModeStartLoadPlayData` (3), `FramePlayDataInfo_2` (2) |
 | alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `unk_001F0C` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `unk_002BC8` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `unk_115430`, `CModeGameFigure` (1 each) |
 | client | `FrameEquipStatChange` (28), `unk_001C90` (12), `MenuStrategyStatusMy` (7), `MenuStatusSub_Strategy` (5), `CAbio_2` (4), `Creature` (3), `MenuLevelUp_Strategy` (3), `FrameMenuShopMoney` (2), `Item` (2), `CMoneyItem` (1) |

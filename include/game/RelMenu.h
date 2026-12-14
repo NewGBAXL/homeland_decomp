@@ -209,7 +209,7 @@ public:
 
 class MenuScrollVariable;
 
-// The pad handling of MenuScrollVariable (main.dol unk_80014EE4).
+// The pad handling of MenuScrollVariable (main.dol MenuScrollVariable.cpp).
 class MenuScrollVariableStrategy : public MenuStrategy {
 public:
     typedef bool (*Check)(void* user, MenuScrollVariable* menu, s16 index, const char** label);
@@ -310,7 +310,7 @@ public:
     /* 0xC8 */ Strategy mStrategy;
 };
 
-// A yes/no question (main.dol unk_800161CC).
+// A yes/no question (main.dol MenuYesNo.cpp).
 class MenuYesNo : public Menu {
 public:
     MenuYesNo(const MenuPoint& pos, void* user, MenuStack* stack, MenuYesNoCallback callback, u8 a, u8 b);

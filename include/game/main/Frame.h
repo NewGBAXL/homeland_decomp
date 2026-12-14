@@ -1,7 +1,7 @@
 #ifndef GAME_MAIN_FRAME_H
 #define GAME_MAIN_FRAME_H
 
-// The UI frames (windows) of main.dol, unk_80009DEC through unk_800135C0.
+// The UI frames (windows) of main.dol, FrameManager.cpp through Menu.cpp.
 // Class names come from their RTTI; method and member names are guesses.
 // The REL code's view of Frame is in include/game/SocketBase.h.
 //
@@ -21,7 +21,7 @@ struct TextColor {
     u8 r, g, b, a;
 };
 
-// Base of the frames. The destructor and vtable are in unk_8000A918, the
+// Base of the frames. The destructor and vtable are in Frame.cpp, the
 // frame heap's operator new and delete too.
 class Frame {
 public:
@@ -33,14 +33,14 @@ public:
         Init(x, y, id, width, height, centered);
     }
 
-    // Sets up the window (unk_8000A918): at (x, y), or centered there.
+    // Sets up the window (Frame.cpp): at (x, y), or centered there.
     void Init(s16 x, s16 y, s16 id, u16 width, u16 height, int centered);
     void SetSize(u16 width, u16 height);
     // Moves the window, keeping its size (fn_8000AA9C).
     void Move(s16 x, s16 y);
     // Draws the window background.
     void BeginDraw();
-    // Really FrameText::SetText(const char*) (unk_8000B738); the REL code
+    // Really FrameText::SetText(const char*) (FrameText.cpp); the REL code
     // names it this way.
     void SetCode(int code);
     // Draws text at (x, y) inside the window.
@@ -58,11 +58,11 @@ public:
     virtual ~Frame();
     virtual void Update() = 0;
     virtual void Draw() = 0;
-    // Whether the frame is shown (unk_80009DEC).
+    // Whether the frame is shown (FrameManager.cpp).
     virtual bool IsVisible() const;
 };
 
-// A frame showing text; its methods are in unk_8000B738. The destructor is
+// A frame showing text; its methods are in FrameText.cpp. The destructor is
 // implicit. Sizes are in pixels; cols/lines measure the window in characters.
 class FrameText : public Frame {
 public:
@@ -93,7 +93,7 @@ public:
     /* 0x11C */ u16 mHeight;
 };
 
-// A caption attached to a menu (unk_8000BF78): visible only while the
+// A caption attached to a menu (FrameAttachmentCaption.cpp): visible only while the
 // menu's strategy is active.
 class FrameAttachmentCaption : public FrameText {
 public:
@@ -104,7 +104,7 @@ public:
     /* 0x120 */ Menu* mMenu;
 };
 
-// A one-line notice shown for mTimer frames (unk_8000D380).
+// A one-line notice shown for mTimer frames (FrameNotice.cpp).
 class FrameNotice : public Frame {
 public:
     FrameNotice();
@@ -118,7 +118,7 @@ public:
     /* 0x98 */ int mTimer;
 };
 
-// A window listing lines of text (unk_8000C100).
+// A window listing lines of text (FrameTextArray.cpp).
 class FrameTextArray : public Frame {
 public:
     FrameTextArray(s16 x, s16 y, const char** lines, int count);
@@ -134,7 +134,7 @@ public:
     /* 0x1C */ int mCount;
 };
 
-// How a menu reacts to the pad (unk_80012F64): mResult is the chosen item,
+// How a menu reacts to the pad (MenuStrategy.cpp): mResult is the chosen item,
 // -1 when cancelled.
 class MenuStrategy {
 public:
@@ -145,7 +145,7 @@ public:
 
     // Confirm chooses sel, cancel gives -1; true when either happened.
     virtual int Input(int sel, PlayerPad* pad);
-    // Draws item index at pos (empty by default; unk_8000DAF0).
+    // Draws item index at pos (empty by default; MenuFrame.cpp).
     virtual void DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const;
     virtual int Close();
 };

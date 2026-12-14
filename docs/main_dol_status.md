@@ -5,7 +5,7 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 ## Units still NonMatching (30 after batch 60)
 
 ### Can never match on this disc
-- `unk_80016B04` (MenuRingYesNo) and `unk_80020B38`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
+- `MenuRingYesNo.cpp` (MenuRingYesNo) and `unk_80020B38`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
 
 ### Data only
 - `unk_800210A4` and `unk_800215D0`: they hold only orphan `.sdata2` constants.
@@ -13,7 +13,7 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 ### Drafted, being polished (2026-11-28)
 - `unk_8001BC04` (KtieEditor): 18 KB, the chat word list and the soft-keyboard tables. 67/96 exact (50 before batch 45); `__sinit` matches. The rest are m2c-derived drafts: look for implicit arguments (calls the original makes with r3 left over, e.g. fn_8001E0EC takes none and fn_8001E628 takes the editor), wrong pointer widths, and leaf-function declaration order.
 - `unk_80036870`: the 14 KB TFH renderer, 36/59. Its globals (gTFHCamera, gTFHViewMtx, gTFHMaterial and others) and its helper signatures are known. fn_80037130/800373BC/80037A88 (99.9%) differ only in the stack slots of TCellArray::PushBack's temporaries.
-- `unk_800111BC` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); fn_800124D8 is at 92%.
+- `MenuFrameRing.cpp` (MenuFrameRing): 13/15. Input (96%) uses one more saved register (the ItemShown inline's `shown` locals don't share a register with a later call result as in the original); fn_800124D8 is at 92%.
 
 ### Near-misses
 These differ only in register allocation or scheduling unless noted.
@@ -21,11 +21,11 @@ These differ only in register allocation or scheduling unless noted.
 | Unit | What it is | State |
 |---|---|---|
 | `unk_8002EFF4` | 2D drawing on the GX FIFO | 34/35; fn_8002F674 differs only in temporary registers |
-| `unk_8000C408` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
+| `FrameSystemMessage.cpp` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
 | `unk_800255B4` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
 | `unk_80015418` | MenuStack | 19/20; prologue order in fn_80015AAC |
-| `unk_8000F21C` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
-| `unk_8000DAF0`, `unk_80010248` | MenuFrame, MenuFrameWorldCreate | DrawWindow (99.6%, both): the arrow's `y + mArrowFrame` gets r7 instead of r4 (mwcc_debug: it is coloured after the four argument temps; batch 60's tries are in unk_8000DAF0's note). MenuFrameWorldCreate::Draw and MenuFrameRowCol (unk_8000E38C, Matching) were closed in batch 60 by reading the bar's x through an inline (`LeftOf(this)`). unk_8000DAF0's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
+| `MenuFrameScroll.cpp` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
+| `MenuFrame.cpp`, `MenuFrameWorldCreate.cpp` | MenuFrame, MenuFrameWorldCreate | DrawWindow (99.6%, both): the arrow's `y + mArrowFrame` gets r7 instead of r4 (mwcc_debug: it is coloured after the four argument temps; batch 60's tries are in MenuFrame.cpp's note). MenuFrameWorldCreate::Draw and MenuFrameRowCol (MenuFrameRowCol.cpp, Matching) were closed in batch 60 by reading the bar's x through an inline (`LeftOf(this)`). MenuFrame.cpp's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
 | `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |
 | `unk_800287C0` | MusyX sound groups, music channels, effect slots | 55/57, .text 100% (2026-11-26: two buffers as one `char buf[2][0x40]` array; volume passed inline as a call argument instead of through a local). fn_80028AA8 (99.8% since batch 60: only &sGroups's register) and fn_80029A78: regalloc, see the unit's note. Its statics are addressed from `lbl_8033D020` (+0x10 into the unit) in the original but from the section start in ours; enlarging `sUnused` to 0x40 and dropping `sChannels`' 32-byte alignment lines the offsets up but scores worse (anchor names still differ), so that layout is not used |
 | `unk_80024600` | COMP decompressor | one `li`/`lwz` pair scheduled differently |

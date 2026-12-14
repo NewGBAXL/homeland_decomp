@@ -213,7 +213,7 @@ static u8 sUnused[0x24];
 extern "C" {
 u16 lbl_804D6DA0;
 // Offline; volatile: every read reloads it (fn_80006BE8, and
-// FrameSystemMessage::Draw in unk_8000C408).
+// FrameSystemMessage::Draw in FrameSystemMessage.cpp).
 volatile int lbl_804D6DA4;
 u8 lbl_804D6DA8;
 u8 lbl_804D6DA9;

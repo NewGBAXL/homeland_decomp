@@ -9,7 +9,7 @@ extern "C" {
 void* memset(void* dst, int c, unsigned long n);
 }
 
-// The live frames (unk_80009DEC): the message window and the notice first,
+// The live frames (FrameManager.cpp): the message window and the notice first,
 // then the others in creation order.
 #define POOL_LIST FrameList
 #define POOL_LIST_T Frame*
