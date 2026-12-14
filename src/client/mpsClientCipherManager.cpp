@@ -203,7 +203,7 @@ public:
     u8 Flush() {
         NetMessage* msg = mPending;
         u16 id = *(u16*)msg->mBegin;
-        if (IS_PLAIN(id)) {
+        if (mPlain && mMinId <= id && id <= mMaxId && mPlain[id - mMinId]) {
             mPending = 0;
             mSession->Send();
             return 1;
