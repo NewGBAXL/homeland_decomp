@@ -1624,10 +1624,14 @@ extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const 
 
 // Kind 0x24: a field reflect raised, cured or failed.
 extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
-    CCreature* target = FindCreature(t->mId);
-    if (param->a == 4 && param->b == 3 && !TD(t, s8, 0xA)) {
-        fn_3_108B0(t, actor, frame, param->b);
-        return;
+    CCreature* const target = FindCreature(t->mId);
+    int a = param->a;
+    if (a == 4) {
+        u32 b = param->b;
+        if (b == 3 && !TD(t, s8, 0xA)) {
+            fn_3_108B0(t, actor, frame, param->b);
+            return;
+        }
     }
     EffectParam e;
     e.unk4 = frame;
@@ -1662,8 +1666,10 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
         }
     } else if (mode == 2 || mode == 3) {
         if (TD(t, s8, 0xA) == 1) {
-            if (mode == 3 && TD(t, u8, 0x8) == 5) {
-                return;
+            if (mode == 3) {
+                if (TD(t, u8, 0x8) == 5) {
+                    return;
+                }
             }
             if (TD(t, u8, 0x8) == 0xC) {
                 e.unk8 = lbl_3_rodata_26DD8;
@@ -1684,11 +1690,11 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
                 case 0:
                     e.unkC = lbl_3_rodata_26D24;
                     break;
-                case 1:
-                    e.unkC = lbl_3_rodata_26D28;
-                    break;
                 case 2:
                     e.unkC = lbl_3_rodata_26D2C;
+                    break;
+                case 1:
+                    e.unkC = lbl_3_rodata_26D28;
                     break;
                 case 3:
                     e.unkC = lbl_3_rodata_26D30;
@@ -1744,10 +1750,13 @@ extern "C" void fn_3_10454(ActionTarget* t, CCreature* actor, int frame, const A
             } else if (kind == 0x1D) {
                 e.unkC = lbl_3_rodata_26DEC;
                 target->StartEffect(&e);
+                int i;
                 CCondition* conditions = (CCondition*)&target->mCondition;
-                for (int i = 0; i < 0x1B; i++) {
-                    if (!conditions->IsPermanent(i) && i == ((u8*)conditions)[conditions->Find(i)]) {
-                        target->ShowFieldReflect(i, frame);
+                for (i = 0; i < 0x1B; i++) {
+                    if (!conditions->IsPermanent(i)) {
+                        if (i == ((u8*)conditions)[conditions->Find(i)]) {
+                            target->ShowFieldReflect(i, frame);
+                        }
                     }
                 }
             }

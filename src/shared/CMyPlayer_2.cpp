@@ -853,10 +853,15 @@ static inline CEquipment* ToEquipment(Item* item) {
     return (CEquipment*)item;
 }
 
+// The equipment slot an item goes in.
+static inline int EquipSlot(CEquipment* e) {
+    return ItemSubtype(e->mId);
+}
+
 // Puts on an item, taking off what was in its slot.
 extern "C" void fn_3_2CEAC(CMyPlayer* p, Item* item, s16 frames) {
-    CEquipment* e = ToEquipment(item);
-    int slot = ItemSubtype(e->mId);
+    CEquipment* const e = ToEquipment(item);
+    int slot = EquipSlot(e);
     if (!(e->mState & 1)) {
         CEquipment* cur = (CEquipment*)p->GetEquipped(slot);
         if (cur) {
@@ -869,8 +874,8 @@ extern "C" void fn_3_2CEAC(CMyPlayer* p, Item* item, s16 frames) {
 
 // Takes off an item.
 extern "C" void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames) {
-    CEquipment* e = ToEquipment(item);
-    int slot = ItemSubtype(e->mId);
+    CEquipment* const e = ToEquipment(item);
+    int slot = EquipSlot(e);
     if (e->mState & 1) {
         e->Equip(p, 0);
         ((AppearanceCPlayer*)p->mModel)->SetSlotTimer(slot, frames);
