@@ -31,6 +31,10 @@ sources, the tools, and how to land work. This file lists the rules that matter 
   what non-matching code does. Review every kept change in a function that isn't exact yet.
 - **Don't force data.** No new `.data`/`.rodata` objects the original doesn't have.
 - Prefer file-local fixes to shared-header changes; a header change moves code in many units.
+- **Write constants inline.** Use `printf("text")` and `x * 0.5f`, not `printf(lbl_...)` or an
+  `extern f32 lbl_...`, wherever the string or float sits in the unit's own pool. Keep the extern only
+  when the original really loads a pointer variable, or the data belongs to another unit or binary.
+  If so, say which in a comment. For data-table units, `tools/codegen/inline_strings.py` does this.
 
 ## Names
 

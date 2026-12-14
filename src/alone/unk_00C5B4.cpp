@@ -3,1232 +3,776 @@
 #include "types.h"
 #include "game/common.h"
 
-extern void* const gTechniqueNames[251];
-extern void* const gTechniqueMasks[251];
-extern void* const lbl_2_rodata_AC58[251];
+extern const char* const gTechniqueNames[251];
+extern const char* const gTechniqueMasks[251];
+extern const char* const lbl_2_rodata_AC58[251];
 extern u32 gProvideExpAmount[5];
-extern char lbl_2_data_5EAC[4];
-extern char lbl_2_data_5EB0[4];
-extern char lbl_2_data_5EB4[5];
-extern char lbl_2_data_5EBC[5];
-extern char lbl_2_data_5EC4[6];
-extern void* lbl_2_data_5ECC[5];
-extern char lbl_2_data_5EE0[18];
-extern char lbl_2_data_5EF4[13];
-extern char lbl_2_data_5F04[17];
-extern char lbl_2_data_5F18[21];
-extern char lbl_2_data_5F30[11];
-extern char lbl_2_data_5F3C[10];
-extern char lbl_2_data_5F48[15];
-extern char lbl_2_data_5F58[15];
-extern char lbl_2_data_5F68[17];
-extern char lbl_2_data_5F7C[22];
-extern char lbl_2_data_5F94[15];
-extern char lbl_2_data_5FA4[23];
-extern char lbl_2_data_5FBC[14];
-extern char lbl_2_data_5FCC[22];
-extern char lbl_2_data_5FE4[21];
-extern char lbl_2_data_5FFC[25];
-extern char lbl_2_data_6018[19];
-extern char lbl_2_data_602C[17];
-extern char lbl_2_data_6040[19];
-extern char lbl_2_data_6054[18];
-extern char lbl_2_data_6068[20];
-extern char lbl_2_data_607C[19];
-extern char lbl_2_data_6090[18];
-extern char lbl_2_data_60A4[16];
-extern char lbl_2_data_60B4[28];
-extern char lbl_2_data_60D0[20];
-extern char lbl_2_data_60E4[25];
-extern char lbl_2_data_6100[15];
-extern char lbl_2_data_6110[20];
-extern char lbl_2_data_6124[22];
-extern char lbl_2_data_613C[10];
-extern char lbl_2_data_6148[16];
-extern char lbl_2_data_6158[19];
-extern char lbl_2_data_616C[19];
-extern char lbl_2_data_6180[21];
-extern char lbl_2_data_6198[15];
-extern char lbl_2_data_61A8[22];
-extern char lbl_2_data_61C0[22];
-extern char lbl_2_data_61D8[17];
-extern char lbl_2_data_61EC[20];
-extern char lbl_2_data_6200[22];
-extern char lbl_2_data_6218[18];
-extern char lbl_2_data_622C[19];
-extern char lbl_2_data_6240[22];
-extern char lbl_2_data_6258[24];
-extern char lbl_2_data_6270[23];
-extern char lbl_2_data_6288[25];
-extern char lbl_2_data_62A4[15];
-extern char lbl_2_data_62B4[20];
-extern char lbl_2_data_62C8[18];
-extern char lbl_2_data_62DC[24];
-extern char lbl_2_data_62F4[33];
-extern char lbl_2_data_6318[24];
-extern char lbl_2_data_6330[21];
-extern char lbl_2_data_6348[26];
-extern char lbl_2_data_6364[16];
-extern char lbl_2_data_6374[25];
-extern char lbl_2_data_6390[15];
-extern char lbl_2_data_63A0[20];
-extern char lbl_2_data_63B4[20];
-extern char lbl_2_data_63C8[14];
-extern char lbl_2_data_63D8[26];
-extern char lbl_2_data_63F4[25];
-extern char lbl_2_data_6410[21];
-extern char lbl_2_data_6428[26];
-extern char lbl_2_data_6444[12];
-extern char lbl_2_data_6450[13];
-extern char lbl_2_data_6460[22];
-extern char lbl_2_data_6478[20];
-extern char lbl_2_data_648C[14];
-extern char lbl_2_data_649C[14];
-extern char lbl_2_data_64AC[12];
-extern char lbl_2_data_64B8[13];
-extern char lbl_2_data_64C8[17];
-extern char lbl_2_data_64DC[24];
-extern char lbl_2_data_64F4[16];
-extern char lbl_2_data_6504[16];
-extern char lbl_2_data_6514[17];
-extern char lbl_2_data_6528[17];
-extern char lbl_2_data_653C[18];
-extern char lbl_2_data_6550[17];
-extern char lbl_2_data_6564[17];
-extern char lbl_2_data_6578[14];
-extern char lbl_2_data_6588[16];
-extern char lbl_2_data_6598[14];
-extern char lbl_2_data_65A8[15];
-extern char lbl_2_data_65B8[17];
-extern char lbl_2_data_65CC[22];
-extern char lbl_2_data_65E4[17];
-extern char lbl_2_data_65F8[26];
-extern char lbl_2_data_6614[13];
-extern char lbl_2_data_6624[15];
-extern char lbl_2_data_6634[22];
-extern char lbl_2_data_664C[18];
-extern char lbl_2_data_6660[21];
-extern char lbl_2_data_6678[20];
-extern char lbl_2_data_668C[18];
-extern char lbl_2_data_66A0[18];
-extern char lbl_2_data_66B4[16];
-extern char lbl_2_data_66C4[19];
-extern char lbl_2_data_66D8[21];
-extern char lbl_2_data_66F0[17];
-extern char lbl_2_data_6704[17];
-extern char lbl_2_data_6718[17];
-extern char lbl_2_data_672C[20];
-extern char lbl_2_data_6740[18];
-extern char lbl_2_data_6754[23];
-extern char lbl_2_data_676C[16];
-extern char lbl_2_data_677C[19];
-extern char lbl_2_data_6790[16];
-extern char lbl_2_data_67A0[21];
-extern char lbl_2_data_67B8[16];
-extern char lbl_2_data_67C8[28];
-extern char lbl_2_data_67E4[14];
-extern char lbl_2_data_67F4[18];
-extern char lbl_2_data_6808[17];
-extern char lbl_2_data_681C[19];
-extern char lbl_2_data_6830[26];
-extern char lbl_2_data_684C[18];
-extern char lbl_2_data_6860[25];
-extern char lbl_2_data_687C[22];
-extern char lbl_2_data_6894[21];
-extern char lbl_2_data_68AC[23];
-extern char lbl_2_data_68C4[28];
-extern char lbl_2_data_68E0[16];
-extern char lbl_2_data_68F0[19];
-extern char lbl_2_data_6904[18];
-extern char lbl_2_data_6918[23];
-extern char lbl_2_data_6930[23];
-extern char lbl_2_data_6948[19];
-extern char lbl_2_data_695C[13];
-extern char lbl_2_data_696C[16];
-extern char lbl_2_data_697C[13];
-extern char lbl_2_data_698C[19];
-extern char lbl_2_data_69A0[25];
-extern char lbl_2_data_69BC[20];
-extern char lbl_2_data_69D0[20];
-extern char lbl_2_data_69E4[16];
-extern char lbl_2_data_69F4[18];
-extern char lbl_2_data_6A08[13];
-extern char lbl_2_data_6A18[22];
-extern char lbl_2_data_6A30[22];
-extern char lbl_2_data_6A48[12];
-extern char lbl_2_data_6A54[19];
-extern char lbl_2_data_6A68[25];
-extern char lbl_2_data_6A84[16];
-extern char lbl_2_data_6A94[20];
-extern char lbl_2_data_6AA8[21];
-extern char lbl_2_data_6AC0[23];
-extern char lbl_2_data_6AD8[10];
-extern char lbl_2_data_6AE4[20];
-extern char lbl_2_data_6AF8[17];
-extern char lbl_2_data_6B0C[23];
-extern char lbl_2_data_6B24[23];
-extern char lbl_2_data_6B3C[17];
-extern char lbl_2_data_6B50[17];
-extern char lbl_2_data_6B64[17];
-extern char lbl_2_data_6B78[17];
-extern char lbl_2_data_6B8C[25];
-extern char lbl_2_data_6BA8[21];
-extern char lbl_2_data_6BC0[27];
-extern char lbl_2_data_6BDC[18];
-extern char lbl_2_data_6BF0[26];
-extern char lbl_2_data_6C0C[22];
-extern char lbl_2_data_6C24[18];
-extern char lbl_2_data_6C38[15];
-extern char lbl_2_data_6C48[25];
-extern char lbl_2_data_6C64[20];
-extern char lbl_2_data_6C78[23];
-extern char lbl_2_data_6C90[28];
-extern char lbl_2_data_6CAC[22];
-extern char lbl_2_data_6CC4[15];
-extern char lbl_2_data_6CD4[15];
-extern char lbl_2_data_6CE4[15];
-extern char lbl_2_data_6CF4[15];
-extern char lbl_2_data_6D04[21];
-extern char lbl_2_data_6D1C[11];
-extern char lbl_2_data_6D28[16];
-extern char lbl_2_data_6D38[16];
-extern char lbl_2_data_6D48[18];
-extern char lbl_2_data_6D5C[23];
-extern char lbl_2_data_6D74[16];
-extern char lbl_2_data_6D84[21];
-extern char lbl_2_data_6D9C[24];
-extern char lbl_2_data_6DB4[25];
-extern char lbl_2_data_6DD0[30];
-extern char lbl_2_data_6DF0[14];
-extern char lbl_2_data_6E00[19];
-extern char lbl_2_data_6E14[22];
-extern char lbl_2_data_6E2C[23];
-extern char lbl_2_data_6E44[21];
-extern char lbl_2_data_6E5C[25];
-extern char lbl_2_data_6E78[16];
-extern char lbl_2_data_6E88[12];
-extern char lbl_2_data_6E94[17];
-extern char lbl_2_data_6EA8[20];
-extern char lbl_2_data_6EBC[12];
-extern char lbl_2_data_6EC8[19];
-extern char lbl_2_data_6EDC[24];
-extern char lbl_2_data_6EF4[19];
-extern char lbl_2_data_6F08[24];
-extern char lbl_2_data_6F20[18];
-extern char lbl_2_data_6F34[27];
-extern char lbl_2_data_6F50[17];
-extern char lbl_2_data_6F64[24];
-extern char lbl_2_data_6F7C[21];
-extern char lbl_2_data_6F94[20];
-extern char lbl_2_data_6FA8[25];
-extern char lbl_2_data_6FC4[22];
-extern char lbl_2_data_6FDC[29];
-extern char lbl_2_data_6FFC[21];
-extern char lbl_2_data_7014[28];
-extern char lbl_2_data_7030[26];
-extern char lbl_2_data_704C[33];
-extern char lbl_2_data_7070[19];
-extern char lbl_2_data_7084[28];
-extern char lbl_2_data_70A0[16];
-extern char lbl_2_data_70B0[17];
-extern char lbl_2_data_70C4[11];
-extern char lbl_2_data_70D0[14];
-extern char lbl_2_data_70E0[21];
-extern char lbl_2_data_70F8[12];
-extern char lbl_2_data_7104[24];
-extern char lbl_2_data_711C[23];
-extern char lbl_2_data_7134[13];
-extern char lbl_2_data_7144[13];
-extern char lbl_2_data_7154[18];
-extern char lbl_2_data_7168[16];
-extern char lbl_2_data_7178[22];
-extern char lbl_2_data_7190[26];
-extern char lbl_2_data_71AC[25];
-extern char lbl_2_data_71C8[27];
-extern char lbl_2_data_71E4[26];
-extern char lbl_2_data_7200[23];
-extern char lbl_2_data_7218[27];
-extern char lbl_2_data_7234[25];
-extern char lbl_2_data_7250[24];
-extern char lbl_2_data_7268[24];
-extern char lbl_2_data_7280[20];
-extern char lbl_2_data_7294[20];
-extern char lbl_2_data_72A8[18];
-extern char lbl_2_data_72BC[26];
-extern char lbl_2_data_72D8[29];
-extern char lbl_2_data_72F8[29];
-extern char lbl_2_data_7318[26];
-extern char lbl_2_data_7334[14];
-extern char lbl_2_data_7344[14];
-extern char lbl_2_data_7354[13];
-extern char lbl_2_data_7364[16];
-extern char lbl_2_data_7374[23];
-extern char lbl_2_data_738C[25];
-extern u32 lbl_2_data_73A8[2];
-extern u32 lbl_2_data_73B0[4];
-extern u32 lbl_2_data_73C0[5];
-extern u32 lbl_2_data_73D4[4];
-extern char lbl_2_data_73E4[16];
-extern char lbl_2_data_73F4[5];
-extern u32 lbl_2_data_73FC[3];
-extern u32 lbl_2_data_7408[4];
-extern u32 lbl_2_data_7418[4];
-extern u32 lbl_2_data_7428[5];
-extern u32 lbl_2_data_743C[3];
-extern u32 lbl_2_data_7448[3];
-extern u32 lbl_2_data_7454[3];
-extern u32 lbl_2_data_7460[4];
-extern u32 lbl_2_data_7470[4];
-extern u32 lbl_2_data_7480[4];
-extern u32 lbl_2_data_7490[5];
-extern u32 lbl_2_data_74A4[4];
-extern u32 lbl_2_data_74B4[5];
-extern u32 lbl_2_data_74C8[4];
-extern u32 lbl_2_data_74D8[5];
-extern u32 lbl_2_data_74EC[4];
-extern u32 lbl_2_data_74FC[4];
-extern u32 lbl_2_data_750C[5];
-extern u32 lbl_2_data_7520[3];
-extern char lbl_2_data_752C[5];
-extern u32 lbl_2_data_7534[4];
-extern u32 lbl_2_data_7544[3];
-extern u32 lbl_2_data_7550[4];
-extern u32 lbl_2_data_7560[3];
-extern u32 lbl_2_data_756C[3];
-extern u32 lbl_2_data_7578[5];
-extern u32 lbl_2_data_758C[5];
-extern u32 lbl_2_data_75A0[3];
-extern u32 lbl_2_data_75AC[4];
-extern u32 lbl_2_data_75BC[2];
-extern u32 lbl_2_data_75C4[4];
-extern u32 lbl_2_data_75D4[4];
-extern u32 lbl_2_data_75E4[6];
-extern u32 lbl_2_data_75FC[5];
-extern u32 lbl_2_data_7610[2];
-extern u32 lbl_2_data_7618[4];
-extern u32 lbl_2_data_7628[3];
-extern u32 lbl_2_data_7634[4];
-extern u32 lbl_2_data_7644[5];
-extern u32 lbl_2_data_7658[5];
-extern u32 lbl_2_data_766C[5];
-extern u32 lbl_2_data_7680[5];
-extern u32 lbl_2_data_7694[5];
-extern u32 lbl_2_data_76A8[4];
-extern u32 lbl_2_data_76B8[4];
-extern u32 lbl_2_data_76C8[3];
-extern u32 lbl_2_data_76D4[4];
-extern u32 lbl_2_data_76E4[4];
-extern u32 lbl_2_data_76F4[4];
-extern u32 lbl_2_data_7704[3];
-extern u32 lbl_2_data_7710[5];
-extern u32 lbl_2_data_7724[3];
-extern u32 lbl_2_data_7730[4];
-extern u32 lbl_2_data_7740[3];
-extern u32 lbl_2_data_774C[7];
-extern u32 lbl_2_data_7768[3];
-extern u32 lbl_2_data_7774[4];
-extern u32 lbl_2_data_7784[2];
-extern u32 lbl_2_data_778C[4];
-extern u32 lbl_2_data_779C[4];
-extern u32 lbl_2_data_77AC[4];
-extern u32 lbl_2_data_77BC[3];
-extern u32 lbl_2_data_77C8[3];
-extern u32 lbl_2_data_77D4[3];
-extern u32 lbl_2_data_77E0[4];
-extern u32 lbl_2_data_77F0[3];
-extern u32 lbl_2_data_77FC[3];
-extern u32 lbl_2_data_7808[2];
-extern u32 lbl_2_data_7810[2];
-extern u32 lbl_2_data_7818[2];
-extern u32 lbl_2_data_7820[2];
-extern u32 lbl_2_data_7828[3];
-extern u32 lbl_2_data_7834[2];
-extern u32 lbl_2_data_783C[5];
-extern u32 lbl_2_data_7850[4];
-extern u32 lbl_2_data_7860[4];
-extern u32 lbl_2_data_7870[4];
-extern u32 lbl_2_data_7880[6];
-extern u32 lbl_2_data_7898[2];
-extern u32 lbl_2_data_78A0[3];
-extern u32 lbl_2_data_78AC[3];
-extern u32 lbl_2_data_78B8[4];
-extern u32 lbl_2_data_78C8[4];
-extern u32 lbl_2_data_78D8[4];
-extern u32 lbl_2_data_78E8[3];
-extern u32 lbl_2_data_78F4[2];
-extern u32 lbl_2_data_78FC[4];
-extern u32 lbl_2_data_790C[4];
-extern u32 lbl_2_data_791C[4];
-extern u32 lbl_2_data_792C[3];
-extern u32 lbl_2_data_7938[3];
-extern u32 lbl_2_data_7944[3];
-extern u32 lbl_2_data_7950[3];
-extern u32 lbl_2_data_795C[4];
-extern u32 lbl_2_data_796C[4];
-extern u32 lbl_2_data_797C[3];
-extern u32 lbl_2_data_7988[4];
-extern u32 lbl_2_data_7998[3];
-extern u32 lbl_2_data_79A4[3];
-extern u32 lbl_2_data_79B0[3];
-extern u32 lbl_2_data_79BC[3];
-extern u32 lbl_2_data_79C8[3];
-extern u32 lbl_2_data_79D4[3];
-extern u32 lbl_2_data_79E0[5];
-extern u32 lbl_2_data_79F4[5];
-extern u32 lbl_2_data_7A08[4];
-extern u32 lbl_2_data_7A18[3];
-extern u32 lbl_2_data_7A24[2];
-extern u32 lbl_2_data_7A2C[3];
-extern u32 lbl_2_data_7A38[4];
-extern u32 lbl_2_data_7A48[3];
-extern u32 lbl_2_data_7A54[4];
-extern u32 lbl_2_data_7A64[4];
-extern u32 lbl_2_data_7A74[5];
-extern u32 lbl_2_data_7A88[4];
-extern u32 lbl_2_data_7A98[4];
-extern u32 lbl_2_data_7AA8[2];
-extern u32 lbl_2_data_7AB0[4];
-extern u32 lbl_2_data_7AC0[5];
-extern u32 lbl_2_data_7AD4[4];
-extern u32 lbl_2_data_7AE4[5];
-extern u32 lbl_2_data_7AF8[5];
-extern u32 lbl_2_data_7B0C[3];
-extern u32 lbl_2_data_7B18[6];
-extern u32 lbl_2_data_7B30[3];
-extern u32 lbl_2_data_7B3C[2];
-extern u32 lbl_2_data_7B44[5];
-extern u32 lbl_2_data_7B58[3];
-extern u32 lbl_2_data_7B64[4];
-extern u32 lbl_2_data_7B74[4];
-extern u32 lbl_2_data_7B84[3];
-extern u32 lbl_2_data_7B90[3];
-extern u32 lbl_2_data_7B9C[3];
-extern u32 lbl_2_data_7BA8[2];
-extern u32 lbl_2_data_7BB0[2];
-extern u32 lbl_2_data_7BB8[3];
-extern u32 lbl_2_data_7BC4[3];
-extern u32 lbl_2_data_7BD0[2];
-extern u32 lbl_2_data_7BD8[3];
-extern u32 lbl_2_data_7BE4[5];
-extern u32 lbl_2_data_7BF8[5];
-extern u32 lbl_2_data_7C0C[3];
-extern u32 lbl_2_data_7C18[3];
-extern u32 lbl_2_data_7C24[3];
-extern u32 lbl_2_data_7C30[5];
-extern u32 lbl_2_data_7C44[5];
-extern u32 lbl_2_data_7C58[3];
-extern u32 lbl_2_data_7C64[4];
-extern u32 lbl_2_data_7C74[4];
-extern u32 lbl_2_data_7C84[4];
-extern u32 lbl_2_data_7C94[4];
-extern u32 lbl_2_data_7CA4[2];
-extern u32 lbl_2_data_7CAC[3];
-extern u32 lbl_2_data_7CB8[1];
-extern u32 lbl_2_data_7CBC[2];
-extern u32 lbl_2_data_7CC4[3];
-extern u32 lbl_2_data_7CD0[3];
-extern u32 lbl_2_data_7CDC[3];
-extern u32 lbl_2_data_7CE8[1];
-extern u32 lbl_2_data_7CEC[2];
-extern u32 lbl_2_data_7CF4[2];
-extern u32 lbl_2_data_7CFC[2];
-extern u32 lbl_2_data_7D04[3];
-extern u32 lbl_2_data_7D10[1];
-extern u32 lbl_2_data_7D14[2];
-extern u32 lbl_2_data_7D1C[2];
-extern u32 lbl_2_data_7D24[2];
-extern u32 lbl_2_data_7D2C[3];
-extern u32 lbl_2_data_7D38[1];
-extern u32 lbl_2_data_7D3C[2];
-extern u32 lbl_2_data_7D44[1];
-extern u32 lbl_2_data_7D48[2];
-extern u32 lbl_2_data_7D50[2];
-extern u32 lbl_2_data_7D58[1];
-extern u32 lbl_2_data_7D5C[2];
-extern u32 lbl_2_data_7D64[2];
-extern u32 lbl_2_data_7D6C[2];
-extern u32 lbl_2_data_7D74[3];
-extern u32 lbl_2_data_7D80[2];
-extern u32 lbl_2_data_7D88[2];
-extern u32 lbl_2_data_7D90[1];
-extern u32 lbl_2_data_7D94[2];
-extern u32 lbl_2_data_7D9C[2];
-extern u32 lbl_2_data_7DA4[2];
-extern u32 lbl_2_data_7DAC[2];
-extern u32 lbl_2_data_7DB4[2];
-extern u32 lbl_2_data_7DBC[3];
-extern u32 lbl_2_data_7DC8[2];
-extern u32 lbl_2_data_7DD0[3];
-extern u32 lbl_2_data_7DDC[2];
-extern u32 lbl_2_data_7DE4[3];
-extern u32 lbl_2_data_7DF0[2];
-extern u32 lbl_2_data_7DF8[2];
-extern u32 lbl_2_data_7E00[2];
-extern u32 lbl_2_data_7E08[2];
-extern u32 lbl_2_data_7E10[2];
-extern u32 lbl_2_data_7E18[2];
-extern u32 lbl_2_data_7E20[2];
-extern u32 lbl_2_data_7E28[2];
-extern u32 lbl_2_data_7E30[2];
-extern u32 lbl_2_data_7E38[2];
-extern u32 lbl_2_data_7E40[2];
-extern u32 lbl_2_data_7E48[3];
-extern u32 lbl_2_data_7E54[2];
-extern u32 lbl_2_data_7E5C[5];
-extern u32 lbl_2_data_7E70[5];
-extern u32 lbl_2_data_7E84[3];
-extern u32 lbl_2_data_7E90[2];
-extern u32 lbl_2_data_7E98[3];
-extern u32 lbl_2_data_7EA4[6];
-extern u32 lbl_2_data_7EBC[4];
-extern u32 lbl_2_data_7ECC[5];
-extern u32 lbl_2_data_7EE0[4];
-extern u32 lbl_2_data_7EF0[6];
-extern u32 lbl_2_data_7F08[8];
-extern u32 lbl_2_data_7F28[8];
-extern u32 lbl_2_data_7F48[3];
-extern u32 lbl_2_data_7F54[4];
-extern u32 lbl_2_data_7F64[3];
-extern u32 lbl_2_data_7F70[7];
-extern char lbl_2_data_7F8C[36];
-extern char lbl_2_data_7FB0[20];
-extern u32 lbl_2_data_7FC4[6];
-extern u32 lbl_2_data_7FDC[7];
-extern u32 lbl_2_data_7FF8[7];
-extern u32 lbl_2_data_8014[8];
-extern u32 lbl_2_data_8034[6];
-extern u32 lbl_2_data_804C[8];
-extern u32 lbl_2_data_806C[7];
-extern u32 lbl_2_data_8088[6];
-extern u32 lbl_2_data_80A0[7];
-extern u32 lbl_2_data_80BC[7];
-extern u32 lbl_2_data_80D8[6];
-extern u32 lbl_2_data_80F0[7];
-extern u32 lbl_2_data_810C[10];
-extern u32 lbl_2_data_8134[10];
-extern u32 lbl_2_data_815C[9];
-extern u32 lbl_2_data_8180[9];
-extern u32 lbl_2_data_81A4[8];
-extern u32 lbl_2_data_81C4[9];
-extern u32 lbl_2_data_81E8[8];
-extern char lbl_2_data_8208[15];
-extern u32 lbl_2_data_8218[6];
-extern u32 lbl_2_data_8230[3];
-extern u32 lbl_2_data_823C[5];
-extern u32 lbl_2_data_8250[7];
-extern u32 lbl_2_data_826C[5];
-extern u32 lbl_2_data_8280[9];
-extern u32 lbl_2_data_82A4[10];
-extern u32 lbl_2_data_82CC[8];
-extern u32 lbl_2_data_82EC[6];
-extern u32 lbl_2_data_8304[9];
-extern u32 lbl_2_data_8328[8];
-extern u32 lbl_2_data_8348[10];
-extern u32 lbl_2_data_8370[8];
-extern u32 lbl_2_data_8390[10];
-extern u32 lbl_2_data_83B8[9];
-extern u32 lbl_2_data_83DC[11];
-extern u32 lbl_2_data_8408[11];
-extern u32 lbl_2_data_8434[9];
-extern u32 lbl_2_data_8458[7];
-extern u32 lbl_2_data_8474[9];
-extern u32 lbl_2_data_8498[8];
-extern u32 lbl_2_data_84B8[10];
-extern u32 lbl_2_data_84E0[11];
-extern u32 lbl_2_data_850C[6];
-extern u32 lbl_2_data_8524[11];
-extern u32 lbl_2_data_8550[11];
-extern u32 lbl_2_data_857C[10];
-extern u32 lbl_2_data_85A4[6];
-extern u32 lbl_2_data_85BC[11];
-extern u32 lbl_2_data_85E8[4];
-extern u32 lbl_2_data_85F8[7];
-extern u32 lbl_2_data_8614[8];
-extern u32 lbl_2_data_8634[5];
-extern u32 lbl_2_data_8648[8];
-extern u32 lbl_2_data_8668[8];
-extern u32 lbl_2_data_8688[5];
-extern u32 lbl_2_data_869C[7];
-extern u32 lbl_2_data_86B8[6];
-extern u32 lbl_2_data_86D0[6];
-extern u32 lbl_2_data_86E8[5];
-extern u32 lbl_2_data_86FC[8];
-extern u32 lbl_2_data_871C[11];
-extern u32 lbl_2_data_8748[5];
-extern u32 lbl_2_data_875C[5];
-extern u32 lbl_2_data_8770[8];
-extern u32 lbl_2_data_8790[5];
-extern u32 lbl_2_data_87A4[9];
-extern u32 lbl_2_data_87C8[7];
-extern u32 lbl_2_data_87E4[5];
-extern u32 lbl_2_data_87F8[6];
-extern u32 lbl_2_data_8810[5];
-extern u32 lbl_2_data_8824[9];
-extern u32 lbl_2_data_8848[8];
-extern u32 lbl_2_data_8868[9];
-extern u32 lbl_2_data_888C[9];
-extern u32 lbl_2_data_88B0[10];
-extern u32 lbl_2_data_88D8[10];
-extern u32 lbl_2_data_8900[4];
-extern u32 lbl_2_data_8910[5];
-extern u32 lbl_2_data_8924[5];
-extern u32 lbl_2_data_8938[6];
-extern u32 lbl_2_data_8950[7];
-extern u32 lbl_2_data_896C[9];
-extern u32 lbl_2_data_8990[10];
-extern u32 lbl_2_data_89B8[10];
-extern u32 lbl_2_data_89E0[10];
-extern u32 lbl_2_data_8A08[10];
-extern u32 lbl_2_data_8A30[8];
-extern u32 lbl_2_data_8A50[9];
-extern u32 lbl_2_data_8A74[5];
-extern u32 lbl_2_data_8A88[6];
-extern u32 lbl_2_data_8AA0[7];
-extern u32 lbl_2_data_8ABC[5];
-extern u32 lbl_2_data_8AD0[8];
-extern u32 lbl_2_data_8AF0[8];
-extern u32 lbl_2_data_8B10[6];
-extern u32 lbl_2_data_8B28[7];
-extern u32 lbl_2_data_8B44[6];
-extern u32 lbl_2_data_8B5C[8];
-extern u32 lbl_2_data_8B7C[6];
-extern u32 lbl_2_data_8B94[8];
-extern u32 lbl_2_data_8BB4[8];
-extern u32 lbl_2_data_8BD4[8];
-extern u32 lbl_2_data_8BF4[8];
-extern u32 lbl_2_data_8C14[6];
-extern u32 lbl_2_data_8C2C[10];
-extern u32 lbl_2_data_8C54[6];
-extern u32 lbl_2_data_8C6C[10];
-extern u32 lbl_2_data_8C94[6];
-extern u32 lbl_2_data_8CAC[10];
-extern u32 lbl_2_data_8CD4[6];
-extern u32 lbl_2_data_8CEC[10];
-extern u32 lbl_2_data_8D14[10];
-extern u32 lbl_2_data_8D3C[9];
-extern u32 lbl_2_data_8D60[6];
-extern u32 lbl_2_data_8D78[11];
-extern u32 lbl_2_data_8DA4[7];
-extern u32 lbl_2_data_8DC0[9];
-extern u32 lbl_2_data_8DE4[8];
-extern u32 lbl_2_data_8E04[7];
-extern u32 lbl_2_data_8E20[11];
-extern u32 lbl_2_data_8E4C[11];
-extern u32 lbl_2_data_8E78[8];
-extern u32 lbl_2_data_8E98[4];
-extern u32 lbl_2_data_8EA8[8];
+extern const char* lbl_2_data_5ECC[5];
 
-extern void* const gTechniqueNames[251] = {(void*)&lbl_2_data_5EE0, (void*)&lbl_2_data_5EF4, (void*)&lbl_2_data_5F04, (void*)&lbl_2_data_5F18, (void*)&lbl_2_data_5F30, (void*)&lbl_2_data_5F3C, (void*)&lbl_2_data_5F48, (void*)&lbl_2_data_5F58, (void*)&lbl_2_data_5F68, (void*)&lbl_2_data_5F7C, (void*)&lbl_2_data_5F94, (void*)&lbl_2_data_5FA4, (void*)&lbl_2_data_5FBC, (void*)&lbl_2_data_5FCC, (void*)&lbl_2_data_5FE4, (void*)&lbl_2_data_5FFC, (void*)&lbl_2_data_6018, (void*)&lbl_2_data_602C, (void*)&lbl_2_data_6040, (void*)&lbl_2_data_6054, (void*)&lbl_2_data_6068, (void*)&lbl_2_data_607C, (void*)&lbl_2_data_6090, (void*)&lbl_2_data_60A4, (void*)&lbl_2_data_60B4, (void*)&lbl_2_data_60D0, (void*)&lbl_2_data_60E4, (void*)&lbl_2_data_6100, (void*)&lbl_2_data_6110, (void*)&lbl_2_data_6124, (void*)&lbl_2_data_613C, (void*)&lbl_2_data_6148, (void*)&lbl_2_data_6158, (void*)&lbl_2_data_616C, (void*)&lbl_2_data_6180, (void*)&lbl_2_data_6198, (void*)&lbl_2_data_61A8, (void*)&lbl_2_data_61C0, (void*)&lbl_2_data_61D8, (void*)&lbl_2_data_61EC, (void*)&lbl_2_data_6200, (void*)&lbl_2_data_6218, (void*)&lbl_2_data_622C, (void*)&lbl_2_data_6240, (void*)&lbl_2_data_6258, (void*)&lbl_2_data_6270, (void*)&lbl_2_data_6288, (void*)&lbl_2_data_62A4, (void*)&lbl_2_data_62B4, (void*)&lbl_2_data_62C8, (void*)&lbl_2_data_62DC, (void*)&lbl_2_data_62F4, (void*)&lbl_2_data_6318, (void*)&lbl_2_data_6330, (void*)&lbl_2_data_6348, (void*)&lbl_2_data_6364, (void*)&lbl_2_data_6374, (void*)&lbl_2_data_6390, (void*)&lbl_2_data_63A0, (void*)&lbl_2_data_63B4, (void*)&lbl_2_data_63C8, (void*)&lbl_2_data_63D8, (void*)&lbl_2_data_63F4, (void*)&lbl_2_data_6410, (void*)&lbl_2_data_6428, (void*)&lbl_2_data_6444, (void*)&lbl_2_data_6450, (void*)&lbl_2_data_6460, (void*)&lbl_2_data_6478, (void*)&lbl_2_data_648C, (void*)&lbl_2_data_649C, (void*)&lbl_2_data_64AC, (void*)&lbl_2_data_64B8, (void*)&lbl_2_data_64C8, (void*)&lbl_2_data_64DC, (void*)&lbl_2_data_64F4, (void*)&lbl_2_data_6504, (void*)&lbl_2_data_6514, (void*)&lbl_2_data_6528, (void*)&lbl_2_data_653C, (void*)&lbl_2_data_6550, (void*)&lbl_2_data_6564, (void*)&lbl_2_data_6578, (void*)&lbl_2_data_6588, (void*)&lbl_2_data_6598, (void*)&lbl_2_data_65A8, (void*)&lbl_2_data_65B8, (void*)&lbl_2_data_65CC, (void*)&lbl_2_data_65E4, (void*)&lbl_2_data_65F8, (void*)&lbl_2_data_6614, (void*)&lbl_2_data_6624, (void*)&lbl_2_data_6634, (void*)&lbl_2_data_664C, (void*)&lbl_2_data_6660, (void*)&lbl_2_data_6678, (void*)&lbl_2_data_668C, (void*)&lbl_2_data_66A0, (void*)&lbl_2_data_66B4, (void*)&lbl_2_data_66C4, (void*)&lbl_2_data_66D8, (void*)&lbl_2_data_66F0, (void*)&lbl_2_data_6704, (void*)&lbl_2_data_6718, (void*)&lbl_2_data_672C, (void*)&lbl_2_data_6740, (void*)&lbl_2_data_6754, (void*)&lbl_2_data_676C, (void*)&lbl_2_data_677C, (void*)&lbl_2_data_6790, (void*)&lbl_2_data_67A0, (void*)&lbl_2_data_67B8, (void*)&lbl_2_data_67C8, (void*)&lbl_2_data_67E4, (void*)&lbl_2_data_67F4, (void*)&lbl_2_data_6808, (void*)&lbl_2_data_681C, (void*)&lbl_2_data_6830, (void*)&lbl_2_data_684C, (void*)&lbl_2_data_6860, (void*)&lbl_2_data_687C, (void*)&lbl_2_data_6894, (void*)&lbl_2_data_68AC, (void*)&lbl_2_data_68C4, (void*)&lbl_2_data_68E0, (void*)&lbl_2_data_68F0, (void*)&lbl_2_data_6904, (void*)&lbl_2_data_6918, (void*)&lbl_2_data_6930, (void*)&lbl_2_data_6948, (void*)&lbl_2_data_695C, (void*)&lbl_2_data_696C, (void*)&lbl_2_data_697C, (void*)&lbl_2_data_698C, (void*)&lbl_2_data_69A0, (void*)&lbl_2_data_69BC, (void*)&lbl_2_data_69D0, (void*)&lbl_2_data_69E4, (void*)&lbl_2_data_69F4, (void*)&lbl_2_data_6A08, (void*)&lbl_2_data_6A18, (void*)&lbl_2_data_6A30, (void*)&lbl_2_data_6A48, (void*)&lbl_2_data_6A54, (void*)&lbl_2_data_6A68, (void*)&lbl_2_data_6A84, (void*)&lbl_2_data_6A94, (void*)&lbl_2_data_6AA8, (void*)&lbl_2_data_6AC0, (void*)&lbl_2_data_6AD8, (void*)&lbl_2_data_6AE4, (void*)&lbl_2_data_6AF8, (void*)&lbl_2_data_6B0C, (void*)&lbl_2_data_6B24, (void*)&lbl_2_data_6B3C, (void*)&lbl_2_data_6B50, (void*)&lbl_2_data_6B64, (void*)&lbl_2_data_6B78, (void*)&lbl_2_data_6B8C, (void*)&lbl_2_data_6BA8, (void*)&lbl_2_data_6BC0, (void*)&lbl_2_data_6BDC, (void*)&lbl_2_data_6BF0, (void*)&lbl_2_data_6C0C, (void*)&lbl_2_data_6C24, (void*)&lbl_2_data_6C38, (void*)&lbl_2_data_6C48, (void*)&lbl_2_data_6C64, (void*)&lbl_2_data_6C78, (void*)&lbl_2_data_6C90, (void*)&lbl_2_data_6CAC, (void*)&lbl_2_data_6CC4, (void*)&lbl_2_data_6CD4, (void*)&lbl_2_data_6CE4, (void*)&lbl_2_data_6CF4, (void*)&lbl_2_data_6D04, (void*)&lbl_2_data_6D1C, (void*)&lbl_2_data_6D28, (void*)&lbl_2_data_6D38, (void*)&lbl_2_data_6D48, (void*)&lbl_2_data_6D5C, (void*)&lbl_2_data_6D74, (void*)&lbl_2_data_6D84, (void*)&lbl_2_data_6D9C, (void*)&lbl_2_data_6DB4, (void*)&lbl_2_data_6DD0, (void*)&lbl_2_data_6DF0, (void*)&lbl_2_data_6E00, (void*)&lbl_2_data_6E14, (void*)&lbl_2_data_6E2C, (void*)&lbl_2_data_6E44, (void*)&lbl_2_data_6E5C, (void*)&lbl_2_data_6E78, (void*)&lbl_2_data_6E88, (void*)&lbl_2_data_6E94, (void*)&lbl_2_data_6EA8, (void*)&lbl_2_data_6EBC, (void*)&lbl_2_data_6EC8, (void*)&lbl_2_data_6EDC, (void*)&lbl_2_data_6EF4, (void*)&lbl_2_data_6F08, (void*)&lbl_2_data_6F20, (void*)&lbl_2_data_6F34, (void*)&lbl_2_data_6F50, (void*)&lbl_2_data_6F64, (void*)&lbl_2_data_6F7C, (void*)&lbl_2_data_6F94, (void*)&lbl_2_data_6FA8, (void*)&lbl_2_data_6FC4, (void*)&lbl_2_data_6FDC, (void*)&lbl_2_data_6FFC, (void*)&lbl_2_data_7014, (void*)&lbl_2_data_7030, (void*)&lbl_2_data_704C, (void*)&lbl_2_data_7070, (void*)&lbl_2_data_7084, (void*)&lbl_2_data_70A0, (void*)&lbl_2_data_70B0, (void*)&lbl_2_data_70C4, (void*)&lbl_2_data_70D0, (void*)&lbl_2_data_70E0, (void*)&lbl_2_data_70F8, (void*)&lbl_2_data_7104, (void*)&lbl_2_data_711C, (void*)&lbl_2_data_7134, (void*)&lbl_2_data_7144, (void*)&lbl_2_data_7154, (void*)&lbl_2_data_7168, (void*)&lbl_2_data_7178, (void*)&lbl_2_data_7190, (void*)&lbl_2_data_71AC, (void*)&lbl_2_data_71C8, (void*)&lbl_2_data_71E4, (void*)&lbl_2_data_7200, (void*)&lbl_2_data_7218, (void*)&lbl_2_data_7234, (void*)&lbl_2_data_7250, (void*)&lbl_2_data_7268, (void*)&lbl_2_data_7280, (void*)&lbl_2_data_7294, (void*)&lbl_2_data_72A8, (void*)&lbl_2_data_72BC, (void*)&lbl_2_data_72D8, (void*)&lbl_2_data_72F8, (void*)&lbl_2_data_7318, (void*)&lbl_2_data_7334, (void*)&lbl_2_data_7344, (void*)&lbl_2_data_7354, (void*)&lbl_2_data_7364, (void*)&lbl_2_data_7374, (void*)&lbl_2_data_738C};
-extern void* const gTechniqueMasks[251] = {(void*)&lbl_2_data_73A8, (void*)&lbl_2_data_73B0, (void*)&lbl_2_data_73C0, (void*)&lbl_2_data_73D4, (void*)&lbl_2_data_73E4, (void*)&lbl_2_data_73F4, (void*)&lbl_2_data_73FC, (void*)&lbl_2_data_7408, (void*)&lbl_2_data_7418, (void*)&lbl_2_data_7428, (void*)&lbl_2_data_743C, (void*)&lbl_2_data_7448, (void*)&lbl_2_data_7454, (void*)&lbl_2_data_7460, (void*)&lbl_2_data_7470, (void*)&lbl_2_data_7480, (void*)&lbl_2_data_7490, (void*)&lbl_2_data_74A4, (void*)&lbl_2_data_74B4, (void*)&lbl_2_data_74C8, (void*)&lbl_2_data_74D8, (void*)&lbl_2_data_74EC, (void*)&lbl_2_data_74FC, (void*)&lbl_2_data_750C, (void*)&lbl_2_data_7520, (void*)&lbl_2_data_752C, (void*)&lbl_2_data_7534, (void*)&lbl_2_data_7544, (void*)&lbl_2_data_7550, (void*)&lbl_2_data_7560, (void*)&lbl_2_data_756C, (void*)&lbl_2_data_7578, (void*)&lbl_2_data_758C, (void*)&lbl_2_data_75A0, (void*)&lbl_2_data_75AC, (void*)&lbl_2_data_75BC, (void*)&lbl_2_data_75C4, (void*)&lbl_2_data_75D4, (void*)&lbl_2_data_75E4, (void*)&lbl_2_data_75FC, (void*)&lbl_2_data_7610, (void*)&lbl_2_data_7618, (void*)&lbl_2_data_7628, (void*)&lbl_2_data_7634, (void*)&lbl_2_data_7644, (void*)&lbl_2_data_7658, (void*)&lbl_2_data_766C, (void*)&lbl_2_data_7680, (void*)&lbl_2_data_7694, (void*)&lbl_2_data_76A8, (void*)&lbl_2_data_76B8, (void*)&lbl_2_data_76C8, (void*)&lbl_2_data_76D4, (void*)&lbl_2_data_76E4, (void*)&lbl_2_data_76F4, (void*)&lbl_2_data_7704, (void*)&lbl_2_data_7710, (void*)&lbl_2_data_7724, (void*)&lbl_2_data_7724, (void*)&lbl_2_data_7730, (void*)&lbl_2_data_7740, (void*)&lbl_2_data_774C, (void*)&lbl_2_data_7768, (void*)&lbl_2_data_7774, (void*)&lbl_2_data_7774, (void*)&lbl_2_data_7784, (void*)&lbl_2_data_778C, (void*)&lbl_2_data_779C, (void*)&lbl_2_data_77AC, (void*)&lbl_2_data_77BC, (void*)&lbl_2_data_77C8, (void*)&lbl_2_data_77D4, (void*)&lbl_2_data_77E0, (void*)&lbl_2_data_77F0, (void*)&lbl_2_data_77FC, (void*)&lbl_2_data_7808, (void*)&lbl_2_data_7810, (void*)&lbl_2_data_7818, (void*)&lbl_2_data_7820, (void*)&lbl_2_data_7828, (void*)&lbl_2_data_7834, (void*)&lbl_2_data_783C, (void*)&lbl_2_data_7850, (void*)&lbl_2_data_7860, (void*)&lbl_2_data_7870, (void*)&lbl_2_data_7880, (void*)&lbl_2_data_7898, (void*)&lbl_2_data_78A0, (void*)&lbl_2_data_78AC, (void*)&lbl_2_data_78B8, (void*)&lbl_2_data_78C8, (void*)&lbl_2_data_78D8, (void*)&lbl_2_data_78E8, (void*)&lbl_2_data_78F4, (void*)&lbl_2_data_78FC, (void*)&lbl_2_data_790C, (void*)&lbl_2_data_791C, (void*)&lbl_2_data_792C, (void*)&lbl_2_data_7938, (void*)&lbl_2_data_7944, (void*)&lbl_2_data_7950, (void*)&lbl_2_data_795C, (void*)&lbl_2_data_796C, (void*)&lbl_2_data_797C, (void*)&lbl_2_data_7988, (void*)&lbl_2_data_7998, (void*)&lbl_2_data_79A4, (void*)&lbl_2_data_79B0, (void*)&lbl_2_data_79BC, (void*)&lbl_2_data_79C8, (void*)&lbl_2_data_79D4, (void*)&lbl_2_data_79E0, (void*)&lbl_2_data_79F4, (void*)&lbl_2_data_7A08, (void*)&lbl_2_data_7A18, (void*)&lbl_2_data_7A24, (void*)&lbl_2_data_7A2C, (void*)&lbl_2_data_7A38, (void*)&lbl_2_data_7A48, (void*)&lbl_2_data_7A54, (void*)&lbl_2_data_7A64, (void*)&lbl_2_data_7A74, (void*)&lbl_2_data_7A88, (void*)&lbl_2_data_7A98, (void*)&lbl_2_data_7AA8, (void*)&lbl_2_data_7AB0, (void*)&lbl_2_data_7AC0, (void*)&lbl_2_data_7AD4, (void*)&lbl_2_data_7AE4, (void*)&lbl_2_data_7AF8, (void*)&lbl_2_data_7B0C, (void*)&lbl_2_data_7B18, (void*)&lbl_2_data_7B30, (void*)&lbl_2_data_7B3C, (void*)&lbl_2_data_7B44, (void*)&lbl_2_data_7B58, (void*)&lbl_2_data_7B64, (void*)&lbl_2_data_7B74, (void*)&lbl_2_data_7B84, (void*)&lbl_2_data_7B90, (void*)&lbl_2_data_7B9C, (void*)&lbl_2_data_7BA8, (void*)&lbl_2_data_7BB0, (void*)&lbl_2_data_7BB8, (void*)&lbl_2_data_7BC4, (void*)&lbl_2_data_7BD0, (void*)&lbl_2_data_7BD8, (void*)&lbl_2_data_7BE4, (void*)&lbl_2_data_7BF8, (void*)&lbl_2_data_7C0C, (void*)&lbl_2_data_7C18, (void*)&lbl_2_data_7C24, (void*)&lbl_2_data_7C30, (void*)&lbl_2_data_7C44, (void*)&lbl_2_data_7C58, (void*)&lbl_2_data_7C64, (void*)&lbl_2_data_7C74, (void*)&lbl_2_data_7454, (void*)&lbl_2_data_7634, (void*)&lbl_2_data_76A8, (void*)&lbl_2_data_76D4, (void*)&lbl_2_data_73FC, (void*)&lbl_2_data_7448, (void*)&lbl_2_data_74B4, (void*)&lbl_2_data_7544, (void*)&lbl_2_data_7784, (void*)&lbl_2_data_779C, (void*)&lbl_2_data_75E4, (void*)&lbl_2_data_752C, (void*)&lbl_2_data_7534, (void*)&lbl_2_data_7628, (void*)&lbl_2_data_7C84, (void*)&lbl_2_data_7C94, (void*)&lbl_2_data_7CA4, (void*)&lbl_2_data_7CAC, (void*)&lbl_2_data_7618, (void*)&lbl_2_data_7CB8, (void*)&lbl_2_data_7CBC, (void*)&lbl_2_data_7CC4, (void*)&lbl_2_data_7CD0, (void*)&lbl_2_data_7CDC, (void*)&lbl_2_data_7CE8, (void*)&lbl_2_data_7CEC, (void*)&lbl_2_data_7CF4, (void*)&lbl_2_data_7CFC, (void*)&lbl_2_data_7D04, (void*)&lbl_2_data_7D10, (void*)&lbl_2_data_7D14, (void*)&lbl_2_data_7D1C, (void*)&lbl_2_data_7D24, (void*)&lbl_2_data_7D2C, (void*)&lbl_2_data_7D38, (void*)&lbl_2_data_7D3C, (void*)&lbl_2_data_7D44, (void*)&lbl_2_data_7D48, (void*)&lbl_2_data_7D50, (void*)&lbl_2_data_7D58, (void*)&lbl_2_data_7D5C, (void*)&lbl_2_data_7D64, (void*)&lbl_2_data_7D6C, (void*)&lbl_2_data_7D74, (void*)&lbl_2_data_7D80, (void*)&lbl_2_data_7D88, (void*)&lbl_2_data_7D90, (void*)&lbl_2_data_7D94, (void*)&lbl_2_data_7D9C, (void*)&lbl_2_data_7DA4, (void*)&lbl_2_data_7DAC, (void*)&lbl_2_data_7DB4, (void*)&lbl_2_data_7DBC, (void*)&lbl_2_data_7DC8, (void*)&lbl_2_data_7DD0, (void*)&lbl_2_data_7DDC, (void*)&lbl_2_data_7DE4, (void*)&lbl_2_data_7DF0, (void*)&lbl_2_data_7DF8, (void*)&lbl_2_data_7E00, (void*)&lbl_2_data_7E08, (void*)&lbl_2_data_7E10, (void*)&lbl_2_data_7E18, (void*)&lbl_2_data_7E20, (void*)&lbl_2_data_7E28, (void*)&lbl_2_data_7E30, (void*)&lbl_2_data_7E38, (void*)&lbl_2_data_7E40, (void*)&lbl_2_data_7E48, (void*)&lbl_2_data_7E54, (void*)&lbl_2_data_7E5C, (void*)&lbl_2_data_7E70, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E84, (void*)&lbl_2_data_7E90, (void*)&lbl_2_data_7E90, (void*)&lbl_2_data_7E98, (void*)&lbl_2_data_7EA4, (void*)&lbl_2_data_7EA4, (void*)&lbl_2_data_7EA4, (void*)&lbl_2_data_7EA4, (void*)&lbl_2_data_7EBC, (void*)&lbl_2_data_7ECC, (void*)&lbl_2_data_7EE0, (void*)&lbl_2_data_7EF0, (void*)&lbl_2_data_7F08, (void*)&lbl_2_data_7F28};
-extern void* const lbl_2_rodata_AC58[251] = {(void*)&lbl_2_data_7F48, (void*)&lbl_2_data_7F54, (void*)&lbl_2_data_7F64, (void*)&lbl_2_data_7F70, (void*)&lbl_2_data_7F8C, (void*)&lbl_2_data_7FB0, (void*)&lbl_2_data_7FC4, (void*)&lbl_2_data_7FDC, (void*)&lbl_2_data_7FF8, (void*)&lbl_2_data_8014, (void*)&lbl_2_data_8034, (void*)&lbl_2_data_804C, (void*)&lbl_2_data_806C, (void*)&lbl_2_data_8088, (void*)&lbl_2_data_80A0, (void*)&lbl_2_data_80BC, (void*)&lbl_2_data_80D8, (void*)&lbl_2_data_80F0, (void*)&lbl_2_data_810C, (void*)&lbl_2_data_8134, (void*)&lbl_2_data_815C, (void*)&lbl_2_data_8180, (void*)&lbl_2_data_81A4, (void*)&lbl_2_data_81C4, (void*)&lbl_2_data_81E8, (void*)&lbl_2_data_8208, (void*)&lbl_2_data_8218, (void*)&lbl_2_data_8230, (void*)&lbl_2_data_823C, (void*)&lbl_2_data_8250, (void*)&lbl_2_data_826C, (void*)&lbl_2_data_8280, (void*)&lbl_2_data_82A4, (void*)&lbl_2_data_82CC, (void*)&lbl_2_data_82EC, (void*)&lbl_2_data_8304, (void*)&lbl_2_data_8328, (void*)&lbl_2_data_8348, (void*)&lbl_2_data_8370, (void*)&lbl_2_data_8390, (void*)&lbl_2_data_83B8, (void*)&lbl_2_data_83DC, (void*)&lbl_2_data_8408, (void*)&lbl_2_data_8434, (void*)&lbl_2_data_8458, (void*)&lbl_2_data_8474, (void*)&lbl_2_data_8498, (void*)&lbl_2_data_84B8, (void*)&lbl_2_data_84E0, (void*)&lbl_2_data_850C, (void*)&lbl_2_data_8524, (void*)&lbl_2_data_8550, (void*)&lbl_2_data_857C, (void*)&lbl_2_data_85A4, (void*)&lbl_2_data_85BC, (void*)&lbl_2_data_85E8, (void*)&lbl_2_data_85F8, (void*)&lbl_2_data_8614, (void*)&lbl_2_data_8634, (void*)&lbl_2_data_8648, (void*)&lbl_2_data_8668, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8634, (void*)&lbl_2_data_869C, (void*)&lbl_2_data_86B8, (void*)&lbl_2_data_86D0, (void*)&lbl_2_data_86E8, (void*)&lbl_2_data_86FC, (void*)&lbl_2_data_871C, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8688, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_875C, (void*)&lbl_2_data_8770, (void*)&lbl_2_data_8790, (void*)&lbl_2_data_8790, (void*)&lbl_2_data_8790, (void*)&lbl_2_data_8790, (void*)&lbl_2_data_8790, (void*)&lbl_2_data_8790, (void*)&lbl_2_data_806C, (void*)&lbl_2_data_8434, (void*)&lbl_2_data_850C, (void*)&lbl_2_data_87A4, (void*)&lbl_2_data_7FC4, (void*)&lbl_2_data_804C, (void*)&lbl_2_data_810C, (void*)&lbl_2_data_8230, (void*)&lbl_2_data_86D0, (void*)&lbl_2_data_86FC, (void*)&lbl_2_data_8370, (void*)&lbl_2_data_8208, (void*)&lbl_2_data_8218, (void*)&lbl_2_data_8408, (void*)&lbl_2_data_87C8, (void*)&lbl_2_data_87E4, (void*)&lbl_2_data_87F8, (void*)&lbl_2_data_8810, (void*)&lbl_2_data_8824, (void*)&lbl_2_data_8848, (void*)&lbl_2_data_8868, (void*)&lbl_2_data_888C, (void*)&lbl_2_data_88B0, (void*)&lbl_2_data_88D8, (void*)&lbl_2_data_8900, (void*)&lbl_2_data_8910, (void*)&lbl_2_data_8924, (void*)&lbl_2_data_8938, (void*)&lbl_2_data_8950, (void*)&lbl_2_data_896C, (void*)&lbl_2_data_8990, (void*)&lbl_2_data_89B8, (void*)&lbl_2_data_89E0, (void*)&lbl_2_data_8A08, (void*)&lbl_2_data_8A30, (void*)&lbl_2_data_8A50, (void*)&lbl_2_data_8A74, (void*)&lbl_2_data_8A88, (void*)&lbl_2_data_8AA0, (void*)&lbl_2_data_8ABC, (void*)&lbl_2_data_8AD0, (void*)&lbl_2_data_8AF0, (void*)&lbl_2_data_8B10, (void*)&lbl_2_data_8B28, (void*)&lbl_2_data_8B44, (void*)&lbl_2_data_8B5C, (void*)&lbl_2_data_8B7C, (void*)&lbl_2_data_8B94, (void*)&lbl_2_data_8BB4, (void*)&lbl_2_data_8BD4, (void*)&lbl_2_data_8BF4, (void*)&lbl_2_data_8C14, (void*)&lbl_2_data_8C2C, (void*)&lbl_2_data_8C54, (void*)&lbl_2_data_8C6C, (void*)&lbl_2_data_8C94, (void*)&lbl_2_data_8CAC, (void*)&lbl_2_data_8CD4, (void*)&lbl_2_data_8CEC, (void*)&lbl_2_data_8D14, (void*)&lbl_2_data_8D3C, (void*)&lbl_2_data_8D60, (void*)&lbl_2_data_8D78, (void*)&lbl_2_data_8DA4, (void*)&lbl_2_data_8DC0, (void*)&lbl_2_data_8DE4, (void*)&lbl_2_data_8E04, (void*)&lbl_2_data_8E20, (void*)&lbl_2_data_8E4C, (void*)&lbl_2_data_8E78, (void*)&lbl_2_data_8E98, (void*)&lbl_2_data_86B8, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8748, (void*)&lbl_2_data_8EA8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 extern u32 gProvideExpAmount[5] = {0x00000064, 0x000001F4, 0x000003E8, 0x00001388, 0x00002710};
-extern char lbl_2_data_5EAC[4] = "100";
-extern char lbl_2_data_5EB0[4] = "500";
-extern char lbl_2_data_5EB4[5] = "1000";
-extern char lbl_2_data_5EBC[5] = "5000";
-extern char lbl_2_data_5EC4[6] = "10000";
-extern void* lbl_2_data_5ECC[5] = {(void*)&lbl_2_data_5EAC, (void*)&lbl_2_data_5EB0, (void*)&lbl_2_data_5EB4, (void*)&lbl_2_data_5EBC, (void*)&lbl_2_data_5EC4};
-extern char lbl_2_data_5EE0[18] = "technique_unknown";
-extern char lbl_2_data_5EF4[13] = "feat_invalid";
-extern char lbl_2_data_5F04[17] = "feat_leave_world";
-extern char lbl_2_data_5F18[21] = "feat_subplayr_return";
-extern char lbl_2_data_5F30[11] = "feat_shout";
-extern char lbl_2_data_5F3C[10] = "feat_heal";
-extern char lbl_2_data_5F48[15] = "feat_high_heal";
-extern char lbl_2_data_5F58[15] = "feat_full_heal";
-extern char lbl_2_data_5F68[17] = "feat_heal_around";
-extern char lbl_2_data_5F7C[22] = "feat_high_heal_around";
-extern char lbl_2_data_5F94[15] = "feat_resurrect";
-extern char lbl_2_data_5FA4[23] = "feat_restore_condition";
-extern char lbl_2_data_5FBC[14] = "feat_meditate";
-extern char lbl_2_data_5FCC[22] = "feat_provide_strength";
-extern char lbl_2_data_5FE4[21] = "feat_provide_agility";
-extern char lbl_2_data_5FFC[25] = "feat_provide_inteligence";
-extern char lbl_2_data_6018[19] = "feat_provide_power";
-extern char lbl_2_data_602C[17] = "feat_provide_exp";
-extern char lbl_2_data_6040[19] = "feat_totally_block";
-extern char lbl_2_data_6054[18] = "feat_dindle_block";
-extern char lbl_2_data_6068[20] = "feat_fearsome_block";
-extern char lbl_2_data_607C[19] = "feat_confuse_block";
-extern char lbl_2_data_6090[18] = "feat_sleepy_block";
-extern char lbl_2_data_60A4[16] = "feat_hush_block";
-extern char lbl_2_data_60B4[28] = "feat_penetrate_guard_attack";
-extern char lbl_2_data_60D0[20] = "feat_boost_strength";
-extern char lbl_2_data_60E4[25] = "feat_high_boost_strength";
-extern char lbl_2_data_6100[15] = "feat_blow_away";
-extern char lbl_2_data_6110[20] = "feat_high_blow_away";
-extern char lbl_2_data_6124[22] = "feat_blow_away_around";
-extern char lbl_2_data_613C[10] = "feat_draw";
-extern char lbl_2_data_6148[16] = "feat_steal_item";
-extern char lbl_2_data_6158[19] = "feat_teletransport";
-extern char lbl_2_data_616C[19] = "feat_boost_hearing";
-extern char lbl_2_data_6180[21] = "feat_search_treasure";
-extern char lbl_2_data_6198[15] = "feat_confusion";
-extern char lbl_2_data_61A8[22] = "feat_confusion_around";
-extern char lbl_2_data_61C0[22] = "feat_confusion_widely";
-extern char lbl_2_data_61D8[17] = "feat_imbibe_item";
-extern char lbl_2_data_61EC[20] = "feat_duplicate_item";
-extern char lbl_2_data_6200[22] = "feat_unfailing_attack";
-extern char lbl_2_data_6218[18] = "feat_slash_around";
-extern char lbl_2_data_622C[19] = "feat_remote_attack";
-extern char lbl_2_data_6240[22] = "feat_reflection_field";
-extern char lbl_2_data_6258[24] = "feat_reflection_field_3";
-extern char lbl_2_data_6270[23] = "feat_redirection_field";
-extern char lbl_2_data_6288[25] = "feat_redirection_field_3";
-extern char lbl_2_data_62A4[15] = "feat_amp_field";
-extern char lbl_2_data_62B4[20] = "feat_wide_amp_field";
-extern char lbl_2_data_62C8[18] = "feat_remove_field";
-extern char lbl_2_data_62DC[24] = "feat_exploit_to_recover";
-extern char lbl_2_data_62F4[33] = "feat_exploit_to_recover_life_pow";
-extern char lbl_2_data_6318[24] = "feat_exploit_to_revival";
-extern char lbl_2_data_6330[21] = "feat_exploit_to_shot";
-extern char lbl_2_data_6348[26] = "feat_exploit_to_blindness";
-extern char lbl_2_data_6364[16] = "feat_monsterize";
-extern char lbl_2_data_6374[25] = "feat_monsterize_remotely";
-extern char lbl_2_data_6390[15] = "feat_objectize";
-extern char lbl_2_data_63A0[20] = "feat_fast_objectize";
-extern char lbl_2_data_63B4[20] = "feat_treasureboxize";
-extern char lbl_2_data_63C8[14] = "feat_corpsize";
-extern char lbl_2_data_63D8[26] = "feat_disguiser_monsterize";
-extern char lbl_2_data_63F4[25] = "feat_cosmetic_creaturize";
-extern char lbl_2_data_6410[21] = "feat_revert_disguise";
-extern char lbl_2_data_6428[26] = "feat_fast_revert_disguise";
-extern char lbl_2_data_6444[12] = "feat_vanish";
-extern char lbl_2_data_6450[13] = "feat_conceal";
-extern char lbl_2_data_6460[22] = "feat_revert_vanishing";
-extern char lbl_2_data_6478[20] = "feat_reverse_vision";
-extern char lbl_2_data_648C[14] = "feat_transfer";
-extern char lbl_2_data_649C[14] = "feat_exchange";
-extern char lbl_2_data_64AC[12] = "feat_gather";
-extern char lbl_2_data_64B8[13] = "feat_shuffle";
-extern char lbl_2_data_64C8[17] = "feat_blow_away_r";
-extern char lbl_2_data_64DC[24] = "feat_blow_away_around_r";
-extern char lbl_2_data_64F4[16] = "feat_throw_east";
-extern char lbl_2_data_6504[16] = "feat_throw_west";
-extern char lbl_2_data_6514[17] = "feat_throw_south";
-extern char lbl_2_data_6528[17] = "feat_throw_north";
-extern char lbl_2_data_653C[18] = "feat_seal_letters";
-extern char lbl_2_data_6550[17] = "feat_large_voice";
-extern char lbl_2_data_6564[17] = "feat_fake_affect";
-extern char lbl_2_data_6578[14] = "feat_foul_gel";
-extern char lbl_2_data_6588[16] = "feat_sticky_gel";
-extern char lbl_2_data_6598[14] = "feat_acid_gel";
-extern char lbl_2_data_65A8[15] = "feat_countdown";
-extern char lbl_2_data_65B8[17] = "feat_fire_breath";
-extern char lbl_2_data_65CC[22] = "feat_high_fire_breath";
-extern char lbl_2_data_65E4[17] = "feat_cold_breath";
-extern char lbl_2_data_65F8[26] = "feat_cold_breath_remotely";
-extern char lbl_2_data_6614[13] = "feat_phasing";
-extern char lbl_2_data_6624[15] = "feat_unbindize";
-extern char lbl_2_data_6634[22] = "feat_reveal_invisible";
-extern char lbl_2_data_664C[18] = "feat_through_wall";
-extern char lbl_2_data_6660[21] = "feat_mishitable_yell";
-extern char lbl_2_data_6678[20] = "feat_restraint_yell";
-extern char lbl_2_data_668C[18] = "feat_powerup_yell";
-extern char lbl_2_data_66A0[18] = "feat_attack_twice";
-extern char lbl_2_data_66B4[16] = "feat_fire_combo";
-extern char lbl_2_data_66C4[19] = "feat_thunder_combo";
-extern char lbl_2_data_66D8[21] = "feat_hurricane_combo";
-extern char lbl_2_data_66F0[17] = "feat_untie_hands";
-extern char lbl_2_data_6704[17] = "feat_untie_train";
-extern char lbl_2_data_6718[17] = "feat_break_guard";
-extern char lbl_2_data_672C[20] = "feat_normalize_beam";
-extern char lbl_2_data_6740[18] = "feat_poison_punch";
-extern char lbl_2_data_6754[23] = "feat_high_poison_punch";
-extern char lbl_2_data_676C[16] = "feat_fire_punch";
-extern char lbl_2_data_677C[19] = "feat_thunder_punch";
-extern char lbl_2_data_6790[16] = "feat_cold_punch";
-extern char lbl_2_data_67A0[21] = "feat_unfailing_punch";
-extern char lbl_2_data_67B8[16] = "feat_blow_punch";
-extern char lbl_2_data_67C8[28] = "feat_blow_away_punch_around";
-extern char lbl_2_data_67E4[14] = "feat_use_item";
-extern char lbl_2_data_67F4[18] = "feat_demilitarize";
-extern char lbl_2_data_6808[17] = "feat_steal_money";
-extern char lbl_2_data_681C[19] = "feat_confusion_gas";
-extern char lbl_2_data_6830[26] = "feat_confusion_gas_around";
-extern char lbl_2_data_684C[18] = "feat_blindize_gas";
-extern char lbl_2_data_6860[25] = "feat_blindize_gas_around";
-extern char lbl_2_data_687C[22] = "feat_sleep_gas_around";
-extern char lbl_2_data_6894[21] = "feat_hush_gas_around";
-extern char lbl_2_data_68AC[23] = "feat_poison_gas_around";
-extern char lbl_2_data_68C4[28] = "feat_high_poison_gas_around";
-extern char lbl_2_data_68E0[16] = "feat_ink_around";
-extern char lbl_2_data_68F0[19] = "feat_copy_strength";
-extern char lbl_2_data_6904[18] = "feat_copy_agility";
-extern char lbl_2_data_6918[23] = "feat_copy_intelligence";
-extern char lbl_2_data_6930[23] = "feat_cast_others_spell";
-extern char lbl_2_data_6948[19] = "feat_weaken_around";
-extern char lbl_2_data_695C[13] = "feat_recover";
-extern char lbl_2_data_696C[16] = "feat_zap_widely";
-extern char lbl_2_data_697C[13] = "feat_barrage";
-extern char lbl_2_data_698C[19] = "feat_sentinel_beam";
-extern char lbl_2_data_69A0[25] = "feat_sentinel_zap_widely";
-extern char lbl_2_data_69BC[20] = "feat_sentinel_flash";
-extern char lbl_2_data_69D0[20] = "feat_spot_radiation";
-extern char lbl_2_data_69E4[16] = "feat_call_enemy";
-extern char lbl_2_data_69F4[18] = "feat_getout_other";
-extern char lbl_2_data_6A08[13] = "feat_retreat";
-extern char lbl_2_data_6A18[22] = "feat_rockstone_widely";
-extern char lbl_2_data_6A30[22] = "feat_firestone_widely";
-extern char lbl_2_data_6A48[12] = "feat_divide";
-extern char lbl_2_data_6A54[19] = "feat_exchange_life";
-extern char lbl_2_data_6A68[25] = "feat_blindize_whole_zone";
-extern char lbl_2_data_6A84[16] = "feat_earthquake";
-extern char lbl_2_data_6A94[20] = "feat_high_jump_kick";
-extern char lbl_2_data_6AA8[21] = "feat_devil_forceveil";
-extern char lbl_2_data_6AC0[23] = "feat_redirect_creature";
-extern char lbl_2_data_6AD8[10] = "feat_warp";
-extern char lbl_2_data_6AE4[20] = "feat_wind_migration";
-extern char lbl_2_data_6AF8[17] = "feat_god_thunder";
-extern char lbl_2_data_6B0C[23] = "feat_god_thunder_great";
-extern char lbl_2_data_6B24[23] = "feat_god_thunder_royal";
-extern char lbl_2_data_6B3C[17] = "feat_god_add_str";
-extern char lbl_2_data_6B50[17] = "feat_god_heal_hp";
-extern char lbl_2_data_6B64[17] = "feat_god_revival";
-extern char lbl_2_data_6B78[17] = "feat_ct_meditate";
-extern char lbl_2_data_6B8C[25] = "feat_ct_reflection_field";
-extern char lbl_2_data_6BA8[21] = "feat_ct_remove_field";
-extern char lbl_2_data_6BC0[27] = "feat_ct_exploit_to_revival";
-extern char lbl_2_data_6BDC[18] = "feat_ct_high_heal";
-extern char lbl_2_data_6BF0[26] = "feat_ct_restore_condition";
-extern char lbl_2_data_6C0C[22] = "feat_ct_totally_block";
-extern char lbl_2_data_6C24[18] = "feat_ct_blow_away";
-extern char lbl_2_data_6C38[15] = "feat_ct_vanish";
-extern char lbl_2_data_6C48[25] = "feat_ct_revert_vanishing";
-extern char lbl_2_data_6C64[20] = "feat_ct_imbibe_item";
-extern char lbl_2_data_6C78[23] = "feat_ct_boost_strength";
-extern char lbl_2_data_6C90[28] = "feat_ct_high_boost_strength";
-extern char lbl_2_data_6CAC[22] = "feat_ct_remote_attack";
-extern char lbl_2_data_6CC4[15] = "feat_ct_blow_l";
-extern char lbl_2_data_6CD4[15] = "feat_ct_blow_s";
-extern char lbl_2_data_6CE4[15] = "feat_ct_draw_s";
-extern char lbl_2_data_6CF4[15] = "feat_ct_getout";
-extern char lbl_2_data_6D04[21] = "feat_ct_slash_around";
-extern char lbl_2_data_6D1C[11] = "spell_heal";
-extern char lbl_2_data_6D28[16] = "spell_high_heal";
-extern char lbl_2_data_6D38[16] = "spell_full_heal";
-extern char lbl_2_data_6D48[18] = "spell_heal_widely";
-extern char lbl_2_data_6D5C[23] = "spell_full_heal_around";
-extern char lbl_2_data_6D74[16] = "spell_fire_shot";
-extern char lbl_2_data_6D84[21] = "spell_high_fire_shot";
-extern char lbl_2_data_6D9C[24] = "spell_highest_fire_shot";
-extern char lbl_2_data_6DB4[25] = "spell_fire_shot_remotely";
-extern char lbl_2_data_6DD0[30] = "spell_high_fire_shot_remotely";
-extern char lbl_2_data_6DF0[14] = "spell_thunder";
-extern char lbl_2_data_6E00[19] = "spell_high_thunder";
-extern char lbl_2_data_6E14[22] = "spell_highest_thunder";
-extern char lbl_2_data_6E2C[23] = "spell_thunder_remotely";
-extern char lbl_2_data_6E44[21] = "spell_thunder_widely";
-extern char lbl_2_data_6E5C[25] = "spell_resurrect_unsurely";
-extern char lbl_2_data_6E78[16] = "spell_resurrect";
-extern char lbl_2_data_6E88[12] = "spell_blast";
-extern char lbl_2_data_6E94[17] = "spell_high_blast";
-extern char lbl_2_data_6EA8[20] = "spell_highest_blast";
-extern char lbl_2_data_6EBC[12] = "spell_frost";
-extern char lbl_2_data_6EC8[19] = "spell_frost_around";
-extern char lbl_2_data_6EDC[24] = "spell_high_frost_around";
-extern char lbl_2_data_6EF4[19] = "spell_frost_widely";
-extern char lbl_2_data_6F08[24] = "spell_high_frost_widely";
-extern char lbl_2_data_6F20[18] = "spell_absorb_life";
-extern char lbl_2_data_6F34[27] = "spell_absorb_life_remotely";
-extern char lbl_2_data_6F50[17] = "spell_absorb_pow";
-extern char lbl_2_data_6F64[24] = "spell_absorb_pow_around";
-extern char lbl_2_data_6F7C[21] = "spell_boost_strength";
-extern char lbl_2_data_6F94[20] = "spell_boost_agility";
-extern char lbl_2_data_6FA8[25] = "spell_boost_intelligence";
-extern char lbl_2_data_6FC4[22] = "spell_reduce_strength";
-extern char lbl_2_data_6FDC[29] = "spell_reduce_strength_around";
-extern char lbl_2_data_6FFC[21] = "spell_reduce_agility";
-extern char lbl_2_data_7014[28] = "spell_reduce_agility_around";
-extern char lbl_2_data_7030[26] = "spell_reduce_intelligence";
-extern char lbl_2_data_704C[33] = "spell_reduce_intelligence_around";
-extern char lbl_2_data_7070[19] = "spell_reveal_force";
-extern char lbl_2_data_7084[28] = "spell_reveal_force_remotely";
-extern char lbl_2_data_70A0[16] = "spell_terrorize";
-extern char lbl_2_data_70B0[17] = "spell_lay_asleep";
-extern char lbl_2_data_70C4[11] = "spell_hush";
-extern char lbl_2_data_70D0[14] = "spell_slowize";
-extern char lbl_2_data_70E0[21] = "spell_detox_unsurely";
-extern char lbl_2_data_70F8[12] = "spell_detox";
-extern char lbl_2_data_7104[24] = "spell_restore_condition";
-extern char lbl_2_data_711C[23] = "spell_reveal_invisible";
-extern char lbl_2_data_7134[13] = "spell_getout";
-extern char lbl_2_data_7144[13] = "spell_return";
-extern char lbl_2_data_7154[18] = "spell_plasma_dash";
-extern char lbl_2_data_7168[16] = "spell_telepathy";
-extern char lbl_2_data_7178[22] = "spell_movezone_before";
-extern char lbl_2_data_7190[26] = "spell_summon_golem_normal";
-extern char lbl_2_data_71AC[25] = "spell_summon_golem_stone";
-extern char lbl_2_data_71C8[27] = "spell_summon_golem_stone_l";
-extern char lbl_2_data_71E4[26] = "spell_summon_golem_poison";
-extern char lbl_2_data_7200[23] = "spell_summon_golem_ice";
-extern char lbl_2_data_7218[27] = "spell_summon_golem_thunder";
-extern char lbl_2_data_7234[25] = "spell_summon_golem_magma";
-extern char lbl_2_data_7250[24] = "spell_summon_golem_love";
-extern char lbl_2_data_7268[24] = "spell_summon_golem_evil";
-extern char lbl_2_data_7280[20] = "spell_doppelganger2";
-extern char lbl_2_data_7294[20] = "spell_doppelganger3";
-extern char lbl_2_data_72A8[18] = "spell_devil_curse";
-extern char lbl_2_data_72BC[26] = "itemtech_weapon_mace_fire";
-extern char lbl_2_data_72D8[29] = "itemtech_weapon_mace_thunder";
-extern char lbl_2_data_72F8[29] = "itemtech_weapon_club_thunder";
-extern char lbl_2_data_7318[26] = "itemtech_weapon_fan_blast";
-extern char lbl_2_data_7334[14] = "action_attack";
-extern char lbl_2_data_7344[14] = "action_escape";
-extern char lbl_2_data_7354[13] = "action_guard";
-extern char lbl_2_data_7364[16] = "action_skipturn";
-extern char lbl_2_data_7374[23] = "action_toward_creature";
-extern char lbl_2_data_738C[25] = "action_approach_creature";
-extern u32 lbl_2_data_73A8[2] = {0x836F834F, 0x8B5A0000};
-extern u32 lbl_2_data_73B0[4] = {0x82DE82B1, 0x82A482C8, 0x82ED82B4, 0x00000000};
-extern u32 lbl_2_data_73C0[5] = {0x82A282B9, 0x82A982A2, 0x82F082CD, 0x82C882EA, 0x82E90000};
-extern u32 lbl_2_data_73D4[4] = {0x82C282BF, 0x82C982A9, 0x82A682E9, 0x00000000};
-extern char lbl_2_data_73E4[16] = "Call Somone";
-extern char lbl_2_data_73F4[5] = "Heal";
-extern u32 lbl_2_data_73FC[3] = {0x82A982A2, 0x82D382AD, 0x00000000};
-extern u32 lbl_2_data_7408[4] = {0x82BA82F1, 0x82A982A2, 0x82D382AD, 0x00000000};
-extern u32 lbl_2_data_7418[4] = {0x82A282E2, 0x82B582CC, 0x82D082A9, 0x82E80000};
-extern u32 lbl_2_data_7428[5] = {0x82A982A2, 0x82D382AD, 0x82CC82D0, 0x82A982E8, 0x00000000};
-extern u32 lbl_2_data_743C[3] = {0x82D382C1, 0x82A982C2, 0x00000000};
-extern u32 lbl_2_data_7448[3] = {0x82B682E5, 0x82A482A9, 0x00000000};
-extern u32 lbl_2_data_7454[3] = {0x82DF82A2, 0x82BB82A4, 0x00000000};
-extern u32 lbl_2_data_7460[4] = {0x82B282A4, 0x82E882AB, 0x82CC82CB, 0x82F10000};
-extern u32 lbl_2_data_7470[4] = {0x82A982BB, 0x82AD82CC, 0x82CB82F1, 0x00000000};
-extern u32 lbl_2_data_7480[4] = {0x82BF82E8, 0x82E582AD, 0x82CC82CB, 0x82F10000};
-extern u32 lbl_2_data_7490[5] = {0x82A982C2, 0x82E882E5, 0x82AD82CC, 0x82CB82F1, 0x00000000};
-extern u32 lbl_2_data_74A4[4] = {0x82B582E3, 0x82B082F1, 0x82CC82CB, 0x82F10000};
-extern u32 lbl_2_data_74B4[5] = {0x82C482C1, 0x82D882AB, 0x82CC82DC, 0x82E082E8, 0x00000000};
-extern u32 lbl_2_data_74C8[4] = {0x82B582D1, 0x82EA82E9, 0x82DC82E0, 0x82E80000};
-extern u32 lbl_2_data_74D8[5] = {0x82AB82E5, 0x82A482D3, 0x82CC82DC, 0x82E082E8, 0x00000000};
-extern u32 lbl_2_data_74EC[4] = {0x82C682DC, 0x82C782A4, 0x82DC82E0, 0x82E80000};
-extern u32 lbl_2_data_74FC[4] = {0x82CB82DE, 0x82BD82A2, 0x82DC82E0, 0x82E80000};
-extern u32 lbl_2_data_750C[5] = {0x82AD82BF, 0x82C782DF, 0x82CC82DC, 0x82E082E8, 0x00000000};
-extern u32 lbl_2_data_7520[3] = {0x82D482C1, 0x82BD82BD, 0x82AB0000};
-extern char lbl_2_data_752C[5] = "Guts";
-extern u32 lbl_2_data_7534[4] = {0x836882B1, 0x82F182B6, 0x82E582A4, 0x00000000};
-extern u32 lbl_2_data_7544[3] = {0x82C682C1, 0x82D582A4, 0x00000000};
-extern u32 lbl_2_data_7550[4] = {0x82BE82A2, 0x82C682C1, 0x82D582A4, 0x00000000};
-extern u32 lbl_2_data_7560[3] = {0x836E838A, 0x8350815B, 0x83930000};
-extern u32 lbl_2_data_756C[3] = {0x82B782A2, 0x82E682B9, 0x00000000};
-extern u32 lbl_2_data_7578[5] = {0x83418343, 0x83658380, 0x834E838C, 0x815B8393, 0x00000000};
-extern u32 lbl_2_data_758C[5] = {0x82D482C1, 0x82B582C2, 0x82C482F1, 0x82BB82A4, 0x00000000};
-extern u32 lbl_2_data_75A0[3] = {0x82AB82AB, 0x82DD82DD, 0x00000000};
-extern u32 lbl_2_data_75AC[4] = {0x82A882BD, 0x82A982E7, 0x83478352, 0x815B0000};
-extern u32 lbl_2_data_75BC[2] = {0x8373815B, 0x82CD0000};
-extern u32 lbl_2_data_75C4[4] = {0x82DA82A4, 0x82AA82A2, 0x82BD82F1, 0x82CF0000};
-extern u32 lbl_2_data_75D4[4] = {0x82B182F1, 0x82E782F1, 0x82C582F1, 0x82CF0000};
-extern u32 lbl_2_data_75E4[6] = {0x83418343, 0x83658380, 0x83748385, 0x815B8357, 0x83878393, 0x00000000};
-extern u32 lbl_2_data_75FC[5] = {0x83418343, 0x83658380, 0x83668385, 0x815B8376, 0x00000000};
-extern u32 lbl_2_data_7610[2] = {0x82A282A0, 0x82A20000};
-extern u32 lbl_2_data_7618[4] = {0x82A982A2, 0x82C482F1, 0x82AC82E8, 0x00000000};
-extern u32 lbl_2_data_7628[3] = {0x82CD82C7, 0x82A482AF, 0x82F10000};
-extern u32 lbl_2_data_7634[4] = {0x82CD82F1, 0x82B582E1, 0x836F838A, 0x83410000};
-extern u32 lbl_2_data_7644[5] = {0x82CD82F1, 0x82B582E1, 0x836F838A, 0x83418252, 0x00000000};
-extern u32 lbl_2_data_7658[5] = {0x82A482AF, 0x82C882AA, 0x82B5836F, 0x838A8341, 0x00000000};
-extern u32 lbl_2_data_766C[5] = {0x82A482AF, 0x82C882AA, 0x82B5836F, 0x838A8341, 0x82520000};
-extern u32 lbl_2_data_7680[5] = {0x82BC82A4, 0x82D382AD, 0x83748342, 0x815B838B, 0x83680000};
-extern u32 lbl_2_data_7694[5] = {0x8358815B, 0x8370815B, 0x83748342, 0x815B838B, 0x83680000};
-extern u32 lbl_2_data_76A8[4] = {0x836F838A, 0x834182A9, 0x82A282B6, 0x82E50000};
-extern u32 lbl_2_data_76B8[4] = {0x82DD82C7, 0x82E882CC, 0x82A282E2, 0x82B50000};
-extern u32 lbl_2_data_76C8[3] = {0x82E082AD, 0x82E682AD, 0x00000000};
-extern u32 lbl_2_data_76D4[4] = {0x82A282CC, 0x82BF82CC, 0x82DF82AE, 0x82DD0000};
-extern u32 lbl_2_data_76E4[4] = {0x82DD82B8, 0x82CC82C2, 0x82D482C4, 0x00000000};
-extern u32 lbl_2_data_76F4[4] = {0x82BE82A2, 0x82BF82CC, 0x82B382B6, 0x82F10000};
-extern u32 lbl_2_data_7704[3] = {0x82C482AB, 0x82CE82AF, 0x00000000};
-extern u32 lbl_2_data_7710[5] = {0x82A682F1, 0x82A982AD, 0x82C482AB, 0x82CE82AF, 0x00000000};
-extern u32 lbl_2_data_7724[3] = {0x82E082CC, 0x82CE82AF, 0x00000000};
-extern u32 lbl_2_data_7730[4] = {0x82BD82A9, 0x82E782CE, 0x82B182CE, 0x82AF0000};
-extern u32 lbl_2_data_7740[3] = {0x82B582BD, 0x82A282CE, 0x82AF0000};
-extern u32 lbl_2_data_774C[7] = {0x83828393, 0x8358835E, 0x815B82AA, 0x82C882A9, 0x82DC82C9, 0x82CE82AF, 0x82E90000};
-extern u32 lbl_2_data_7768[3] = {0x82B782AA, 0x82BD82CE, 0x82AF0000};
-extern u32 lbl_2_data_7774[4] = {0x82B582E5, 0x82A482BD, 0x82A282BE, 0x82B50000};
-extern u32 lbl_2_data_7784[2] = {0x82AB82A6, 0x82E90000};
-extern u32 lbl_2_data_778C[4] = {0x82C682A4, 0x82DF82A2, 0x82C982B7, 0x82E90000};
-extern u32 lbl_2_data_779C[4] = {0x82B782AA, 0x82BD82F0, 0x82DD82B9, 0x82E90000};
-extern u32 lbl_2_data_77AC[4] = {0x82B382A9, 0x82B38372, 0x83578387, 0x83930000};
-extern u32 lbl_2_data_77BC[3] = {0x8FEA8F8A, 0x91D682A6, 0x00000000};
-extern u32 lbl_2_data_77C8[3] = {0x8FEA8F8A, 0x8CF08AB7, 0x00000000};
-extern u32 lbl_2_data_77D4[3] = {0x88F882AB, 0x8AF182B9, 0x00000000};
-extern u32 lbl_2_data_77E0[4] = {0x95A19094, 0x8FEA8F8A, 0x8CF08AB7, 0x00000000};
-extern u32 lbl_2_data_77F0[3] = {0x88EA91CC, 0x97A382B5, 0x00000000};
-extern u32 lbl_2_data_77FC[3] = {0x95A19094, 0x97A382B5, 0x00000000};
-extern u32 lbl_2_data_7808[2] = {0x938C938A, 0x82B00000};
-extern u32 lbl_2_data_7810[2] = {0x90BC938A, 0x82B00000};
-extern u32 lbl_2_data_7818[2] = {0x93EC938A, 0x82B00000};
-extern u32 lbl_2_data_7820[2] = {0x966B938A, 0x82B00000};
-extern u32 lbl_2_data_7828[3] = {0x95B68E9A, 0x959582B6, 0x00000000};
-extern u32 lbl_2_data_7834[2] = {0x91E590BA, 0x00000000};
-extern u32 lbl_2_data_783C[5] = {0x8CF889CA, 0x82F08EF3, 0x82AF82BD, 0x905582E8, 0x00000000};
-extern u32 lbl_2_data_7850[4] = {0x82AD82B3, 0x82A28357, 0x8346838B, 0x00000000};
-extern u32 lbl_2_data_7860[4] = {0x82CB82CE, 0x82CB82CE, 0x83578346, 0x838B0000};
-extern u32 lbl_2_data_7870[4] = {0x82B782C1, 0x82CF82A2, 0x83578346, 0x838B0000};
-extern u32 lbl_2_data_7880[6] = {0x834A8345, 0x83938367, 0x835F8345, 0x839391E5, 0x95AC89CE, 0x00000000};
-extern u32 lbl_2_data_7898[2] = {0x898A82CC, 0x91A70000};
-extern u32 lbl_2_data_78A0[3] = {0x8EDC944D, 0x82CC898A, 0x00000000};
-extern u32 lbl_2_data_78AC[3] = {0x938082C4, 0x82C282AD, 0x91A70000};
-extern u32 lbl_2_data_78B8[4] = {0x938082C4, 0x82C282AD, 0x946793AE, 0x00000000};
-extern u32 lbl_2_data_78C8[4] = {0x95A8979D, 0x8D558C82, 0x96B38CF8, 0x89BB0000};
-extern u32 lbl_2_data_78D8[4] = {0x836F8343, 0x83938368, 0x9573945C, 0x89BB0000};
-extern u32 lbl_2_data_78E8[3] = {0x93A796BE, 0x8CA9946A, 0x82E80000};
-extern u32 lbl_2_data_78F4[2] = {0x95C794B2, 0x82AF0000};
-extern u32 lbl_2_data_78FC[4] = {0x8EE882D4, 0x82EA9759, 0x82BD82AF, 0x82D10000};
-extern u32 lbl_2_data_790C[4] = {0x8BE0949B, 0x82E89759, 0x82BD82AF, 0x82D10000};
-extern u32 lbl_2_data_791C[4] = {0x8370838F, 0x815B8341, 0x83628376, 0x00000000};
-extern u32 lbl_2_data_792C[3] = {0x825182A9, 0x82A28D55, 0x8C820000};
-extern u32 lbl_2_data_7938[3] = {0x898A8352, 0x8393837B, 0x00000000};
-extern u32 lbl_2_data_7944[3] = {0x978B8352, 0x8393837B, 0x00000000};
-extern u32 lbl_2_data_7950[3] = {0x95978352, 0x8393837B, 0x00000000};
-extern u32 lbl_2_data_795C[4] = {0x8EE882C2, 0x82C882AC, 0x89F08F9C, 0x00000000};
-extern u32 lbl_2_data_796C[4] = {0x8367838C, 0x83438393, 0x89F08F9C, 0x00000000};
-extern u32 lbl_2_data_797C[3] = {0x96688CE4, 0x89F08F9C, 0x00000000};
-extern u32 lbl_2_data_7988[4] = {0x93C18EEA, 0x8FF391D4, 0x89F08F9C, 0x00000000};
-extern u32 lbl_2_data_7998[3] = {0x93C58370, 0x83938360, 0x00000000};
-extern u32 lbl_2_data_79A4[3] = {0x96D293C5, 0x83708393, 0x83600000};
-extern u32 lbl_2_data_79B0[3] = {0x898A8370, 0x83938360, 0x00000000};
-extern u32 lbl_2_data_79BC[3] = {0x978B8370, 0x83938360, 0x00000000};
-extern u32 lbl_2_data_79C8[3] = {0x97E28370, 0x83938360, 0x00000000};
-extern u32 lbl_2_data_79D4[3] = {0x954B9286, 0x83708393, 0x83600000};
-extern u32 lbl_2_data_79E0[5] = {0x908182AB, 0x94F282CE, 0x82B58370, 0x83938360, 0x00000000};
-extern u32 lbl_2_data_79F4[5] = {0x835F8375, 0x838B8389, 0x838A8341, 0x83628367, 0x00000000};
-extern u32 lbl_2_data_7A08[4] = {0x83418343, 0x83658380, 0x8E6782A4, 0x00000000};
-extern u32 lbl_2_data_7A18[3] = {0x919594F5, 0x89F08F9C, 0x00000000};
-extern u32 lbl_2_data_7A24[2] = {0x8BE09390, 0x82DD0000};
-extern u32 lbl_2_data_7A2C[3] = {0x8DAC9790, 0x834B8358, 0x00000000};
-extern u32 lbl_2_data_7A38[4] = {0x8EFC88CD, 0x82C98DAC, 0x9790834B, 0x83580000};
-extern u32 lbl_2_data_7A48[3] = {0x96D396DA, 0x834B8358, 0x00000000};
-extern u32 lbl_2_data_7A54[4] = {0x8EFC88CD, 0x82C996D3, 0x96DA834B, 0x83580000};
-extern u32 lbl_2_data_7A64[4] = {0x8EFC88CD, 0x82C99087, 0x96B0834B, 0x83580000};
-extern u32 lbl_2_data_7A74[5] = {0x8EFC88CD, 0x82C98CFB, 0x959582B6, 0x834B8358, 0x00000000};
-extern u32 lbl_2_data_7A88[4] = {0x8EFC88CD, 0x82C993C5, 0x834B8358, 0x00000000};
-extern u32 lbl_2_data_7A98[4] = {0x8EFC88CD, 0x82C996D2, 0x93C5834B, 0x83580000};
-extern u32 lbl_2_data_7AA8[2] = {0x966E9366, 0x82AB0000};
-extern u32 lbl_2_data_7AB0[4] = {0x82BF82A9, 0x82E782F0, 0x83528373, 0x815B0000};
-extern u32 lbl_2_data_7AC0[5] = {0x91669181, 0x82B382F0, 0x82F08352, 0x8373815B, 0x00000000};
-extern u32 lbl_2_data_7AD4[4] = {0x8CAB82B3, 0x82F08352, 0x8373815B, 0x00000000};
-extern u32 lbl_2_data_7AE4[5] = {0x918A8EE8, 0x82CC8EF4, 0x95B682F0, 0x8E6782A4, 0x00000000};
-extern u32 lbl_2_data_7AF8[5] = {0x91538370, 0x83898381, 0x815B835E, 0x89BA82B0, 0x00000000};
-extern u32 lbl_2_data_7B0C[3] = {0x83898343, 0x837489F1, 0x959C0000};
-extern u32 lbl_2_data_7B18[6] = {0x82C882F1, 0x82C682B7, 0x82A282BF, 0x82E582A4, 0x82AF82F1, 0x00000000};
-extern u32 lbl_2_data_7B30[3] = {0x83818362, 0x835E8E61, 0x82E80000};
-extern u32 lbl_2_data_7B3C[2] = {0x8372815B, 0x83800000};
-extern u32 lbl_2_data_7B44[5] = {0x8EFC88CD, 0x82C991C5, 0x8C82835F, 0x8381815B, 0x83570000};
-extern u32 lbl_2_data_7B58[3] = {0x83748389, 0x83628356, 0x83850000};
-extern u32 lbl_2_data_7B64[4] = {0x8BC991BE, 0x838C815B, 0x8355815B, 0x00000000};
-extern u32 lbl_2_data_7B74[4] = {0x82C882A9, 0x82DC82F0, 0x82E682D4, 0x00000000};
-extern u32 lbl_2_data_7B84[3] = {0x82A882A2, 0x82BE82B5, 0x00000000};
-extern u32 lbl_2_data_7B90[3] = {0x82B582E8, 0x82BC82AD, 0x00000000};
-extern u32 lbl_2_data_7B9C[3] = {0x8AE290CE, 0x978E82C6, 0x82B50000};
-extern u32 lbl_2_data_7BA8[2] = {0x89CE8E52, 0x92650000};
-extern u32 lbl_2_data_7BB0[2] = {0x95AA97F4, 0x00000000};
-extern u32 lbl_2_data_7BB8[3] = {0x83898343, 0x83748CF0, 0x8AB70000};
-extern u32 lbl_2_data_7BC4[3] = {0x88C582CC, 0x946793AE, 0x00000000};
-extern u32 lbl_2_data_7BD0[2] = {0x926E906B, 0x00000000};
-extern u32 lbl_2_data_7BD8[3] = {0x97AC90AF, 0x834C8362, 0x834E0000};
-extern u32 lbl_2_data_7BE4[5] = {0x83948346, 0x815B838B, 0x82F082DC, 0x82C682A4, 0x00000000};
-extern u32 lbl_2_data_7BF8[5] = {0x934795CF, 0x8D5882CC, 0x82BD82DF, 0x88DA93AE, 0x00000000};
-extern u32 lbl_2_data_7C0C[3] = {0x8FEA8F8A, 0x88DA93AE, 0x00000000};
-extern u32 lbl_2_data_7C18[3] = {0x82A982BA, 0x82ED82BD, 0x82E80000};
-extern u32 lbl_2_data_7C24[3] = {0x82A282A9, 0x82C382BF, 0x00000000};
-extern u32 lbl_2_data_7C30[5] = {0x82A282A9, 0x82C382BF, 0x834F838C, 0x815B8367, 0x00000000};
-extern u32 lbl_2_data_7C44[5] = {0x82A282A9, 0x82C382BF, 0x838D815B, 0x8384838B, 0x00000000};
-extern u32 lbl_2_data_7C58[3] = {0x82BF82A9, 0x82E782A0, 0x82B00000};
-extern u32 lbl_2_data_7C64[4] = {0x82A282E2, 0x82B582CC, 0x82A982BA, 0x00000000};
-extern u32 lbl_2_data_7C74[4] = {0x82D382C1, 0x82A982C2, 0x82CC82A2, 0x82C60000};
-extern u32 lbl_2_data_7C84[4] = {0x82A882A8, 0x82AB82AD, 0x82D382AD, 0x00000000};
-extern u32 lbl_2_data_7C94[4] = {0x82BF82A2, 0x82B382AD, 0x82D382AD, 0x00000000};
-extern u32 lbl_2_data_7CA4[2] = {0x82B782A4, 0x00000000};
-extern u32 lbl_2_data_7CAC[3] = {0x82BE82C1, 0x82B582E3, 0x82C20000};
-extern u32 lbl_2_data_7CB8[1] = {0x83760000};
-extern u32 lbl_2_data_7CBC[2] = {0x83768386, 0x00000000};
-extern u32 lbl_2_data_7CC4[3] = {0x83768386, 0x83678393, 0x00000000};
-extern u32 lbl_2_data_7CD0[3] = {0x83768386, 0x815B8369, 0x00000000};
-extern u32 lbl_2_data_7CDC[3] = {0x83768386, 0x835E815B, 0x83690000};
-extern u32 lbl_2_data_7CE8[1] = {0x837A0000};
-extern u32 lbl_2_data_7CEC[2] = {0x837A836D, 0x00000000};
-extern u32 lbl_2_data_7CF4[2] = {0x837A836D, 0x83930000};
-extern u32 lbl_2_data_7CFC[2] = {0x837A8368, 0x83930000};
-extern u32 lbl_2_data_7D04[3] = {0x837A836D, 0x83688393, 0x00000000};
-extern u32 lbl_2_data_7D10[1] = {0x83430000};
-extern u32 lbl_2_data_7D14[2] = {0x83438359, 0x00000000};
-extern u32 lbl_2_data_7D1C[2] = {0x83438359, 0x83690000};
-extern u32 lbl_2_data_7D24[2] = {0x834D8359, 0x83690000};
-extern u32 lbl_2_data_7D2C[3] = {0x834D834B, 0x83598369, 0x00000000};
-extern u32 lbl_2_data_7D38[1] = {0x83890000};
-extern u32 lbl_2_data_7D3C[2] = {0x8389815B, 0x00000000};
-extern u32 lbl_2_data_7D44[1] = {0x834E0000};
-extern u32 lbl_2_data_7D48[2] = {0x834E8345, 0x00000000};
-extern u32 lbl_2_data_7D50[2] = {0x834E8345, 0x834B0000};
-extern u32 lbl_2_data_7D58[1] = {0x835B0000};
-extern u32 lbl_2_data_7D5C[2] = {0x835B838D, 0x00000000};
-extern u32 lbl_2_data_7D64[2] = {0x835B838D, 0x83580000};
-extern u32 lbl_2_data_7D6C[2] = {0x837E835B, 0x838D0000};
-extern u32 lbl_2_data_7D74[3] = {0x837E835B, 0x838D8358, 0x00000000};
-extern u32 lbl_2_data_7D80[2] = {0x834C8385, 0x00000000};
-extern u32 lbl_2_data_7D88[2] = {0x834C8385, 0x837C0000};
-extern u32 lbl_2_data_7D90[1] = {0x83450000};
-extern u32 lbl_2_data_7D94[2] = {0x83458370, 0x00000000};
-extern u32 lbl_2_data_7D9C[2] = {0x835E8362, 0x83760000};
-extern u32 lbl_2_data_7DA4[2] = {0x83738362, 0x83760000};
-extern u32 lbl_2_data_7DAC[2] = {0x83608362, 0x83760000};
-extern u32 lbl_2_data_7DB4[2] = {0x835E8377, 0x83690000};
-extern u32 lbl_2_data_7DBC[3] = {0x835E8377, 0x83698393, 0x00000000};
-extern u32 lbl_2_data_7DC8[2] = {0x83738377, 0x83690000};
-extern u32 lbl_2_data_7DD0[3] = {0x83738377, 0x83698393, 0x00000000};
-extern u32 lbl_2_data_7DDC[2] = {0x83608377, 0x83690000};
-extern u32 lbl_2_data_7DE4[3] = {0x83608377, 0x83698393, 0x00000000};
-extern u32 lbl_2_data_7DF0[2] = {0x836D8345, 0x00000000};
-extern u32 lbl_2_data_7DF8[2] = {0x836D8345, 0x83600000};
-extern u32 lbl_2_data_7E00[2] = {0x83718383, 0x83410000};
-extern u32 lbl_2_data_7E08[2] = {0x83598359, 0x00000000};
-extern u32 lbl_2_data_7E10[2] = {0x83608383, 0x83520000};
-extern u32 lbl_2_data_7E18[2] = {0x836D838D, 0x00000000};
-extern u32 lbl_2_data_7E20[2] = {0x83548389, 0x00000000};
-extern u32 lbl_2_data_7E28[2] = {0x83548389, 0x83540000};
-extern u32 lbl_2_data_7E30[2] = {0x838B838C, 0x838D0000};
-extern u32 lbl_2_data_7E38[2] = {0x836F8341, 0x00000000};
-extern u32 lbl_2_data_7E40[2] = {0x838F8362, 0x83600000};
-extern u32 lbl_2_data_7E48[3] = {0x83678372, 0x83628367, 0x00000000};
-extern u32 lbl_2_data_7E54[2] = {0x834D8385, 0x83930000};
-extern u32 lbl_2_data_7E5C[5] = {0x835D815B, 0x83938A4F, 0x8365838C, 0x83708356, 0x815B0000};
-extern u32 lbl_2_data_7E70[5] = {0x835D815B, 0x839388DA, 0x93AE914F, 0x8F8094F5, 0x00000000};
-extern u32 lbl_2_data_7E84[3] = {0x83438366, 0x83538380, 0x00000000};
-extern u32 lbl_2_data_7E90[2] = {0x83708389, 0x00000000};
-extern u32 lbl_2_data_7E98[3] = {0x83688389, 0x834E838D, 0x83930000};
-extern u32 lbl_2_data_7EA4[6] = {0x93E09594, 0x8F88979D, 0x81468341, 0x83438365, 0x83808E67, 0x97700000};
-extern u32 lbl_2_data_7EBC[4] = {0x93E09594, 0x8F88979D, 0x81468D55, 0x8C820000};
-extern u32 lbl_2_data_7ECC[5] = {0x93E09594, 0x8F88979D, 0x814693A6, 0x82B082E9, 0x00000000};
-extern u32 lbl_2_data_7EE0[4] = {0x93E09594, 0x8F88979D, 0x81469668, 0x8CE40000};
-extern u32 lbl_2_data_7EF0[6] = {0x93E09594, 0x8F88979D, 0x814689BD, 0x82E082B5, 0x82C882A2, 0x00000000};
-extern u32 lbl_2_data_7F08[8] = {0x93E09594, 0x8F88979D, 0x814690B6, 0x95A882C9, 0x8CFC82A9, 0x82C182C4, 0x88DA93AE, 0x00000000};
-extern u32 lbl_2_data_7F28[8] = {0x93E09594, 0x8F88979D, 0x814690B6, 0x95A882CC, 0x8BDF82AD, 0x82DC82C5, 0x88DA93AE, 0x00000000};
-extern u32 lbl_2_data_7F48[3] = {0x836F834F, 0x8B5A90E0, 0x96BE0000};
-extern u32 lbl_2_data_7F54[4] = {0x82A982A2, 0x82CD82C2, 0x82E682A4, 0x00000000};
-extern u32 lbl_2_data_7F64[3] = {0x2882B982, 0xC282DF82, 0xA2290000};
-extern u32 lbl_2_data_7F70[7] = {0x82C282BF, 0x82C982A9, 0x82A682C1, 0x82C42082, 0xA282C882, 0xAD82C882, 0xE9000000};
-extern char lbl_2_data_7F8C[36] = "Loud voice reaches around the world";
-extern char lbl_2_data_7FB0[20] = "Recover Life";
-extern u32 lbl_2_data_7FC4[6] = {0x83898343, 0x837482F0, 0x82B782B2, 0x82AD82A9, 0x82A282D3, 0x82AD0000};
-extern u32 lbl_2_data_7FDC[7] = {0x83898343, 0x837482F0, 0x82A982F1, 0x82BA82F1, 0x82A982A2, 0x82D382AD, 0x00000000};
-extern u32 lbl_2_data_7FF8[7] = {0x82A082BD, 0x82E882CC, 0x83898343, 0x837482F0, 0x82A982A2, 0x82D382AD, 0x00000000};
-extern u32 lbl_2_data_8014[8] = {0x82A082BD, 0x82E882CC, 0x83898343, 0x837482F0, 0x82B782B2, 0x82AD82A9, 0x82A282D3, 0x82AD0000};
-extern u32 lbl_2_data_8034[6] = {0x82BD82A8, 0x82EA82C4, 0x82E082D3, 0x82C182A9, 0x82C282B7, 0x82E90000};
-extern u32 lbl_2_data_804C[8] = {0x82A982E7, 0x82BE82CC, 0x82A282B6, 0x82E582A4, 0x82F02082, 0xB782D782, 0xC482C882, 0xA882B700};
-extern u32 lbl_2_data_806C[7] = {0x82B682C1, 0x82C682B5, 0x82C48370, 0x834582F0, 0x82A982A2, 0x82D382AD, 0x00000000};
-extern u32 lbl_2_data_8088[6] = {0x82BF82A9, 0x82E782F0, 0x2082D082, 0xC682C982, 0xA082BD82, 0xA682E900};
-extern u32 lbl_2_data_80A0[7] = {0x82B782CE, 0x82E282B3, 0x82F02082, 0xD082C682, 0xC982A082, 0xBD82A682, 0xE9000000};
-extern u32 lbl_2_data_80BC[7] = {0x82A982B5, 0x82B182B3, 0x82F02082, 0xD082C682, 0xC982A082, 0xBD82A682, 0xE9000000};
-extern u32 lbl_2_data_80D8[6] = {0x83708345, 0x82F02082, 0xD082C682, 0xC982A082, 0xBD82A682, 0xE9000000};
-extern u32 lbl_2_data_80F0[7] = {0x82AF82A2, 0x82AF82F1, 0x82BF82F0, 0x2082D082, 0xC682C982, 0xA082BD82, 0xA682E900};
-extern u32 lbl_2_data_810C[10] = {0x82A982E7, 0x82C982B1, 0x82E082C1, 0x82C42082, 0xB182A482, 0xB082AB82, 0xF02082A4, 0x82AF82C2, 0x82AF82C8, 0x82A20000};
-extern u32 lbl_2_data_8134[10] = {0x82B182A4, 0x82B082AB, 0x82B582BD, 0x82A082A2, 0x82C482CC, 0x2082C482, 0xF082B582, 0xD182EA82, 0xB382B982, 0xE9000000};
-extern u32 lbl_2_data_815C[9] = {0x82B182A4, 0x82B082AB, 0x82B582BD, 0x82A082A2, 0x82C482F0, 0x2082A482, 0xB282AF82, 0xC882AD82, 0xB782E900};
-extern u32 lbl_2_data_8180[9] = {0x82B182A4, 0x82B082AB, 0x82B582BD, 0x82A082A2, 0x82C482F0, 0x2082B182, 0xF182E782, 0xF182B382, 0xB982E900};
-extern u32 lbl_2_data_81A4[8] = {0x82B182A4, 0x82B082AB, 0x82B582BD, 0x82A082A2, 0x82C482F0, 0x2082CB82, 0xDE82E782, 0xB982E900};
-extern u32 lbl_2_data_81C4[9] = {0x82B182A4, 0x82B082AB, 0x82B582BD, 0x82A082A2, 0x82C482CC, 0x2082AD82, 0xBF82F082, 0xD382A482, 0xB682E900};
-extern u32 lbl_2_data_81E8[8] = {0x82DA82A4, 0x82AC82E5, 0x82B782E7, 0x2082C282, 0xE782CA82, 0xAD82B182, 0xA482B082, 0xAB000000};
-extern char lbl_2_data_8208[15] = "Increase force";
-extern u32 lbl_2_data_8218[6] = {0x82A882A8, 0x82AB82AD, 0x82BF82A9, 0x82E782F0, 0x82A082B0, 0x82E90000};
-extern u32 lbl_2_data_8230[3] = {0x82D382AB, 0x82C682CE, 0x82B70000};
-extern u32 lbl_2_data_823C[5] = {0x82A882A8, 0x82AB82AD, 0x2082D382, 0xAB82C682, 0xCE82B700};
-extern u32 lbl_2_data_8250[7] = {0x82DC82ED, 0x82E882CC, 0x82C482AB, 0x82F02082, 0xD382AB82, 0xC682CE82, 0xB7000000};
-extern u32 lbl_2_data_826C[5] = {0x82BF82A9, 0x82AD82C9, 0x2082B782, 0xA282E682, 0xB982E900};
-extern u32 lbl_2_data_8280[9] = {0x82DC82E0, 0x82CC82CC, 0x2082E082, 0xBF82E082, 0xCC82F020, 0x82D082C6, 0x82C282CA, 0x82B782DE, 0x00000000};
-extern u32 lbl_2_data_82A4[10] = {0x82CD82C8, 0x82EA82BD, 0x82A082A2, 0x82C482C9, 0x2082E082, 0xBF82E082, 0xCC82F082, 0x5082B182, 0xA882AD82, 0xE9000000};
-extern u32 lbl_2_data_82CC[8] = {0x82E682AD, 0x82AB82B1, 0x82A682E9, 0x2082B682, 0xB282AD82, 0xDD82DD82, 0xC92082C8, 0x82E90000};
-extern u32 lbl_2_data_82EC[6] = {0x82BD82A9, 0x82E782CC, 0x82A082E8, 0x82A982F0, 0x82B382AA, 0x82B70000};
-extern u32 lbl_2_data_8304[9] = {0x82D382B5, 0x82AC82C8, 0x2082CD82, 0xBF82E582, 0xA482C520, 0x82B182F1, 0x82E782F1, 0x82B382B9, 0x82E90000};
-extern u32 lbl_2_data_8328[8] = {0x82DC82ED, 0x82E882CC, 0x82C482AB, 0x82F02082, 0xB182F182, 0xE782F182, 0xB382B982, 0xE9000000};
-extern u32 lbl_2_data_8348[10] = {0x82D082EB, 0x82AD82A2, 0x82BF82DF, 0x82F182CC, 0x2082C482, 0xAB82F020, 0x82B182F1, 0x82E782F1, 0x82B382B9, 0x82E90000};
-extern u32 lbl_2_data_8370[8] = {0x82E082BF, 0x82E082CC, 0x82F082C6, 0x82A982B5, 0x82C42082, 0xE282AD82, 0xBE82C482, 0xE9000000};
-extern u32 lbl_2_data_8390[10] = {0x837B838B, 0x82F082C6, 0x82A982B5, 0x82C42082, 0xA882C882, 0xB682E082, 0xBF82E082, 0xCC82F020, 0x82C282AD, 0x82E90000};
-extern u32 lbl_2_data_83B8[9] = {0x82A982C8, 0x82E782B8, 0x82A082BD, 0x82E92082, 0xB182F182, 0xB582F182, 0xCC82A282, 0xBF82B082, 0xAB000000};
-extern u32 lbl_2_data_83DC[11] = {0x82A282BF, 0x82C782C9, 0x2082DC82, 0xED82E882, 0xF082B182, 0xA482B082, 0xAB202882, 0xAF82F182, 0xAA82D082, 0xC282E682, 0xA4290000};
-extern u32 lbl_2_data_8408[11] = {0x82CD82C7, 0x82A482C5, 0x2082C682, 0xA882AD82, 0xC982B182, 0xA482B082, 0xAB202882, 0xAF82F182, 0xAA82D082, 0xC282E682, 0xA4290000};
-extern u32 lbl_2_data_8434[9] = {0x82B682E3, 0x82E082F1, 0x82F082CD, 0x82F182B5, 0x82E182B7, 0x82E92083, 0x6F838A83, 0x4182F082, 0xCD82E900};
-extern u32 lbl_2_data_8458[7] = {0x82CD82F1, 0x82B582E1, 0x836F838A, 0x834182F0, 0x20825282, 0xDC82A282, 0xCD82E900};
-extern u32 lbl_2_data_8474[9] = {0x82B682E3, 0x82E082F1, 0x82F082A4, 0x82AF82C8, 0x82AA82B7, 0x20836F83, 0x8A834182, 0xF082CD82, 0xE9000000};
-extern u32 lbl_2_data_8498[8] = {0x82A482AF, 0x82C882AA, 0x82B5836F, 0x838A8341, 0x82F02082, 0x5282DC82, 0xA282CD82, 0xE9000000};
-extern u32 lbl_2_data_84B8[10] = {0x82B682E3, 0x82E082F1, 0x82CC82B1, 0x82A482A9, 0x82AA2082, 0xD082EB82, 0xAA82E983, 0x6F838A83, 0x4182F082, 0xCD82E900};
-extern u32 lbl_2_data_84E0[11] = {0x82B682E3, 0x82E082F1, 0x82CC82B1, 0x82A482A9, 0x82AA2082, 0xA882A882, 0xAB82AD82, 0xD082EB82, 0xAA82E983, 0x6F838A83, 0x41000000};
-extern u32 lbl_2_data_850C[6] = {0x836F838A, 0x834182F0, 0x2082A982, 0xA282B682, 0xE582B782, 0xE9000000};
-extern u32 lbl_2_data_8524[11] = {0x82A082B5, 0x82E082C6, 0x82CC2082, 0xAD82B382, 0xAB82CC82, 0xBF82A982, 0xE782C520, 0x83898343, 0x837482A9, 0x82A282D3, 0x82AD0000};
-extern u32 lbl_2_data_8550[11] = {0x82A082B5, 0x82E082C6, 0x82CC2082, 0xDD82B882, 0xCC82BF82, 0xA982E782, 0xC52082A9, 0x82F182BA, 0x82F182A9, 0x82A282D3, 0x82AD0000};
-extern u32 lbl_2_data_857C[10] = {0x82A082B5, 0x82E082C6, 0x82CC2082, 0xAD82B382, 0xAB82CC82, 0xBF82A982, 0xE782C520, 0x82E682DD, 0x82AA82A6, 0x82E90000};
-extern u32 lbl_2_data_85A4[6] = {0x816D837B, 0x836382C9, 0x82C882C1, 0x82BD82ED, 0x82B4816E, 0x00000000};
-extern u32 lbl_2_data_85BC[11] = {0x82A082B5, 0x82E082C6, 0x82CC2082, 0xB782C882, 0xF082C682, 0xCE82B582, 0xC42082DF, 0x82F082AD, 0x82E782DC, 0x82B982E9, 0x00000000};
-extern u32 lbl_2_data_85E8[4] = {0x82DC82E0, 0x82CC82C9, 0x2082CE82, 0xAF82E900};
-extern u32 lbl_2_data_85F8[7] = {0x82C682A8, 0x82AD82CC, 0x2082DC82, 0xE082CC82, 0xC92082CE, 0x82AF82E9, 0x00000000};
-extern u32 lbl_2_data_8614[8] = {0x82AD82B3, 0x82E22082, 0xA282ED82, 0xC882C782, 0xCC2082E0, 0x82CC82C9, 0x2082CE82, 0xAF82E900};
-extern u32 lbl_2_data_8634[5] = {0x816D8358, 0x834E838A, 0x83768367, 0x90EA9770, 0x816E0000};
-extern u32 lbl_2_data_8648[8] = {0x816D8382, 0x83938358, 0x835E815B, 0x97703A95, 0xF394A082, 0xC989BB82, 0xAF82E981, 0x6E000000};
-extern u32 lbl_2_data_8668[8] = {0x816D8382, 0x83938358, 0x835E815B, 0x97703A8E, 0x8091CC82, 0xC989BB82, 0xAF82E981, 0x6E000000};
-extern u32 lbl_2_data_8688[5] = {0x816D8382, 0x83938358, 0x835E815B, 0x9770816E, 0x00000000};
-extern u32 lbl_2_data_869C[7] = {0x82CE82AF, 0x82E982CC, 0x82E282DF, 0x82C42082, 0xE082C682, 0xC782A882, 0xE8000000};
-extern u32 lbl_2_data_86B8[6] = {0x816D8376, 0x838D834F, 0x83898380, 0x93E09594, 0x9770816E, 0x00000000};
-extern u32 lbl_2_data_86D0[6] = {0x82B682D4, 0x82F182CC, 0x82B782AA, 0x82BD82F0, 0x82AF82B7, 0x00000000};
-extern u32 lbl_2_data_86E8[5] = {0x82D082C6, 0x82CC82B7, 0x82AA82BD, 0x82F082AF, 0x82B70000};
-extern u32 lbl_2_data_86FC[8] = {0x82C682A4, 0x82DF82A2, 0x82E282DF, 0x82C42082, 0xB782AA82, 0xBD82F082, 0xDD82B982, 0xE9000000};
-extern u32 lbl_2_data_871C[11] = {0x82C682A4, 0x82DF82A2, 0x82C882E0, 0x82CC82F0, 0x2082DD82, 0xE282D482, 0xEA82E920, 0x82D382B5, 0x82AC82C8, 0x82B582A9, 0x82A20000};
-extern u32 lbl_2_data_8748[5] = {0x816D8382, 0x83938358, 0x835E815B, 0x90EA9770, 0x816E0000};
-extern u32 lbl_2_data_875C[5] = {0x816D82D0, 0x82A982E8, 0x82CC82BD, 0x82DC9770, 0x816E0000};
-extern u32 lbl_2_data_8770[8] = {0x82A982BA, 0x82C982CC, 0x82C182C4, 0x2082C682, 0xA882AD82, 0xCC82DC82, 0xBF82D682, 0xC682D400};
-extern u32 lbl_2_data_8790[5] = {0x816D905F, 0x82B382DC, 0x8376838C, 0x83439770, 0x816E0000};
-extern u32 lbl_2_data_87A4[9] = {0x82AD82B3, 0x82AB82CC, 0x82BF82A9, 0x82E782F0, 0x82A982E8, 0x82C42082, 0xE682DD82, 0xAA82A682, 0xE9000000};
-extern u32 lbl_2_data_87C8[7] = {0x82A882A8, 0x82AB82C8, 0x82A282ED, 0x82E02082, 0xD382AB82, 0xC682CE82, 0xB7000000};
-extern u32 lbl_2_data_87E4[5] = {0x82A282ED, 0x82F02082, 0xD382AB82, 0xC682CE82, 0xB7000000};
-extern u32 lbl_2_data_87F8[6] = {0x82A282ED, 0x82F02082, 0xBF82A982, 0xAD82C982, 0xE682B982, 0xE9000000};
-extern u32 lbl_2_data_8810[5] = {0x82A882AD, 0x82AA82A2, 0x82D62082, 0xCA82AF82, 0xC582E900};
-extern u32 lbl_2_data_8824[9] = {0x82DC82ED, 0x82E882CC, 0x82C482AB, 0x2082BA82, 0xF182A282, 0xF182F082, 0xB182A482, 0xB082AB82, 0xB782E900};
-extern u32 lbl_2_data_8848[8] = {0x82DD82A9, 0x82BD82CC, 0x83898343, 0x837482F0, 0x2082A982, 0xA282D382, 0xAD82B782, 0xE9000000};
-extern u32 lbl_2_data_8868[9] = {0x82DD82A9, 0x82BD82CC, 0x83898343, 0x837482F0, 0x2082B782, 0xB282AD82, 0xA982A282, 0xD382AD82, 0xB782E900};
-extern u32 lbl_2_data_888C[9] = {0x82DD82A9, 0x82BD82CC, 0x83898343, 0x837482F0, 0x2082E082, 0xCC82B782, 0xB282AD82, 0xA982A282, 0xD382AD00};
-extern u32 lbl_2_data_88B0[10] = {0x82DD82A9, 0x82BD82A8, 0x82A882BA, 0x82A282CC, 0x83898343, 0x837482F0, 0x2082A982, 0xA282D382, 0xAD82B782, 0xE9000000};
-extern u32 lbl_2_data_88D8[10] = {0x82DD82A9, 0x82BD82A8, 0x82A882BA, 0x82A282CC, 0x83898343, 0x837482F0, 0x2082B782, 0xB282AD82, 0xA982A282, 0xD382AD00};
-extern u32 lbl_2_data_8900[4] = {0x82D082F0, 0x2082A082, 0xD182B982, 0xE9000000};
-extern u32 lbl_2_data_8910[5] = {0x82D982CC, 0x82A882F0, 0x2082D482, 0xC282AF82, 0xE9000000};
-extern u32 lbl_2_data_8924[5] = {0x82EA82C1, 0x82A982C5, 0x2082E282, 0xAB82C282, 0xAD82B700};
-extern u32 lbl_2_data_8938[6] = {0x82D982CC, 0x82A882F0, 0x2082C682, 0xA882AD82, 0xC982C682, 0xCE82B700};
-extern u32 lbl_2_data_8950[7] = {0x82EA82C1, 0x82A982C5, 0x2082C682, 0xA882AD82, 0xE02082B1, 0x82AA82B7, 0x00000000};
-extern u32 lbl_2_data_896C[9] = {0x82BF82A9, 0x82AD82C9, 0x2082A982, 0xDD82C882, 0xE882F020, 0x825182D9, 0x82F12082, 0xA882C682, 0xB7000000};
-extern u32 lbl_2_data_8990[10] = {0x82B182A4, 0x82CD82F1, 0x82A282C9, 0x2082A282, 0xC882B882, 0xDC82F020, 0x825182D9, 0x82F12082, 0xA882C682, 0xB7000000};
-extern u32 lbl_2_data_89B8[10] = {0x82B182A4, 0x82CD82F1, 0x82A282C9, 0x2082A282, 0xA982B882, 0xBF82F020, 0x825282DA, 0x82F12082, 0xA882C682, 0xB7000000};
-extern u32 lbl_2_data_89E0[10] = {0x82B182A4, 0x82CD82F1, 0x82A282C9, 0x2082A282, 0xC882B882, 0xDC82F020, 0x825382D9, 0x82F12082, 0xA882C682, 0xB7000000};
-extern u32 lbl_2_data_8A08[10] = {0x82B182A4, 0x82CD82F1, 0x82A282C9, 0x2082CD82, 0xB082B582, 0xA282A282, 0xA982B882, 0xBF82F020, 0x82A882C6, 0x82B70000};
-extern u32 lbl_2_data_8A30[8] = {0x82DD82A9, 0x82BD82F0, 0x2082BD82, 0xDC82C920, 0x82A282AB, 0x82A982A6, 0x82E782B9, 0x82E90000};
-extern u32 lbl_2_data_8A50[9] = {0x82DD82A9, 0x82BD82F0, 0x2082A982, 0xAD82B682, 0xC282C920, 0x82A282AB, 0x82A982A6, 0x82E782B9, 0x82E90000};
-extern u32 lbl_2_data_8A74[5] = {0x82A982DC, 0x82A982BA, 0x82F082A8, 0x82B182B7, 0x00000000};
-extern u32 lbl_2_data_8A88[6] = {0x82C282E6, 0x82A22082, 0xA982DC82, 0xA982BA82, 0xF082A882, 0xB182B700};
-extern u32 lbl_2_data_8AA0[7] = {0x82CD82B0, 0x82B582A2, 0x2082A982, 0xDC82A982, 0xBA82F082, 0xA882B182, 0xB7000000};
-extern u32 lbl_2_data_8ABC[5] = {0x82A082A2, 0x82C482F0, 0x2082B182, 0xA882E782, 0xB982E900};
-extern u32 lbl_2_data_8AD0[8] = {0x82BF82A9, 0x82AD82CC, 0x82C482AB, 0x82F02082, 0xB182A882, 0xE882C282, 0xA982B982, 0xE9000000};
-extern u32 lbl_2_data_8AF0[8] = {0x82BF82A9, 0x82AD82CC, 0x82C482AB, 0x82F02082, 0xC682A482, 0xAF82C282, 0xB382B982, 0xE9000000};
-extern u32 lbl_2_data_8B10[6] = {0x82A282BF, 0x82DF82F1, 0x82F02082, 0xB182A882, 0xE782B982, 0xE9000000};
-extern u32 lbl_2_data_8B28[7] = {0x82A282BF, 0x82DF82F1, 0x82F02082, 0xC682A482, 0xAF82C282, 0xB382B982, 0xE9000000};
-extern u32 lbl_2_data_8B44[6] = {0x82C482AB, 0x82CC8389, 0x83438374, 0x82F02082, 0xB782A282, 0xC682E900};
-extern u32 lbl_2_data_8B5C[8] = {0x82C482AB, 0x82CC8389, 0x83438374, 0x82F02082, 0xA882A882, 0xAB82AD82, 0xB782A282, 0xC682E900};
-extern u32 lbl_2_data_8B7C[6] = {0x82C482AB, 0x82CC2083, 0x70834582, 0xF082B782, 0xA282C682, 0xE9000000};
-extern u32 lbl_2_data_8B94[8] = {0x82DC82ED, 0x82E882CC, 0x82C482AB, 0x82CC2083, 0x70834582, 0xF082B782, 0xA282C682, 0xE9000000};
-extern u32 lbl_2_data_8BB4[8] = {0x82B782B1, 0x82B582CC, 0x82A082A2, 0x82BE2082, 0xBF82A982, 0xE782F082, 0xA082B082, 0xE9000000};
-extern u32 lbl_2_data_8BD4[8] = {0x82B782B1, 0x82B582CC, 0x82A082A2, 0x82BE2082, 0xB782CE82, 0xE282B382, 0xF082A082, 0xB082E900};
-extern u32 lbl_2_data_8BF4[8] = {0x82B782B1, 0x82B582CC, 0x82A082A2, 0x82BE2082, 0xA982B582, 0xB182B382, 0xF082A082, 0xB082E900};
-extern u32 lbl_2_data_8C14[6] = {0x82C482AB, 0x82CC2082, 0xBF82A982, 0xE782F082, 0xB382B082, 0xE9000000};
-extern u32 lbl_2_data_8C2C[10] = {0x82A082BD, 0x82E882A2, 0x82BF82DF, 0x82F12082, 0xC482AB82, 0xCC2082BF, 0x82A982E7, 0x82F082B3, 0x82B082E9, 0x00000000};
-extern u32 lbl_2_data_8C54[6] = {0x82C482AB, 0x82CC2082, 0xB782CE82, 0xE282B382, 0xF082B382, 0xB082E900};
-extern u32 lbl_2_data_8C6C[10] = {0x82A082BD, 0x82E882A2, 0x82BF82DF, 0x82F12082, 0xC482AB82, 0xCC2082B7, 0x82CE82E2, 0x82B382F0, 0x82B382B0, 0x82E90000};
-extern u32 lbl_2_data_8C94[6] = {0x82C482AB, 0x82CC2082, 0xA982B582, 0xB182B382, 0xF082B382, 0xB082E900};
-extern u32 lbl_2_data_8CAC[10] = {0x82A082BD, 0x82E882A2, 0x82BF82DF, 0x82F12082, 0xC482AB82, 0xCC2082A9, 0x82B582B1, 0x82B382F0, 0x82B382B0, 0x82E90000};
-extern u32 lbl_2_data_8CD4[6] = {0x82C482AB, 0x82CC8389, 0x83438374, 0x82F02082, 0xB582E782, 0xD782E900};
-extern u32 lbl_2_data_8CEC[10] = {0x82A282EB, 0x82F182C8, 0x82E082CC, 0x82CC8389, 0x83438374, 0x82F02082, 0xA282BF82, 0xC782C982, 0xB582E782, 0xD782E900};
-extern u32 lbl_2_data_8D14[10] = {0x82D082EB, 0x82A282CD, 0x82F182A2, 0x82C52082, 0xC482AB82, 0xF02082A9, 0x82C882B5, 0x82CE82E8, 0x82C982B7, 0x82E90000};
-extern u32 lbl_2_data_8D3C[9] = {0x82D082EB, 0x82A282CD, 0x82F182A2, 0x82C52082, 0xC482AB82, 0xF02082CB, 0x82DE82E7, 0x82B982E9, 0x00000000};
-extern u32 lbl_2_data_8D60[6] = {0x82C482AB, 0x82CC82AD, 0x82BF82F0, 0x2082D382, 0xA482B682, 0xE9000000};
-extern u32 lbl_2_data_8D78[11] = {0x82D082EB, 0x82A282CD, 0x82F182A2, 0x82C52082, 0xC482AB82, 0xCC82A282, 0xC782A482, 0xF02082A8, 0x82BB82AD, 0x82B782E9, 0x00000000};
-extern u32 lbl_2_data_8DA4[7] = {0x82A982E7, 0x82BE82A9, 0x82E72082, 0xC782AD82, 0xF02082C6, 0x82E882B3, 0x82E90000};
-extern u32 lbl_2_data_8DC0[9] = {0x82A982E7, 0x82BE82A9, 0x82E72082, 0xC282E682, 0xA282C782, 0xAD82F020, 0x82C682E8, 0x82B382E9, 0x00000000};
-extern u32 lbl_2_data_8DE4[8] = {0x82ED82E9, 0x82A282B6, 0x82E582A4, 0x82BD82A2, 0x82F02082, 0xB782D782, 0xC482C882, 0xA882B700};
-extern u32 lbl_2_data_8E04[7] = {0x82C682A4, 0x82DF82A2, 0x82E282D6, 0x82F182B0, 0x82F02082, 0xDD82E282, 0xD482E900};
-extern u32 lbl_2_data_8E20[11] = {0x82D082CC, 0x82A082BD, 0x82E982C6, 0x82B182EB, 0x82D62082, 0xCA82AF82, 0xC582E928, 0x8374838A, 0x815B82CC, 0x82C682AB, 0x29000000};
-extern u32 lbl_2_data_8E4C[11] = {0x82B382A2, 0x82B282C9, 0x82BD82B8, 0x82CB82BD, 0x2082DC82, 0xBF82C982, 0xE082C782, 0xE9288374, 0x838A815B, 0x82CC82C6, 0x82AB2900};
-extern u32 lbl_2_data_8E78[8] = {0x82AD82A4, 0x82A982F1, 0x82F082CB, 0x82B682DC, 0x82B02082, 0xCD82B582, 0xE882CA82, 0xAF82E900};
-extern u32 lbl_2_data_8E98[4] = {0x816D837B, 0x83638B5A, 0x8148816E, 0x00000000};
-extern u32 lbl_2_data_8EA8[8] = {0x82DC82A9, 0x82A282C9, 0x82B382BB, 0x82A42082, 0xDC82BC82, 0xAD82CC82, 0xCC82EB82, 0xA2000000};
+extern const char* lbl_2_data_5ECC[5] = {
+    "100",
+    "500",
+    "1000",
+    "5000",
+    "10000",
+};
+extern const char* const gTechniqueNames[251] = {
+    "technique_unknown",
+    "feat_invalid",
+    "feat_leave_world",
+    "feat_subplayr_return",
+    "feat_shout",
+    "feat_heal",
+    "feat_high_heal",
+    "feat_full_heal",
+    "feat_heal_around",
+    "feat_high_heal_around",
+    "feat_resurrect",
+    "feat_restore_condition",
+    "feat_meditate",
+    "feat_provide_strength",
+    "feat_provide_agility",
+    "feat_provide_inteligence",
+    "feat_provide_power",
+    "feat_provide_exp",
+    "feat_totally_block",
+    "feat_dindle_block",
+    "feat_fearsome_block",
+    "feat_confuse_block",
+    "feat_sleepy_block",
+    "feat_hush_block",
+    "feat_penetrate_guard_attack",
+    "feat_boost_strength",
+    "feat_high_boost_strength",
+    "feat_blow_away",
+    "feat_high_blow_away",
+    "feat_blow_away_around",
+    "feat_draw",
+    "feat_steal_item",
+    "feat_teletransport",
+    "feat_boost_hearing",
+    "feat_search_treasure",
+    "feat_confusion",
+    "feat_confusion_around",
+    "feat_confusion_widely",
+    "feat_imbibe_item",
+    "feat_duplicate_item",
+    "feat_unfailing_attack",
+    "feat_slash_around",
+    "feat_remote_attack",
+    "feat_reflection_field",
+    "feat_reflection_field_3",
+    "feat_redirection_field",
+    "feat_redirection_field_3",
+    "feat_amp_field",
+    "feat_wide_amp_field",
+    "feat_remove_field",
+    "feat_exploit_to_recover",
+    "feat_exploit_to_recover_life_pow",
+    "feat_exploit_to_revival",
+    "feat_exploit_to_shot",
+    "feat_exploit_to_blindness",
+    "feat_monsterize",
+    "feat_monsterize_remotely",
+    "feat_objectize",
+    "feat_fast_objectize",
+    "feat_treasureboxize",
+    "feat_corpsize",
+    "feat_disguiser_monsterize",
+    "feat_cosmetic_creaturize",
+    "feat_revert_disguise",
+    "feat_fast_revert_disguise",
+    "feat_vanish",
+    "feat_conceal",
+    "feat_revert_vanishing",
+    "feat_reverse_vision",
+    "feat_transfer",
+    "feat_exchange",
+    "feat_gather",
+    "feat_shuffle",
+    "feat_blow_away_r",
+    "feat_blow_away_around_r",
+    "feat_throw_east",
+    "feat_throw_west",
+    "feat_throw_south",
+    "feat_throw_north",
+    "feat_seal_letters",
+    "feat_large_voice",
+    "feat_fake_affect",
+    "feat_foul_gel",
+    "feat_sticky_gel",
+    "feat_acid_gel",
+    "feat_countdown",
+    "feat_fire_breath",
+    "feat_high_fire_breath",
+    "feat_cold_breath",
+    "feat_cold_breath_remotely",
+    "feat_phasing",
+    "feat_unbindize",
+    "feat_reveal_invisible",
+    "feat_through_wall",
+    "feat_mishitable_yell",
+    "feat_restraint_yell",
+    "feat_powerup_yell",
+    "feat_attack_twice",
+    "feat_fire_combo",
+    "feat_thunder_combo",
+    "feat_hurricane_combo",
+    "feat_untie_hands",
+    "feat_untie_train",
+    "feat_break_guard",
+    "feat_normalize_beam",
+    "feat_poison_punch",
+    "feat_high_poison_punch",
+    "feat_fire_punch",
+    "feat_thunder_punch",
+    "feat_cold_punch",
+    "feat_unfailing_punch",
+    "feat_blow_punch",
+    "feat_blow_away_punch_around",
+    "feat_use_item",
+    "feat_demilitarize",
+    "feat_steal_money",
+    "feat_confusion_gas",
+    "feat_confusion_gas_around",
+    "feat_blindize_gas",
+    "feat_blindize_gas_around",
+    "feat_sleep_gas_around",
+    "feat_hush_gas_around",
+    "feat_poison_gas_around",
+    "feat_high_poison_gas_around",
+    "feat_ink_around",
+    "feat_copy_strength",
+    "feat_copy_agility",
+    "feat_copy_intelligence",
+    "feat_cast_others_spell",
+    "feat_weaken_around",
+    "feat_recover",
+    "feat_zap_widely",
+    "feat_barrage",
+    "feat_sentinel_beam",
+    "feat_sentinel_zap_widely",
+    "feat_sentinel_flash",
+    "feat_spot_radiation",
+    "feat_call_enemy",
+    "feat_getout_other",
+    "feat_retreat",
+    "feat_rockstone_widely",
+    "feat_firestone_widely",
+    "feat_divide",
+    "feat_exchange_life",
+    "feat_blindize_whole_zone",
+    "feat_earthquake",
+    "feat_high_jump_kick",
+    "feat_devil_forceveil",
+    "feat_redirect_creature",
+    "feat_warp",
+    "feat_wind_migration",
+    "feat_god_thunder",
+    "feat_god_thunder_great",
+    "feat_god_thunder_royal",
+    "feat_god_add_str",
+    "feat_god_heal_hp",
+    "feat_god_revival",
+    "feat_ct_meditate",
+    "feat_ct_reflection_field",
+    "feat_ct_remove_field",
+    "feat_ct_exploit_to_revival",
+    "feat_ct_high_heal",
+    "feat_ct_restore_condition",
+    "feat_ct_totally_block",
+    "feat_ct_blow_away",
+    "feat_ct_vanish",
+    "feat_ct_revert_vanishing",
+    "feat_ct_imbibe_item",
+    "feat_ct_boost_strength",
+    "feat_ct_high_boost_strength",
+    "feat_ct_remote_attack",
+    "feat_ct_blow_l",
+    "feat_ct_blow_s",
+    "feat_ct_draw_s",
+    "feat_ct_getout",
+    "feat_ct_slash_around",
+    "spell_heal",
+    "spell_high_heal",
+    "spell_full_heal",
+    "spell_heal_widely",
+    "spell_full_heal_around",
+    "spell_fire_shot",
+    "spell_high_fire_shot",
+    "spell_highest_fire_shot",
+    "spell_fire_shot_remotely",
+    "spell_high_fire_shot_remotely",
+    "spell_thunder",
+    "spell_high_thunder",
+    "spell_highest_thunder",
+    "spell_thunder_remotely",
+    "spell_thunder_widely",
+    "spell_resurrect_unsurely",
+    "spell_resurrect",
+    "spell_blast",
+    "spell_high_blast",
+    "spell_highest_blast",
+    "spell_frost",
+    "spell_frost_around",
+    "spell_high_frost_around",
+    "spell_frost_widely",
+    "spell_high_frost_widely",
+    "spell_absorb_life",
+    "spell_absorb_life_remotely",
+    "spell_absorb_pow",
+    "spell_absorb_pow_around",
+    "spell_boost_strength",
+    "spell_boost_agility",
+    "spell_boost_intelligence",
+    "spell_reduce_strength",
+    "spell_reduce_strength_around",
+    "spell_reduce_agility",
+    "spell_reduce_agility_around",
+    "spell_reduce_intelligence",
+    "spell_reduce_intelligence_around",
+    "spell_reveal_force",
+    "spell_reveal_force_remotely",
+    "spell_terrorize",
+    "spell_lay_asleep",
+    "spell_hush",
+    "spell_slowize",
+    "spell_detox_unsurely",
+    "spell_detox",
+    "spell_restore_condition",
+    "spell_reveal_invisible",
+    "spell_getout",
+    "spell_return",
+    "spell_plasma_dash",
+    "spell_telepathy",
+    "spell_movezone_before",
+    "spell_summon_golem_normal",
+    "spell_summon_golem_stone",
+    "spell_summon_golem_stone_l",
+    "spell_summon_golem_poison",
+    "spell_summon_golem_ice",
+    "spell_summon_golem_thunder",
+    "spell_summon_golem_magma",
+    "spell_summon_golem_love",
+    "spell_summon_golem_evil",
+    "spell_doppelganger2",
+    "spell_doppelganger3",
+    "spell_devil_curse",
+    "itemtech_weapon_mace_fire",
+    "itemtech_weapon_mace_thunder",
+    "itemtech_weapon_club_thunder",
+    "itemtech_weapon_fan_blast",
+    "action_attack",
+    "action_escape",
+    "action_guard",
+    "action_skipturn",
+    "action_toward_creature",
+    "action_approach_creature",
+};
+extern const char* const gTechniqueMasks[251] = {
+    "バグ技",
+    "むこうなわざ",
+    "いせかいをはなれる",
+    "つちにかえる",
+    "Call Somone\0",
+    "Heal",
+    "かいふく",
+    "ぜんかいふく",
+    "いやしのひかり",
+    "かいふくのひかり",
+    "ふっかつ",
+    "じょうか",
+    "めいそう",
+    "ごうりきのねん",
+    "かそくのねん",
+    "ちりょくのねん",
+    "かつりょくのねん",
+    "しゅげんのねん",
+    "てっぺきのまもり",
+    "しびれるまもり",
+    "きょうふのまもり",
+    "とまどうまもり",
+    "ねむたいまもり",
+    "くちどめのまもり",
+    "ぶったたき",
+    "Guts",
+    "ドこんじょう",
+    "とっぷう",
+    "だいとっぷう",
+    "ハリケーン",
+    "すいよせ",
+    "アイテムクレーン",
+    "ぶっしつてんそう",
+    "ききみみ",
+    "おたからエコー",
+    "ピーは",
+    "ぼうがいたんぱ",
+    "こんらんでんぱ",
+    "アイテムフュージョン",
+    "アイテムデュープ",
+    "いあい",
+    "かいてんぎり",
+    "はどうけん",
+    "はんしゃバリア",
+    "はんしゃバリア３",
+    "うけながしバリア",
+    "うけながしバリア３",
+    "ぞうふくフィールド",
+    "スーパーフィールド",
+    "バリアかいじょ",
+    "みどりのいやし",
+    "もくよく",
+    "いのちのめぐみ",
+    "みずのつぶて",
+    "だいちのさじん",
+    "てきばけ",
+    "えんかくてきばけ",
+    "ものばけ",
+    "ものばけ",
+    "たからばこばけ",
+    "したいばけ",
+    "モンスターがなかまにばける",
+    "すがたばけ",
+    "しょうたいだし",
+    "しょうたいだし",
+    "きえる",
+    "とうめいにする",
+    "すがたをみせる",
+    "さかさビジョン",
+    "場所替え",
+    "場所交換",
+    "引き寄せ",
+    "複数場所交換",
+    "一体離し",
+    "複数離し",
+    "東投げ",
+    "西投げ",
+    "南投げ",
+    "北投げ",
+    "文字封じ",
+    "大声",
+    "効果を受けた振り",
+    "くさいジェル",
+    "ねばねばジェル",
+    "すっぱいジェル",
+    "カウントダウン大噴火",
+    "炎の息",
+    "灼熱の炎",
+    "凍てつく息",
+    "凍てつく波動",
+    "物理攻撃無効化",
+    "バインド不能化",
+    "透明見破り",
+    "壁抜け",
+    "手ぶれ雄たけび",
+    "金縛り雄たけび",
+    "パワーアップ",
+    "２かい攻撃",
+    "炎コンボ",
+    "雷コンボ",
+    "風コンボ",
+    "手つなぎ解除",
+    "トレイン解除",
+    "防御解除",
+    "特殊状態解除",
+    "毒パンチ",
+    "猛毒パンチ",
+    "炎パンチ",
+    "雷パンチ",
+    "冷パンチ",
+    "必中パンチ",
+    "吹き飛ばしパンチ",
+    "ダブルラリアット",
+    "アイテム使う",
+    "装備解除",
+    "金盗み",
+    "混乱ガス",
+    "周囲に混乱ガス",
+    "盲目ガス",
+    "周囲に盲目ガス",
+    "周囲に睡眠ガス",
+    "周囲に口封じガス",
+    "周囲に毒ガス",
+    "周囲に猛毒ガス",
+    "墨吐き",
+    "ちからをコピー",
+    "素早さををコピー",
+    "賢さをコピー",
+    "相手の呪文を使う",
+    "全パラメータ下げ",
+    "ライフ回復",
+    "なんとすいちょうけん",
+    "メッタ斬り",
+    "ビーム",
+    "周囲に打撃ダメージ",
+    "フラッシュ",
+    "極太レーザー",
+    "なかまをよぶ",
+    "おいだし",
+    "しりぞく",
+    "岩石落とし",
+    "火山弾",
+    "分裂",
+    "ライフ交換",
+    "闇の波動",
+    "地震",
+    "流星キック",
+    "ヴェールをまとう",
+    "敵変更のため移動",
+    "場所移動",
+    "かぜわたり",
+    "いかづち",
+    "いかづちグレート",
+    "いかづちローヤル",
+    "ちからあげ",
+    "いやしのかぜ",
+    "ふっかつのいと",
+    "めいそう",
+    "はんしゃバリア",
+    "バリアかいじょ",
+    "いのちのめぐみ",
+    "かいふく",
+    "じょうか",
+    "てっぺきのまもり",
+    "とっぷう",
+    "きえる",
+    "すがたをみせる",
+    "アイテムフュージョン",
+    "Guts",
+    "ドこんじょう",
+    "はどうけん",
+    "おおきくふく",
+    "ちいさくふく",
+    "すう",
+    "だっしゅつ",
+    "かいてんぎり",
+    "プ",
+    "プユ",
+    "プユトン",
+    "プユーナ",
+    "プユターナ",
+    "ホ",
+    "ホノ",
+    "ホノン",
+    "ホドン",
+    "ホノドン",
+    "イ",
+    "イズ",
+    "イズナ",
+    "ギズナ",
+    "ギガズナ",
+    "ラ",
+    "ラー",
+    "ク",
+    "クウ",
+    "クウガ",
+    "ゼ",
+    "ゼロ",
+    "ゼロス",
+    "ミゼロ",
+    "ミゼロス",
+    "キュ",
+    "キュポ",
+    "ウ",
+    "ウパ",
+    "タップ",
+    "ピップ",
+    "チップ",
+    "タヘナ",
+    "タヘナン",
+    "ピヘナ",
+    "ピヘナン",
+    "チヘナ",
+    "チヘナン",
+    "ノウ",
+    "ノウチ",
+    "ヒャア",
+    "ズズ",
+    "チャコ",
+    "ノロ",
+    "サラ",
+    "サラサ",
+    "ルレロ",
+    "バア",
+    "ワッチ",
+    "トビット",
+    "ギュン",
+    "ゾーン外テレパシー",
+    "ゾーン移動前準備",
+    "イデゴム",
+    "イデゴム",
+    "イデゴム",
+    "イデゴム",
+    "イデゴム",
+    "イデゴム",
+    "イデゴム",
+    "イデゴム",
+    "イデゴム",
+    "パラ",
+    "パラ",
+    "ドラクロン",
+    "内部処理：アイテム使用",
+    "内部処理：アイテム使用",
+    "内部処理：アイテム使用",
+    "内部処理：アイテム使用",
+    "内部処理：攻撃",
+    "内部処理：逃げる",
+    "内部処理：防御",
+    "内部処理：何もしない",
+    "内部処理：生物に向かって移動",
+    "内部処理：生物の近くまで移動",
+};
+extern const char* const lbl_2_rodata_AC58[251] = {
+    "バグ技説明",
+    "かいはつよう",
+    "(せつめい)",
+    "つちにかえって いなくなる",
+    "Loud voice reaches around the world",
+    "Recover Life\0\0\0\0",
+    "ライフをすごくかいふく",
+    "ライフをかんぜんかいふく",
+    "あたりのライフをかいふく",
+    "あたりのライフをすごくかいふく",
+    "たおれてもふっかつする",
+    "からだのいじょうを すべてなおす",
+    "じっとしてパウをかいふく",
+    "ちからを ひとにあたえる",
+    "すばやさを ひとにあたえる",
+    "かしこさを ひとにあたえる",
+    "パウを ひとにあたえる",
+    "けいけんちを ひとにあたえる",
+    "からにこもって こうげきを うけつけない",
+    "こうげきしたあいての てをしびれさせる",
+    "こうげきしたあいてを うごけなくする",
+    "こうげきしたあいてを こんらんさせる",
+    "こうげきしたあいてを ねむらせる",
+    "こうげきしたあいての くちをふうじる",
+    "ぼうぎょすら つらぬくこうげき",
+    "Increase force",
+    "おおきくちからをあげる",
+    "ふきとばす",
+    "おおきく ふきとばす",
+    "まわりのてきを ふきとばす",
+    "ちかくに すいよせる",
+    "まものの もちものを ひとつぬすむ",
+    "はなれたあいてに もちものを１こおくる",
+    "よくきこえる じごくみみに なる",
+    "たからのありかをさがす",
+    "ふしぎな はちょうで こんらんさせる",
+    "まわりのてきを こんらんさせる",
+    "ひろくいちめんの てきを こんらんさせる",
+    "もちものをとかして やくだてる",
+    "ボルをとかして おなじもちものを つくる",
+    "かならずあたる こんしんのいちげき",
+    "いちどに まわりをこうげき (けんがひつよう)",
+    "はどうで とおくにこうげき (けんがひつよう)",
+    "じゅもんをはんしゃする バリアをはる",
+    "はんしゃバリアを ３まいはる",
+    "じゅもんをうけながす バリアをはる",
+    "うけながしバリアを ３まいはる",
+    "じゅもんのこうかが ひろがるバリアをはる",
+    "じゅもんのこうかが おおきくひろがるバリア",
+    "バリアを かいじょする",
+    "あしもとの くさきのちからで ライフかいふく",
+    "あしもとの みずのちからで かんぜんかいふく",
+    "あしもとの くさきのちからで よみがえる",
+    "［ボツになったわざ］",
+    "あしもとの すなをとばして めをくらませる",
+    "まものに ばける",
+    "とおくの まものに ばける",
+    "くさや いわなどの ものに ばける",
+    "［スクリプト専用］",
+    "［モンスター用:宝箱に化ける］",
+    "［モンスター用:死体に化ける］",
+    "［モンスター用］",
+    "［スクリプト専用］",
+    "ばけるのやめて もとどおり",
+    "［プログラム内部用］",
+    "じぶんのすがたをけす",
+    "ひとのすがたをけす",
+    "とうめいやめて すがたをみせる",
+    "とうめいなものを みやぶれる ふしぎなしかい",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター専用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター用］",
+    "［モンスター専用］",
+    "［ひかりのたま用］",
+    "かぜにのって とおくのまちへとぶ",
+    "［神さまプレイ用］",
+    "［神さまプレイ用］",
+    "［神さまプレイ用］",
+    "［神さまプレイ用］",
+    "［神さまプレイ用］",
+    "［神さまプレイ用］",
+    "じっとしてパウをかいふく",
+    "じゅもんをはんしゃする バリアをはる",
+    "バリアを かいじょする",
+    "くさきのちからをかりて よみがえる",
+    "ライフをすごくかいふく",
+    "からだのいじょうを すべてなおす",
+    "からにこもって こうげきを うけつけない",
+    "ふきとばす",
+    "じぶんのすがたをけす",
+    "とうめいやめて すがたをみせる",
+    "もちものをとかして やくだてる",
+    "Increase force",
+    "おおきくちからをあげる",
+    "はどうで とおくにこうげき (けんがひつよう)",
+    "おおきないわも ふきとばす",
+    "いわを ふきとばす",
+    "いわを ちかくによせる",
+    "おくがいへ ぬけでる",
+    "まわりのてき ぜんいんをこうげきする",
+    "みかたのライフを かいふくする",
+    "みかたのライフを すごくかいふくする",
+    "みかたのライフを ものすごくかいふく",
+    "みかたおおぜいのライフを かいふくする",
+    "みかたおおぜいのライフを すごくかいふく",
+    "ひを あびせる",
+    "ほのおを ぶつける",
+    "れっかで やきつくす",
+    "ほのおを とおくにとばす",
+    "れっかで とおくも こがす",
+    "ちかくに かみなりを ２ほん おとす",
+    "こうはんいに いなずまを ２ほん おとす",
+    "こうはんいに いかずちを ３ぼん おとす",
+    "こうはんいに いなずまを ４ほん おとす",
+    "こうはんいに はげしいいかずちを おとす",
+    "みかたを たまに いきかえらせる",
+    "みかたを かくじつに いきかえらせる",
+    "かまかぜをおこす",
+    "つよい かまかぜをおこす",
+    "はげしい かまかぜをおこす",
+    "あいてを こおらせる",
+    "ちかくのてきを こおりつかせる",
+    "ちかくのてきを とうけつさせる",
+    "いちめんを こおらせる",
+    "いちめんを とうけつさせる",
+    "てきのライフを すいとる",
+    "てきのライフを おおきくすいとる",
+    "てきの パウをすいとる",
+    "まわりのてきの パウをすいとる",
+    "すこしのあいだ ちからをあげる",
+    "すこしのあいだ すばやさをあげる",
+    "すこしのあいだ かしこさをあげる",
+    "てきの ちからをさげる",
+    "あたりいちめん てきの ちからをさげる",
+    "てきの すばやさをさげる",
+    "あたりいちめん てきの すばやさをさげる",
+    "てきの かしこさをさげる",
+    "あたりいちめん てきの かしこさをさげる",
+    "てきのライフを しらべる",
+    "いろんなもののライフを いちどにしらべる",
+    "ひろいはんいで てきを かなしばりにする",
+    "ひろいはんいで てきを ねむらせる",
+    "てきのくちを ふうじる",
+    "ひろいはんいで てきのいどうを おそくする",
+    "からだから どくを とりさる",
+    "からだから つよいどくを とりさる",
+    "わるいじょうたいを すべてなおす",
+    "とうめいやへんげを みやぶる",
+    "ひのあたるところへ ぬけでる(フリーのとき)",
+    "さいごにたずねた まちにもどる(フリーのとき)",
+    "くうかんをねじまげ はしりぬける",
+    "［ボツ技？］",
+    "［プログラム内部用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "［モンスター専用］",
+    "まかいにさそう まぞくののろい",
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+};

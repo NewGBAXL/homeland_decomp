@@ -8,44 +8,42 @@
 #include "types.h"
 
 extern "C" {
-extern char lbl_1_data_830[16];
-extern char lbl_1_data_840[16];
-extern char lbl_1_data_850[16];
-extern char lbl_1_data_860[20];
-extern char lbl_1_data_874[60];
-extern void* const lbl_1_rodata_3D38[3];
-extern void* const lbl_1_rodata_3D44[1];
-extern void* const lbl_1_rodata_3D48[1];
-extern void* const lbl_1_rodata_3D4C[1];
-extern void* const lbl_1_rodata_3D50[1];
-extern void* const lbl_1_rodata_3D54[1];
-extern void* const lbl_1_rodata_3D58[1];
-extern void* const lbl_1_rodata_3D5C[1];
-extern char lbl_1_data_7F0[8];
-extern char lbl_1_data_7F8[8];
-extern char lbl_1_data_800[8];
-extern char lbl_1_data_808[20];
-extern char lbl_1_data_81C[20];
+extern const char* const lbl_1_rodata_3D38[3];
+extern const char* const lbl_1_rodata_3D44[1];
+extern const char* const lbl_1_rodata_3D48[1];
+extern const char* const lbl_1_rodata_3D4C[1];
+extern const char* const lbl_1_rodata_3D50[1];
+extern const char* const lbl_1_rodata_3D54[1];
+extern const char* const lbl_1_rodata_3D58[1];
+extern const char* const lbl_1_rodata_3D5C[1];
 }
 
 // Copied when the unit starts (before the table is defined, so not folded).
-void* lbl_1_bss_18C4 = lbl_1_rodata_3D44[0];
+const char* lbl_1_bss_18C4 = lbl_1_rodata_3D44[0];
 
-extern void* const lbl_1_rodata_3D38[3] = {(void*)&lbl_1_data_7F0, (void*)&lbl_1_data_7F8, (void*)&lbl_1_data_800};
-extern void* const lbl_1_rodata_3D44[1] = {(void*)&lbl_1_data_808};
-extern void* const lbl_1_rodata_3D48[1] = {(void*)&lbl_1_data_81C};
-extern void* const lbl_1_rodata_3D4C[1] = {(void*)&lbl_1_data_830};
-extern void* const lbl_1_rodata_3D50[1] = {(void*)&lbl_1_data_840};
-extern void* const lbl_1_rodata_3D54[1] = {(void*)&lbl_1_data_850};
-extern void* const lbl_1_rodata_3D58[1] = {(void*)&lbl_1_data_860};
-extern void* const lbl_1_rodata_3D5C[1] = {(void*)&lbl_1_data_874};
-extern char lbl_1_data_7F0[8] = "Weapons";
-extern char lbl_1_data_7F8[8] = "Shields";
-extern char lbl_1_data_800[8] = "Items";
-extern char lbl_1_data_808[20] = "You have  %D EXP";
-extern char lbl_1_data_81C[20] = "New Game";
-extern char lbl_1_data_830[16] = "Network";
-extern char lbl_1_data_840[16] = "Network Setup";
-extern char lbl_1_data_850[16] = "Connection Test";
-extern char lbl_1_data_860[20] = "Credits";
-extern char lbl_1_data_874[60] = "Go To The Network Settings.       \nIs This OK?";
+extern const char* const lbl_1_rodata_3D38[3] = {
+    "Weapons",
+    "Shields",
+    "Items",
+};
+extern const char* const lbl_1_rodata_3D44[1] = {
+    "You have  %D EXP",
+};
+extern const char* const lbl_1_rodata_3D48[1] = {
+    "New Game\0\0\0\0\0\0\0\0",
+};
+extern const char* const lbl_1_rodata_3D4C[1] = {
+    "Network\0\0\0\0\0",
+};
+extern const char* const lbl_1_rodata_3D50[1] = {
+    "Network Setup",
+};
+extern const char* const lbl_1_rodata_3D54[1] = {
+    "Connection Test",
+};
+extern const char* const lbl_1_rodata_3D58[1] = {
+    "Credits\0\0\0\0\0\0\0\0\0",
+};
+extern const char* const lbl_1_rodata_3D5C[1] = {
+    "Go To The Network Settings.       \nIs This OK?\0\0\0\0\0\0\0\0\0\0",
+};

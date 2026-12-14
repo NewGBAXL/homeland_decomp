@@ -5,269 +5,269 @@
 #include "game/SCreature.h"
 
 extern void* const lbl_4_rodata_262C8[1];
-extern void* const lbl_4_rodata_262CC[1];
-extern void* const lbl_4_rodata_262D0[1];
-extern void* const lbl_4_rodata_262D4[1];
-extern void* const lbl_4_rodata_262D8[1];
-extern void* const lbl_4_rodata_262DC[1];
-extern void* const lbl_4_rodata_262E0[1];
-extern void* const lbl_4_rodata_262E4[1];
-extern void* const lbl_4_rodata_262E8[1];
-extern void* const lbl_4_rodata_262EC[1];
-extern void* const lbl_4_rodata_262F0[1];
-extern void* const lbl_4_rodata_262F4[1];
-extern void* const lbl_4_rodata_262F8[1];
-extern void* const lbl_4_rodata_262FC[1];
-extern void* const lbl_4_rodata_26300[1];
-extern void* const lbl_4_rodata_26304[1];
-extern void* const lbl_4_rodata_26308[1];
-extern void* const lbl_4_rodata_2630C[1];
-extern void* const lbl_4_rodata_26310[1];
+extern const char* const lbl_4_rodata_262CC[1];
+extern const char* const lbl_4_rodata_262D0[1];
+extern const char* const lbl_4_rodata_262D4[1];
+extern const char* const lbl_4_rodata_262D8[1];
+extern const char* const lbl_4_rodata_262DC[1];
+extern const char* const lbl_4_rodata_262E0[1];
+extern const char* const lbl_4_rodata_262E4[1];
+extern const char* const lbl_4_rodata_262E8[1];
+extern const char* const lbl_4_rodata_262EC[1];
+extern const char* const lbl_4_rodata_262F0[1];
+extern const char* const lbl_4_rodata_262F4[1];
+extern const char* const lbl_4_rodata_262F8[1];
+extern const char* const lbl_4_rodata_262FC[1];
+extern const char* const lbl_4_rodata_26300[1];
+extern const char* const lbl_4_rodata_26304[1];
+extern const char* const lbl_4_rodata_26308[1];
+extern const char* const lbl_4_rodata_2630C[1];
+extern const char* const lbl_4_rodata_26310[1];
 extern void* const lbl_4_rodata_26314[1];
-extern void* const lbl_4_rodata_26318[1];
-extern void* const lbl_4_rodata_2631C[1];
-extern void* const lbl_4_rodata_26320[1];
-extern void* const lbl_4_rodata_26324[1];
-extern void* const lbl_4_rodata_26328[1];
-extern void* const lbl_4_rodata_2632C[1];
-extern void* const lbl_4_rodata_26330[1];
-extern void* const lbl_4_rodata_26334[1];
-extern void* const lbl_4_rodata_26338[1];
-extern void* const lbl_4_rodata_2633C[1];
+extern const char* const lbl_4_rodata_26318[1];
+extern const char* const lbl_4_rodata_2631C[1];
+extern const char* const lbl_4_rodata_26320[1];
+extern const char* const lbl_4_rodata_26324[1];
+extern const char* const lbl_4_rodata_26328[1];
+extern const char* const lbl_4_rodata_2632C[1];
+extern const char* const lbl_4_rodata_26330[1];
+extern const char* const lbl_4_rodata_26334[1];
+extern const char* const lbl_4_rodata_26338[1];
+extern const char* const lbl_4_rodata_2633C[1];
 extern void* const lbl_4_rodata_26340[1];
 extern void* const lbl_4_rodata_26344[1];
-extern void* const lbl_4_rodata_26348[1];
-extern void* const lbl_4_rodata_2634C[1];
-extern void* const lbl_4_rodata_26350[1];
-extern void* const lbl_4_rodata_26354[1];
-extern void* const lbl_4_rodata_26358[1];
+extern const char* const lbl_4_rodata_26348[1];
+extern const char* const lbl_4_rodata_2634C[1];
+extern const char* const lbl_4_rodata_26350[1];
+extern const char* const lbl_4_rodata_26354[1];
+extern const char* const lbl_4_rodata_26358[1];
 extern void* const lbl_4_rodata_2635C[1];
 extern void* const lbl_4_rodata_26360[1];
-extern void* const lbl_4_rodata_26364[1];
-extern void* const lbl_4_rodata_26368[1];
-extern void* const lbl_4_rodata_2636C[1];
-extern void* const lbl_4_rodata_26370[1];
+extern const char* const lbl_4_rodata_26364[1];
+extern const char* const lbl_4_rodata_26368[1];
+extern const char* const lbl_4_rodata_2636C[1];
+extern const char* const lbl_4_rodata_26370[1];
 extern void* const lbl_4_rodata_26374[1];
 extern void* const lbl_4_rodata_26378[1];
-extern void* const lbl_4_rodata_2637C[1];
-extern void* const lbl_4_rodata_26380[1];
-extern void* const lbl_4_rodata_26384[1];
-extern void* const lbl_4_rodata_26388[1];
-extern void* const lbl_4_rodata_2638C[1];
-extern void* const lbl_4_rodata_26390[1];
-extern void* const lbl_4_rodata_26394[1];
-extern void* const lbl_4_rodata_26398[1];
-extern void* const lbl_4_rodata_2639C[1];
-extern void* const lbl_4_rodata_263A0[1];
-extern void* const lbl_4_rodata_263A4[1];
-extern void* const lbl_4_rodata_263A8[1];
-extern void* const lbl_4_rodata_263AC[1];
-extern void* const lbl_4_rodata_263B0[1];
-extern void* const lbl_4_rodata_263B4[1];
-extern void* const lbl_4_rodata_263B8[1];
-extern void* const lbl_4_rodata_263BC[1];
-extern void* const lbl_4_rodata_263C0[1];
-extern void* const lbl_4_rodata_263C4[1];
-extern void* const lbl_4_rodata_263C8[1];
-extern void* const lbl_4_rodata_263CC[1];
-extern void* const lbl_4_rodata_263D0[1];
-extern void* const lbl_4_rodata_263D4[1];
+extern const char* const lbl_4_rodata_2637C[1];
+extern const char* const lbl_4_rodata_26380[1];
+extern const char* const lbl_4_rodata_26384[1];
+extern const char* const lbl_4_rodata_26388[1];
+extern const char* const lbl_4_rodata_2638C[1];
+extern const char* const lbl_4_rodata_26390[1];
+extern const char* const lbl_4_rodata_26394[1];
+extern const char* const lbl_4_rodata_26398[1];
+extern const char* const lbl_4_rodata_2639C[1];
+extern const char* const lbl_4_rodata_263A0[1];
+extern const char* const lbl_4_rodata_263A4[1];
+extern const char* const lbl_4_rodata_263A8[1];
+extern const char* const lbl_4_rodata_263AC[1];
+extern const char* const lbl_4_rodata_263B0[1];
+extern const char* const lbl_4_rodata_263B4[1];
+extern const char* const lbl_4_rodata_263B8[1];
+extern const char* const lbl_4_rodata_263BC[1];
+extern const char* const lbl_4_rodata_263C0[1];
+extern const char* const lbl_4_rodata_263C4[1];
+extern const char* const lbl_4_rodata_263C8[1];
+extern const char* const lbl_4_rodata_263CC[1];
+extern const char* const lbl_4_rodata_263D0[1];
+extern const char* const lbl_4_rodata_263D4[1];
 extern u32 lbl_4_data_10140[3];
 extern u32 lbl_4_data_1014C[3];
-extern u32 lbl_4_data_10158[3];
-extern u32 lbl_4_data_10164[3];
-extern u32 lbl_4_data_10170[3];
-extern u32 lbl_4_data_1017C[3];
-extern u32 lbl_4_data_10188[3];
-extern u32 lbl_4_data_10194[3];
-extern u32 lbl_4_data_101A0[5];
-extern u32 lbl_4_data_101B4[9];
-extern u32 lbl_4_data_101D8[17];
-extern u32 lbl_4_data_1021C[12];
-extern u32 lbl_4_data_1024C[14];
-extern u32 lbl_4_data_10284[10];
-extern u32 lbl_4_data_102AC[3];
-extern u32 lbl_4_data_102B8[3];
-extern u32 lbl_4_data_102C4[2];
-extern u32 lbl_4_data_102CC[2];
-extern u32 lbl_4_data_102D4[3];
-extern u32 lbl_4_data_102E0[2];
-extern u32 lbl_4_data_102E8[9];
-extern u32 lbl_4_data_1030C[16];
-extern u32 lbl_4_data_1034C[17];
-extern u32 lbl_4_data_10390[8];
-extern u32 lbl_4_data_103B0[11];
-extern u32 lbl_4_data_103DC[5];
-extern u32 lbl_4_data_103F0[7];
-extern u32 lbl_4_data_1040C[8];
-extern u32 lbl_4_data_1042C[8];
-extern u32 lbl_4_data_1044C[9];
 extern u32 lbl_4_data_10470[8];
-extern u32 lbl_4_data_10490[7];
-extern u32 lbl_4_data_104AC[5];
-extern u32 lbl_4_data_104C0[9];
-extern u32 lbl_4_data_104E4[10];
-extern u32 lbl_4_data_1050C[8];
 extern u32 lbl_4_data_1052C[5];
-extern u32 lbl_4_data_10540[9];
-extern u32 lbl_4_data_10564[8];
-extern u32 lbl_4_data_10584[7];
-extern u32 lbl_4_data_105A0[10];
 extern u32 lbl_4_data_105C8[22];
-extern u32 lbl_4_data_10620[12];
-extern u32 lbl_4_data_10650[11];
-extern u32 lbl_4_data_1067C[12];
-extern u32 lbl_4_data_106AC[11];
-extern u32 lbl_4_data_106D8[11];
-extern u32 lbl_4_data_10704[11];
-extern u32 lbl_4_data_10730[10];
-extern u32 lbl_4_data_10758[12];
-extern u32 lbl_4_data_10788[12];
-extern u32 lbl_4_data_107B8[10];
-extern u32 lbl_4_data_107E0[9];
-extern u32 lbl_4_data_10804[12];
-extern u32 lbl_4_data_10834[2];
-extern u32 lbl_4_data_1083C[6];
-extern u32 lbl_4_data_10854[19];
-extern u32 lbl_4_data_108A0[22];
-extern u32 lbl_4_data_108F8[10];
-extern u32 lbl_4_data_10920[4];
-extern u32 lbl_4_data_10930[2];
-extern u32 lbl_4_data_10938[3];
-extern u32 lbl_4_data_10944[3];
-extern u32 lbl_4_data_10950[11];
-extern u32 lbl_4_data_1097C[11];
 
 extern void* const lbl_4_rodata_262C8[1] = {(void*)&lbl_4_data_1014C};
-extern void* const lbl_4_rodata_262CC[1] = {(void*)&lbl_4_data_10158};
-extern void* const lbl_4_rodata_262D0[1] = {(void*)&lbl_4_data_10164};
-extern void* const lbl_4_rodata_262D4[1] = {(void*)&lbl_4_data_10170};
-extern void* const lbl_4_rodata_262D8[1] = {(void*)&lbl_4_data_1017C};
-extern void* const lbl_4_rodata_262DC[1] = {(void*)&lbl_4_data_10188};
-extern void* const lbl_4_rodata_262E0[1] = {(void*)&lbl_4_data_10194};
-extern void* const lbl_4_rodata_262E4[1] = {(void*)&lbl_4_data_101A0};
-extern void* const lbl_4_rodata_262E8[1] = {(void*)&lbl_4_data_101B4};
-extern void* const lbl_4_rodata_262EC[1] = {(void*)&lbl_4_data_101D8};
-extern void* const lbl_4_rodata_262F0[1] = {(void*)&lbl_4_data_1021C};
-extern void* const lbl_4_rodata_262F4[1] = {(void*)&lbl_4_data_1024C};
-extern void* const lbl_4_rodata_262F8[1] = {(void*)&lbl_4_data_10284};
-extern void* const lbl_4_rodata_262FC[1] = {(void*)&lbl_4_data_102AC};
-extern void* const lbl_4_rodata_26300[1] = {(void*)&lbl_4_data_102B8};
-extern void* const lbl_4_rodata_26304[1] = {(void*)&lbl_4_data_102C4};
-extern void* const lbl_4_rodata_26308[1] = {(void*)&lbl_4_data_102CC};
-extern void* const lbl_4_rodata_2630C[1] = {(void*)&lbl_4_data_102D4};
-extern void* const lbl_4_rodata_26310[1] = {(void*)&lbl_4_data_102E0};
-extern void* const lbl_4_rodata_26314[1] = {(void*)&lbl_4_data_10140};
-extern void* const lbl_4_rodata_26318[1] = {(void*)&lbl_4_data_102E8};
-extern void* const lbl_4_rodata_2631C[1] = {(void*)&lbl_4_data_1030C};
-extern void* const lbl_4_rodata_26320[1] = {(void*)&lbl_4_data_1034C};
-extern void* const lbl_4_rodata_26324[1] = {(void*)&lbl_4_data_10390};
-extern void* const lbl_4_rodata_26328[1] = {(void*)&lbl_4_data_103B0};
-extern void* const lbl_4_rodata_2632C[1] = {(void*)&lbl_4_data_103DC};
-extern void* const lbl_4_rodata_26330[1] = {(void*)&lbl_4_data_103F0};
-extern void* const lbl_4_rodata_26334[1] = {(void*)&lbl_4_data_1040C};
-extern void* const lbl_4_rodata_26338[1] = {(void*)&lbl_4_data_1042C};
-extern void* const lbl_4_rodata_2633C[1] = {(void*)&lbl_4_data_1044C};
-extern void* const lbl_4_rodata_26340[1] = {(void*)&lbl_4_data_10470};
-extern void* const lbl_4_rodata_26344[1] = {(void*)&lbl_4_data_10470};
-extern void* const lbl_4_rodata_26348[1] = {(void*)&lbl_4_data_10490};
-extern void* const lbl_4_rodata_2634C[1] = {(void*)&lbl_4_data_104AC};
-extern void* const lbl_4_rodata_26350[1] = {(void*)&lbl_4_data_104C0};
-extern void* const lbl_4_rodata_26354[1] = {(void*)&lbl_4_data_104E4};
-extern void* const lbl_4_rodata_26358[1] = {(void*)&lbl_4_data_1050C};
-extern void* const lbl_4_rodata_2635C[1] = {(void*)&lbl_4_data_1052C};
-extern void* const lbl_4_rodata_26360[1] = {(void*)&lbl_4_data_1052C};
-extern void* const lbl_4_rodata_26364[1] = {(void*)&lbl_4_data_10540};
-extern void* const lbl_4_rodata_26368[1] = {(void*)&lbl_4_data_10564};
-extern void* const lbl_4_rodata_2636C[1] = {(void*)&lbl_4_data_10584};
-extern void* const lbl_4_rodata_26370[1] = {(void*)&lbl_4_data_105A0};
-extern void* const lbl_4_rodata_26374[1] = {(void*)&lbl_4_data_105C8};
-extern void* const lbl_4_rodata_26378[1] = {(void*)&lbl_4_data_105C8};
-extern void* const lbl_4_rodata_2637C[1] = {(void*)&lbl_4_data_10620};
-extern void* const lbl_4_rodata_26380[1] = {(void*)&lbl_4_data_10650};
-extern void* const lbl_4_rodata_26384[1] = {(void*)&lbl_4_data_1067C};
-extern void* const lbl_4_rodata_26388[1] = {(void*)&lbl_4_data_106AC};
-extern void* const lbl_4_rodata_2638C[1] = {(void*)&lbl_4_data_106D8};
-extern void* const lbl_4_rodata_26390[1] = {(void*)&lbl_4_data_10704};
-extern void* const lbl_4_rodata_26394[1] = {(void*)&lbl_4_data_10730};
-extern void* const lbl_4_rodata_26398[1] = {(void*)&lbl_4_data_10758};
-extern void* const lbl_4_rodata_2639C[1] = {(void*)&lbl_4_data_10788};
-extern void* const lbl_4_rodata_263A0[1] = {(void*)&lbl_4_data_107B8};
-extern void* const lbl_4_rodata_263A4[1] = {(void*)&lbl_4_data_107E0};
-extern void* const lbl_4_rodata_263A8[1] = {(void*)&lbl_4_data_10804};
-extern void* const lbl_4_rodata_263AC[1] = {(void*)&lbl_4_data_10834};
-extern void* const lbl_4_rodata_263B0[1] = {(void*)&lbl_4_data_1083C};
-extern void* const lbl_4_rodata_263B4[1] = {(void*)&lbl_4_data_10854};
-extern void* const lbl_4_rodata_263B8[1] = {(void*)&lbl_4_data_108A0};
-extern void* const lbl_4_rodata_263BC[1] = {(void*)&lbl_4_data_108F8};
-extern void* const lbl_4_rodata_263C0[1] = {(void*)&lbl_4_data_10920};
-extern void* const lbl_4_rodata_263C4[1] = {(void*)&lbl_4_data_10930};
-extern void* const lbl_4_rodata_263C8[1] = {(void*)&lbl_4_data_10938};
-extern void* const lbl_4_rodata_263CC[1] = {(void*)&lbl_4_data_10944};
-extern void* const lbl_4_rodata_263D0[1] = {(void*)&lbl_4_data_10950};
-extern void* const lbl_4_rodata_263D4[1] = {(void*)&lbl_4_data_1097C};
 extern u32 lbl_4_data_10140[3] = {0x83528381, 0x83938367, 0x00000000};
 extern u32 lbl_4_data_1014C[3] = {0x82A282DC, 0x82B782AE, 0x00000000};
-extern u32 lbl_4_data_10158[3] = {0x8250824F, 0x82D582F1, 0x82B20000};
-extern u32 lbl_4_data_10164[3] = {0x8251824F, 0x82D582F1, 0x82B20000};
-extern u32 lbl_4_data_10170[3] = {0x8252824F, 0x82D582F1, 0x82B20000};
-extern u32 lbl_4_data_1017C[3] = {0x8253824F, 0x82D582F1, 0x82B20000};
-extern u32 lbl_4_data_10188[3] = {0x8254824F, 0x82D582F1, 0x82B20000};
-extern u32 lbl_4_data_10194[3] = {0x8255824F, 0x82D582F1, 0x82B20000};
-extern u32 lbl_4_data_101A0[5] = {0x818382A0, 0x82A282B1, 0x82C682CE, 0x2082C882, 0xB5818400};
-extern u32 lbl_4_data_101B4[9] = {0x82A982A2, 0x82B582B6, 0x82A982F1, 0x82F02082, 0xB382A282, 0xB982C182, 0xC482A282, 0xB582DC82, 0xB7814200};
-extern u32 lbl_4_data_101D8[17] = {0x82C882F1, 0x82D182E5, 0x82A482A9, 0x2082A982, 0xBC82A682, 0xBD82A082, 0xC682C920, 0x82AB82EB, 0x82AD82B5, 0x82C482A8, 0x82ED82E8, 0x82DC82B7, 0x81420A82, 0xE682EB82, 0xB582A282, 0xC582B782, 0xA9814800};
-extern u32 lbl_4_data_1021C[12] = {0x82B182CC, 0x837A815B, 0x83808389, 0x83938368, 0x82F02082, 0xC682B682, 0xDC82B781, 0x420A82E6, 0x82EB82B5, 0x82A282C5, 0x82B782A9, 0x81480000};
-extern u32 lbl_4_data_1024C[14] = {0x82CD82B1, 0x82D482CB, 0x82F082C6, 0x82B682C4, 0x2082B982, 0xA982A282, 0xF082A982, 0xA282B582, 0xB582DC82, 0xB7814282, 0xE682EB82, 0xB582A282, 0xC582B782, 0xA9814800};
-extern u32 lbl_4_data_10284[10] = {0x82A082C8, 0x82BD82CC, 0x837A815B, 0x83808389, 0x83938368, 0x82CC2082, 0xB682B182, 0xB582E582, 0xA482A982, 0xA2000000};
-extern u32 lbl_4_data_102AC[3] = {0x82B682AF, 0x82F182DA, 0x00000000};
-extern u32 lbl_4_data_102B8[3] = {0x82A982DD, 0x82ED82B4, 0x00000000};
-extern u32 lbl_4_data_102C4[2] = {0x82A882E8, 0x82E90000};
-extern u32 lbl_4_data_102CC[2] = {0x82CC82DA, 0x82E90000};
-extern u32 lbl_4_data_102D4[3] = {0x82C282A2, 0x82B982AB, 0x00000000};
-extern u32 lbl_4_data_102E0[2] = {0x82AF82A2, 0x82B60000};
-extern u32 lbl_4_data_102E8[9] = {0x82BE82EA, 0x82E082A2, 0x82C882A2, 0x82CC82C5, 0x2082A882, 0xE882E782, 0xEA82DC82, 0xB982F181, 0x42000000};
-extern u32 lbl_4_data_1030C[16] = {0x82A482DC, 0x82AD2082, 0xC282A282, 0xB982AB82, 0xC582AB82, 0xDC82B982, 0xF182C582, 0xB582BD81, 0x420A82A2, 0x82C782A4, 0x82BF82E3, 0x82A482BE, 0x82C182BD, 0x82E682A4, 0x82C582B7, 0x81420000};
-extern u32 lbl_4_data_1034C[17] = {0x82A482DC, 0x82AD2082, 0xC282A282, 0xB982AB82, 0xC582AB82, 0xDC82B982, 0xF182C582, 0xB582BD81, 0x420A82A8, 0x82AD82C8, 0x82A282C9, 0x2082A982, 0xAD82EA82, 0xC482A282, 0xE982E682, 0xA482C582, 0xB7814200};
-extern u32 lbl_4_data_10390[8] = {0x82A482DC, 0x82AD2082, 0xA882E882, 0xE782EA82, 0xDC82B982, 0xF182C582, 0xB582BD81, 0x42000000};
-extern u32 lbl_4_data_103B0[11] = {0x82B782D7, 0x82C482CC, 0x8376838C, 0x83438384, 0x815B82AA, 0x20838D83, 0x4F834183, 0x45836782, 0xB582DC82, 0xB582BD81, 0x42000000};
-extern u32 lbl_4_data_103DC[5] = {0x257382AA, 0x2082D082, 0xE782AB82, 0xDC82B582, 0xBD814200};
-extern u32 lbl_4_data_103F0[7] = {0x82B682AF, 0x82F182DA, 0x82AA2082, 0xDC82BE82, 0xA082E882, 0xDC82B982, 0xF1814200};
-extern u32 lbl_4_data_1040C[8] = {0x82A982DD, 0x82ED82B4, 0x82C92082, 0xB582C182, 0xCF82A282, 0xB582DC82, 0xB582BD81, 0x42000000};
-extern u32 lbl_4_data_1042C[8] = {0x82B182B1, 0x82C982CD, 0x2082DC82, 0xE082CC82, 0xF082A882, 0xAF82DC82, 0xB982F181, 0x42000000};
-extern u32 lbl_4_data_1044C[9] = {0x82B182EA, 0x82A282B6, 0x82E582A4, 0x2082C282, 0xC382E782, 0xF082A882, 0xAF82DC82, 0xB982F181, 0x42000000};
+extern const char* const lbl_4_rodata_262CC[1] = {
+    "１０ぷんご",
+};
+extern const char* const lbl_4_rodata_262D0[1] = {
+    "２０ぷんご",
+};
+extern const char* const lbl_4_rodata_262D4[1] = {
+    "３０ぷんご",
+};
+extern const char* const lbl_4_rodata_262D8[1] = {
+    "４０ぷんご",
+};
+extern const char* const lbl_4_rodata_262DC[1] = {
+    "５０ぷんご",
+};
+extern const char* const lbl_4_rodata_262E0[1] = {
+    "６０ぷんご",
+};
+extern const char* const lbl_4_rodata_262E4[1] = {
+    "＜あいことば なし＞",
+};
+extern const char* const lbl_4_rodata_262E8[1] = {
+    "かいしじかんを さいせっていします。",
+};
+extern const char* const lbl_4_rodata_262EC[1] = {
+    "なんびょうか かぞえたあとに きろくしておわります。\nよろしいですか？",
+};
+extern const char* const lbl_4_rodata_262F0[1] = {
+    "このホームランドを とじます。\nよろしいですか？",
+};
+extern const char* const lbl_4_rodata_262F4[1] = {
+    "はこぶねをとじて せかいをかいしします。よろしいですか？",
+};
+extern const char* const lbl_4_rodata_262F8[1] = {
+    "あなたのホームランドの じこしょうかい",
+};
+extern const char* const lbl_4_rodata_262FC[1] = {
+    "じけんぼ",
+};
+extern const char* const lbl_4_rodata_26300[1] = {
+    "かみわざ",
+};
+extern const char* const lbl_4_rodata_26304[1] = {
+    "おりる",
+};
+extern const char* const lbl_4_rodata_26308[1] = {
+    "のぼる",
+};
+extern const char* const lbl_4_rodata_2630C[1] = {
+    "ついせき",
+};
+extern const char* const lbl_4_rodata_26310[1] = {
+    "けいじ",
+};
+extern void* const lbl_4_rodata_26314[1] = {(void*)&lbl_4_data_10140};
+extern const char* const lbl_4_rodata_26318[1] = {
+    "だれもいないので おりられません。",
+};
+extern const char* const lbl_4_rodata_2631C[1] = {
+    "うまく ついせきできませんでした。\nいどうちゅうだったようです。",
+};
+extern const char* const lbl_4_rodata_26320[1] = {
+    "うまく ついせきできませんでした。\nおくないに かくれているようです。",
+};
+extern const char* const lbl_4_rodata_26324[1] = {
+    "うまく おりられませんでした。",
+};
+extern const char* const lbl_4_rodata_26328[1] = {
+    "すべてのプレイヤーが ログアウトしました。",
+};
+extern const char* const lbl_4_rodata_2632C[1] = {
+    "%sが ひらきました。",
+};
+extern const char* const lbl_4_rodata_26330[1] = {
+    "じけんぼが まだありません。",
+};
+extern const char* const lbl_4_rodata_26334[1] = {
+    "かみわざに しっぱいしました。",
+};
+extern const char* const lbl_4_rodata_26338[1] = {
+    "ここには まものをおけません。",
+};
+extern const char* const lbl_4_rodata_2633C[1] = {
+    "これいじょう つづらをおけません。",
+};
+extern void* const lbl_4_rodata_26340[1] = {(void*)&lbl_4_data_10470};
+extern void* const lbl_4_rodata_26344[1] = {(void*)&lbl_4_data_10470};
 extern u32 lbl_4_data_10470[8] = {0x82B182B1, 0x82C982CD, 0x2082C282, 0xC382E782, 0xF082A882, 0xAF82DC82, 0xB982F181, 0x42000000};
-extern u32 lbl_4_data_10490[7] = {0x82DC82BE, 0x2082BE82, 0xEA82E082, 0xA282C882, 0xA282E682, 0xA482C582, 0xB7814200};
-extern u32 lbl_4_data_104AC[5] = {0x83708345, 0x82AA2082, 0xBD82E882, 0xDC82B982, 0xF1814200};
-extern u32 lbl_4_data_104C0[9] = {0x82B182EA, 0x82A282B6, 0x82E582A4, 0x2082A982, 0xA282D382, 0xAD82C582, 0xAB82DC82, 0xB982F181, 0x42000000};
-extern u32 lbl_4_data_104E4[10] = {0x82B182EA, 0x82A282B6, 0x82E582A4, 0x2082BF82, 0xA982E782, 0xF082A082, 0xB082E782, 0xEA82DC82, 0xB982F181, 0x42000000};
-extern u32 lbl_4_data_1050C[8] = {0x82BF82A9, 0x82E782F0, 0x82A082B0, 0x82E782EA, 0x82DC82B9, 0x82F182C5, 0x82B582BD, 0x81420000};
+extern const char* const lbl_4_rodata_26348[1] = {
+    "まだ だれもいないようです。",
+};
+extern const char* const lbl_4_rodata_2634C[1] = {
+    "パウが たりません。",
+};
+extern const char* const lbl_4_rodata_26350[1] = {
+    "これいじょう かいふくできません。",
+};
+extern const char* const lbl_4_rodata_26354[1] = {
+    "これいじょう ちからをあげられません。",
+};
+extern const char* const lbl_4_rodata_26358[1] = {
+    "ちからをあげられませんでした。",
+};
+extern void* const lbl_4_rodata_2635C[1] = {(void*)&lbl_4_data_1052C};
+extern void* const lbl_4_rodata_26360[1] = {(void*)&lbl_4_data_1052C};
 extern u32 lbl_4_data_1052C[5] = {0x82BB82B1, 0x82C982CD, 0x82A282DC, 0x82B982F1, 0x81420000};
-extern u32 lbl_4_data_10540[9] = {0x82B182EA, 0x82A282B6, 0x82E582A4, 0x2082DC82, 0xE082CC82, 0xF082A882, 0xAF82DC82, 0xB982F181, 0x42000000};
-extern u32 lbl_4_data_10564[8] = {0x82A282DC, 0x82CD2082, 0xC482F082, 0xBE82B982, 0xC882A282, 0xE682A482, 0xC582B781, 0x42000000};
-extern u32 lbl_4_data_10584[7] = {0x82A282DC, 0x82CD2082, 0xAB82EB82, 0xAD82C582, 0xAB82DC82, 0xB982F181, 0x42000000};
-extern u32 lbl_4_data_105A0[10] = {0x83438378, 0x83938367, 0x82BF82E3, 0x82A482CD, 0x2082BF82, 0xE382A482, 0xBE82F182, 0xC582AB82, 0xDC82B982, 0xF1814200};
+extern const char* const lbl_4_rodata_26364[1] = {
+    "これいじょう まものをおけません。",
+};
+extern const char* const lbl_4_rodata_26368[1] = {
+    "いまは てをだせないようです。",
+};
+extern const char* const lbl_4_rodata_2636C[1] = {
+    "いまは きろくできません。",
+};
+extern const char* const lbl_4_rodata_26370[1] = {
+    "イベントちゅうは ちゅうだんできません。",
+};
+extern void* const lbl_4_rodata_26374[1] = {(void*)&lbl_4_data_105C8};
+extern void* const lbl_4_rodata_26378[1] = {(void*)&lbl_4_data_105C8};
 extern u32 lbl_4_data_105C8[22] = {0x82B682AF, 0x82F182CD, 0x82C182B9, 0x82A282CC, 0x2082B682, 0xE382F182, 0xD182AA20, 0x82C582AB, 0x82DC82B5, 0x82BD8142, 0x0A837081, 0x5B834E82, 0xCC837183, 0x58836083, 0x9382C920, 0x82CD82C8, 0x82B982CE, 0x2082CD82, 0xC182B982, 0xA282B582, 0xDC82B781, 0x42000000};
-extern u32 lbl_4_data_10620[12] = {0x82DC82E0, 0x82CC82F0, 0x82B382BB, 0x82A42083, 0x4E834783, 0x58835E81, 0x5B82F020, 0x82B582DF, 0x82B582C4, 0x82AD82BE, 0x82B382A2, 0x81420000};
-extern u32 lbl_4_data_10650[11] = {0x82DC82E0, 0x82CC82F0, 0x82A882AD, 0x2082CE82, 0xB582E582, 0xF02082B5, 0x82DF82B5, 0x82C482AD, 0x82BE82B3, 0x82A28142, 0x00000000};
-extern u32 lbl_4_data_1067C[12] = {0x82A282A9, 0x82B882BF, 0x82F082A8, 0x82C682B7, 0x2082A082, 0xA282C482, 0xF02082B5, 0x82DF82B5, 0x82C482AD, 0x82BE82B3, 0x82A28142, 0x00000000};
-extern u32 lbl_4_data_106AC[11] = {0x82A282AB, 0x82A982A6, 0x82E782B9, 0x82E92082, 0xA082A282, 0xC482F020, 0x82B582DF, 0x82B582C4, 0x82AD82BE, 0x82B382A2, 0x81420000};
-extern u32 lbl_4_data_106D8[11] = {0x82BF82A9, 0x82E782F0, 0x82A082B0, 0x82E92082, 0xA082A282, 0xC482F020, 0x82B582DF, 0x82B582C4, 0x82AD82BE, 0x82B382A2, 0x81420000};
-extern u32 lbl_4_data_10704[11] = {0x82A982A2, 0x82D382AD, 0x82B782E9, 0x2082A082, 0xA282C482, 0xF02082B5, 0x82DF82B5, 0x82C482AD, 0x82BE82B3, 0x82A28142, 0x00000000};
-extern u32 lbl_4_data_10730[10] = {0x82C282C3, 0x82E782F0, 0x82A882AD, 0x82CE82B5, 0x82E582F0, 0x2082B582, 0xDF82B582, 0xC482AD82, 0xBE82B382, 0xA2814200};
-extern u32 lbl_4_data_10758[12] = {0x82DD82DD, 0x82A482BF, 0x82B782E9, 0x20834E83, 0x47835883, 0x5E815B82, 0xF02082B5, 0x82DF82B5, 0x82C482AD, 0x82BE82B3, 0x82A28142, 0x00000000};
-extern u32 lbl_4_data_10788[12] = {0x82A982DD, 0x82B382DC, 0x82A982E7, 0x2082B182, 0xB682F182, 0xC482AB82, 0xC82082DD, 0x82DD82A4, 0x82BF82AA, 0x82C682C7, 0x82A282BD, 0x81420000};
-extern u32 lbl_4_data_107B8[10] = {0x82B182B6, 0x82F182C4, 0x82AB82C8, 0x2082DD82, 0xDD82A482, 0xBF82F025, 0x7382C982, 0xA882AD82, 0xC182BD81, 0x42000000};
-extern u32 lbl_4_data_107E0[9] = {0x82B182F1, 0x82A982A2, 0x82CC82B0, 0x82F182C4, 0x82F182AA, 0x20254481, 0x9382C982, 0xC882C182, 0xBD814200};
-extern u32 lbl_4_data_10804[12] = {0x25738169, 0x25738370, 0x8345816A, 0x82F02082, 0xA882B182, 0xB582DC82, 0xB781420A, 0x82E682EB, 0x82B582A2, 0x82C582B7, 0x82A98148, 0x00000000};
-extern u32 lbl_4_data_10834[2] = {0x82C482F1, 0x00000000};
-extern u32 lbl_4_data_1083C[6] = {0x82A282DC, 0x82CD2082, 0xA882A282, 0xBE82B982, 0xDC82B982, 0xF1814200};
-extern u32 lbl_4_data_10854[19] = {0x257382B3, 0x82F182F0, 0x20835181, 0x5B838082, 0xC92082B3, 0x82F182A9, 0x82C582AB, 0x82C882A2, 0x82E682A4, 0x82C90A83, 0x8D834F83, 0x41834583, 0x6782B382, 0xB982C420, 0x82A882A2, 0x82BE82B5, 0x82DC82B7, 0x82A98148, 0x00000000};
-extern u32 lbl_4_data_108A0[22] = {0x257382B3, 0x82F182F0, 0x2082A882, 0xA282BE82, 0xB582DC82, 0xB582BD81, 0x420A8169, 0x82688263, 0x81462573, 0x816A0A83, 0x7A815B83, 0x80838983, 0x93836882, 0xF02082BF, 0x82E382A4, 0x82BE82F1, 0x82B782E9, 0x82DC82C5, 0x2082E482, 0xA482B182, 0xA482C582, 0xB7814200};
-extern u32 lbl_4_data_108F8[10] = {0x5B836083, 0x85839383, 0x5C837483, 0x6782A982, 0xE782AB82, 0xF182AB82, 0xE382A482, 0xCC82A882, 0xB582E782, 0xB95D0000};
-extern u32 lbl_4_data_10920[4] = {0x82ED82B4, 0x834A815B, 0x835C838B, 0x00000000};
-extern u32 lbl_4_data_10930[2] = {0x82618266, 0x826C0000};
-extern u32 lbl_4_data_10938[3] = {0x837B838A, 0x8385815B, 0x83800000};
-extern u32 lbl_4_data_10944[3] = {0x82B582F1, 0x82C782A4, 0x00000000};
-extern u32 lbl_4_data_10950[11] = {0x82C482C2, 0x82C882AC, 0x82BF82E5, 0x82A482A9, 0x82E72083, 0x81836283, 0x5A815B83, 0x5782AA20, 0x82C682C7, 0x82A282BD, 0x81420000};
-extern u32 lbl_4_data_1097C[11] = {0x82C482C2, 0x82C882AC, 0x82BF82E5, 0x82A482C5, 0x20838183, 0x62835A81, 0x5B835782, 0xF082C682, 0xC782AF82, 0xBD814220, 0x00000000};
+extern const char* const lbl_4_rodata_2637C[1] = {
+    "まものをさそう クエスターを しめしてください。",
+};
+extern const char* const lbl_4_rodata_26380[1] = {
+    "まものをおく ばしょを しめしてください。",
+};
+extern const char* const lbl_4_rodata_26384[1] = {
+    "いかずちをおとす あいてを しめしてください。",
+};
+extern const char* const lbl_4_rodata_26388[1] = {
+    "いきかえらせる あいてを しめしてください。",
+};
+extern const char* const lbl_4_rodata_2638C[1] = {
+    "ちからをあげる あいてを しめしてください。",
+};
+extern const char* const lbl_4_rodata_26390[1] = {
+    "かいふくする あいてを しめしてください。",
+};
+extern const char* const lbl_4_rodata_26394[1] = {
+    "つづらをおくばしょを しめしてください。",
+};
+extern const char* const lbl_4_rodata_26398[1] = {
+    "みみうちする クエスターを しめしてください。",
+};
+extern const char* const lbl_4_rodata_2639C[1] = {
+    "かみさまから こじんてきな みみうちがとどいた。",
+};
+extern const char* const lbl_4_rodata_263A0[1] = {
+    "こじんてきな みみうちを%sにおくった。",
+};
+extern const char* const lbl_4_rodata_263A4[1] = {
+    "こんかいのげんてんが %D％になった。",
+};
+extern const char* const lbl_4_rodata_263A8[1] = {
+    "%s（%sパウ）を おこします。\nよろしいですか？",
+};
+extern const char* const lbl_4_rodata_263AC[1] = {
+    "てん",
+};
+extern const char* const lbl_4_rodata_263B0[1] = {
+    "いまは おいだせません。",
+};
+extern const char* const lbl_4_rodata_263B4[1] = {
+    "%sさんを ゲームに さんかできないように\nログアウトさせて おいだしますか？",
+};
+extern const char* const lbl_4_rodata_263B8[1] = {
+    "%sさんを おいだしました。\n（ＩＤ：%s）\nホームランドを ちゅうだんするまで ゆうこうです。",
+};
+extern const char* const lbl_4_rodata_263BC[1] = {
+    "[チュンソフトからきんきゅうのおしらせ]",
+};
+extern const char* const lbl_4_rodata_263C0[1] = {
+    "わざカーソル",
+};
+extern const char* const lbl_4_rodata_263C4[1] = {
+    "ＢＧＭ",
+};
+extern const char* const lbl_4_rodata_263C8[1] = {
+    "ボリューム",
+};
+extern const char* const lbl_4_rodata_263CC[1] = {
+    "しんどう",
+};
+extern const char* const lbl_4_rodata_263D0[1] = {
+    "てつなぎちょうから メッセージが とどいた。",
+};
+extern const char* const lbl_4_rodata_263D4[1] = {
+    "てつなぎちょうで メッセージをとどけた。 ",
+};

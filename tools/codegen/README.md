@@ -52,3 +52,12 @@ pycparser comes from `build/permuter-venv` (or `$M2C_PYTHON`).
 - `posrename.py <module> <unit> <start> <end>`: after hand-writing a unit, renames its functions in one module by position to the names our object has (works when the twins have different function counts). Rebuild the object first.
 - `addrrename.py <module> <addr>=<name> ...`: renames functions by .text address in one module.
 - `addrow.py "<alone>\t<server>\t<ret>\t<params>" ...`: adds or replaces callee-table rows, keeping the file's CRLF line endings (sed patterns ending in `$` miss them).
+
+## String literals in data-table units
+
+- `inline_strings.py <source>... | --all`: replaces pointer tables of named string objects
+  (`extern char lbl_..[] = "..."` plus `{(void*)&lbl_.., ...}`) with string literals, where the
+  result still compiles to the same bytes under `-str reuse` (see the file header for the
+  checks). Japanese text comes out as UTF-8.
+- `litnames.py <unit>...`: then renames those units' string symbols in symbols.txt to the
+  compiler's `@N` names so objdiff's data score stays at 100%.
