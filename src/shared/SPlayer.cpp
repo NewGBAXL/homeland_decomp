@@ -175,7 +175,7 @@ SItem* PlayerEquipped(SAccountPlayer* player, int slot);
 void PlayerCallBBFA0(SAccountPlayer* player, int a);
 SCreature* ResolveFirst(SCreature* c);
 u8 FieldBlocked(CameraField* field, Vec3* at, s16* cells, int flags, f32 radius);
-extern s8 lbl_804D6DA4;
+extern int lbl_804D6DA4; // offline flag, an int (system_save.cpp)
 
 // The host's message sender (as STechnique.cpp declares it).
 class SManualMsgSender : public ManualMsgSender {
@@ -2869,22 +2869,24 @@ void SPlayer::NextFollowerTurn() {
                     if (sorted.mIndex < sorted.mRingPtr->mCount) {
                         next = sorted.Get();
                     }
-                    mTurnFollower = next;
-                    m5A4 = 0xF;
-                } else {
-                    if (sorted.mIndex < sorted.mRingPtr->mCount) {
-                        sorted.mIndex++;
-                    }
-                    if (sorted.mIndex < sorted.mRingPtr->mCount) {
-                        mTurnFollower = sorted.Get();
-                    }
+                    break;
                 }
-                return;
+                // this follower can't act: offer the turn to the next one now
+                if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                    sorted.mIndex++;
+                }
+                if (sorted.mIndex < sorted.mRingPtr->mCount) {
+                    mTurnFollower = sorted.Get();
+                }
+                continue;
             }
             if (sorted.mIndex < sorted.mRingPtr->mCount) {
                 sorted.mIndex++;
             }
         }
+        // the last follower's turn ends the round: none is pending
+        mTurnFollower = next;
+        m5A4 = 0xF;
     }
 }
 #pragma pop
@@ -2947,8 +2949,10 @@ void SPlayer::TickTrouble() {
     }
     if (!AnyChainSlotElapsed(AgilityDelay(c))) {
         mTroubled = 0;
+        return;
     }
     if (!mTroubled || (mTroubleTime -= mZone->mFrames, mTroubleTime <= 0)) {
+        // tell the follower after the last one told, wrapping to the first
         SortedFollowers sorted(this);
         while (sorted.mIndex < sorted.mRingPtr->mCount) {
             if (sorted.Get() == mTroubled) {
@@ -2957,16 +2961,16 @@ void SPlayer::TickTrouble() {
                 }
                 if (sorted.mIndex < sorted.mRingPtr->mCount) {
                     c = sorted.Get();
-                    ((SPlayer*)c)->TellTrouble();
-                    mTroubled = c;
-                    mTroubleTime = 0;
+                    break;
                 }
-                return;
             }
             if (sorted.mIndex < sorted.mRingPtr->mCount) {
                 sorted.mIndex++;
             }
         }
+        ((SPlayer*)c)->TellTrouble();
+        mTroubled = c;
+        mTroubleTime = 0;
     }
 }
 #pragma pop
