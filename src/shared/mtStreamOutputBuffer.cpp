@@ -95,37 +95,7 @@ int mtStreamOutputBuffer::Write(const void* data, int size, int offset, int when
         return -1;
     }
     u32 pos;
-    u8 ok;
-    switch (whence) {
-    case 0:
-        if (offset < 0 || mSize < (u32)offset) {
-            ok = 0;
-            break;
-        }
-        pos = offset;
-        ok = 1;
-        break;
-    case 1:
-        if (offset > 0 || mSize < (u32)-offset) {
-            ok = 0;
-            break;
-        }
-        pos = mSize + offset;
-        ok = 1;
-        break;
-    case 2:
-        pos = mPos + offset;
-        if (mSize < pos) {
-            ok = 0;
-            break;
-        }
-        ok = 1;
-        break;
-    default:
-        ok = 1;
-        break;
-    }
-    if (!ok) {
+    if (!FindPosition(mSize, mPos, offset, whence, pos)) {
         return -1;
     }
     if (mSize < pos + size) {
