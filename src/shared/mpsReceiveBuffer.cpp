@@ -118,13 +118,11 @@ NetMessage* mpsReceiveBuffer::Receive() {
         return 0;
     }
     if (!mHaveLength) {
-        u32 tail = mTail;
-        u32 head = mHead;
-        if ((tail > head && tail < head + 2) || (tail < head && tail + mSize < head + 2)) {
+        if ((mHead < mTail && mTail < mHead + 2) || (mTail < mHead && mTail + mSize < mHead + 2)) {
             return 0;
         }
-        if (head + 2 <= mSize) {
-            mMessageLength = *(u16*)(mData + head);
+        if (mHead + 2 <= mSize) {
+            mMessageLength = *(u16*)(mData + mHead);
             mHead += 2;
             if (mHead == mSize) {
                 mHead = 0;
