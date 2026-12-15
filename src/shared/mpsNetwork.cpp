@@ -92,7 +92,7 @@ int DHCP_request_nb(int, int, u32 lease, int, u32* address, u32* netmask, u32* b
 // The library's network settings (mpsClientCipherManager.cpp's
 // MpsNetSettings).
 struct mpsNetSettings {
-    /* 0x00 */ u32 mMode;
+    /* 0x00 */ int mMode;
     /* 0x04 */ u8 (*mCallback)(int status, void* ctx);
     /* 0x08 */ void* mContext;
     /* 0x0C */ u16 mC;
@@ -1040,7 +1040,7 @@ int mpsNetStartBlocking(mpsNetSettings* settings) {
     sSettings = *settings;
     int error;
     if (sDevice == 0x02020000) {
-        if ((int)settings->mMode != 0) {
+        if (settings->mMode != 0) {
             return 3;
         }
         error = mpsConnectPpp(settings);
@@ -1650,8 +1650,7 @@ int mpsNetStart(mpsNetSettings* settings) {
     if (sIfHandle != -1) {
         return 2;
     }
-    mpsNetSettings* s = &sSettings;
-    *s = *settings;
+    sSettings = *settings;
     int error;
     if (sDevice == 0x02020000) {
         if (settings->mMode != 0) {
@@ -1662,48 +1661,49 @@ int mpsNetStart(mpsNetSettings* settings) {
             return error;
         }
         sIfHandle = sPppHandle;
-        return 0;
-    }
-    if (sDevice != 0x04020200) {
+    } else if (sDevice == 0x04020200) {
+        switch (settings->mMode) {
+        case 1:
+            error = StartPpp();
+            if (error != 0) {
+                return error;
+            }
+            sIfHandle = sPppHandle;
+            break;
+        case 2:
+            error = StartEther();
+            if (error != 0) {
+                return error;
+            }
+            WaitMs(10);
+            error = StartDhcp(&sSettings);
+            if (error != 0) {
+                return error;
+            }
+            sIfHandle = sEtherHandle;
+            break;
+        case 3:
+            error = StartEther();
+            if (error != 0) {
+                return error;
+            }
+            WaitMs(10);
+            sAddress = settings->mAddress;
+            sNetmask = settings->mNetmask;
+            sBroadcast = settings->mBroadcast;
+            sGateway = settings->mGateway;
+            sDns1 = settings->mDns1;
+            sDns2 = settings->mDns2;
+            sIfHandle = sEtherHandle;
+            sDeadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
+            break;
+        default:
+            return 3;
+        }
+    } else {
         return 0x14;
     }
-    switch (settings->mMode) {
-    case 1:
-        error = StartPpp();
-        if (error != 0) {
-            return error;
-        }
-        sIfHandle = sPppHandle;
-        return 0;
-    case 2:
-        error = StartEther();
-        if (error != 0) {
-            return error;
-        }
-        WaitMs(10);
-        error = StartDhcp(s);
-        if (error != 0) {
-            return error;
-        }
-        sIfHandle = sEtherHandle;
-        return 0;
-    case 3:
-        error = StartEther();
-        if (error != 0) {
-            return error;
-        }
-        WaitMs(10);
-        sAddress = settings->mAddress;
-        sNetmask = settings->mNetmask;
-        sBroadcast = settings->mBroadcast;
-        sGateway = settings->mGateway;
-        sDns1 = settings->mDns1;
-        sDns2 = settings->mDns2;
-        sIfHandle = sEtherHandle;
-        sDeadline = (OSGetTime() / OS_TICKS_PER_MS + 5000) * OS_TICKS_PER_MS;
-        return 0;
-    }
-    return 3;
+    return 0;
 }
 
 // Polls the link coming up (0 fine so far, else the error).
