@@ -123,12 +123,8 @@ NetMessage* mpsSendBuffer::Begin(u16 size) {
     if (mSize < size || mMaxMessage < total) {
         return 0;
     }
-    u32 room = mSent - mEnd - 1;
-    if (mSent <= mEnd) {
-        room = mSize - (mEnd - mSent) - 1;
-    }
-    if (total <= room && total <= mSize - mEnd) {
-        mMessage.mBegin = mData + (mEnd + 2);
+    if (total <= Room() && total <= mSize - mEnd) {
+        mMessage.mBegin = mData + mEnd + 2;
         mMessage.mCur = mMessage.mBegin;
         mMessage.mSize = size;
     } else {
