@@ -2439,9 +2439,10 @@ extern "C" void fn_3_30244(CMyPlayer* p) {
     Camera* cam = &gCamera;
     f32 z = p->mPos.y;
     Vec3 pos = p->GetPosition();
+    f32 x = p->mPos.x;
     if (cam->mFollow.mCur.mMode != 3) {
         f32* at = LookAt(&cam->mFollow);
-        at[0] = p->mPos.x;
+        at[0] = x;
         at[1] = pos.y;
         at[2] = z;
     }
