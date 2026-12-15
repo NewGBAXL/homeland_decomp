@@ -464,18 +464,7 @@ extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const Ac
         }
     } else {
         if ((flags & 8) && actor) {
-            u8 moved = 0;
-            const Vec2* to = &actor->mPos;
-            if (target->mPos.x != to->x || target->mPos.y != to->y) {
-                moved = 1;
-            }
-            if (moved) {
-                f32 angle;
-                fn_800087E0(&angle, &target->mPos, to);
-                if (!(((u8*)target)[0x23] & 0x10)) {
-                    target->mFacing = angle;
-                }
-            }
+            FaceActor(target, actor);
         }
         e.mId = 0x62;
         f32 angle;
