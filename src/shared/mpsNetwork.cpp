@@ -65,9 +65,12 @@ void OSLockMutex(OSMutex* m);
 void OSUnlockMutex(OSMutex* m);
 int sscanf(const char* s, const char* format, ...);
 u32 strlen(const char* s);
-int dns_open_addr(const char* host, u32 length, int type);
-int dns_get_addr(int handle, void* out, s16* count, int, u32* ttl, int timeout);
-void dns_close(int handle);
+// As avetcp/dns.c (main.dol), except that this module's header had
+// dns_open_addr and dns_get_addr returning a short: the caller sign-extends
+// their results itself.
+s16 dns_open_addr(const char* name, s16 len, s32 family);
+s16 dns_get_addr(s16 n, void* addrs, s16* count, u8* name, s16* namelen, void* cb);
+s32 dns_close(s16 n);
 s16 arp_init();                                   // Ethernet init
 void arp_term();                                  // Ethernet term
 void dix_term();                                  // Ethernet down
@@ -1432,16 +1435,16 @@ u8 mpsResolve(const char* host, void* out) {
         ((Address*)out)->mAddress = (a << 24) | (b << 16) | (c << 8) | d;
         return 1;
     }
-    int handle = dns_open_addr(host, strlen(host), 4);
+    s16 handle = dns_open_addr(host, strlen(host), 4);
     if (handle < 0) {
         return 0;
     }
     s16 count = 1;
-    u32 ttl = 0;
-    int result;
+    s16 namelen = 0;
+    s16 result;
     do {
         OSYieldThread();
-        result = dns_get_addr(handle, out, &count, 0, &ttl, -1);
+        result = dns_get_addr(handle, out, &count, 0, &namelen, (void*)-1);
     } while (result == -1);
     if (result != 0) {
         dns_close(handle);
