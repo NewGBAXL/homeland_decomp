@@ -4,7 +4,13 @@
 // Placeholder names. The server's copy (server Balloon.cpp) has no drawing,
 // typing sounds or talk input: those are left out under MODULE_SERVER
 // (include/server/Balloon.h maps the client names).
-// NONMATCHING: draft.
+// NONMATCHING: draft. Notes (2026-12-14):
+// - fn_3_B714: the original adds the pool's 0.0f at three compares (ax vs
+//   304, *y vs 440, *x vs 624); mwcc folds a literal `+ 0.0f` in every
+//   spelling. A zero passed through an inline parameter survives (95.6 ->
+//   97.1) but nothing shows what the zero was, so it is not used.
+// - ClearIcon: only register choices differ (p, lead); declaration orders
+//   and loop forms don't fix them.
 #include "types.h"
 
 // The view the balloons are drawn with, set by the draw pass (after
@@ -1280,10 +1286,11 @@ extern "C" u8 fn_3_B5F8(Balloon* b, u16 c) {
 #ifndef MODULE_SERVER // (not in the server's copy)
 void Balloon::SetText(const char* name) {
     memcpy(mName, name, 0x14);
-    const char* p = name;
     int last = -1;
+    const char* p = name;
     for (int i = 0; i < 0x14;) {
-        if (IsLead(*(const u8*)p)) {
+        u8 b = *(const u8*)p;
+        if (IsLead(b)) {
             last = i;
             p += 2;
             i += 2;
