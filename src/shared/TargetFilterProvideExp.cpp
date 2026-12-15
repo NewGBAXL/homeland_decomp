@@ -23,6 +23,8 @@ void TargetFilterProvideExp::Collect(CCreature** out, TargetPredicate* predicate
         if (predicate && !predicate->Test(c)) {
             continue;
         }
+#ifndef MODULE_SERVER
+        // (Compiled out of the server copy: there it collects no one.)
         if (!(c->mType & 0x10)) {
             continue;
         }
@@ -33,6 +35,7 @@ void TargetFilterProvideExp::Collect(CCreature** out, TargetPredicate* predicate
             continue;
         }
         Add(out, c);
+#endif
     }
 }
 

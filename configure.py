@@ -2407,7 +2407,7 @@ config.libs += [
             Object(Matching, "server/TargetFilterZone.cpp", source="shared/TargetFilterZone.cpp"),
             Object(Matching, "server/TargetFilterConnectable.cpp", source="shared/TargetFilterConnectable.cpp"),
             Object(Matching, "server/TargetFilterConnectAll.cpp", source="shared/TargetFilterConnectAll.cpp"),
-            Object(NonMatching, "server/TargetFilterProvideExp.cpp", source="shared/TargetFilterProvideExp.cpp"),
+            Object(Matching, "server/TargetFilterProvideExp.cpp", source="shared/TargetFilterProvideExp.cpp"),
             Object(Matching, "server/TargetFilterGarlic.cpp", source="shared/TargetFilterGarlic.cpp"),
             Object(Matching, "server/unk_00EC54.cpp"),
             Object(NonMatching, "server/SerLoader.cpp", source="shared/SerLoader.cpp"),
