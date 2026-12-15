@@ -101,6 +101,9 @@ its unit; the server's copy sits at another address, which the header comment gi
 - **Phenomena:** a phenomenon is what a hit does: damage, healing, a condition, a push.
   `Phenomenon.cpp` is the base, with about 60 `Phenomenon*.cpp` subclasses.
   `PhenomenonDamage.cpp` holds the damage formula.
+- **Results:** the host reports each phenomenon's outcome as a `PhenomenonResult`, and the
+  client reads the same bytes back as an `ActionTarget`, whose kind is the phenomenon's ID.
+  `include/game/PhenomenonResults.h` names the fields for each kind, and both sides use it.
 - **On the client:** `CAbio_2.cpp` applies an action's results when the animation reaches the
   hit frame. `EffectCCr*.cpp` are the visual effects. `CAbio.cpp` holds names, MP costs and the
   sort order.
