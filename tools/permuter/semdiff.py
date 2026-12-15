@@ -23,7 +23,7 @@ wrong field, a missing call, an inverted or signed/unsigned compare), which the 
 percentage alone doesn't show. Registers, order, `mr`, branches and stack offsets are
 ignored, so a function that differs only in codegen prints nothing.
 
-Usage: semdiff.py [--mod alone] [--src REGEX] [--min P] [--kinds CALL,LD,ST,IMM,CMP,FOP,EXT]
+Usage: semdiff.py [--mod alone] [--src REGEX] [--min P] [--where FUNC] [--kinds CALL,LD,ST,IMM,CMP,FOP,EXT]
                   [--json out.json]
 """
 import collections
@@ -128,13 +128,29 @@ DEST_OPS_SKIP = STORES | CMPS | {'b', 'bl', 'blr', 'bctr', 'bctrl', 'mtctr', 'mt
 VOLATILE = ['r0'] + ['r%d' % i for i in range(3, 13)]
 
 
-def tokens(insns, obj):
-    out = collections.Counter()
+class Tally(collections.Counter):
+    """A Counter that remembers which instruction raised each token (for --where)."""
+
+    def __init__(self):
+        super().__init__()
+        self.cur = 0
+        self.where = collections.defaultdict(list)
+
+    def __setitem__(self, k, v):
+        if v > self.get(k, 0):
+            self.where[k].append(self.cur)
+        super().__setitem__(k, v)
+
+
+def tokens(insns, obj, tally=None):
+    out = tally if tally is not None else collections.Counter()
     known = {}  # register -> (section, offset): an address into the object's data
     alias = {}  # register -> (offset, token index): base + offset from a struct pointer's addi
     pending = {}  # addi number -> its IMM token, dropped if its result is used as a base
     nadd = 0
-    for op, args, rel in insns:
+    for n, (op, args, rel) in enumerate(insns):
+        if tally is not None:
+            tally.cur = n
         a = [x.strip() for x in args.split(',')] if args else []
         base_op = op.rstrip('u') if op not in ('bdnzu',) else op
         if op == 'bl':
@@ -232,7 +248,8 @@ def main():
     lo = float(opt('--min', 0))
     kinds = set(opt('--kinds', 'CALL,NAME,K,G,LD,ST,IMM,CMP,FOP,EXT').split(','))
     jout = opt('--json')
-    calib = '--calibrate' in argv  # run over exact functions too, to see the tool's own noise
+    calib = '--calibrate' in argv
+    where = opt('--where')  # a function name: show the instructions behind its differing tokens  # run over exact functions too, to see the tool's own noise
 
     rep = json.load(open(os.path.join(ROOT, 'build/GHEE91/report.json')))
     units = {u['name']: u for u in json.load(open(os.path.join(ROOT, 'objdiff.json')))['units']}
@@ -280,6 +297,15 @@ def main():
                 checked += 1
                 noise += bool(real)
                 continue
+            if where and fn == where:
+                for side, insns, obj, only in (('orig', T[fn], TO, only_t), ('ours', O[fn], OO, only_o)):
+                    tl = Tally()
+                    tokens(insns, obj, tl)
+                    for k in sorted(only):
+                        for i in tl.where.get(k, []):
+                            lo_, hi_ = max(0, i - 3), min(len(insns), i + 2)
+                            ctx = ' ; '.join('%s %s' % (x[0], x[1]) for x in insns[lo_:hi_])
+                            print('%s %-16s @%x: %s' % (side, k, i * 4, ctx))
             if real:
                 rows.append({'unit': name, 'fn': fn, 'pct': pct, 'orig': only_t, 'ours': only_o})
     rank = {'NAME': 0, 'K': 4, 'G': 1, 'CALL': 5, 'LD': 4, 'ST': 4, 'CMP': 3, 'IMM': 2, 'FOP': 2, 'EXT': 1}
