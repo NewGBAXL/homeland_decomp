@@ -84,7 +84,7 @@ u8 mpsMessage::Create(u32 capacity) {
 #endif
 
 #if defined(MODULE_SERVER)
-void mpsMessage::Clear() {
+u8 mpsMessage::Clear() {
     mId = 0;
     mHasOutput = 0;
     if (mReading) {
@@ -103,6 +103,7 @@ void mpsMessage::Clear() {
         mReader.Detach();
         mWriter.Detach();
     }
+    return 1;
 }
 #endif
 

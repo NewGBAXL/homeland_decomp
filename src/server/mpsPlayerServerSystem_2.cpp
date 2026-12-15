@@ -123,18 +123,9 @@ void mpsPlayerServerSystem::Broadcast(u16* ids, u16 count, mpsMessage* msg) {
 
 void mpsPlayerServerSystem::Acked(u16 id) {
     for (u16 i = 0; i < mMaxClients; i++) {
-        u8* p = mPending[i];
-        if (p[id]) {
-            u16 j = 0;
-            p[id] = 0;
-            for (; j < mMaxClients; j++, p++) {
-                if (*p) {
-                    goto next;
-                }
-            }
-            mFree.Push(i);
+        if (mPending[i][id]) {
+            Release(i, id);
         }
-    next:;
     }
 }
 
@@ -849,9 +840,9 @@ u32 mpsGameMessage::HeaderSize() {
     return 4;
 }
 
-void mpsGameMessage::Clear() {
+u8 mpsGameMessage::Clear() {
     mFrom = 0xFFFF;
-    mpsMessage::Clear();
+    return mpsMessage::Clear();
 }
 
 mpsGameMessage::~mpsGameMessage() {}

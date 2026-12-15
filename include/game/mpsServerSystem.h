@@ -154,7 +154,7 @@ class mpsGameMessage : public mpsMessage {
 public:
     mpsGameMessage();
     virtual ~mpsGameMessage();
-    virtual void Clear();
+    virtual u8 Clear();
     virtual u32 HeaderSize();
     virtual void WriteHeader(mtStreamOutputBuffer* out);
 

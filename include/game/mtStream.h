@@ -488,7 +488,7 @@ class mpsMessage : public mtObject_static {
 public:
     mpsMessage();
     virtual ~mpsMessage();
-    virtual void Clear();
+    virtual u8 Clear();
     virtual u32 HeaderSize();
     virtual void ReadHeader(mtStreamInputBuffer* in);
     virtual void WriteHeader(mtStreamOutputBuffer* out);
