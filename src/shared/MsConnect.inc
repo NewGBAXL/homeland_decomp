@@ -858,7 +858,13 @@ void MsConnect::OnRelogin(MsConnect* self, const MsLoginReplyData* reply) {
     if (reply->result == 0 && reply->status == 1) {
         self->mSocket->OnError(0x419);
     } else if (reply->result == 0 || reply->result == 23) {
+#ifdef MODULE_SERVER
+        // The server waits for the ping (StateWaitPing) before finishing.
+        self->mState = 42;
+        self->mStartTime = OSGetTime();
+#else
         self->Finish(0);
+#endif
     } else {
         self->mSocket->OnError(fn_800214A8(reply->result));
     }
