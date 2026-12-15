@@ -901,10 +901,11 @@ extern "C" Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item) {
 }
 
 // CBackpack.cpp.
-extern "C" void fn_3_5BA98(Backpack* bag); // (placeholder)
+extern "C" void fn_3_5BA98(Backpack* bag, CItem* item); // CBackpack::Delete (client symbols.txt)
 
-extern "C" void fn_3_2D080(CMyPlayer* p) {
-    fn_3_5BA98((Backpack*)p->mBag);
+// Removes an item from the bag (the item stays in r4 through to Delete).
+extern "C" void fn_3_2D080(CMyPlayer* p, CItem* item) {
+    fn_3_5BA98((Backpack*)p->mBag, item);
     if (p->mBagObserver) {
         p->mBagObserver->OnChanged();
     }
@@ -3161,8 +3162,9 @@ struct EquipMsg {
 
 extern "C" void fn_3_316D8(CMyPlayer* p, const EquipMsg* msg) {
     if (msg->mOk) {
-        if (FindItem(msg->mNetId)) {
-            fn_3_2D080(p);
+        CItem* item = FindItem(msg->mNetId);
+        if (item) {
+            fn_3_2D080(p, item);
         }
     } else {
         CItem* item = FindItem(msg->mNetId);
