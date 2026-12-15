@@ -2,7 +2,7 @@
 // the client). Both functions are built at optimization level 0: every
 // inline result keeps its own register and each && converts to bool.
 static inline bool HpIsZero(const Creature* c) {
-    return c->mHp == 0;
+    return c->mHp <= 0; // zero or below
 }
 static inline u8 Flag22(const Creature* c, u8 mask) {
     u8 on;

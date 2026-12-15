@@ -2493,7 +2493,7 @@ void CCreature::StartEffect(const EffectParam* param) {
 extern "C" u8 fn_3_2469C(CCreature* c) {
     u8 can = 0;
     u8 alive = 0;
-    bool dead = c->mHp == 0;
+    bool dead = c->mHp <= 0;
     if (!dead && ((u8*)c->V4C())[2] != 4) {
         alive = 1;
     }

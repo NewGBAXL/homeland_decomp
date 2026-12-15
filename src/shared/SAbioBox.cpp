@@ -298,7 +298,7 @@ u8 WorldStateQuery13C(void* obj, void* by, int kind, u16 a, s16 b) {
     case 6:
         return fn_4_17328(box, c, 0x1D, kind);
     }
-    return 0;
+    HANG(); // an unknown kind
 }
 #pragma pop
 
@@ -376,7 +376,9 @@ extern "C" void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score) {
 extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, s16 amount) {
     Phenomenon* p = new PhenomenonHealHp(amount, VariantB(0xC1, by->unk2));
     u8 done = fn_4_173B0(box, by, p, 3);
-    delete p;
+    if (p) {
+        delete p;
+    }
     return done;
 }
 
@@ -385,7 +387,9 @@ extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, s16 amount) {
 extern "C" u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealPow(amount);
     u8 done = fn_4_173B0(box, by, p, 4);
-    delete p;
+    if (p) {
+        delete p;
+    }
     return done;
 }
 #pragma pop
@@ -395,7 +399,9 @@ extern "C" u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount) {
 extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
     Phenomenon* p = new PhenomenonCondition(condition, 3);
     u8 done = fn_4_173B0(box, by, p, code);
-    delete p;
+    if (p) {
+        delete p;
+    }
     return done;
 }
 #pragma pop
@@ -457,7 +463,9 @@ extern "C" u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16
         return 0;
     }
     u8 done = fn_4_173B0(box, by, p, kind);
-    delete p;
+    if (p) {
+        delete p;
+    }
     return done;
 }
 

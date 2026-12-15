@@ -444,7 +444,7 @@ void SMonster::OnActionTurn(SCreature* player) {
     if (ActionId(this) == 2 || mHp <= 0) {
         return;
     }
-    if (!V64(player) && !V130(player)) {
+    if (!Fights(player) && !V130(player)) {
         HANG();
     }
     if (player->mParams.mSlots[3] == 5) {
