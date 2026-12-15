@@ -3,7 +3,7 @@
 // src/client/CNetStartupTask.cpp refers to the keys by these lbl_ names.
 
 extern "C" {
-extern u8 lbl_804D6D59; // set to 2 by the game init (unk_80005794), so the retail game sends 6
+extern u8 lbl_804D6D59; // set to 2 by the game init (mode_loop.cpp), so the retail game sends 6
 int fn_800214A8(int code);
 int fn_800214EC();
 }

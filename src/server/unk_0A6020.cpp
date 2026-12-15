@@ -2,7 +2,7 @@
 // each playing a sequence of sprite frames at a screen offset from a
 // projected point, in one of three blend modes, on one of two layers.
 // StartEffect fills the slots for one of eleven effects. The frame tables
-// copy their sprites from main.dol's (unk_8002EFF4) at startup. Names are
+// copy their sprites from main.dol's (draw_2d.cpp) at startup. Names are
 // placeholders.
 #include "types.h"
 
@@ -26,7 +26,7 @@ struct TexRect {
     f32 u0, v0, u1, v1;
 };
 
-// A sprite of the 2D texture (main.dol unk_8002EFF4).
+// A sprite of the 2D texture (main.dol draw_2d.cpp).
 struct TexSprite {
     TexRect rect;
     s16 w, h;

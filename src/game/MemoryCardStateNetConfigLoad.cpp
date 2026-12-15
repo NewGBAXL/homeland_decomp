@@ -3,10 +3,10 @@
 #include "game/main/MemoryCard.h"
 
 extern "C" {
-// The game heap (unk_80017D84).
+// The game heap (heaps.cpp).
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
-// unk_80024F80: the card driver.
+// memory_card.cpp: the card driver.
 extern int lbl_804D79D8; // the last asynchronous result
 void fn_800257D8(void);
 void fn_800257FC(int fileNo, void* stat);

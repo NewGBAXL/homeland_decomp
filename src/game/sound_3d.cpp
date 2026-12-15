@@ -2,12 +2,12 @@
 // the world, quieter with distance from the camera's target and panned by its
 // horizontal offset. The pan ramps subtract in place (dx -= ...), which keeps
 // the offset in f3 as the original does. (The two constructors at 0x8002A3E4 that open this
-// unit's address range are unk_800287C0's.)
+// unit's address range are sound.cpp's.)
 #include "game/main/TFHSubstNode.h"
 #include "fake_tgmath.h"
 
 extern "C" {
-// unk_800287C0: plays a sound.
+// sound.cpp: plays a sound.
 void fn_80029A78(int sound, u8 volume, int pan, int a, int b, int c);
 void fn_8002A3F8(int sound, const Vec3& pos, u8 volume, s16 a, u8 attenuate);
 }

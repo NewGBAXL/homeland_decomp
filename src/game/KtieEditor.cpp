@@ -156,7 +156,7 @@ void fn_8001FF90(void* ctx);
 void fn_8001FFB8(void* ctx, s16 x, s16 y);
 void fn_800200D4(u8* dst, int size, u16* src);
 u16 fn_800201F8(u16 c);
-void* __ct__16KtieEditorNumberFv(void* mem); // KtieEditorNumber (unk_80020B38.cpp)
+void* __ct__16KtieEditorNumberFv(void* mem); // KtieEditorNumber (ktie_editor_digits.cpp)
 void fn_80021EEC(int a, u8* pad);
 void fn_80022D50(u8* pad);
 void fn_80022D90(u8* pad);
@@ -177,7 +177,7 @@ extern int lbl_804D7620;
 extern s32 (*lbl_804D7618)(u16*);
 extern s32 (*lbl_804D761C)(s32);
 extern u8 lbl_8030A138[];
-// The screen layers (unk_800308CC's ScreenLayer[4]); only layer 0's type is read here.
+// The screen layers (fades.cpp's ScreenLayer[4]); only layer 0's type is read here.
 struct KScreenLayer { int mType; u8 mRest[0x2C - 4]; };
 extern KScreenLayer lbl_804605AC[4];
 extern s32 lbl_804D75F0;

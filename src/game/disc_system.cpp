@@ -5,7 +5,7 @@
 // Also the frame loops that wait for the disc, and the drive error messages.
 // The unit's data (the file tables, the zone file ranges lbl_800E2EF8 and
 // texts and images other units use by their lbl_ names) is generated into
-// unk_8002327C_data.inc. Names are placeholders.
+// disc_system_data.inc. Names are placeholders.
 #include "types.h"
 #include "game/common.h"
 #include "game/main/DiscLoad.h"
@@ -54,7 +54,7 @@ extern const char* lbl_804D95E4;
 extern const char* lbl_804D95E8;
 }
 
-#include "game/unk_8002327C_data.inc"
+#include "game/disc_system_data.inc"
 
 #define NUM_PACKED 0x3C0F
 #define kFileOffsets lbl_800E52D4

@@ -65,15 +65,15 @@ void GXInitTexObjLOD(GXTexObj* obj, int minFilter, int magFilter, f32 minLOD, f3
 void GXInitTexObjTlut(GXTexObj* obj, u32 tlut);
 void GXLoadTexObj(GXTexObj* obj, int id);
 void GXLoadTlut(GXTlutObj* tlut, u32 id);
-// The game heap (unk_80017D84).
+// The game heap (heaps.cpp).
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
-// The disc (unk_8002327C).
+// The disc (disc_system.cpp).
 void fn_800232C8(void);                                     // locks the disc
 u32 fn_80023394(int file);                                  // file size
 void fn_80023414(int file, void* dst, u32 offset, int arg); // reads a file
 void fn_80023A14(void);                                     // unlocks the disc
-// 2D drawing (unk_8002EF60, unk_800308CC).
+// 2D drawing (unk_8002EF60, fades.cpp).
 void fn_8002F230(void);
 void fn_8002FF78(void);
 void fn_8003061C(f32 x, f32 y, f32 z, int texture);

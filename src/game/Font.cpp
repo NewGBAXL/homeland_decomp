@@ -84,8 +84,8 @@ void GXSetTevOp(int stage, int mode);
 void GXSetBlendMode(int type, int src, int dst, int op);
 void GXBegin(int type, int vtxfmt, u16 nverts);
 
-GXTexObj* fn_8002ED08(int texture); // unk_8002E8E8
-void fn_8002FF78(void);             // unk_8002EFF4
+GXTexObj* fn_8002ED08(int texture); // textures_2d.cpp
+void fn_8002FF78(void);             // draw_2d.cpp
 }
 
 typedef union {

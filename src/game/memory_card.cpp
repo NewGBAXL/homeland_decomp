@@ -10,8 +10,8 @@ extern "C" {
 typedef s64 OSTime;
 OSTime OSGetTime(void);
 void* memset(void* dst, int c, unsigned long n);
-extern u8 lbl_8031CF80[]; // the save data buffer (unk_800265A4)
-extern u8 lbl_804D79DC;   // unk_800255B4
+extern u8 lbl_8031CF80[]; // the save data buffer (save_buffer.cpp)
+extern u8 lbl_804D79DC;   // memory_card_driver.cpp
 void fn_800255B4(void);
 void fn_80025F34(int a, int b, u8* save);
 void fn_80028368(int slot);

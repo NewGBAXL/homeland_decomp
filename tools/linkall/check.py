@@ -144,7 +144,7 @@ def check_buffers(srcs):
 def check_alignment():
     # Large objects 32-byte aligned in the original but not here: GX textures,
     # DMA buffers and the card work area need it, and the original often has
-    # it only by placement (unk_800255B4's sWorkArea broke saving).
+    # it only by placement (memory_card_driver.cpp's sWorkArea broke saving).
     print("== 4. main.dol objects that lost 32-byte alignment")
     orig = {}
     for l in (ROOT / "config" / "GHEE91" / "symbols.txt").read_text().splitlines():

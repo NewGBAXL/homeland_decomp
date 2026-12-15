@@ -1,11 +1,11 @@
 // main.dol 0x800241D8-0x80024600: DiscLoad (the class name from its RTTI), one
-// queued file read of the disc system (unk_8002327C), allocated from its own
-// pool. The unit opens with the constructor of unk_8002327C's request ring
+// queued file read of the disc system (disc_system.cpp), allocated from its own
+// pool. The unit opens with the constructor of disc_system.cpp's request ring
 // (DiscQueue), which that unit's __sinit calls out of line. Method and member
 // names are guesses.
 
 extern "C" {
-// unk_8002327C: the disc system.
+// disc_system.cpp: the disc system.
 void* fn_80023EE8(unsigned long size); // the request pool
 void fn_80023F10(void);
 void* fn_80023F44(void);
@@ -16,7 +16,7 @@ u32 fn_80023394(int file);
 int fn_800237F4(int file, void* buffer, void* request);
 int fn_80023908(int file, void* buffer, void* request, u32 size, u32 offset);
 extern int lbl_804D78B4;
-// unk_80017D84: the game heap.
+// heaps.cpp: the game heap.
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
 extern u8 lbl_804D73E1;

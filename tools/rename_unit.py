@@ -8,7 +8,7 @@ For each pair it:
   - git-mvs src/<old> to src/<dir>/<new>;
   - rewrites the unit path in configure.py and the module's splits.txt;
   - renames the file-derived symbols in symbols.txt (__sinit_<old>_cpp);
-  - rewrites references in src/, include/, docs/ and tools/: "<old>.cpp" and the bare
+  - rewrites references in src/, include/, docs/, tools/ and config.yml: "<old>.cpp" and the bare
     "<old>" (whole word, so linkall/<old>_data.c keeps its name).
 Then run python3 configure.py, rebuild and check that every function scores as before:
 the gate keys functions by unit name and skips renamed units, so compare by address
@@ -76,6 +76,7 @@ def rename(old_unit, new_name, dry):
                         [(rf"\b(__sinit|__sterm)_{re.escape(old_base)}_cpp\b", rf"\1_{new_base}_cpp")], dry)
     refs = [(rf"\b{re.escape(old_base)}\.cpp\b", f"{new_base}.cpp"),
             (rf"(?<![A-Za-z0-9_]){re.escape(old_base)}(?![A-Za-z0-9_])", f"{new_base}.cpp")]
+    changed += sub_file(os.path.join(CFG, "config.yml"), refs, dry)
     for top in TEXT_DIRS:
         for r, ds, fs in os.walk(os.path.join(ROOT, top)):
             ds[:] = [x for x in ds if x not in ("__pycache__",)]

@@ -1,5 +1,5 @@
 // main.dol 0x80007B20-0x80007CF4: a random 31-bit id with a counter, saved
-// as two words (used by unk_80005D38). Names are guesses.
+// as two words (used by system_save.cpp). Names are guesses.
 #include "game/main/mpsStream.h"
 
 extern "C" {

@@ -27,8 +27,8 @@ public:
 
 extern "C" {
 void fn_800095C4();  // updates the menus (MenuManager.cpp)
-void fn_8002F108();  // unk_8002EFF4
-extern int lbl_804D7D30; // unk_8002EFF4
+void fn_8002F108();  // draw_2d.cpp
+extern int lbl_804D7D30; // draw_2d.cpp
 
 void fn_8000A24C();
 void fn_8000A4A0(Frame* frame);

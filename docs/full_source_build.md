@@ -79,7 +79,7 @@ The generated files shrink as units get their data defined in source. Delete the
 
 The link-all build fails when code reaches a large object through small-data (sda21) addressing. That means an `extern` declares it with a type of 8 bytes or less, which the original doesn't do. Two such declarations were fixed:
 - `lbl_80170400` in the TFH renderer is a 0x20-byte display list, not an `s32`. fn_800390B0 rose 95.31 → 95.66%.
-- `lbl_804605AC` in KtieEditor is the screen-layer array (`unk_800308CC`), not an `int`. fn_8001CB2C dropped 86.11 → 85.55%: the original's unfolded `addi`/`lwz 0` load isn't reproduced yet. The old small-data form scored higher, but it was wrong and made the link impossible.
+- `lbl_804605AC` in KtieEditor is the screen-layer array (`fades.cpp`), not an `int`. fn_8001CB2C dropped 86.11 → 85.55%: the original's unfolded `addi`/`lwz 0` load isn't reproduced yet. The old small-data form scored higher, but it was wrong and made the link impossible.
 
 ## Fixed along the way
 

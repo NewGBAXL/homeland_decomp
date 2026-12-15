@@ -1,26 +1,26 @@
 #ifndef GAME_MAIN_MEMORYCARD_H
 #define GAME_MAIN_MEMORYCARD_H
 
-// The memory card operations of main.dol (unk_80024F80 through
+// The memory card operations of main.dol (memory_card.cpp through
 // MemoryCardStateNetConfigLoad.cpp). Each operation is a MemoryCardState (class names from the
 // RTTI) living in one static buffer; Update runs it a step at a time and
 // deletes it once the callback has been told the result. Method and member
 // names are guesses.
 
 extern "C" {
-// unk_80024F80: the card driver.
+// memory_card.cpp: the card driver.
 extern s8 lbl_804D798C;  // a card is in use
 extern s32 lbl_804D79B8; // its channel
 void fn_80025650(int chan);
 int fn_80025660(void); // -1 while busy, else the result
 int fn_80025834(const char* fileName);
-// unk_8002327C: whether a file belongs to this game.
+// disc_system.cpp: whether a file belongs to this game.
 u8 fn_80023E78(const char* company, const char* gameName);
 }
 
 class MemoryCardState {
 public:
-    // The state buffer (unk_800265A4).
+    // The state buffer (save_buffer.cpp).
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
 

@@ -1,8 +1,8 @@
 // main.dol 0x8002B1C8-0x8002BF6C: one channel of streamed background music.
 // A MusyX stream plays a DSP ADPCM file through a double buffer that is
-// refilled from the file (via unk_8002BF6C's readers) whenever the player
+// refilled from the file (via stream_cache.cpp's readers) whenever the player
 // has used up one half; looping files jump back to their loop start. Every
-// state change is reported to the owning player (unk_8002A8CC). Names are
+// state change is reported to the owning player (bgm_player.cpp). Names are
 // guesses.
 
 struct DVDFileInfo {
@@ -45,7 +45,7 @@ void sndStreamDeactivate(SND_STREAMID stid);
 void sndStreamARAMUpdate(SND_STREAMID stid, u32 off1, u32 len1, u32 off2, u32 len2);
 }
 
-// unk_8002BF6C.
+// stream_cache.cpp.
 struct StreamCache;
 struct StreamReader;
 typedef void (*StreamCallback)(s32 result, StreamReader* reader);

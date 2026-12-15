@@ -5,7 +5,7 @@ Saved registers (r23-r31) are handed out in declaration order, so a
 near-miss that differs only by a permutation of saved registers can be
 closed by reordering the function's leading plain declarations.
 
-<unit> is an objdiff unit name: main/game/unk_8002EFF4,
+<unit> is an objdiff unit name: main/game/draw_2d.cpp,
 server/server/MIRingGameComment, main/avetcp/dns, alone/alone/X ...
 <symbol> is our object's symbol (mangled for C++), as odiff.py takes it.
 

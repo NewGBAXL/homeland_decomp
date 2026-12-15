@@ -5,7 +5,7 @@
 // is global (the REL code reads it all), so the address names are kept.
 #include "game/main/mpsStream.h"
 
-// The memory card's write cursor (unk_800189CC; ManualMsgSender.h has the
+// The memory card's write cursor (msg_writer.cpp; ManualMsgSender.h has the
 // full class). The copy constructor is user-declared: an implicit one would
 // move its callers to the end of the file.
 class MsgWriter {
@@ -20,7 +20,7 @@ public:
 
 typedef void (*CardCallback)(int result);
 
-int GetModeIndex(); // unk_80005794
+int GetModeIndex(); // mode_loop.cpp
 
 extern "C" {
 void* memset(void* dst, int c, unsigned long n);
@@ -36,14 +36,14 @@ void fn_8002836C(char* name);
 // Reads size raw bytes (MemReader.cpp).
 void fn_8001878C(mpsStream* s, void* out, u32 size);
 void fn_800187B8(mpsStream* s, void* out, u32 size);
-// Memory card front end (unk_80024F80).
+// Memory card front end (memory_card.cpp).
 MsgWriter fn_80025028(const char* title, const char* name);
 void fn_80025064(const char* name, void (*cb)(int));
 MsgWriter fn_800250F0(const char* title, const char* name);
 void fn_800251F4(const char* name, void (*cb)(int));
 void fn_80025260(const char* name, int slot, void (*cb)(int, mpsStream*));
 void fn_80025450(void (*cb)(int, int));
-// Save data chunks (unk_800255B4).
+// Save data chunks (memory_card_driver.cpp).
 void fn_80026330(mpsStream* s, const char* name);
 void fn_80026350(mpsStream* s);
 void fn_80026390(mpsStream* s, const char* name);
@@ -54,7 +54,7 @@ extern u8 lbl_801ACAA4[];         // the game's random generator
 extern s8 lbl_804D79DC;           // memory card busy
 }
 
-// A world entry (unk_8000713C).
+// A world entry (world_entry.cpp).
 class WorldEntry {
 public:
     WorldEntry() { Clear(); }
@@ -80,7 +80,7 @@ public:
     /* 0x2F */ s8 m2F;
 };
 
-// A pending master-server request (unk_80007390).
+// A pending master-server request (ms_pending_request.cpp).
 struct PendingRequest;
 extern "C" {
 void fn_80007390(PendingRequest* p, WorldEntry* src);
@@ -95,7 +95,7 @@ struct PendingRequest {
     /* 0x4 */ u16 mValue;
 };
 
-// unk_80007520.
+// settings_block.cpp.
 class GameSettings {
 public:
     GameSettings();
@@ -108,7 +108,7 @@ public:
     /* 0x81 */ s8 m81;
 };
 
-// unk_8000770C.
+// stat_log.cpp.
 class StatLog {
 public:
     StatLog();
@@ -119,7 +119,7 @@ public:
 };
 extern "C" void fn_8000777C(StatLog* log); // clear
 
-// unk_80007B20.
+// random_id.cpp.
 class GameId {
 public:
     GameId() { Clear(); }
@@ -133,7 +133,7 @@ public:
     /* 0x4 */ u32 mCount;
 };
 
-// unk_80021170.
+// net_settings.cpp.
 class NetSettings {
 public:
     NetSettings();
@@ -143,7 +143,7 @@ public:
     /* 0x000 */ u8 _000[0x428];
 };
 
-// unk_8002843C.
+// play_time.cpp.
 class PlayTime {
 public:
     PlayTime();

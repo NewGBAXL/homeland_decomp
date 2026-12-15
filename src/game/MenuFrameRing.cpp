@@ -24,7 +24,7 @@ void* memcpy(void* dst, const void* src, u32 size);
 long labs(long x);
 double cos(double x);
 double sin(double x);
-void fn_8002FF78(); // 2D drawing (unk_8002EFF4)
+void fn_8002FF78(); // 2D drawing (draw_2d.cpp)
 void fn_8002F108();
 void fn_8002FC38();
 void fn_8002FFD4();
@@ -41,7 +41,7 @@ void fn_800123F4(MenuFrameRing* frame, u8 paused);
 void fn_800124D8(MenuFrameRing* frame, u32 index);
 u32 fn_80012DEC(u32 a, u32 b);
 }
-// A pixel rectangle in a texture (unk_8002EFF4).
+// A pixel rectangle in a texture (draw_2d.cpp).
 struct PixRect {
     PixRect(int ax0, int ay0, int ax1, int ay1) {
         x0 = ax0;

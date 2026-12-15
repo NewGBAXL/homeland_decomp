@@ -1,6 +1,6 @@
 // main.dol 0x800056A0-0x80005794: the program entry. Sets up the heap
-// (unk_80017D84) and the system (unk_8001AD78), initializes the game
-// (unk_80005794) and runs frames until the frame function returns false.
+// (heaps.cpp) and the system (system_init.cpp), initializes the game
+// (mode_loop.cpp) and runs frames until the frame function returns false.
 
 extern "C" {
 void fn_80017E58(void);

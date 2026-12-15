@@ -396,7 +396,7 @@ struct TFHManager {
 };
 typedef TFHManager::ModuleInfo TFHResEntry;
 
-// An animation group (main.dol unk_800321D4; placeholder layout).
+// An animation group (main.dol model_group.cpp; placeholder layout).
 struct TFHAnimData {
     /* 0x00 */ u8 unk0[0x14];
     /* 0x14 */ f32 mLength;

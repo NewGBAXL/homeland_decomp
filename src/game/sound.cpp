@@ -46,10 +46,10 @@ u32 sndFXCheck(u32 vid);
 bool sndFXKeyOff(u32 vid);
 bool sndFXCtrl(u32 vid, u8 ctrl, u8 value);
 
-// The heaps (unk_80017D84).
+// The heaps (heaps.cpp).
 void* fn_800182A8(int heap, u32 size);
 void fn_80018378(void* p);
-// The interrupt lock (unk_8001B364).
+// The interrupt lock (interrupt_lock.cpp).
 void fn_8001B364();
 void fn_8001B3A4();
 // The disc (unk_800231B0).
@@ -61,14 +61,14 @@ void fn_800235D0(int file, int a, void* dst, u32 size, u32 offset);
 void fn_80023A14(); // unlock
 void fn_80023A8C();
 u8 fn_80023DD4();
-// The streamed file cache (unk_8002BF6C) and the DSP streams (unk_8002B1C8).
+// The streamed file cache (stream_cache.cpp) and the DSP streams (bgm_stream.cpp).
 void fn_8002BF6C();
 void fn_8002C020();
 void fn_8002C168(const char* name, int index);
 void fn_8002BD14();
 }
 
-// A value moving linearly to a target (unk_8002CA60).
+// A value moving linearly to a target (ramp.cpp).
 struct IntTween {
     /* 0x00 */ s32 mValue;
     /* 0x04 */ s32 mDelta;
@@ -82,7 +82,7 @@ struct IntTween {
     }
 };
 
-// One channel's DSP stream (unk_8002B1C8).
+// One channel's DSP stream (bgm_stream.cpp).
 struct BgmStream {
     BgmStream() { m118 = 0; }
 
@@ -91,7 +91,7 @@ struct BgmStream {
     /* 0x11C */ u8 _11C[0x140 - 0x11C];
 };
 
-// A tune player (unk_8002A8CC).
+// A tune player (bgm_player.cpp).
 struct Bgm {
     /* 0x000 */ u32 mId;
     /* 0x004 */ u8 _004[0x20 - 0x4];

@@ -6,7 +6,7 @@ extern "C" int OSDisableInterrupts(void);
 extern "C" int OSRestoreInterrupts(int level);
 
 static bool sInterruptsWereEnabled;
-u32 gInterruptLockDepth; // also reset by unk_8001AD78
+u32 gInterruptLockDepth; // also reset by system_init.cpp
 
 extern "C" void fn_8001B364() {
     if (gInterruptLockDepth++ == 0) {

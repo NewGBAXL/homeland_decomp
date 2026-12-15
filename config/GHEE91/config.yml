@@ -13,7 +13,7 @@ splits: config/GHEE91/splits.txt
 # Adds FORCEFILES for game TUs that only contain their __sinit.
 ldscript_template: config/GHEE91/ldscript.lcf
 # main.dol functions and data in source-built units that nothing references
-# (the linker would strip them). lbl_800FFF00 is unk_8002327C's 0x6C520-byte
+# (the linker would strip them). lbl_800FFF00 is disc_system.cpp's 0x6C520-byte
 # image block.
 force_active:
 - fn_8000AB10
@@ -36,12 +36,12 @@ block_relocations:
 # So are lis r29, 0x8000 and addi r0, r29, 0x5B00 there (0xC0005B00).
 - source: .text:0x800AB790
 - source: .text:0x800AB90C
-# lbl_800FFF00 (unk_8002327C, 0x6C520 bytes) is image data: its words that
+# lbl_800FFF00 (disc_system.cpp, 0x6C520 bytes) is image data: its words that
 # look like code addresses (0x80008000 etc.) are not pointers.
 - source: .data:0x800FFF00
   end: .data:0x8016C420
-# Words like 0x801C000E in unk_8002327C's tables are data, not pointers into
-# unk_8001AEA8's GX FIFO and frame buffers.
+# Words like 0x801C000E in disc_system.cpp's tables are data, not pointers into
+# video.cpp's GX FIFO and frame buffers.
 - target: .bss:0x801C000E
 - target: .bss:0x801C100E
 - target: .bss:0x801C200E

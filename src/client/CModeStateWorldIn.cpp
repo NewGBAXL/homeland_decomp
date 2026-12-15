@@ -76,7 +76,7 @@ public:
     u8 m0[0x120];
 };
 
-// The world last entered (main.dol, unk_8000713C.cpp).
+// The world last entered (main.dol, world_entry.cpp).
 class WorldEntry {
 public:
     static void FormatName(char* dst, const char* name, const char* suffix);

@@ -2,7 +2,7 @@
 // whole disc file read into a heap block.
 #include "game/main/SerLoader.h"
 
-// The disc file system (unk_8002327C).
+// The disc file system (disc_system.cpp).
 extern "C" {
 void fn_800232C8(void);                                     // locks the disc
 u32 fn_80023394(int file);                                  // file size

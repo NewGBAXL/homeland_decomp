@@ -2443,7 +2443,7 @@ extern "C" void fn_3_30244(CMyPlayer* p) {
 }
 #pragma pop
 
-// A screen layer (main.dol unk_800308CC).
+// A screen layer (main.dol fades.cpp).
 struct ScreenLayer {
     /* 0x00 */ int mType;
     /* 0x04 */ int mGroup;

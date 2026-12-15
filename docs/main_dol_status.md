@@ -5,7 +5,7 @@ This is where main.dol's game code (0x800056A0–0x8004B0CC) stood on 2026-11-19
 ## Units still NonMatching (30 after batch 60)
 
 ### Can never match on this disc
-- `MenuRingYesNo.cpp` (MenuRingYesNo) and `unk_80020B38`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
+- `MenuRingYesNo.cpp` (MenuRingYesNo) and `ktie_editor_digits.cpp`: the r3 translation patch overwrote bytes inside their compiler-generated RTTI. MenuRingYesNo is already 100% in code and data. Both would match against a retail GHEJ91 disc.
 
 ### Data only
 - `unk_800210A4` and `unk_800215D0`: they hold only orphan `.sdata2` constants.
@@ -20,19 +20,19 @@ These differ only in register allocation or scheduling unless noted.
 
 | Unit | What it is | State |
 |---|---|---|
-| `unk_8002EFF4` | 2D drawing on the GX FIFO | 34/35; fn_8002F674 differs only in temporary registers |
+| `draw_2d.cpp` | 2D drawing on the GX FIFO | 34/35; fn_8002F674 differs only in temporary registers |
 | `FrameSystemMessage.cpp` | FrameSystemMessage | 12/14; AddLine epilogue scheduling (`addi r11,r1,32` placed earlier in ours) |
-| `unk_800255B4` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
-| `unk_80015418` | MenuStack | 19/20; prologue order in fn_80015AAC |
+| `memory_card_driver.cpp` | memory card driver | 32/33; r30/r31 swap from a hoisted `&sFileInfo.fileNo` |
+| `menu_stack.cpp` | MenuStack | 19/20; prologue order in fn_80015AAC |
 | `MenuFrameScroll.cpp` | MenuFrameScroll | Input: `row` is CSE'd, so `mLines - 1` gets r3 first |
 | `MenuFrame.cpp`, `MenuFrameWorldCreate.cpp` | MenuFrame, MenuFrameWorldCreate | DrawWindow (99.6%, both): the arrow's `y + mArrowFrame` gets r7 instead of r4 (mwcc_debug: it is coloured after the four argument temps; batch 60's tries are in MenuFrame.cpp's note). MenuFrameWorldCreate::Draw and MenuFrameRowCol (MenuFrameRowCol.cpp, Matching) were closed in batch 60 by reading the bar's x through an inline (`LeftOf(this)`). MenuFrame.cpp's `__sinit` (96%): its sdata2 colour is named `sFocusedColor` now; the rest is that load scheduled one slot earlier in ours |
 | `TFHFCurveMaterialTexture{Offset,Tiling}{U,V}` | TFH curves | 99.4%: the second virtual call loads `mIndex` after the vtable in ours (a local target pointer, a named Evaluate temporary, `(const u32)mIndex`, autowrap and a 15-minute permuter run didn't help). BlendWeight matched in batch 60 with `(const u8)mIndex` |
-| `unk_800287C0` | MusyX sound groups, music channels, effect slots | 55/57, .text 100% (2026-11-26: two buffers as one `char buf[2][0x40]` array; volume passed inline as a call argument instead of through a local). fn_80028AA8 (99.8% since batch 60: only &sGroups's register) and fn_80029A78: regalloc, see the unit's note. Its statics are addressed from `lbl_8033D020` (+0x10 into the unit) in the original but from the section start in ours; enlarging `sUnused` to 0x40 and dropping `sChannels`' 32-byte alignment lines the offsets up but scores worse (anchor names still differ), so that layout is not used |
-| `unk_80024600` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
-| `unk_8002CBA0` | loading screen | a callee-saved permutation from strength-reduced temporaries |
-| `unk_800317CC` | message log | regalloc in 3 functions |
+| `sound.cpp` | MusyX sound groups, music channels, effect slots | 55/57, .text 100% (2026-11-26: two buffers as one `char buf[2][0x40]` array; volume passed inline as a call argument instead of through a local). fn_80028AA8 (99.8% since batch 60: only &sGroups's register) and fn_80029A78: regalloc, see the unit's note. Its statics are addressed from `lbl_8033D020` (+0x10 into the unit) in the original but from the section start in ours; enlarging `sUnused` to 0x40 and dropping `sChannels`' 32-byte alignment lines the offsets up but scores worse (anchor names still differ), so that layout is not used |
+| `comp_decompress.cpp` | COMP decompressor | one `li`/`lwz` pair scheduled differently |
+| `loading_screen.cpp` | loading screen | a callee-saved permutation from strength-reduced temporaries |
+| `message_log.cpp` | message log | regalloc in 3 functions |
 | `Font.cpp` | Font.cpp | 14/22; mostly regalloc, plus structural differences in fn_8002D9D8, fn_8002DD7C and fn_8002E5A0 |
-| `unk_80007CF4`, `unk_800091C0` | colour lerp, spline point | float register and scheduling differences (unk_8002A3E4 matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
+| `color.cpp`, `catmull_rom.cpp` | colour lerp, spline point | float register and scheduling differences (sound_3d.cpp matched in batch 60: `dx -= c` in place keeps the offset's FPR) |
 | `TFHSubstNodeMaterial.cpp`, `TFHSubstNodeMaterialStandard.cpp`, `TFHSubstNodeMaterialEx.cpp`, `TFHSubstNodeObjectPolygon.cpp`, `TFHSubstNodeTransform.cpp` | TFH material, transform and polygon substances | the Vfunc18 link-binding loop keeps link fields in compiler temporaries in the original |
 
 ## Lessons
@@ -71,7 +71,7 @@ See `include/game/main/MenuList.h` and `PoolList.inc`.
 
 ### Splits
 - A unit's `.data` runs from the end of the previous unit's vtable to the end of its own.
-- A constructor that a `__sinit` calls out of line, sitting right after that `__sinit`, is the first function of the NEXT unit, not an inline copy (GameSettings, StatLog, DiscQueue). Define it non-inline there; MWCC always inlines a same-TU inline ctor into the `__sinit`. unk_8002327C matched this way (2026-11-28), with its unreferenced image block `lbl_800FFF00` in `force_active:`.
+- A constructor that a `__sinit` calls out of line, sitting right after that `__sinit`, is the first function of the NEXT unit, not an inline copy (GameSettings, StatLog, DiscQueue). Define it non-inline there; MWCC always inlines a same-TU inline ctor into the `__sinit`. disc_system.cpp matched this way (2026-11-28), with its unreferenced image block `lbl_800FFF00` in `force_active:`.
 - `__sinit`-only units go in FORCEFILES (`config/GHEE91/ldscript.lcf`).
 - Unreferenced functions that must survive go in `force_active:` in `config.yml`, because dtk strips the flag from `symbols.txt`.
 

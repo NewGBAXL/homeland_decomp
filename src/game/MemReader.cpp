@@ -1,5 +1,5 @@
 // main.dol 0x80018648-0x800189CC: MemReader, a read cursor over a buffer, and
-// mpsStream's big-endian readers (the writers are in unk_800189CC). The REL
+// mpsStream's big-endian readers (the writers are in msg_writer.cpp). The REL
 // sources call fn_8001878C (read raw bytes) by address; other names are
 // guesses.
 #include "game/ManualMsgRecver.h"

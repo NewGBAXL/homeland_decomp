@@ -41,7 +41,7 @@ extern u8 lbl_800F4918[];
 extern u8 lbl_800F4928[];
 extern u8 lbl_800F4938[];
 
-// 2D drawing (unk_8002EFF4).
+// 2D drawing (draw_2d.cpp).
 void fn_8002F108();
 void fn_8002FAA4(int a, int b, TextColor color);
 void fn_8002FC38();

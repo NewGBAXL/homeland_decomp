@@ -4,8 +4,8 @@
 #include "game/main/Menu.h"
 
 extern "C" {
-void fn_80021EEC(int mode, PlayerPad* pad); // unk_80021900
-void fn_80021FB8(PlayerPad* pad);           // unk_80021900
+void fn_80021EEC(int mode, PlayerPad* pad); // pad.cpp
+void fn_80021FB8(PlayerPad* pad);           // pad.cpp
 }
 
 Menu::Menu(MenuStack* stack) {

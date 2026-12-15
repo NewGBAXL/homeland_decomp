@@ -7,7 +7,7 @@
 #include "game/main/CellArray.h"
 
 extern "C" {
-// unk_80017D84: the game heap.
+// heaps.cpp: the game heap.
 void* fn_800182A8(int heap, u32 size);
 }
 

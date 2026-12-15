@@ -104,7 +104,7 @@ struct StatRingIter {
     int mIndex;
 };
 
-// The world's stat log (main.dol unk_8000770C).
+// The world's stat log (main.dol stat_log.cpp).
 class StatLog {
 public:
     void Set(u8 kind, u8 a, u8 b);
@@ -128,7 +128,7 @@ public:
 };
 extern "C" StatLog lbl_8017C714;
 // StatLog::Set as this caller sees it: the three are passed unnarrowed, so
-// it is called by its symbol with int parameters (main.dol unk_8000770C.cpp
+// it is called by its symbol with int parameters (main.dol stat_log.cpp
 // declares them u8).
 extern "C" void Set__7StatLogFUcUcUc(StatLog* log, int kind, int a, int b);
 #define gStatLog lbl_8017C714

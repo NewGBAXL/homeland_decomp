@@ -6,7 +6,7 @@
 extern "C" {
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
-// unk_80024F80: the card driver.
+// memory_card.cpp: the card driver.
 extern int lbl_804D79D8; // the last asynchronous result
 extern const char lbl_800F4340[]; // the game name in the system area
 void fn_800257D8(void);
@@ -15,7 +15,7 @@ int fn_80025CE8(void);
 void fn_800260B8(int result);
 int fn_800260C8(int a);
 u8 fn_80026458(void* p, u32 size); // the checksum is good
-// unk_800265A4: the save data buffer.
+// save_buffer.cpp: the save data buffer.
 extern u8 lbl_8031CF80[];
 }
 u8* SaveGetSlot(int slot);

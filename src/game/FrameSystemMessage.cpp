@@ -30,7 +30,7 @@ void fn_8000B338(s16 visible, s16 total, s16 top, u8 flag, const int* rect, cons
 void fn_80021F5C(PlayerPad* pad);
 // Text (Font.cpp).
 TextColor fn_8002E7E0(u16 color);
-// 2D drawing (unk_8002EFF4).
+// 2D drawing (draw_2d.cpp).
 void fn_8002F108();
 void fn_8002FAA4(int a, int b, TextColor color);
 void fn_8002FC38();
@@ -44,11 +44,11 @@ struct RenderMode {
     u8 _08[0x54 - 0x8];
 };
 extern RenderMode lbl_801ACACC;
-extern volatile int lbl_804D6DA4; // offline (unk_80005D38)
+extern volatile int lbl_804D6DA4; // offline (system_save.cpp)
 struct ScreenLayer {
     int mType;
 };
-extern ScreenLayer lbl_804605AC[]; // the screen layers (unk_800308CC)
+extern ScreenLayer lbl_804605AC[]; // the screen layers (fades.cpp)
 extern u8 lbl_800F47C8[]; // the arrow icon
 extern u8 lbl_800F4808[];
 }

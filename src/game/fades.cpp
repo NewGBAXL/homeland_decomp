@@ -44,16 +44,16 @@ void GXSetZCompLoc(u8 beforeTex);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetBlendMode(int type, int src, int dst, int op);
 
-// Colour interpolation (unk_80007CF4).
+// Colour interpolation (color.cpp).
 LayerColor fn_80007D08(LayerColor a, LayerColor b, f32 t);
-// 2D drawing (unk_8002EFF4).
+// 2D drawing (draw_2d.cpp).
 void fn_8002F108();
 void fn_8002F36C();
 void fn_8002F5A4(int a, int x0, int y0, int x1, int y1, const RGBA* color);
 void fn_8002F934(int a, int x0, int y0, int x1, int y1, const RGBA* color, int texture);
 void fn_8002FF78();
 
-extern u8 lbl_804D75A0; // clear the EFB on copy (unk_8001AEA8)
+extern u8 lbl_804D75A0; // clear the EFB on copy (video.cpp)
 
 void fn_800309F4(int i);
 void fn_80030964(int i);

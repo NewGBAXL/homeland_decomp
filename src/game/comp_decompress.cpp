@@ -10,7 +10,7 @@ extern "C" {
 void* memmove(void* dst, const void* src, unsigned long n);
 int memcmp(const void* a, const void* b, unsigned long n);
 unsigned long strlen(const char* s);
-// unk_80017D84: the game heap.
+// heaps.cpp: the game heap.
 void* fn_800182A8(int heap, u32 size);
 }
 

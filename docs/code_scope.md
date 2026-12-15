@@ -14,7 +14,7 @@ The units below contain patched strings. Their code can match, but their data se
 
 | Module | Units (writes) |
 |---|---|
-| main | `game/unk_800255B4` (19), `game/KtieEditor.cpp` (14), `game/unk_8002327C` (5), `game/unk_80016D5C` (3), `game/MenuYesNo.cpp` (2), `game/unk_80020B38` (2), `game/unk_80024F80` (1) |
+| main | `game/memory_card_driver.cpp` (19), `game/KtieEditor.cpp` (14), `game/disc_system.cpp` (5), `game/unk_80016D5C` (3), `game/MenuYesNo.cpp` (2), `game/ktie_editor_digits.cpp` (2), `game/memory_card.cpp` (1) |
 | start | `unk_0062EC` (6), `unk_006200` (5), `ModeStartSelectPlayData` (5), `ModeStartCreatePlayData` (5), `ModeStartLoadPlayData` (3), `FramePlayDataInfo_2` (2) |
 | alone | `SerLoader_2` (56), `MenuStrategyStatusMy` (15), `unk_001F0C` (12), `CAbio` (7), `MenuStatusSub_Strategy` (5), `Item` (3), `MenuLevelUp_Strategy` (3), `TakeBackBalloon` (3), `unk_002BC8` (3), `FrameEquipStatChange` (2), `FrameMenuShopMoney` (2), `CMoneyItem`, `CMyPlayer_2`, `unk_115430`, `CModeGameFigure` (1 each) |
 | client | `FrameEquipStatChange` (28), `unk_001C90` (12), `MenuStrategyStatusMy` (7), `MenuStatusSub_Strategy` (5), `CAbio_2` (4), `Creature` (3), `MenuLevelUp_Strategy` (3), `FrameMenuShopMoney` (2), `Item` (2), `CMoneyItem` (1) |
@@ -50,7 +50,7 @@ A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It 
 - **`OSAlloc` in main: `game/OSAlloc.cpp`, 0x80017894–0x80017D84. Matching, 12/12 functions (0x4F0 bytes).**
   - It is one game TU, not a library object: it has the per-TU header statics and `__sinit` (0x80017CB8) like every other game unit, so the old `unk_80017894` became this unit whole. It also owns `__OSCurrHeap` (.sdata 0x804D56B8).
   - 8 functions are dolsdk2004 `os/OSAlloc.c` (doldecomp, MIT) release bodies, built with the **game's** flags (GC/2.6, `-O4,s`) as C++ with C linkage. A ninth, `OSDestroyHeap` (0x80017CA4), is the older SDK body that only sets `size = -1`.
-  - 2 are game additions, used only by `unk_80017D84`: `OSReferentCellSize` (whole cell size) and `OSAllocFromHeapTail` (searches the free list from its end and carves from the top of the cell). The names are guesses.
+  - 2 are game additions, used only by `heaps.cpp`: `OSReferentCellSize` (whole cell size) and `OSAllocFromHeapTail` (searches the free list from its end and carves from the top of the cell). The names are guesses.
 - **HVQM4 1.5 in `start.rel` (was `unk_007DC4`).** Sources are based on ShulkMaster/mk-da `src/hvqm4` (CC0-1.0, commit 3d6f177), the same code that SomeJakeGuy/lm-decomp `libs/hvqm4` (from projectPiki/pikmin, CC0) and ellierocks767/lsw1-decomp carry. They build with GC/1.3.2 and mk-da's SDK-style flags (`-O4,p`, `-fp_contract off`) plus the REL's `-sdata 0 -sdata2 0` (`cflags_hvqm4`). `HVQM4Pcm16` matches with GC/1.3.2 but not with GC/1.2.5 or GC/2.6. GC/1.3.2–2.7 score the same on the decoder.
   - **`hvqm4/hvqm4dec.c`** (0x7DC4–0xD584, 22 KB): NonMatching, **27/36 functions, 0x3C04/0x57C0 bytes**. Homeland's build is a variant of 1.5:
     - `VideoState` is 0x81A0 bytes, with two more 70×38 tables `nestMin`/`nestMax` built by the new `MakeNestMinMax`. `GetAotBasis`/`GetAotSumOne` read the basis range from them instead of scanning the 16 samples.

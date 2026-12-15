@@ -704,7 +704,7 @@ main.dol's game code: the engine the RELs run on.
 | `AMemManager.cpp` | 146 | AMemManager, asynchronous transfers between main memory and ARAM through the ARQ. |
 | `CellArray.cpp` | 157 | CellArray, a fixed pool of equal-sized cells with one "used" byte per cell. |
 | `ChargeSheet.cpp` | 216 | ChargeSheet, the base of the text sheets: splitting a message into lines of up to 50 bytes (keeping Shift-JIS characters whole) and appending them to the ring of... |
-| `DiscLoad.cpp` | 118 | DiscLoad (the class name from its RTTI), one queued file read of the disc system (unk_8002327C), allocated from its own pool. |
+| `DiscLoad.cpp` | 118 | DiscLoad (the class name from its RTTI), one queued file read of the disc system (disc_system.cpp), allocated from its own pool. |
 | `Font.cpp` | 774 | Font.cpp, text drawn with the boot ROM's Shift-JIS font (after the demo library's DEMOPuts: LoadSheet and DrawFontChar are near-copies). |
 | `Frame.cpp` | 301 | Frame, the base of the UI windows (its set-up, destructor, heap and placement), and the window drawing helpers: text in a window, the window background (nine pieces... |
 | `FrameAttachmentCaption.cpp` | 13 | FrameAttachmentCaption, a text frame that shows while the menu it is attached to is active. |
@@ -718,7 +718,7 @@ main.dol's game code: the engine the RELs run on.
 | `KtieEditorHiragana.cpp` | 42 | KtieEditorHiragana, the hiragana mode of the keypad editor. |
 | `KtieEditorKatakana.cpp` | 42 | KtieEditorKatakana, the katakana mode of the keypad editor. |
 | `KtieEditorReelWord.cpp` | 34 | KtieEditorReelWord, the base of the keypad modes whose reels are lists of strings. |
-| `MemReader.cpp` | 98 | MemReader, a read cursor over a buffer, and mpsStream's big-endian readers (the writers are in unk_800189CC). |
+| `MemReader.cpp` | 98 | MemReader, a read cursor over a buffer, and mpsStream's big-endian readers (the writers are in msg_writer.cpp). |
 | `MemoryCardStateCreate.cpp` | 97 | MemoryCardStateCreate, writing a new save file (the system area plus two copies of the slot areas) to the memory card. |
 | `MemoryCardStateFind.cpp` | 81 | MemoryCardStateFind, listing this game's save files on the memory card. |
 | `MemoryCardStateFormat.cpp` | 114 | MemoryCardStateFormat, asking twice whether to format the memory card and then formatting it. |
@@ -825,66 +825,66 @@ main.dol's game code: the engine the RELs run on.
 | `TFHSubstNodeTransformJoint.cpp` | 46 | TFHSubstNodeTransformJoint, a transform substance with a joint orientation and a skinning matrix. |
 | `TFHSubstPrimitive.cpp` | 57 | TFHSubstPrimitive, the instance of one primitive (display list) of a polygon mesh. |
 | `angle.cpp` | 122 | Angle helpers (radians). main.dol 0x800082B4-0x80008738. |
-| `main.cpp` | 18 | the program entry. Sets up the heap (unk_80017D84) and the system (unk_8001AD78), initializes the game (unk_80005794) and runs frames until the frame function returns... |
-| `unk_80005794.cpp` | 223 | game initialization and the mode loop. Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run through its prolog and epilog, and unlinked; fn_8000586C... |
-| `unk_80005C5C.cpp` | 11 | Two constant getters called once from the game init (unk_80005794), which stores the first result in .sbss. |
-| `unk_80005D38.cpp` | 749 | the system save data: the player's name, options, money, the current world, the game and server settings, the stat log, the network settings, play time and the flag... |
-| `unk_8000713C.cpp` | 59 | a world entry (two 13-byte names, two words, a short and a byte) with its serialization, and the "name：suffix" formatting of names. |
-| `unk_80007390.cpp` | 40 | a pending master-server request (id plus a 16-bit value; src/shared/MsConnect.inc calls it Pending2007), with set, clear, write and read. |
-| `unk_80007520.cpp` | 43 | the 0x80-byte settings block of unk_800081BC with two more bytes, and its serialization. |
-| `unk_8000770C.cpp` | 173 | StatLog (the REL's MsConnect name), a saved record of three bytes and a list of up to 35 (id, value) entries kept in a ring buffer; Write pads the list with empty... |
-| `unk_80007B20.cpp` | 50 | a random 31-bit id with a counter, saved as two words (used by unk_80005D38). |
-| `unk_80007CF4.cpp` | 107 | Color's constructor and colour interpolation: between two colours, and along a list of keyed colours (ending with a negative key). |
-| `unk_800081BC.cpp` | 27 | Two helpers for a 0x80-byte settings block (unk_80007520 embeds one at offset 0 and serializes all 0x80 bytes). |
-| `unk_80008738.cpp` | 146 | 2D vector helpers (Vec2 on the ground plane): distance, facing angle, moving along an angle, normalizing, segment intersection and point-to-segment distance. |
-| `unk_80008E84.cpp` | 67 | small vector helpers on the ground plane (x, z) and in 3D. |
-| `unk_800091C0.cpp` | 33 | a point on a Catmull-Rom spline through four control points. |
-| `unk_8000D598.cpp` | 193 | the system message box, a window with a text that closes on a button press (type 0, with a blinking arrow), after a timeout (type 1) or when its owner closes it (type 2). |
-| `unk_80014334.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |
-| `unk_80015418.cpp` | 217 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
-| `unk_80017D84.cpp` | 309 | the game heaps. Six OS heaps carved from the arena (5 shares heap 4's handle; its blocks are tracked and capped at 3 MiB), operator new/delete, and placement allocation. |
-| `unk_800189CC.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
-| `unk_80019344.cpp` | 38 | CellArray::Iterator. Names are guesses. |
-| `unk_8001A608.cpp` | 173 | a Tausworthe ("taus88") random number generator and its range helpers, with the game's generator (lbl_801ACAA4, seeded from the clock at startup). |
-| `unk_8001AD78.cpp` | 32 | early system setup. Resets the interrupt lock depth (unk_8001B364), initializes the memory card library, calls fn_8001AEA8(2) and sets up the paired-single... |
-| `unk_8001AEA8.cpp` | 186 | video setup and the double-buffered frame swap: the render mode, GX FIFO and two external frame buffers, and the pre-retrace callback that shows a finished frame... |
-| `unk_8001B364.cpp` | 23 | a nesting interrupt lock. The first Lock disables interrupts and the matching last Unlock restores them. |
-| `unk_8001B4AC.cpp` | 237 | number and string formatting: decimal digits, full-width (Shift-JIS) numbers, bounded string copies (plain and Shift-JIS aware), word wrapping into lines, and a... |
-| `unk_80020B38.cpp` | 60 | the digit and symbol mode of the keypad editor (a KtieEditorReelWord). |
-| `unk_80020D54.cpp` | 92 | a text entry window: an optional caption, a frame echoing the text, and the software keyboard (KtieEditor.cpp) below it. |
+| `bgm_player.cpp` | 330 | the background music player. A tune is a pair of DSP streams (sound/BGM/<name>_L.dsp and _R.dsp, played by bgm_stream.cpp) with a fading volume; a tune asked for... |
+| `bgm_stream.cpp` | 483 | one channel of streamed background music. |
+| `bgm_track.cpp` | 51 | the background music track: which one plays (0xFF: none) and at what volume. |
+| `catmull_rom.cpp` | 33 | a point on a Catmull-Rom spline through four control points. |
+| `cell_array_iterator.cpp` | 38 | CellArray::Iterator. Names are guesses. |
+| `color.cpp` | 107 | Color's constructor and colour interpolation: between two colours, and along a list of keyed colours (ending with a negative key). |
+| `comp_decompress.cpp` | 131 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
+| `disc_system.cpp` | 555 | the disc system. Reads are queued as DiscLoad requests in a ring of 255 (sQueue) and run one after another from the DVD callback; the files are numbered: below 0x3C0F... |
+| `disc_system_data.inc` | 212 | Texture data must be 32-byte aligned for GX and DMA. |
+| `draw_2d.cpp` | 612 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
+| `dvd.cpp` | 59 | thin wrappers over the SDK's DVD library (reads go at priority 2). |
+| `fades.cpp` | 436 | full-screen overlays (fades). Four layers, each drawn in one of three passes (its group), show a plain color, a fade to or from black or white, a fade between two... |
+| `heaps.cpp` | 309 | the game heaps. Six OS heaps carved from the arena (5 shares heap 4's handle; its blocks are tracked and capped at 3 MiB), operator new/delete, and placement allocation. |
+| `interrupt_lock.cpp` | 23 | a nesting interrupt lock. The first Lock disables interrupts and the matching last Unlock restores them. |
+| `ktie_editor_digits.cpp` | 60 | the digit and symbol mode of the keypad editor (a KtieEditorReelWord). |
+| `loading_screen.cpp` | 252 | the loading screen: a progress text and three lamps that light up as the load advances. |
+| `main.cpp` | 18 | the program entry. Sets up the heap (heaps.cpp) and the system (system_init.cpp), initializes the game (mode_loop.cpp) and runs frames until the frame function... |
+| `memory_card.cpp` | 194 | the memory card front end. Each request constructs its MemoryCardState in the one state buffer and records which operation is running (lbl_804D7984); fn_800252E0... |
+| `memory_card_driver.cpp` | 685 | the memory card driver. One operation at a time (mount, create, write, read, format, error report) runs as a state machine in lbl_804D79BC; each step function runs it... |
+| `menu_stack.cpp` | 217 | the players' menu stacks (MenuStack, a MenuList of the open menus, bottom first): the top menu has the focus. |
+| `menu_switch.cpp` | 107 | MenuSwitch, a menu of items that switch between values with left/right. |
+| `message_log.cpp` | 308 | the message log: up to 15 lines of text on screen that fade in one after another (or type out a character at a time) and fade out together. |
+| `mode_loop.cpp` | 223 | game initialization and the mode loop. Each mode is a REL module (0x3C0F + n) loaded from disc, linked, run through its prolog and epilog, and unlinked; fn_8000586C... |
+| `model_group.cpp` | 326 | an animated model group: one TFH animation (the TFHNodeAnimation of its data) and the models it animates, loaded from the ids the animation leaves unbound. |
+| `ms_pending_request.cpp` | 40 | a pending master-server request (id plus a 16-bit value; src/shared/MsConnect.inc calls it Pending2007), with set, clear, write and read. |
+| `msg_writer.cpp` | 74 | MsgWriter, a write cursor over a caller-supplied buffer, and mpsStream's big-endian writers. |
+| `net_constants.cpp` | 59 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/NETWORK.md); src/client/CNetStartupTask.cpp refers to the keys... |
+| `net_settings.cpp` | 138 | the network settings read from the system's network configuration (NETCFG, src/netcfg): connection type, DHCP host name, PPPoE user and password, or a static address. |
+| `pad.cpp` | 585 | the controllers. Each frame the pads are read into a two-entry history (with the sticks scaled and the triggers given a dead zone), then turned into button words: the... |
+| `play_time.cpp` | 81 | the play time clock: accumulated OS ticks, saved as 8 bytes and shown as "hhh:mm". |
+| `ramp.cpp` | 30 | an integer value that moves linearly to a target over a number of steps. |
+| `random.cpp` | 173 | a Tausworthe ("taus88") random number generator and its range helpers, with the game's generator (lbl_801ACAA4, seeded from the clock at startup). |
+| `random_id.cpp` | 50 | a random 31-bit id with a counter, saved as two words (used by system_save.cpp). |
+| `save_buffer.cpp` | 54 | helpers over the save data buffer at 0x8031CF80 (defined here): the four slot areas, clearing it, and the player name stored in it. |
+| `settings_block.cpp` | 43 | the 0x80-byte settings block of unk_800081BC with two more bytes, and its serialization. |
+| `sound.cpp` | 1148 | the sound system on MusyX: the sound groups (pushed and popped as a stack, their sample data streamed from the disc through a 256 KiB window), the two background... |
+| `sound_3d.cpp` | 73 | playing a sound effect at a position in the world, quieter with distance from the camera's target and panned by its horizontal offset. |
+| `stat_log.cpp` | 173 | StatLog (the REL's MsConnect name), a saved record of three bytes and a list of up to 35 (id, value) entries kept in a ring buffer; Write pads the list with empty... |
+| `stream_cache.cpp` | 369 | streamed file reads with an ARAM cache. Up to eight files (the first 128 KB of each) can be preloaded into ARAM slots, one at a time, through two 32 KB staging... |
+| `system_init.cpp` | 32 | early system setup. Resets the interrupt lock depth (interrupt_lock.cpp), initializes the memory card library, calls fn_8001AEA8(2) and sets up the paired-single... |
+| `system_message_box.cpp` | 193 | the system message box, a window with a text that closes on a button press (type 0, with a blinking arrow), after a timeout (type 1) or when its owner closes it (type 2). |
+| `system_save.cpp` | 749 | the system save data: the player's name, options, money, the current world, the game and server settings, the stat log, the network settings, play time and the flag... |
+| `text_entry_window.cpp` | 92 | a text entry window: an optional caption, a frame echoing the text, and the software keyboard (KtieEditor.cpp) below it. |
+| `text_format.cpp` | 237 | number and string formatting: decimal digits, full-width (Shift-JIS) numbers, bounded string copies (plain and Shift-JIS aware), word wrapping into lines, and a... |
+| `textures_2d.cpp` | 265 | the 2D texture table. Textures 0-12 come from the palette built into main.dol; 13-82 are palette files loaded from the disc (or handed over in memory) into slots. |
+| `unk_80005C5C.cpp` | 11 | Two constant getters called once from the game init (mode_loop.cpp), which stores the first result in .sbss. |
+| `unk_800081BC.cpp` | 27 | Two helpers for a 0x80-byte settings block (settings_block.cpp embeds one at offset 0 and serializes all 0x80 bytes). |
 | `unk_800210A4.cpp` | 4 | a unit with no code of its own, only the prefix's common statics and their initializer (__sinit). |
-| `unk_80021170.cpp` | 138 | the network settings read from the system's network configuration (NETCFG, src/netcfg): connection type, DHCP host name, PPPoE user and password, or a static address. |
-| `unk_800214A8.cpp` | 41 | network constants and two small lookups. The RELs read the host name and the two cipher keys (see docs/NETWORK.md); src/client/CNetStartupTask.cpp refers to the keys... |
 | `unk_8002169C.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80021768.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80021834.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
-| `unk_80021900.cpp` | 585 | the controllers. Each frame the pads are read into a two-entry history (with the sticks scaled and the triggers given a dead zone), then turned into button words: the... |
-| `unk_80022FAC.cpp` | 59 | thin wrappers over the SDK's DVD library (reads go at priority 2). |
 | `unk_800231B0.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
-| `unk_8002327C.cpp` | 555 | the disc system. Reads are queued as DiscLoad requests in a ring of 255 (sQueue) and run one after another from the DVD callback; the files are numbered: below 0x3C0F... |
-| `unk_8002327C_data.inc` | 212 | Texture data must be 32-byte aligned for GX and DMA. |
-| `unk_80024600.cpp` | 131 | decompression of "COMP" files (an LZSS variant with an 8 KiB window; see tools/comp.py). |
 | `unk_80024EB4.cpp` | 5 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
-| `unk_80024F80.cpp` | 194 | the memory card front end. Each request constructs its MemoryCardState in the one state buffer and records which operation is running (lbl_804D7984); fn_800252E0... |
-| `unk_800255B4.cpp` | 685 | the memory card driver. One operation at a time (mount, create, write, read, format, error report) runs as a state machine in lbl_804D79BC; each step function runs it... |
-| `unk_800265A4.cpp` | 54 | helpers over the save data buffer at 0x8031CF80 (defined here): the four slot areas, clearing it, and the player name stored in it. |
 | `unk_80028354.cpp` | 14 | Seven empty functions, presumably hooks whose bodies were compiled out of the release build. |
-| `unk_8002843C.cpp` | 81 | the play time clock: accumulated OS ticks, saved as 8 bytes and shown as "hhh:mm". |
-| `unk_800287C0.cpp` | 1148 | the sound system on MusyX: the sound groups (pushed and popped as a stack, their sample data streamed from the disc through a 256 KiB window), the two background... |
-| `unk_8002A3E4.cpp` | 73 | playing a sound effect at a position in the world, quieter with distance from the camera's target and panned by its horizontal offset. |
-| `unk_8002A6D0.cpp` | 51 | the background music track: which one plays (0xFF: none) and at what volume. |
-| `unk_8002A8CC.cpp` | 330 | the background music player. A tune is a pair of DSP streams (sound/BGM/<name>_L.dsp and _R.dsp, played by unk_8002B1C8) with a fading volume; a tune asked for while... |
-| `unk_8002B1C8.cpp` | 483 | one channel of streamed background music. |
-| `unk_8002BF6C.cpp` | 369 | streamed file reads with an ARAM cache. Up to eight files (the first 128 KB of each) can be preloaded into ARAM slots, one at a time, through two 32 KB staging... |
-| `unk_8002CA60.cpp` | 30 | an integer value that moves linearly to a target over a number of steps. |
-| `unk_8002CBA0.cpp` | 252 | the loading screen: a progress text and three lamps that light up as the load advances. |
-| `unk_8002E8E8.cpp` | 265 | the 2D texture table. Textures 0-12 come from the palette built into main.dol; 13-82 are palette files loaded from the disc (or handed over in memory) into slots. |
-| `unk_8002EFF4.cpp` | 612 | 2D drawing on the GX FIFO. Sets up an orthographic screen projection (origin at the screen's centre, looked at from z = -100 with y down), switches between the vertex... |
-| `unk_800308CC.cpp` | 436 | full-screen overlays (fades). Four layers, each drawn in one of three passes (its group), show a plain color, a fade to or from black or white, a fade between two... |
-| `unk_800317CC.cpp` | 308 | the message log: up to 15 lines of text on screen that fade in one after another (or type out a character at a time) and fade out together. |
-| `unk_800321D4.cpp` | 326 | an animated model group: one TFH animation (the TFHNodeAnimation of its data) and the models it animates, loaded from the ids the animation leaves unbound. |
 | `unk_80032B5C.cpp` | 2 | only the per-TU header statics remain (any code was dead-stripped at link), so the unit is just its __sinit. |
 | `unk_80036870.cpp` | 2005 | m2c draft (build/scratch/tfhconv.py) |
+| `vec2.cpp` | 146 | 2D vector helpers (Vec2 on the ground plane): distance, facing angle, moving along an angle, normalizing, segment intersection and point-to-segment distance. |
+| `vec_helpers.cpp` | 67 | small vector helpers on the ground plane (x, z) and in 3D. |
+| `video.cpp` | 186 | video setup and the double-buffered frame swap: the render mode, GX FIFO and two external frame buffers, and the pre-retrace callback that shows a finished frame... |
+| `world_entry.cpp` | 59 | a world entry (two 13-byte names, two words, a short and a byte) with its serialization, and the "name：suffix" formatting of names. |
 
 ## src/alone (62 files)
 
@@ -966,7 +966,7 @@ client.rel only (online play against a host).
 | `CModeStateSelectWorld.cpp` | 419 | CModeStateSelectWorld (client): choosing a world. |
 | `CModeStateWorldIn.cpp` | 477 | CModeStateWorldIn (client): entering the chosen world. |
 | `CNetStartupTask.cpp` | 426 | 26 of 28 functions match (including the compiler-generated destructors of the three global objects); see the NONMATCHING notes below. |
-| `CSocketMS.cpp` | 453 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
+| `CSocketMS.cpp` | 463 | Client connection to the master server (njzbnpup.chunsoft.co.jp:12417). |
 | `CSocketMS_2.cpp` | 114 | The world list query (client; CModeStateSelectWorld): connects to the master server and asks for the worlds matching a filter (0x2002). |
 | `CSocketPS.cpp` | 2901 | The client's connection to the world host (port 9003). |
 | `MenuGame.cpp` | 202 | The game menu (client): a ring of the config menu, the message log and going home (or retreating), which asks first and saves when it can. |
@@ -1039,7 +1039,7 @@ server.rel only (the built-in host and the god view).
 | `SModeStateWorldDestroy.cpp` | 101 | The host game mode's world-destroy state (server; RTTI "SModeStateWorldDestroy"): withdraws the world from the master server (unless offline), then deletes the saved... |
 | `SNetStartupTask.cpp` | 445 | Server network root (RTTI "SNetStartupTask"): owns the player server system (gClientsActive) and the master-server socket, configures the mps layer (buffer sizes,... |
 | `SSocketMS.cpp` | 507 | The end of a hosted world (server.rel): the god's "end the game" sequence. |
-| `SSocketMS_2.cpp` | 968 | A host's connection to the master server (server.rel). |
+| `SSocketMS_2.cpp` | 978 | A host's connection to the master server (server.rel). |
 | `SSocketMS_3.cpp` | 80 | WorldPublisher (placeholder name): registers the host's world with the master server. |
 | `StateClientCreateAccount.cpp` | 199 | A client making a new account (server only): the server checks the client's version, the world's password and the host, makes the account's player and puts it in the... |
 | `TState_GodSystem.cpp` | 654 | The god system's screen machine (server TState_GodSystem; gActingList, a GodStateHandler): the world, dungeon and detail screens it switches between, the countdown to... |

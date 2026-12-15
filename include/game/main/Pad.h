@@ -1,7 +1,7 @@
 #ifndef GAME_MAIN_PAD_H
 #define GAME_MAIN_PAD_H
 
-// The controllers as main.dol's own code sees them (unk_80021900 and
+// The controllers as main.dol's own code sees them (pad.cpp and
 // neighbours). The REL code's copy of these helpers is in
 // include/game/StateCCP.h; the address names are kept for it.
 

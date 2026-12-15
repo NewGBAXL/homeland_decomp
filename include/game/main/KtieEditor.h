@@ -5,7 +5,7 @@
 // (KtieEditor.cpp) and its input modes, one TU each: KtieEditorReelWord
 // (KtieEditorReelWord.cpp), KtieEditorHiragana (KtieEditorHiragana.cpp), KtieEditorKatakana
 // (KtieEditorKatakana.cpp), KtieEditorAlphabetL (KtieEditorAlphabetL.cpp) and one more reel mode
-// (unk_80020B38, whose RTTI name the fan translation overwrote). Class names
+// (ktie_editor_digits.cpp, whose RTTI name the fan translation overwrote). Class names
 // come from their RTTI; method and member names are guesses. The editor
 // state is static (globals in KtieEditor.cpp); the mode objects only carry a
 // vtable.

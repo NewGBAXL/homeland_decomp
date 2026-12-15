@@ -429,7 +429,7 @@ where noted below.
 | 0x701D | UrgentAnnouncement | **their sample sends the text alone**, but the host's handler (`6FFB4`) reads s16 kind and s32 length first, so that sample would not display |
 
 Result codes (the s8 that starts most replies). main.dol `fn_800214A8`
-(`src/game/unk_800214A8.cpp`) maps each to a network error, and the error
+(`src/game/net_constants.cpp`) maps each to a network error, and the error
 texts (`src/shared/ErrorTexts.inc`) give the game's own meaning. The player
 sees 20000 + the error. HomeLandServer's code list matches this table.
 
@@ -529,7 +529,7 @@ sockets.
 ### Direct-IP mode
 
 The game can run with no master server at all. `lbl_804D6DCC` (main.dol,
-`src/game/unk_80005D38.cpp`) is the connection mode: 0 = through the master
+`src/game/system_save.cpp`) is the connection mode: 0 = through the master
 server, 1 = direct IP.
 
 - It is saved with the game (`WriteU8`/`ReadU8` in the save code), and

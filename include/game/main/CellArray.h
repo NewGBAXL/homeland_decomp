@@ -3,7 +3,7 @@
 
 // Fixed-capacity pool of equal-sized cells with a "used" byte per cell.
 // The class name comes from its RTTI string ("CellArray"); its methods are in
-// CellArray.cpp and the iterator in unk_80019344. Member and method names are
+// CellArray.cpp and the iterator in cell_array_iterator.cpp. Member and method names are
 // guesses. server/GameObject.cpp calls Get (0x80019178) by its address name
 // on its client-record pool.
 class CellArray {

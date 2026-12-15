@@ -4,7 +4,7 @@ main	0x800178B4	0x34	DLExtract	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c 
 main	0x800178E8	0xAC	DLInsert	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
 main	0x80017994	0x8	OSReferentSize?	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	GUESS: variant (lwz -0x18), 0.80
 main	0x8001799C	0xEC	OSAllocFromHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
-main	0x80017A88	0xCC	OSAllocFromHeap variant?	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	GUESS: game-modified alloc w/ 0x40 split, 0.80; called from unk_80017D84
+main	0x80017A88	0xCC	OSAllocFromHeap variant?	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	GUESS: game-modified alloc w/ 0x40 split, 0.80; called from heaps.cpp
 main	0x80017B54	0x5C	OSFreeToHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
 main	0x80017BB0	0x10	OSSetCurrentHeap	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size
 main	0x80017BC0	0x70	OSInitAlloc	dolphin/os/OSAlloc.c	dolsdk2004 src/os/OSAlloc.c built GC/2.6 -O4,s (game flags)	masked-opcode 1.00, exact size

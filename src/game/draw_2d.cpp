@@ -83,9 +83,9 @@ void GXBegin(int type, int vtxfmt, u16 nverts);
 u16 GXGetTexObjWidth(const GXTexObj* obj);
 u16 GXGetTexObjHeight(const GXTexObj* obj);
 
-extern GXRenderModeObj lbl_801ACACC; // the render mode (unk_8001AEA8)
+extern GXRenderModeObj lbl_801ACACC; // the render mode (video.cpp)
 
-// Textures (unk_8002E8E8, Font.cpp).
+// Textures (textures_2d.cpp, Font.cpp).
 void fn_8002E174(int a, int width, int height);
 void fn_8002EC24(int texture);
 GXTexObj* fn_8002ED08(int texture);

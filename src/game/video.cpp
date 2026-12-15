@@ -1,7 +1,7 @@
 // main.dol 0x8001AEA8-0x8001B364: video setup and the double-buffered frame
 // swap: the render mode, GX FIFO and two external frame buffers, and the
 // pre-retrace callback that shows a finished frame every sInterval retraces.
-// unk_8001AD78 calls fn_8001AEA8(2); the REL's ModeReset calls fn_8001B09C.
+// system_init.cpp calls fn_8001AEA8(2); the REL's ModeReset calls fn_8001B09C.
 // Names are guesses.
 
 // From dolphin/gx and dolphin/vi (the SDK headers need the SDK's libc).
@@ -81,7 +81,7 @@ static u32 sLastSwap;
 static u8 sSwapPending;
 static u8 sSwapDone;
 static void* sXfb[2];
-u8 lbl_804D75A0; // clear the EFB on copy (set by unk_800308CC)
+u8 lbl_804D75A0; // clear the EFB on copy (set by fades.cpp)
 static s8 sManualSwap;
 
 static void RetraceCallback(u32 count);

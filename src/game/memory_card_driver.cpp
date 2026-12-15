@@ -93,18 +93,18 @@ s32 CARDFormatAsync(s32 chan, CARDCallback callback);
 s32 CARDGetResultCode(s32 chan);
 
 typedef void (*MessageCallback)(void* arg);
-// The system message box (unk_8000D598).
+// The system message box (system_message_box.cpp).
 void fn_8000D6F4(const char* text, int priority, void* arg, MessageCallback cb);
 void fn_8000D730(const char* text, int priority, s16 timer, void* arg, MessageCallback cb);
 void fn_8000D984(int priority, u8 runCallback);
-// unk_8002327C: whether a file belongs to this game.
+// disc_system.cpp: whether a file belongs to this game.
 u8 fn_80023E78(const u8* company, const u8* gameName);
-// Save data (unk_800265A4, unk_8002843C).
+// Save data (save_buffer.cpp, play_time.cpp).
 void fn_80028358(mpsStream* s);
 void fn_8002835C(mpsStream* s);
 void fn_80028360(mpsStream* s);
 void fn_80028364(mpsStream* s);
-// unk_8002E8E8.
+// textures_2d.cpp.
 void fn_8002EDD4(void* pal);
 // Whether a file is one of ours (REL-side helper in main.dol).
 int NETCFGIsConfigFile(u8 attr, CARDStat* stat);

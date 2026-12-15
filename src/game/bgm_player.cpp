@@ -1,6 +1,6 @@
 // main.dol 0x8002A8CC-0x8002B1C8: the background music player. A tune is a
 // pair of DSP streams (sound/BGM/<name>_L.dsp and _R.dsp, played by
-// unk_8002B1C8) with a fading volume; a tune asked for while another plays
+// bgm_stream.cpp) with a fading volume; a tune asked for while another plays
 // waits in mNext until the first has stopped. Names are guesses.
 
 extern "C" {
@@ -8,12 +8,12 @@ char* strcpy(char* dst, const char* src);
 char* strcat(char* dst, const char* src);
 char* strncpy(char* dst, const char* src, unsigned long n);
 
-// The interrupt lock (unk_8001B364).
+// The interrupt lock (interrupt_lock.cpp).
 void fn_8001B364();
 void fn_8001B3A4();
 }
 
-// One channel's DSP stream (unk_8002B1C8; 0x140 bytes).
+// One channel's DSP stream (bgm_stream.cpp; 0x140 bytes).
 struct BgmStream {
     /* 0x000 */ u8 _000[0x133];
     /* 0x133 */ u8 mState;
@@ -23,7 +23,7 @@ struct BgmStream {
     bool Is(int state) const { return state == mState; }
 };
 
-// A value moving linearly to a target (unk_8002CA60).
+// A value moving linearly to a target (ramp.cpp).
 struct IntTween {
     /* 0x00 */ s32 mValue;
     /* 0x04 */ s32 mDelta;
@@ -40,7 +40,7 @@ struct IntTween {
 struct Bgm;
 
 extern "C" {
-// unk_8002B1C8 (the streams).
+// bgm_stream.cpp (the streams).
 void fn_8002B1C8(BgmStream* s);
 void fn_8002B284(BgmStream* s);
 u8 fn_8002B330(BgmStream* s, Bgm* owner, const char* path, u8 volume, int pan);

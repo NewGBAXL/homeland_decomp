@@ -9,13 +9,13 @@ extern const char* const lbl_804D9600; // format the card?
 extern const char* const lbl_804D9608; // really format it?
 extern const char* const lbl_804D960C; // formatting failed
 extern const char* const lbl_804D9610; // formatted
-// unk_8000D598: the notice window.
+// system_message_box.cpp: the notice window.
 void fn_8000D6C4(const char* text, int a, int b, int c);
 void fn_8000D6F4(const char* text, int buttons, void* ctx, void (*callback)(void*));
 void fn_8000D984(int a, int b);
-// unk_80015418: a player's menu stack.
+// menu_stack.cpp: a player's menu stack.
 MenuStack* fn_80015538(int player);
-// unk_80024F80: the card driver.
+// memory_card.cpp: the card driver.
 void fn_80025DF0(void); // starts formatting
 int fn_80025DFC(void);  // -1 while busy, else the result
 }

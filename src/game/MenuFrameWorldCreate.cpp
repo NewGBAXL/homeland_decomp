@@ -17,7 +17,7 @@ int fn_8002D72C(const char* text); // width
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
 extern TextColor lbl_804D5C90;
-// 2D drawing (unk_8002EFF4).
+// 2D drawing (draw_2d.cpp).
 void fn_8002F108();
 void fn_8002F36C();
 void fn_8002F5A4(s16 x, s16 y, s16 z, u16 width, u16 height, const Color& color);

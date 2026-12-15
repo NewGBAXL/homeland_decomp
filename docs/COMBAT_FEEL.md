@@ -4,7 +4,7 @@ These are plain-language notes on how Homeland's combat is *timed*, taken from t
 
 ## Frame rate
 
-- **The game runs at 30 fps.** Video init is called with a swap interval of 2 on a 60 Hz NTSC mode (`fn_8001AEA8(2)` in `src/game/unk_8001AD78.cpp`). Every motion counts in these 30 fps frames.
+- **The game runs at 30 fps.** Video init is called with a swap interval of 2 on a 60 Hz NTSC mode (`fn_8001AEA8(2)` in `src/game/system_init.cpp`). Every motion counts in these 30 fps frames.
 - **1 frame ≈ 33 ms.** The tables below give milliseconds at 30 fps.
 
 ## The model: the host decides, the client schedules each beat

@@ -189,7 +189,7 @@ who gets r31, r30, … Most were found by the permuter, then reused by hand.
   reordered four saved registers in StateHit; neither alone did.
 - **Subtract in place for floats:** `dx -= c; pan = k * (dx / d);` keeps the
   difference in `dx`'s FPR, where `k * ((dx - c) / d)` gives it a new one
-  (unk_8002A3E4, batch 60). The float twin of "multiply in place".
+  (sound_3d.cpp, batch 60). The float twin of "multiply in place".
 - **A const cast as a call argument:** `F((const u8)mIndex, ...)` adds a temp
   like a getter inline and fixed an epilogue restore order
   (TFHFCurveObjectPolygonBlendWeight).

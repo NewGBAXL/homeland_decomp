@@ -5,12 +5,12 @@
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-// unk_8000D598: the notice window.
+// system_message_box.cpp: the notice window.
 extern const u32 lbl_804D9630;
 void fn_8000D6C4(u32 msg, int a, int b, int c);
 void fn_8000D984(int a, int b);
 void fn_8002D210(int a);
-// unk_80024F80: the card driver.
+// memory_card.cpp: the card driver.
 extern int lbl_804D79D8; // the last asynchronous result
 void fn_8002501C(void);
 void fn_800257D8(void);
@@ -18,7 +18,7 @@ void fn_80025B28(const char* fileName, int offset, u32 length, void* buffer);
 int fn_80025B88(void);
 void fn_800260B8(int result);
 int fn_800260C8(int a);
-// unk_800265A4: the save data buffer.
+// save_buffer.cpp: the save data buffer.
 extern u8 lbl_8031CF80[];
 extern s8 lbl_804D79F4; // the system area changed
 void fn_80026414(void* p, u32 size);

@@ -21,7 +21,7 @@ struct MenuPoint {
     u16 y;
 };
 
-// A player's open menus, bottom first (unk_80015418; no RTTI).
+// A player's open menus, bottom first (menu_stack.cpp; no RTTI).
 class MenuStack : public MenuList {
 public:
     MenuStack() { mFocused = 1; }
@@ -35,7 +35,7 @@ public:
         return it;
     }
 
-    // MenuList::Advance again (unk_80015418 has its own copy).
+    // MenuList::Advance again (menu_stack.cpp has its own copy).
     Iterator Advance(Iterator it, s16 n, bool wrap);
 
     /* 0x7C */ PlayerPad mPad;
@@ -49,7 +49,7 @@ void fn_80009998(void* p);
 bool fn_800099E0(Menu* menu);
 bool fn_80009A98(Menu* menu);
 
-// unk_80015418 (MenuStack).
+// menu_stack.cpp (MenuStack).
 bool fn_80015558(MenuStack* stack, Menu* menu); // push
 void fn_800156A4(MenuStack* stack, Menu* menu); // remove
 void fn_800158C4(MenuStack* stack, Menu* menu);
@@ -599,7 +599,7 @@ public:
 };
 
 // A menu whose items each switch between values with left/right
-// (unk_80014334); everything is done through the description's callbacks.
+// (menu_switch.cpp); everything is done through the description's callbacks.
 class MenuSwitch : public Menu {
 public:
     class Strategy : public MenuStrategy {

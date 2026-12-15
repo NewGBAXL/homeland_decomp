@@ -12,7 +12,7 @@ extern "C" {
 char* strcpy(char* dst, const char* src);
 // Draws a window background (Frame.cpp).
 void fn_8000AF08(int a, const TextColor& color, int style, const int* rect);
-// Pad focus (unk_80021900).
+// Pad focus (pad.cpp).
 void fn_80021F5C(PlayerPad* pad);
 void fn_80022D50(PlayerPad* pad);
 void fn_80022D90(PlayerPad* pad);

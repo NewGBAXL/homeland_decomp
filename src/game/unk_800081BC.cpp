@@ -1,5 +1,5 @@
 // main.dol 0x800081BC-0x800082B4. Two helpers for a 0x80-byte settings block
-// (unk_80007520 embeds one at offset 0 and serializes all 0x80 bytes). The
+// (settings_block.cpp embeds one at offset 0 and serializes all 0x80 bytes). The
 // server REL resets one with fn_800081BC (SModeStateServerWorldCreate) and
 // reads fn_800081DC on the global copy at 0x8017C690 (SModeGame).
 

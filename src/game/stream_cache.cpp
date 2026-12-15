@@ -2,7 +2,7 @@
 // Up to eight files (the first 128 KB of each) can be preloaded into ARAM
 // slots, one at a time, through two 32 KB staging buffers; a reader (up to
 // four open at once) whose file is cached reads from ARAM, otherwise from
-// the disc. The BGM streams (unk_8002B1C8) read through these. Names are
+// the disc. The BGM streams (bgm_stream.cpp) read through these. Names are
 // guesses.
 
 struct DVDCommandBlock;

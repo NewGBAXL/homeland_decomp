@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-// The game's random number generator (main.dol unk_8001A608.cpp).
+// The game's random number generator (main.dol random.cpp).
 struct Random {
     u32 s1;
     u32 s2;

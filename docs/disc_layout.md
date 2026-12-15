@@ -75,7 +75,7 @@ tools/allbin.py --iso ISO build-iso repl/ out.iso
 
 ### COMP compression
 
-COMP is a custom LZSS format, decompressed in the game by `Decode` / `fn_800248C8` (src/game/unk_80024600.cpp). `tools/comp.py` decompresses it; it was checked against 300 entries.
+COMP is a custom LZSS format, decompressed in the game by `Decode` / `fn_800248C8` (src/game/comp_decompress.cpp). `tools/comp.py` decompresses it; it was checked against 300 entries.
 
 ```
 0x0  "COMP"

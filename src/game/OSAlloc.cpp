@@ -7,7 +7,7 @@
 // doldecomp/dolsdk2004 src/os/OSAlloc.c (MIT; see docs/code_scope.md), reduced
 // to their release (NDEBUG) bodies. OSDestroyHeap is the older SDK version
 // that only marks the heap as unused. OSReferentCellSize and
-// OSAllocFromHeapTail are game additions, used only by unk_80017D84; their
+// OSAllocFromHeapTail are game additions, used only by heaps.cpp; their
 // names are guesses.
 
 #include "types.h"
