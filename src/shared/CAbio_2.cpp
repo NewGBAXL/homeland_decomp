@@ -394,6 +394,22 @@ extern "C" void fn_3_DB18(ActionTarget* t, CCreature* actor, int frame, const Ac
     }
 }
 
+// Turns the target to face the actor, unless it is locked.
+static inline void FaceActor(CCreature* target, CCreature* actor) {
+    const Vec2* to = &actor->mPos;
+    u8 moved = 0;
+    if (target->mPos.x != to->x || target->mPos.y != to->y) {
+        moved = 1;
+    }
+    if (moved) {
+        f32 angle;
+        fn_800087E0(&angle, &target->mPos, to);
+        if (!(((u8*)target)[0x23] & 0x10)) {
+            target->mFacing = angle;
+        }
+    }
+}
+
 // The damage shown for a hit (or a miss, a dodge or a guard).
 extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
@@ -424,18 +440,7 @@ extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unk10 = t->unkA.unkC;
         if (t->unkA.unkD & 8) {
             if (actor) {
-                u8 moved = 0;
-                const Vec2* to = &actor->mPos;
-                if (target->mPos.x != to->x || target->mPos.y != to->y) {
-                    moved = 1;
-                }
-                if (moved) {
-                    f32 angle;
-                    fn_800087E0(&angle, &target->mPos, to);
-                    if (!(((u8*)target)[0x23] & 0x10)) {
-                        target->mFacing = angle;
-                    }
-                }
+                FaceActor(target, actor);
             }
             e.unk8 = 0xAC;
         } else {
@@ -1211,22 +1216,6 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
 #pragma pop
 
 extern const int lbl_3_rodata_26DDC; // (placeholder)
-
-// Turns the target to face the actor, unless it is locked.
-static inline void FaceActor(CCreature* target, CCreature* actor) {
-    const Vec2* to = &actor->mPos;
-    u8 moved = 0;
-    if (target->mPos.x != to->x || target->mPos.y != to->y) {
-        moved = 1;
-    }
-    if (moved) {
-        f32 angle;
-        fn_800087E0(&angle, &target->mPos, to);
-        if (!(((u8*)target)[0x23] & 0x10)) {
-            target->mFacing = angle;
-        }
-    }
-}
 
 // Kind 0x28: a blow that knocks back (and hurts), dodged, or only shown.
 #pragma push
