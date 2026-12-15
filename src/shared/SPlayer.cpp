@@ -1125,7 +1125,7 @@ extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster);
 // Whether it can bind the monster.
 u8 SPlayer::V110(SCreature* other) {
     if (!(other->mType & 0x20)) {
-        HANG();
+        return 0;
     }
     if (!V10C() || !other->V10C()) {
         return 0;
@@ -1652,7 +1652,7 @@ static int MeetBoth(SCreature* a, SCreature* b) {
     }
     CameraField* field = ((Camera*)a->mZone)->GetField();
     if (!field) {
-        HANG();
+        return 0;
     }
     Vec2 pa = a->mPos;
     Vec2 pb = b->mPos;
@@ -1814,7 +1814,7 @@ int SPlayer::V128() {
 // Whether it can pre-bind the monster.
 u8 SPlayer::V12C(SCreature* other) {
     if (!(other->mType & 0x20)) {
-        HANG();
+        return 0;
     }
     if (!V128() || !other->V128()) {
         return 0;
