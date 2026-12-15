@@ -561,8 +561,8 @@ extern "C" void fn_3_DFF8(ActionTarget* t, CCreature* actor, int frame, const Ac
         *(f32*)((u8*)&e + 0x18) = 0.2f;
         *(s16*)((u8*)&e + 0x1C) = 30;
     } else {
-        InitDamage(e);
         e.unk4 = frame;
+        InitDamage(e);
         e.unkC = shown;
         e.unk10 = t->unkA.unkC;
         switch (type) {
