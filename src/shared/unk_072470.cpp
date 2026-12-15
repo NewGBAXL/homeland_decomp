@@ -40,13 +40,20 @@ extern const char* lbl_804D95D8;
 class MenuText : public Menu {
 public:
     MenuText(const MenuPoint& pos, void* user, MenuStack* stack, int (*callback)(void* user, int result), s16 delay);
-    static MenuPoint Place(MenuPoint pos, const char* text, int fontSize);
     static int TextHeight(const char* text, int fontSize);
     static int TextWidth(const char* text, int fontSize);
 
     /* 0x10 */ char mText[0xB8];
     /* 0xC8 */ u8 mStrategy[0x18]; // RelMenu.h
 };
+
+// MenuText::Place (MenuText_Strategy.cpp). Its MenuPoint is RelMenu.h's,
+// which has constructors, so it is returned through a hidden pointer and the
+// position is passed by address. This file's MenuPoint (main/Menu.h) has no
+// constructors, so declaring Place with it here would pass the arguments in the
+// wrong registers. Declared by its linker name with the real convention.
+extern "C" void Place__8MenuTextF9MenuPointPCci(MenuPoint* out, const MenuPoint* pos, const char* text,
+                                                int fontSize);
 
 // A menu point built in place (as GodGameMenu.h's).
 struct Point : public MenuPoint {
@@ -261,7 +268,9 @@ extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
 #ifndef MODULE_ALONE
     fn_3_73290();
 #endif
-    MenuPoint pos = MenuText::Place(sSavedPos, lbl_804D95CC, 0x14);
+    MenuPoint pos;
+    MenuPoint from = sSavedPos;
+    Place__8MenuTextF9MenuPointPCci(&pos, &from, lbl_804D95CC, 0x14);
     MenuText* text = new MenuText(pos, 0, menu->mStack, 0, 0);
     strcpy(text->mText, lbl_804D95CC);
     int height = MenuText::TextHeight(text->mText, text->mFrame->mFontSize);

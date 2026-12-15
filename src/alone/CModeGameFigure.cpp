@@ -756,12 +756,14 @@ void CModeGameFigure::Input() {
         } else {
             fn_80029D18(0x12);
         }
+        return;
     }
     if (PadCancelHeld(&mPad)) {
         fn_80029D18(3);
         lbl_804D6DD8 = 0xFF;
         mState = 4;
         fn_80030E50(0, 0, 30);
+        return;
     }
     int dir = -1;
     if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 27) & 1 : 0) {
