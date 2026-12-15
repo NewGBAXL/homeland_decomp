@@ -363,11 +363,7 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
                 continue;
             }
             EffectPtr<EffectCCr> effect;
-            effect.mEffect = new (4) EffectCCr(&look->mEffect, c);
-            if (effect.mEffect && !effect.mEffect->mAlive) {
-                delete effect.mEffect;
-                effect.mEffect = 0;
-            }
+            effect.Set(new (4) EffectCCr(&look->mEffect, c));
             if (look->mModelFlag > 0) {
                 c->mModel->HideEffectFor(look->mModelFlag);
             }
@@ -3361,11 +3357,7 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
         spec.unk4 = *(const s16*)(msg + 4);
         spec.mVariant = 4;
         EffectPtr<EffectCCrFeatBlockGas> effect;
-        effect.mEffect = new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale);
-        if (effect.mEffect && !effect.mEffect->mAlive) {
-            delete effect.mEffect;
-            effect.mEffect = 0;
-        }
+        effect.Set(new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale));
         length = EffectCCrFeatBlockGas::TravelFrames(c, other) + 5;
         break;
     }
@@ -3375,11 +3367,7 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
         spec.unk4 = *(const s16*)(msg + 4);
         spec.mVariant = 8;
         EffectPtr<EffectCCrFeatBlockGas> effect;
-        effect.mEffect = new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale);
-        if (effect.mEffect && !effect.mEffect->mAlive) {
-            delete effect.mEffect;
-            effect.mEffect = 0;
-        }
+        effect.Set(new (4) EffectCCrFeatBlockGas(&spec, c, other, (const Vec3*)scale));
         length = EffectCCrFeatBlockGas::TravelFrames(c, other) + 5;
         break;
     }
@@ -3876,11 +3864,7 @@ extern "C" void fn_3_27E94(CCreature* c, const u8* msg) {
     ((u8*)&spec.unk10)[0] = a;
     ((u8*)&spec.unk10)[1] = b;
     EffectPtr<EffectCCr> effect;
-    effect.mEffect = new (4) EffectCCr(&spec, c);
-    if (effect.mEffect && !effect.mEffect->mAlive) {
-        delete effect.mEffect;
-        effect.mEffect = 0;
-    }
+    effect.Set(new (4) EffectCCr(&spec, c));
     if (effect.mEffect) {
         effect.mEffect->mFollow = 1;
     }

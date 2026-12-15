@@ -1208,14 +1208,7 @@ extern "C" void fn_3_36F14(CCreature* player, const MsgThrow* msg) {
     f32 angle = GetDirAngle(0);
     monster->mMover.Start(monster, &msg->mMonsterTo, &angle, 1, 0, 0, 0.5f);
     fn_8002A3F8(0xD2, monster->GetPosition(), 100, 0, 1);
-    CControllablePlayer* local = 0;
-    bool controllable = false;
-    if (player->mType == 0x4011 || player->mType == 0x4012) {
-        controllable = true;
-    }
-    if (controllable) {
-        local = (CControllablePlayer*)player;
-    }
+    CControllablePlayer* local = IsMyPlayerType(player) ? (CControllablePlayer*)player : 0;
     if (local && local->GetInputMode() == 8) {
         local->ReturnToNormal();
     }
@@ -1223,14 +1216,7 @@ extern "C" void fn_3_36F14(CCreature* player, const MsgThrow* msg) {
 
 // message 0x213
 extern "C" void fn_3_3702C(CCreature* player) {
-    CControllablePlayer* local = 0;
-    bool controllable = false;
-    if (player->mType == 0x4011 || player->mType == 0x4012) {
-        controllable = true;
-    }
-    if (controllable) {
-        local = (CControllablePlayer*)player;
-    }
+    CControllablePlayer* local = IsMyPlayerType(player) ? (CControllablePlayer*)player : 0;
     if (local && local->GetInputMode() == 8) {
         local->ReturnToNormal();
     }

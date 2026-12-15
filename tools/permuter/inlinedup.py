@@ -6,7 +6,7 @@ game,start}), collect the inline function bodies the file can see (class-inline
 members and `inline` functions, in the file and the project headers it
 includes), then slide a window over each non-exact function body in the file and
 print the windows that look like a helper's body (object prefixes stripped, the
-helper's calls all present, difflib ratio >= 0.86). One line per hit:
+helper's calls all present, difflib ratio >= 0.86, or MIN=). One line per hit:
 `ratio path:line function ~ helper (where the helper is)`.
 
 Each hit is a lead, not a fix: try the call with ptry.py (move the helper above
@@ -127,7 +127,7 @@ def main():
                     r = difflib.SequenceMatcher(None, htoks, w, autojunk=False).ratio()
                     if r > best:
                         best = r
-                if best >= 0.86:
+                if best >= float(os.environ.get("MIN", "0.86")):
                     line = text[:pos].count('\n') + 1
                     print(f'{best:.2f} {path}:{line} {name} ~ {hname} ({hp})')
 
