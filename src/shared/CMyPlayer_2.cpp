@@ -2440,12 +2440,12 @@ extern "C" void fn_3_30244(CMyPlayer* p) {
     Camera* cam = &gCamera;
     f32 z = p->mPos.y;
     Vec3 pos = p->GetPosition();
-    f32 x = p->mPos.x;
+    Vec3 to(p->mPos.x, pos.y, z);
     if (cam->mFollow.mCur.mMode != 3) {
         f32* at = LookAt(&cam->mFollow);
-        at[0] = x;
-        at[1] = pos.y;
-        at[2] = z;
+        at[0] = to.x;
+        at[1] = to.y;
+        at[2] = to.z;
     }
 }
 #pragma pop
