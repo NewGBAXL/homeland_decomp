@@ -1095,8 +1095,9 @@ extern "C" void fn_3_F50C(ActionTarget* t, CCreature* actor, int frame, const Ac
 
 // Kind 0x23: 0xD2 (must have succeeded).
 extern "C" void fn_3_F680(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    SuccessResult& r = *(SuccessResult*)t;
     CCreature* target = FindCreature(t->mId);
-    if (!TD(t, s8, 0x8)) {
+    if (!r.mSuccess) {
         while (true) {
         }
     }
@@ -1107,11 +1108,12 @@ extern "C" void fn_3_F680(ActionTarget* t, CCreature* actor, int frame, const Ac
     target->StartEffect(&e);
 }
 
-// Kind 0x25: conditions cured (or nothing to cure).
+// Kind 0x25: letters sealed (or none).
 extern "C" void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    SealLettersResult& r = *(SealLettersResult*)t;
     CCreature* target = FindCreature(t->mId);
     EffectParam e;
-    if (TD(t, u16, 0x8) == 0) {
+    if (r.mSealed == 0) {
         e.mId = 0x64;
         e.unk8 = lbl_3_rodata_268DC;
     } else {
@@ -1120,7 +1122,7 @@ extern "C" void fn_3_F6E8(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unkC = 0;
         e.unk14 = 9;
         fn_3_20310(target, 9, frame);
-        target->mCondition.Seal(TD(t, u16, 0x8));
+        target->mCondition.Seal(r.mSealed);
     }
     e.unk4 = frame;
     target->StartEffect(&e);
@@ -1347,19 +1349,21 @@ extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const Ac
     target->StartEffect(&e);
 }
 
-// Kind 0x2E: 0x67 with a value.
+// Kind 0x2E: an item taken in (0x67 with the item).
 extern "C" void fn_3_FD40(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    ImbibeItemResult& r = *(ImbibeItemResult*)t;
     CCreature* target = FindCreature(t->mId);
     EffectParam e;
     e.mId = 0x67;
-    *(u16*)&e.unk8 = TD(t, u16, 0x8);
+    *(u16*)&e.unk8 = r.mItem;
     e.unk4 = frame;
     target->StartEffect(&e);
 }
 
 // Kind 0x30: failed (0x64), or the actor gains a condition by item.
 extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
-    if (TD(t, s8, 0xB)) {
+    TransformResult& r = *(TransformResult*)t;
+    if (r.mFailed) {
         CCreature* target = FindCreature(t->mId);
         EffectParam e;
         e.unk4 = frame;
@@ -1368,7 +1372,7 @@ extern "C" void fn_3_FD98(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
         return;
     }
-    switch (TD(t, u8, 0xA)) {
+    switch (r.mKind) {
     case 0x39:
     case 0x3A:
     case 0x3B:
@@ -1416,7 +1420,7 @@ extern "C" void fn_3_FE80(ActionTarget* t, CCreature* actor, int frame, const Ac
     if ((int)((u8*)actor->GetStatus())[0xC] != 0x21) {
         actor->mCondition.Drop(((u8*)actor->GetStatus())[0xC]);
     }
-    fn_3_20310(actor, TD(t, u8, 0x8), frame);
+    fn_3_20310(actor, t->mField.mKind, frame);
 }
 #pragma pop
 
@@ -1428,18 +1432,19 @@ extern "C" void fn_3_FF14(ActionTarget* t, CCreature* actor, int frame, const Ac
 
 // Kind 0x34: 0xCF at a point.
 extern "C" void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    PlasmaDashResult& r = *(PlasmaDashResult*)t;
     CCreature* target = FindCreature(t->mId);
     if (!target) {
         while (true) {
         }
     }
-    if (TD(t, s8, 0x8)) {
+    if (r.mSuccess) {
         EffectParam e;
         e.mId = 0x21;
         e.unk8 = 0xCF;
-        *(f32*)&e.unkC = TD(t, f32, 0xC);
-        *(f32*)&e.unk10 = TD(t, f32, 0x10);
-        *(f32*)((u8*)&e + 0x14) = TD(t, f32, 0x14);
+        *(f32*)&e.unkC = r.mFacing;
+        *(f32*)&e.unk10 = r.mPos.x;
+        *(f32*)((u8*)&e + 0x14) = r.mPos.y;
         e.unk4 = frame;
         target->StartEffect(&e);
     }
@@ -1447,12 +1452,13 @@ extern "C" void fn_3_FF18(ActionTarget* t, CCreature* actor, int frame, const Ac
 
 // Kind 0x36: one of three results.
 extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    GolemAceResult& r = *(GolemAceResult*)t;
     CCreature* target = FindCreature(t->mId);
     if (!target) {
         while (true) {
         }
     }
-    u32 result = TD(t, u8, 0x8);
+    u32 result = r.mResult;
     if (result != 0) {
         EffectParam e;
         e.mId = 0x63;
@@ -1481,6 +1487,7 @@ extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const Ac
 #pragma push
 #pragma peephole off
 extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
+    DevilCurseResult& r = *(DevilCurseResult*)t;
     CCreature* target = FindCreature(t->mId);
     if (!target) {
         while (true) {
@@ -1490,10 +1497,10 @@ extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const A
     e.unk4 = frame;
     e.unk8 = 0xD0;
     e.unkC = lbl_3_rodata_26CB8;
-    e.unk10 = TD(t, u16, 0x8);
+    e.unk10 = r.mChance;
     target->StartEffect(&e);
     if (target->V88()) {
-        target->V88()->SetChecked(TD(t, u16, 0xA));
+        target->V88()->SetChecked(r.mCurse);
     }
 }
 #pragma pop
@@ -1502,9 +1509,10 @@ FlagAndValue* Creature::V88() {
     return 0;
 }
 
-// Kind 0x3A: a message over the actor.
+// Kind 0x3A: a teleport's result shown over the actor.
 extern "C" void fn_3_10154(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
-    switch (TD(t, u8, 0x8)) {
+    TeleTransportResult& r = *(TeleTransportResult*)t;
+    switch (r.mResult) {
     case 1: {
         FloatText* ft = &actor->mFloatText;
         ft->ShowDefault(lbl_3_rodata_26BBC);
@@ -1622,8 +1630,9 @@ extern "C" void fn_3_102A0(ActionTarget* t, CCreature* actor, int frame, const A
     }
 }
 
-// Kind 0x3E: a flag on the creature set or cleared.
+// Kind 0x3E: the devil veil put on or taken off (a flag on the creature).
 extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const ActionParam* param) {
+    SuccessResult& r = *(SuccessResult*)t;
     CCreature* c = FindCreature(t->mId);
     if (!c) {
         while (true) {
@@ -1632,7 +1641,7 @@ extern "C" void fn_3_103CC(ActionTarget* t, CCreature* target, int frame, const 
     EffectParam e;
     e.unk4 = frame;
     e.mId = 4;
-    s8 on = TD(t, s8, 0x8);
+    s8 on = r.mSuccess;
     *(s8*)&e.unk8 = on;
     if (on) {
         ((u8*)c)[0x23] |= 0x40;

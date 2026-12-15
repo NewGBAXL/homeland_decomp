@@ -145,4 +145,55 @@ struct SuccessResult {
     /* 0x08 */ s8 mSuccess;
 };
 
+// PhenomenonSealLetters (0x25): the letters sealed (0: none).
+struct SealLettersResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u16 mSealed;
+};
+
+// PhenomenonImbibeItem (0x2E).
+struct ImbibeItemResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u16 mItem;
+};
+
+// PhenomenonTransform (0x30).
+struct TransformResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ s16 mModel;
+    /* 0x0A */ u8 mKind;
+    /* 0x0B */ s8 mFailed;
+};
+
+// PhenomenonPlasmaDash (0x34): where the dash ended and the facing there.
+struct PlasmaDashResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ s8 mSuccess;
+    /* 0x0C */ f32 mFacing;
+    /* 0x10 */ Vec2 mPos;
+};
+
+// PhenomenonCreateGolemAce (0x36): 0 when the golem appeared (at mSpot),
+// otherwise why not.
+struct GolemAceResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 mResult;
+    /* 0x0C */ f32 mSpotX;
+    /* 0x10 */ f32 mSpotY;
+};
+
+// PhenomenonDevilCurse (0x37): the chance shown and the curse level (100:
+// complete).
+struct DevilCurseResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u16 mChance;
+    /* 0x0A */ u16 mCurse;
+};
+
+// PhenomenonTeleTransport (0x3A): 0-4, which message to show.
+struct TeleTransportResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 mResult;
+};
+
 #endif
