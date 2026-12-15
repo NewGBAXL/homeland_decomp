@@ -21,6 +21,10 @@ public:
     /* 0x18 */ u8* mRepeat;
 };
 
+#ifndef OS_TIMER_CLOCK
+#define OS_TIMER_CLOCK (*(u32*)0x800000F8 / 4) // the bus clock / 4
+#endif
+
 void mtIntervalTimer::Clear(u16 i) {
     if (mCount > i) {
         mIntervals[i] = 0;
@@ -31,9 +35,8 @@ void mtIntervalTimer::Clear(u16 i) {
 
 void mtIntervalTimer::Restart(u16 i) {
     if (i < mCount) {
-        s64 interval = mIntervals[i];
-        if (interval != 0) {
-            mDeadlines[i] = mNow + interval;
+        if (mIntervals[i] != 0) {
+            mDeadlines[i] = mNow + mIntervals[i];
         }
     }
 }
@@ -65,26 +68,26 @@ u8 mtIntervalTimer::Set(u16 i, u32 ms, u8 repeat) {
     if (mCount <= i || mIntervals[i] != 0) {
         return 0;
     }
-    mIntervals[i] = (s64)ms * (*(u32*)0x800000F8 / 4000);
+    mIntervals[i] = (s64)ms * (OS_TIMER_CLOCK / 1000);
     mRepeat[i] = repeat;
     mDeadlines[i] = mNow + mIntervals[i];
     return 1;
 }
 
 u8 mtIntervalTimer::Create(u16 count) {
-    if (count == 0xFFFF) {
+    u32 n = count;
+    if (n == 0xFFFF) {
         return 0;
     }
-    u32 bytes = count * 8;
-    mIntervals = (s64*)mtHeapAlloc(bytes);
+    mIntervals = (s64*)mtHeapAlloc(count * 8);
     if (!mIntervals) {
         return 0;
     }
-    mDeadlines = (s64*)mtHeapAlloc(bytes);
+    mDeadlines = (s64*)mtHeapAlloc(count * 8);
     if (!mDeadlines) {
         return 0;
     }
-    mRepeat = (u8*)mtHeapAlloc(count);
+    mRepeat = (u8*)mtHeapAlloc(n);
     if (!mRepeat) {
         return 0;
     }
@@ -99,11 +102,11 @@ u8 mtIntervalTimer::Create(u16 count) {
 }
 
 void mtIntervalTimer::Reserve(u16 count) {
-    if (count != 0xFFFF) {
-        u32 bytes = count * 8;
-        mtHeapReserve(bytes);
-        mtHeapReserve(bytes);
-        mtHeapReserve(count);
+    u32 n = count;
+    if (n != 0xFFFF) {
+        mtHeapReserve(count * 8); // the intervals
+        mtHeapReserve(count * 8); // the deadlines
+        mtHeapReserve(n);         // the repeat flags
     }
 }
 
