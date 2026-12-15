@@ -120,8 +120,7 @@ mtStack<mpsCommunicationModule*>::mtStack() {
     mTop = -1;
 }
 
-mpsListenModule::mpsListenModule() {
-    mCount = 0;
+mpsListenModule::mpsListenModule() : mCount(0) {
     mSocket = -1;
     mDispatcher = 0;
     mIdle = 1;
@@ -153,9 +152,7 @@ void mpsListenModule::Reserve(u16 count, u32 sendSize, u32 recvSize, u16 maxMess
 #pragma push
 #pragma opt_common_subs off
 u8 mpsListenModule::Create(u16 count, u32 sendSize, u32 recvSize, u16 maxMessage) {
-    if (!mPool.Create(count)) {
-        return 0;
-    }
+    mPool.Create(count); // (the original ignores the result)
     for (int i = 0; i < count; i++) {
         mpsCommunicationModule* s = new mpsCommunicationModule;
         if (!s) {
@@ -261,6 +258,7 @@ mpsCommunicationModule* mpsListenModule::Poll() {
     mError = tcp_accept(mSocket, mDispatcher, 0);
     if (mError != -1) {
         StopListening(this);
+        return 0; // (a session taken this round is dropped, as in the original)
     }
     return session;
 }
