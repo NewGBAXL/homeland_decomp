@@ -1633,7 +1633,7 @@ extern "C" void fn_3_1DE74(CControllablePlayer* player, const Vec2* to) {
         }
         c = fn_8001983C(gObjectTable, c->mHolding);
         n++;
-    } while (n < 0x41);
+    } while (n < CAMERA_SLOTS);
     player->mPos.x = to->x;
     player->mPos.y = to->y;
     u32 count = n + 1;
