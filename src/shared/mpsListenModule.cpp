@@ -1,6 +1,5 @@
 // The network library's listen module (server): accepts sessions into a
 // pool of mpsCommunicationModules.
-// NONMATCHING: draft.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"

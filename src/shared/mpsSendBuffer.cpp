@@ -1,5 +1,4 @@
 // The network library's session send buffer.
-// NONMATCHING: draft.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
