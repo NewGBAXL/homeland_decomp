@@ -54,7 +54,7 @@ inline void mpsCommunicationModule::Count(u32 sent, u32 received) {
         if (gap != 1) {
             if (gap < mTrafficSize) {
                 int last = mTrafficSize - 1;
-                int next = (mTrafficIndex + 1) & ((s32)((mTrafficIndex - last) | (last - mTrafficIndex)) >> 31);
+                int next = mTrafficIndex != last ? mTrafficIndex + 1 : 0;
                 if (slot < next) {
                     memset(&mTraffic[next], 0, (mTrafficSize - next) * 8);
                     next = 0;
@@ -318,6 +318,14 @@ static void SendDoneCallback(s16 result, int unused, void* ctx) {
 }
 
 // Starts sending what is buffered.
+// The bytes waiting to be sent, up to the wrap.
+static inline u32 SendPending(const mpsSendBuffer& b) {
+    if (b.mSent <= b.mEnd) {
+        return b.mEnd - b.mSent;
+    }
+    return b.mSize - b.mSent;
+}
+
 void mpsCommunicationModule::PollSend() {
     if (!mSendIdle) {
         return;
@@ -335,12 +343,7 @@ void mpsCommunicationModule::PollSend() {
             return;
         }
     }
-    u32 n;
-    if (mOut.mSent <= mOut.mEnd) {
-        n = mOut.mEnd - mOut.mSent;
-    } else {
-        n = mOut.mSize - mOut.mSent;
-    }
+    u32 n = SendPending(mOut);
     if (n > 0x2000) {
         n = 0x2000;
     }
@@ -371,6 +374,17 @@ static void ReceiveDoneCallback(s16 result, int unused, void* ctx) {
 }
 
 // Takes in what arrived and starts the next receive.
+// The room to receive into without wrapping.
+static inline u32 ReceiveRoom(const mpsReceiveBuffer& b) {
+    if (b.mHead <= b.mTail) {
+        if (b.mHead) {
+            return b.mSize - b.mTail;
+        }
+        return b.mSize - b.mTail - 1;
+    }
+    return b.mHead - b.mTail - 1;
+}
+
 u8 mpsCommunicationModule::PollReceive() {
     if (!mReceiveIdle) {
         return 1;
@@ -386,37 +400,29 @@ u8 mpsCommunicationModule::PollReceive() {
             }
             mReceiveResult = 0;
         }
-        u32 room;
-        if (mIn.mHead <= mIn.mTail) {
-            if (mIn.mHead) {
-                room = mIn.mSize - mIn.mTail;
-            } else {
-                room = mIn.mSize - mIn.mTail - 1;
-            }
-        } else {
-            room = mIn.mHead - mIn.mTail - 1;
-        }
-        if (room > 0x2000) {
-            room = 0x2000;
-        }
-        if (room) {
-            mReceiveIdle = 0;
-            mError = tcp_receive(mSocket, mReceiveCallback, room, mIn.mData + mIn.mTail);
-            if (mError == -1) {
-                mError = 0;
-                return 1;
-            }
-            Stop();
-            return 0;
-        }
-        if (mCallback) {
-            mCallback(0, mCallbackContext, 1);
-        }
-        return 1;
+    } else {
+        mError = result;
+        Stop();
+        return 0;
     }
-    mError = result;
-    Stop();
-    return 0;
+    u32 room = ReceiveRoom(mIn);
+    if (room > 0x2000) {
+        room = 0x2000;
+    }
+    if (room) {
+        mReceiveIdle = 0;
+        mError = tcp_receive(mSocket, mReceiveCallback, room, mIn.mData + mIn.mTail);
+        if (mError == -1) {
+            mError = 0;
+            return 1;
+        }
+        Stop();
+        return 0;
+    }
+    if (mCallback) {
+        mCallback(0, mCallbackContext, 1);
+    }
+    return 1;
 }
 
 void mpsCommunicationModule::SetKeepAlive(u32 seconds) {
