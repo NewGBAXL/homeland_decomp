@@ -113,6 +113,27 @@ is other data, and the boot hung loading the sound table.)
 Disable Dolphin game patches that write fixed addresses (e.g. a "local
 master server" hostname patch at 0x800E2D10): the full-source build moves data.
 
+## An English disc
+
+r3 is only partly translated: most of the RELs' text is still Japanese. If you
+have a fuller translated image, `tools/linkall/transplant_text.py` carries its
+text over to the full-source build (see its docstring for how). The font hook
+it carries needs the original code for `game/Font.cpp`:
+
+    echo game/Font.cpp > font.txt
+    LINK_ALL_ORIG=font.txt sh tools/linkall/regen.sh
+    # extract main.dol, alone.rel, client.rel and server.rel from the translated image into tr/
+    python3 tools/linkall/transplant_text.py --r3 orig/GHEE91/files --translated tr \
+        --ours build/GHEE91 --out en
+    python3 tools/allbin.py --iso "<translated iso>" build-iso --file main.dol=en/main.dol \
+        --file start.rel=build/GHEE91/start/start.rel --file alone.rel=en/alone.rel \
+        --file client.rel=en/client.rel --file server.rel=en/server.rel <empty dir> out.iso
+
+Applied to the r3 RELs themselves, the tool reproduces the translated RELs byte
+for byte; that is its self-test. On the full-source build (2026-12-14) it places
+every string and reference: 5791/5488/4927 references in alone/client/server,
+the same counts as the translation's own.
+
 ## Bisecting a boot problem
 
 `LINK_ALL_ORIG=<file>` (one object-name glob per line, e.g. `avetcp/*`) makes
