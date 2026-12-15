@@ -334,9 +334,11 @@ extern "C" u8 fn_3_62BE4(MenuFrameJintoriStatus* f) {
     return f->mTop + 7 < f->mCount;
 }
 
+// As MenuStrategyStatusMy's arrow fade.
+static inline s16 Min16(s16 a, s16 b) { return a < b ? a : b; }
+static inline s16 Max16(s16 a, s16 b) { return a > b ? a : b; }
 static inline s16 ClampAlpha(s16 a) {
-    a = a < 0xFF ? a : 0xFF;
-    return a > 0 ? a : 0;
+    return Max16(Min16(a, 0xFF), 0);
 }
 
 extern "C" void fn_3_62C0C(MenuFrameJintoriStatus* f) {
