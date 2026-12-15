@@ -1896,8 +1896,9 @@ extern "C" void fn_3_1EAD8(CControllablePlayer* player, const u8* msg) {
     }
     u8 pairs[13][2];
     for (s8 i = 0; i < count; i++) {
-        pairs[i][0] = msg[3 + i];
-        pairs[i][1] = msg[0x10 + i];
+        u8* pair = pairs[i];
+        pair[0] = msg[3 + i];
+        pair[1] = msg[0x10 + i];
     }
     ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
     if (state->GetId() == 14) {
