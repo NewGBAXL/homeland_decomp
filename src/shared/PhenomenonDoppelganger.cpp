@@ -12,15 +12,6 @@ int BrainKind(void* brain);                                  // alone 0xC7B7C (p
 struct ScriptClass;
 ScriptClass* ScriptClassAt(void* image, int index);
 
-// What a doppelganger reports: where the target stood, the direction the
-// copies were placed in and their IDs (0xFFFF: none).
-struct DoppelgangerResult {
-    /* 0x00 */ u8 unk0[8];
-    /* 0x08 */ Vec2 mPos;
-    /* 0x10 */ f32 mDir;
-    /* 0x14 */ u16 mCopies[3];
-};
-
 PhenomenonDoppelganger::PhenomenonDoppelganger(s16 kind, s16 power) : Phenomenon(0x5A, 0x21) {
     mKind10 = kind;
     mPower12 = power;

@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "game/SCreature.h"
+#include "game/PhenomenonResults.h" // the result layouts, shared with the client
 
 f32 NormalizeAngle(f32 angle);
 
@@ -597,15 +598,6 @@ public:
     PHENOMENON_DECLARE();
 };
 
-// Where a moved creature ended up.
-struct MoveResult {
-    /* 0x00 */ u8 unk0[8];
-    /* 0x08 */ Vec2 mPos;
-    /* 0x10 */ f32 mFacing;
-    /* 0x14 */ u8 mFailed;
-    /* 0x15 */ u8 mReason; // Transfer (placeholder)
-};
-
 // Pushes the target back to mTo, facing away from it.
 class PhenomenonRetreat : public Phenomenon {
 public:
@@ -664,25 +656,6 @@ public:
     /* 0x18 */ int mMoney;
 };
 
-struct AddExpResult {
-    /* 0x00 */ u8 unk0[8];
-    /* 0x08 */ int mExp;
-    /* 0x0C */ int mTotalExp;
-    /* 0x10 */ s16 mHp;
-    /* 0x12 */ s16 mPower;
-    /* 0x14 */ int mMoney;
-    /* 0x18 */ int mTotalMoney;
-};
-
-struct ExchangeLifeResult {
-    /* 0x0 */ u8 unk0[8];
-    /* 0x8 */ u16 mSourceId;
-    /* 0xA */ s16 mSourceHp;
-    /* 0xC */ s16 mTargetHp;
-    /* 0xE */ s16 mOldSourceHp;
-    /* 0x10 */ s16 mOldTargetHp;
-};
-
 // Drains HP from the target to the source; the chance rises with the
 // source's INT over the target's. Placeholder names.
 class PhenomenonAbsorbLife : public Phenomenon {
@@ -709,17 +682,6 @@ public:
     /* 0x10 */ int mAmount;
 };
 
-// What an absorb phenomenon reports.
-struct AbsorbResult {
-    /* 0x00 */ u8 unk0[7];
-    /* 0x07 */ u8 mDamageResult;
-    /* 0x08 */ int mAmount;
-    /* 0x0C */ u16 mSourceId;
-    /* 0x0E */ s16 mTargetValue;
-    /* 0x10 */ s16 mSourceValue;
-    /* 0x12 */ u8 mSuccess;
-};
-
 class PhenomenonDemilitarize : public Phenomenon {
 public:
     PhenomenonDemilitarize();
@@ -742,24 +704,6 @@ public:
 
 // The source's INT over the target's, through a table (PhenomenonDamage.cpp).
 f32 MindRate(SCreature* source, SCreature* target);
-
-// What the blows report (PhenomenonBlow, PhenomenonStrokeBlow). Placeholder
-// names.
-struct BlowResult {
-    /* 0x00 */ u8 unk0[7];
-    /* 0x07 */ u8 mDamageResult;
-    /* 0x08 */ Vec2 mPos;       // where the target ended up
-    /* 0x10 */ s16 mDamage;
-    /* 0x12 */ s16 mHp;
-    /* 0x14 */ s16 mSteps;      // how far it was knocked back
-    /* 0x16 */ u8 mDamageFlags; // PhenomenonDamage::k*
-    /* 0x17 */ u8 mFlags;       // kMoved, kHit
-    /* 0x18 */ u8 mCondition;
-
-    // mFlags (weak .rodata bytes, kept in PhenomenonBlow's unit).
-    static const u8 kMoved = 1;
-    static const u8 kHit = 2;
-};
 
 // A blow that knocks the target away (PhenomenonBlow.cpp, alone 0xD4CB8;
 // placeholder names).

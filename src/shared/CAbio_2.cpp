@@ -13,6 +13,7 @@
 #include "game/main/mpsStream.h"
 #include "game/StateCCP.h"
 #include "game/common.h"
+#include "game/PhenomenonResults.h"
 
 // The conditions each kind adds, with their effects.
 struct ConditionKind {
@@ -680,13 +681,14 @@ extern "C" void fn_3_E578(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kind 0xA: a creature drained by another, which gains.
 extern "C" void fn_3_E640(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    AbsorbResult& r = *(AbsorbResult*)t;
     EffectParam e(0x63, 0x21);
-    if (TD(t, s8, 0x12)) {
+    if (r.mSuccess) {
         e.unk8 = 0xC4;
         e.unkC = lbl_3_rodata_2691C;
-        e.unk10 = TD(t, int, 0x8);
-        fn_3_24114(target, actor, TD(t, int, 0x8), TD(t, s16, 0xE), frame, 1);
-        fn_3_1F928(FindCreature(TD(t, u16, 0xC)), TD(t, s16, 0x10), frame);
+        e.unk10 = r.mAmount;
+        fn_3_24114(target, actor, r.mAmount, r.mTargetValue, frame, 1);
+        fn_3_1F928(FindCreature(r.mSourceId), r.mSourceValue, frame);
     } else {
         e.unk8 = 0xDF;
         e.unkC = lbl_3_rodata_268DC;
@@ -709,16 +711,17 @@ static inline void SetCompareKind(EffectParam& e, s16 a, s16 b) {
 // Kind 0xB: two creatures' values swapped.
 extern "C" void fn_3_E724(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    ExchangeLifeResult& r = *(ExchangeLifeResult*)t;
     EffectParam e(0x63, 0x21);
-    SetCompareKind(e, TD(t, s16, 0xC), TD(t, s16, 0x10));
+    SetCompareKind(e, r.mTargetHp, r.mOldTargetHp);
     e.unk4 = frame;
     e.unkC = (int)"\x83\x89\x83\x43\x83\x74\x82\xaa \x82\xa2\x82\xea\x82\xa9\x82\xed\x82\xc1\x82\xbd\x81\x49";
     target->StartEffect(&e);
-    fn_3_1F928(target, TD(t, s16, 0xC), frame);
-    target = FindCreature(TD(t, u16, 0x8));
-    SetCompareKind(e, TD(t, s16, 0xA), TD(t, s16, 0xE));
+    fn_3_1F928(target, r.mTargetHp, frame);
+    target = FindCreature(r.mSourceId);
+    SetCompareKind(e, r.mSourceHp, r.mOldSourceHp);
     target->StartEffect(&e);
-    fn_3_1F928(target, TD(t, s16, 0xA), frame);
+    fn_3_1F928(target, r.mSourceHp, frame);
 }
 
 extern const int lbl_3_rodata_26920; // (placeholder)
@@ -734,13 +737,14 @@ void fn_3_85F64(CCreature* c, s16 value); // (placeholder)
 // Kind 0xC: two creatures' stats exchanged.
 extern "C" void fn_3_E848(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    CCreature* other = FindCreature(TD(t, u16, 0xC));
+    AbsorbResult& r = *(AbsorbResult*)t;
+    CCreature* other = FindCreature(r.mSourceId);
     EffectParam e(0x63, 0x21);
-    if (TD(t, s8, 0x12)) {
+    if (r.mSuccess) {
         e.unkC = lbl_3_rodata_26920;
-        e.unk10 = TD(t, int, 0x8);
-        fn_3_85F64(target, TD(t, s16, 0xE));
-        fn_3_85F64(other, TD(t, s16, 0x10));
+        e.unk10 = r.mAmount;
+        fn_3_85F64(target, r.mTargetValue);
+        fn_3_85F64(other, r.mSourceValue);
         e.unk8 = 0xC0;
     } else {
         e.unkC = lbl_3_rodata_268DC;
@@ -894,9 +898,10 @@ extern "C" void fn_3_EDD4(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kind 0x13: experience gained or lost.
 extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    AddExpResult& r = *(AddExpResult*)t;
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
-    int value = TD(t, int, 0x8);
+    int value = r.mExp;
     if (value > 0) {
         if (param->a == 1 && param->b == 0x11) {
             e.unk8 = 0xB6;
@@ -905,7 +910,7 @@ extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const Ac
         } else {
             e.unk8 = 0xB5;
             e.unkC = lbl_3_rodata_26C94;
-            e.unk10 = TD(t, int, 0x8);
+            e.unk10 = r.mExp;
         }
     } else if (value < 0) {
         if (param->a == 1 && param->b == 0x11) {
@@ -915,37 +920,38 @@ extern "C" void fn_3_EE84(ActionTarget* t, CCreature* actor, int frame, const Ac
         } else if (param->a == 2 && param->b == 0x33) {
             e.unk8 = 0xDF;
             e.unkC = lbl_3_rodata_26C9C;
-            e.unk10 = -TD(t, int, 0x8);
+            e.unk10 = -r.mExp;
         } else {
             e.unk8 = 0xDF;
             e.unkC = lbl_3_rodata_26C98;
-            e.unk10 = -TD(t, int, 0x8);
+            e.unk10 = -r.mExp;
         }
     } else {
         return;
     }
     target->StartEffect(&e);
-    fn_3_1F9F8(target, TD(t, int, 0xC), frame);
+    fn_3_1F9F8(target, r.mTotalExp, frame);
     int later = (s16)frame + 3;
-    fn_3_1F928(target, TD(t, s16, 0x10), (s16)later);
-    fn_3_1F99C(target, TD(t, s16, 0x12), later);
+    fn_3_1F928(target, r.mHp, (s16)later);
+    fn_3_1F99C(target, r.mPower, later);
 }
 
-// Kind 0x14: a level change, with its stats (and the local player's money).
+// Kind 0x14: experience and money gained, with the new totals.
 extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    AddExpResult& r = *(AddExpResult*)t;
     EffectParam e;
     e.mId = 0x66;
     e.unk4 = frame;
-    e.unk8 = TD(t, int, 0x8);
-    e.unkC = TD(t, int, 0x14);
+    e.unk8 = r.mExp;
+    e.unkC = r.mMoney;
     target->StartEffect(&e);
-    fn_3_1F9F8(target, TD(t, int, 0xC), frame);
+    fn_3_1F9F8(target, r.mTotalExp, frame);
     if (target->mType == 0x4011) {
-        fn_3_2C568((CMyPlayer*)target, TD(t, int, 0x18), frame);
+        fn_3_2C568((CMyPlayer*)target, r.mTotalMoney, frame);
     }
-    fn_3_1F928(target, TD(t, s16, 0x10), (s16)(frame + 3));
-    fn_3_1F99C(target, TD(t, s16, 0x12), frame);
+    fn_3_1F928(target, r.mHp, (s16)(frame + 3));
+    fn_3_1F99C(target, r.mPower, frame);
 }
 
 // Kinds 0x19 and 0x1A: 0x6B, or 0xDF when it failed.
@@ -1134,7 +1140,8 @@ struct KnockEffect {
 #pragma opt_common_subs off
 extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    u8 flags = TD(t, u8, 0x19);
+    KnockResult& r = *(KnockResult*)t;
+    u8 flags = r.mFlags;
     EffectParam e;
     KnockEffect& k = *(KnockEffect*)&e;
     if (flags & 4) {
@@ -1154,28 +1161,28 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
         k.mFrame = frame;
         k.mMoved = moved;
         if (moved) {
-            k.m18 = TD(t, s16, 0x14);
-            k.mX = TD(t, f32, 0x8);
-            k.mY = TD(t, f32, 0xC);
-            u8 motion = TD(t, u8, 0x16);
+            k.m18 = r.mSteps;
+            k.mX = r.mPos.x;
+            k.mY = r.mPos.y;
+            u8 motion = r.mId;
             if (motion == 0x1E || (u8)(motion - 0xAB) <= 1 || motion == 0xAD) {
                 k.mAngle = target->mFacing;
             } else {
                 f32 angle;
-                fn_800087E0(&angle, &target->mPos, (const Vec2*)((u8*)t + 0x8));
+                fn_800087E0(&angle, &target->mPos, &r.mPos);
                 k.mAngle = NormalizeAngle(3.1415927f + angle);
             }
         }
         k.mHurt = hurt;
         if (hurt) {
-            k.mDamage = TD(t, s16, 0x10);
-            k.mElement = TD(t, u8, 0x17);
+            k.mDamage = r.mDamage;
+            k.mElement = r.mCondition;
         }
         target->StartEffect(&e);
-    } else if (TD(t, s8, 0x1A)) {
+    } else if (r.mMoves) {
         e.mId = 0x64;
         e.unk4 = frame;
-        if (TD(t, s16, 0x14) == 0) {
+        if (r.mSteps == 0) {
             e.unk8 = lbl_3_rodata_268DC;
         } else {
             e.unk8 = lbl_3_rodata_26B3C;
@@ -1183,9 +1190,9 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
     }
     if (hurt) {
-        fn_3_24114(target, actor, TD(t, s16, 0x10), TD(t, s16, 0x12), frame, 1);
-        if (TD(t, u8, 0x17) != 0x21) {
-            fn_3_20310(target, TD(t, u8, 0x17), frame);
+        fn_3_24114(target, actor, r.mDamage, r.mHp, frame, 1);
+        if (r.mCondition != 0x21) {
+            fn_3_20310(target, r.mCondition, frame);
         }
     }
 }
@@ -1214,7 +1221,8 @@ static inline void FaceActor(CCreature* target, CCreature* actor) {
 #pragma opt_common_subs off
 extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    u8 flags = TD(t, u8, 0x16);
+    BlowResult& r = *(BlowResult*)t;
+    u8 flags = r.mDamageFlags;
     EffectParam e; // one block for every kind of effect
     if (flags & 1) {
         e.unk4 = frame;
@@ -1225,7 +1233,7 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
         return;
     }
-    u8 result = TD(t, u8, 0x17);
+    u8 result = r.mFlags;
     u8 moved = result & 1;
     u32 hurt = (result >> 1) & 1;
     if (flags & 2) {
@@ -1238,17 +1246,17 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
         k.mFrame = frame;
         k.mMoved = moved;
         if (moved) {
-            k.m18 = TD(t, s16, 0x14);
-            k.mX = TD(t, f32, 0x8);
-            k.mY = TD(t, f32, 0xC);
+            k.m18 = r.mSteps;
+            k.mX = r.mPos.x;
+            k.mY = r.mPos.y;
             f32 angle;
-            fn_800087E0(&angle, &target->mPos, (const Vec2*)((u8*)t + 0x8));
+            fn_800087E0(&angle, &target->mPos, &r.mPos);
             k.mAngle = NormalizeAngle(3.1415927f + angle);
         }
         k.mHurt = hurt;
         if (hurt) {
-            k.mDamage = TD(t, s16, 0x10);
-            k.mElement = TD(t, u8, 0x18);
+            k.mDamage = r.mDamage;
+            k.mElement = r.mCondition;
         }
         target->StartEffect(&e);
     } else {
@@ -1263,9 +1271,9 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
         target->StartEffect(&e);
     }
     if (hurt) {
-        fn_3_24114(target, actor, TD(t, s16, 0x10), TD(t, s16, 0x12), frame, 1);
-        if (TD(t, u8, 0x18) != 0x21) {
-            fn_3_20310(target, TD(t, u8, 0x18), frame);
+        fn_3_24114(target, actor, r.mDamage, r.mHp, frame, 1);
+        if (r.mCondition != 0x21) {
+            fn_3_20310(target, r.mCondition, frame);
         }
     }
 }
@@ -1282,14 +1290,15 @@ struct MoveEffect {
 // Kind 0x29: moved to a point, or blocked (1, 2).
 extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    u32 result = TD(t, u8, 0x15);
+    MoveResult& r = *(MoveResult*)t;
+    u32 result = r.mReason;
     EffectParam e;
     if (result == 0) {
         ((MoveEffect*)&e)->unk4 = 0;
         ((MoveEffect*)&e)->mId = 0x1E;
-        ((MoveEffect*)&e)->mPos[0] = TD(t, f32, 0x8);
-        ((MoveEffect*)&e)->mPos[1] = TD(t, f32, 0xC);
-        ((MoveEffect*)&e)->mPos[2] = TD(t, f32, 0x10);
+        ((MoveEffect*)&e)->mPos[0] = r.mPos.x;
+        ((MoveEffect*)&e)->mPos[1] = r.mPos.y;
+        ((MoveEffect*)&e)->mPos[2] = r.mFacing;
         ((MoveEffect*)&e)->mFrame = frame;
     } else {
         e.unk4 = frame;
@@ -1312,16 +1321,17 @@ extern "C" void fn_3_FBFC(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kind 0x2A: moved to a point (0x1F), unless blocked.
 extern "C" void fn_3_FCBC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    MoveResult& r = *(MoveResult*)t;
     EffectParam e;
     MoveEffect& m = *(MoveEffect*)&e;
-    if (TD(t, u8, 0x14) == 0) {
+    if (r.mFailed == 0) {
         m.unk4 = 0;
         m.mId = 0x1F;
-        m.mPos[0] = TD(t, f32, 0x8);
-        m.mPos[1] = TD(t, f32, 0xC);
-        m.mPos[2] = TD(t, f32, 0x10);
+        m.mPos[0] = r.mPos.x;
+        m.mPos[1] = r.mPos.y;
+        m.mPos[2] = r.mFacing;
         m.mFrame = frame;
-    } else if (TD(t, u8, 0x14) != 0) {
+    } else if (r.mFailed != 0) {
         return;
     }
     target->StartEffect(&e);

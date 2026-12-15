@@ -14,21 +14,6 @@ extern "C" void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to); // th
 extern "C" void fn_800088D0(Vec2* pos, const f32* angle, f32 distance);    // moves along an angle
 u8 CanWalkTo(SCreature* c, SZone* zone, Vec2* to, int a);                  // alone 0x200B4 (Creature_2.cpp; placeholder)
 
-// What a blow reports (its own layout; placeholders).
-struct KnockResult {
-    /* 0x00 */ u8 unk0[7];
-    /* 0x07 */ u8 mDamageResult;
-    /* 0x08 */ Vec2 mPos;      // where the target ended up
-    /* 0x10 */ s16 mDamage;
-    /* 0x12 */ s16 mHp;
-    /* 0x14 */ s16 mSteps;     // how far it was moved
-    /* 0x16 */ u8 mId;
-    /* 0x17 */ u8 mCondition;  // 0x21: none
-    /* 0x18 */ u8 m18;
-    /* 0x19 */ u8 mFlags;      // BlowResult::kMoved, kHit; 4: immune
-    /* 0x1A */ u8 mMoves;      // 0 for the creatures that stay put
-};
-
 // Whether the creature can't be moved (placeholder).
 static inline bool Busy(SCreature* c) { return c->V74() || c->V78(); }
 
