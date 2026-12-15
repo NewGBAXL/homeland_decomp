@@ -1,7 +1,11 @@
 // The territory battle's standings window (client and alone): the groups
 // sorted by rank, seven rows shown, scrolled with the d-pad. Placeholder
 // names.
-// NONMATCHING: draft.
+// NONMATCHING: draft. Notes (2026-12-14):
+// - fn_3_62914: the original zero-extends x and y again only for the fill
+//   call (later Piece calls just sign-extend). int locals with (u16) casts,
+//   and an inline fill helper (u16 or int params), don't reproduce it.
+// - Open: register-only (the (s8)count copy); src-pointer forms don't help.
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
