@@ -30,7 +30,9 @@ insert). Each file is the entry exactly as stored: a COMP entry must be
 replaced by COMP data (no compressor exists yet). The all.bin offset table in
 main.dol is rewritten to match. build-iso copies the disc image, writes the
 new all.bin in place if it fits (else into the free space before the first
-file), updates its FST entry and patches main.dol in place.
+file, or after the last one; a file may also grow into the padding before
+the next), updates its FST entry and patches main.dol in
+place.
 """
 
 import argparse
@@ -386,16 +388,24 @@ def cmd_build_iso(src, offsets, _group_of, args):
     if len(dol_bytes) > src.fst_off - src.dol_off:
         dol_where = cursor
         cursor = (cursor + len(dol_bytes) + 0x7FFF) & ~0x7FFF
+    # When that is full (a translated disc may have used it), the space after
+    # the last file, up to the end of the image.
+    tail = (max(o + s for _, o, s in files.values()) + 0x7FFF) & ~0x7FFF
+    disc_end = os.path.getsize(src.f.name)
     plan = []
     for name, path, nsize in jobs:
         entry, off, osize = files[name]
-        if nsize <= osize:
+        nxt = min([o for _, o, _ in files.values() if o > off] + [disc_end])
+        if nsize <= osize or off + nsize <= nxt:  # the padding before the next file is free
             where = off
-        else:
+        elif (cursor + nsize + 0x7FFF) & ~0x7FFF <= src.first_file:
             where = cursor
             cursor = (cursor + nsize + 0x7FFF) & ~0x7FFF
-            if cursor > src.first_file:
-                raise SystemExit(f"{name} ({nsize:#x} bytes) doesn't fit in the disc's free space")
+        elif tail + nsize <= disc_end:
+            where = tail
+            tail = (tail + nsize + 0x7FFF) & ~0x7FFF
+        else:
+            raise SystemExit(f"{name} ({nsize:#x} bytes) doesn't fit in the disc's free space")
         plan.append((name, path, nsize, entry, off, osize, where))
     try:
         shutil.copyfile(src.f.name, args.out_iso)
