@@ -1547,30 +1547,13 @@ void LoadIntoHeap(u32 key, SerLoader* loader, int which) {
 }
 
 void AppearanceCCreature::SyncModel() {
-    u32 i;
-    KeyHeap<0x13B000, 14>* heap = gModelHeapB;
-    for (i = 0; i < heap->mCount; i++) {
-        fn_80036DA8(heap->mKeys[i]);
-    }
-    heap->mCount = 0;
-    heap->mBase = heap;
+    gModelHeapB->Reset();
     ResetArenaB();
 }
 
 void AppearanceCCreature::ResetAll() {
-    u32 i;
-    KeyHeap<0x1A4000, 22>* heapA = gModelHeapA;
-    for (i = 0; i < heapA->mCount; i++) {
-        fn_80036DA8(heapA->mKeys[i]);
-    }
-    heapA->mCount = 0;
-    heapA->mBase = heapA;
-    KeyHeap<0x13B000, 14>* heapB = gModelHeapB;
-    for (i = 0; i < heapB->mCount; i++) {
-        fn_80036DA8(heapB->mKeys[i]);
-    }
-    heapB->mCount = 0;
-    heapB->mBase = heapB;
+    gModelHeapA->Reset();
+    gModelHeapB->Reset();
     ResetArenaA();
     ResetArenaB();
 }
