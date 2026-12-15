@@ -2,7 +2,11 @@
 // creatures. RTTI and the table's name call it CCreatureManager; the unit
 // keeps the splitter's name. Placeholder names.
 // NONMATCHING: all 41 functions written (.text 90%); 24 match. The
-// remote player spawn (fn_3_29C0C, 67%) is the furthest off.
+// remote player spawn (fn_3_29C0C, 88%) still differs: the original tests
+// FindCreature's result with an unreachable hang (beq and bne to the same
+// place), left out here; and each FlagReader::Next branches with beq/b
+// where ours has bne. Tried for the branch: == 0, an empty then, a mask or
+// bit variable, r = false first, an int result, a ternary, if/else.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
@@ -690,10 +694,12 @@ struct FlagReader {
             while (true) {
             }
         }
-        if ((1 << (mPos % 8)) & mBits[mPos++ / 8]) {
-            return true;
+        int pos = mPos++;
+        bool r = true;
+        if (!((1 << (pos % 8)) & mBits[pos / 8])) {
+            r = false;
         }
-        return false;
+        return r;
     }
 
     s8 mBits[1];
@@ -702,24 +708,22 @@ struct FlagReader {
 
 // Creates a remote player from the host's message.
 extern "C" void fn_3_29C0C(const u8* msg) {
-    if (FindCreature(*(const u16*)msg)) {
-        while (true) {
-        }
-    }
+    // The original tests the result but goes on either way (its hang is unreachable).
+    FindCreature(*(const u16*)msg);
     FlagReader flags;
     flags.mBits[0] = 0;
     flags.mPos = 0;
     flags.mBits[0] = 0;
     flags.mPos = 0;
     flags.mBits[0] = msg[0x57];
-    u8 f1;
-    u8 f0 = flags.Next();
+    bool f1;
+    bool f0 = flags.Next();
     f1 = flags.Next();
-    u8 hold = flags.Next();
-    u8 f3 = flags.Next();
-    u8 f4 = flags.Next();
-    u8 f5 = flags.Next();
-    u8 active = flags.Next();
+    bool hold = flags.Next();
+    bool f3 = flags.Next();
+    bool f4 = flags.Next();
+    bool f5 = flags.Next();
+    bool active = flags.Next();
     CPlayer* p = (CPlayer*)CreateNetPlayer(*(const u16*)msg, *(const u16*)(msg + 0x10), (int)(msg + 4),
                                            (int)(msg + 0xC), *(const int*)(msg + 0x14), *(const s16*)(msg + 0x26),
                                            *(const s16*)(msg + 0x28), msg[0x2A], *(const int*)(msg + 0x2C),
