@@ -246,7 +246,20 @@ who gets r31, r30, … Most were found by the permuter, then reused by hand.
   every caller with an include overlay (`-i overlay/` ahead of `include`;
   batch 61's `impact.py`): here it closed four functions and moved ten.
 
-## Data layout
+## Copies that match in one module only
+
+A shared source builds one copy per module. When one copy is exact and
+another is far off, the cause is usually behaviour, not codegen: the
+original modules really differ, or the source wrongly compiles something
+out of one. Pair copies by name (methods keep their names across modules)
+or by aligning each unit's function-size sequence (for `fn_` names), and
+list the pairs where exactly one copy is at 100%. In December 2026 this
+found three: TargetFilterProvideExp::Collect (the server copy adds no one),
+fn_3_B3A4 (offline, the timeout runs only while fn_3_2D8F8 holds) and
+CameraField::Release (the server copy frees the follow model too). The
+copies still left on that list are register-only, or differ in size
+between modules.
+
 
 - **Inline destructor of the wrapper class:** a `Menu` subclass whose
   destructor sits at the very end of `.text` in the original, after the
