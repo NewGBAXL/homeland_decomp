@@ -8,7 +8,14 @@
 // share the same .rodata), as FieldLoadFromMemory in all three.
 // NONMATCHING: register allocation in FieldBlocked, LoadFile4-6,
 // LoadObjects, IsBlocked and the area pickers; FieldDirOffset's
-// scheduling.
+// last integer register swap (dir vs the pool base).
+// Tried 2026-12-14, no gain:
+// - RouteAtSpot and RouteCrossesMarker: the original loads the field's array
+//   pointer before saving lr (RouteInArea, exact, doesn't). Pointer locals,
+//   `base + i`, references, if/return forms and a u32 index all leave it.
+// - RouteAreaRandomPoint: the original indexes the triangle list in bytes
+//   (i*6 + j*2). `&tris[i * 3]`, pointer arithmetic and a {u16 v[3]} struct
+//   all score lower; reusing verts/tris in the second loop gains 0.4.
 #include "types.h"
 #include "game/common.h"
 #include "game/Camera.h"
@@ -375,11 +382,13 @@ static const f32 sDirScale[1] = {2.0f};
 static const f32 sDirStep[1] = {0.0625f};
 
 static inline f32 DirComp(int d) {
-    f32 v = sDirScale[0] * sDirStep[0] * (f32)(d - 16);
+    f32 v = sDirScale[0] * sDirStep[0];
+    v *= (f32)(d - 16);
     if (v < 0.0f) {
         v = -v;
     }
-    return v - 1.0f;
+    v -= 1.0f;
+    return v;
 }
 
 // A direction's (0..31) unit offsets.
