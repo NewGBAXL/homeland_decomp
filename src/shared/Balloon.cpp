@@ -1224,11 +1224,17 @@ extern "C" void fn_3_B3A4(Balloon* b, CCreature* owner) {
         }
     }
     u8 timeout = 0;
-    if (b->m19A > 0) {
-        b->m19A--;
-    }
-    if (b->m19A <= 0) {
-        timeout = 1;
+#ifdef MODULE_ALONE
+    // Offline the timeout only runs while fn_3_2D8F8 holds; online it always does.
+    if (fast)
+#endif
+    {
+        if (b->m19A > 0) {
+            b->m19A--;
+        }
+        if (b->m19A <= 0) {
+            timeout = 1;
+        }
     }
     if (timeout || PadConfirmHeld(&pad) || (u8)(fn_80022DE0(&pad) ? (lbl_8030A138[pad.mPort].mPressed >> 9) & 1 : 0)) {
         u16 myId = me->mId;
