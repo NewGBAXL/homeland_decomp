@@ -257,10 +257,11 @@ void EventTrySpawn(ZoneEvent* ev) {
     if (c == 0) {
         return;
     }
-    if (!(*(u16*)((u8*)c + 4) & 0x20)) {
-        f32 angle = NormalizeAngle(fn_8001AA98(lbl_801ACAA4, 0.0f, 6.2831855f));
-        c->SetFacing(&angle);
+    if (!(*(u16*)((u8*)c + 4) & 0x20)) { // spawned creatures always have it
+        HANG();
     }
+    f32 angle = NormalizeAngle(fn_8001AA98(lbl_801ACAA4, 0.0f, 6.2831855f));
+    c->SetFacing(&angle);
     *(u16*)((u8*)c + 0x494 + C_SPAWN) = ev->mId;
     *(f32*)((u8*)c + 0x498 + C_SPAWN) = pos.x;
     *(f32*)((u8*)c + 0x49C + C_SPAWN) = pos.y;

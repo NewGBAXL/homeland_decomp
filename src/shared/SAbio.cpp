@@ -289,6 +289,7 @@ extern "C" void fn_4_159E0(SAbio* a, SCreature* who) {
                 }
                 zone->SlotOn(exit->mSlot, 1, 0, 0);
                 a->mLockTime = GetModeFrameCount();
+                return; // 0x213 is only for the failures
             }
         }
     }

@@ -26,16 +26,13 @@ extern "C" s16 fn_8001A888(Random* r, s16 lo, s16 hi); // lo..hi (main.dol)
 
 // A kind's entry.
 struct BoxKind {
-    /* 0x00 */ u8 unk0[3];
+    /* 0x00 */ u8 mOpenKind;
+    /* 0x01 */ u8 mUsesLo;
+    /* 0x02 */ u8 mUsesHi;
     /* 0x03 */ u8 mRewards;
-    /* 0x04 */ u8 unk4[4];
-    /* 0x08 */ u8 mOpenKind; // (also the low byte of the total weight)
-    /* 0x09 */ u8 mUsesLo;
-    /* 0x0A */ u8 mUsesHi;
-    /* 0x0B */ u8 unkB;
-    /* 0x0C */ s16 mOpenLo;
-    /* 0x0E */ s16 mOpenHi;
-    /* 0x10 */ u8 unk10[0x4A - 0x10];
+    /* 0x04 */ s16 mOpenLo;
+    /* 0x06 */ s16 mOpenHi;
+    /* 0x08 */ u8 unk8[0x4A - 0x08];
 };
 
 static inline const u8* KindEntry(int kind) {

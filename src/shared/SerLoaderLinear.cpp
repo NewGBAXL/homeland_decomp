@@ -320,7 +320,7 @@ void OnZoneHeader(int a, int b, void* data) {
     Color c3 = hdr->mColors[3];
     ZONE_VIEW->mBaseColors[3] = c3;
     ZONE_VIEW->mColors[3] = ZONE_VIEW->mBaseColors[3];
-    if (hdr->m64 != 0xFFFEFFFF) {
+    if (hdr->m64 != 0xFFFFFFFF) { // -1: none
         ZONE_VIEW->mFlag539 = 1;
     }
     fn_80018378(data);

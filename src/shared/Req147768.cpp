@@ -837,17 +837,18 @@ struct PoolIter {
 #define PLAYER_MAX 0x12
 #endif
 
-// A player as seen here: its team, its name (a virtual at +0x54) and
+// A player as seen here: its team, its name (a virtual; vtable at +0x54) and
 // whether it can answer.
-struct TeamPlayer {
+struct TeamPlayerBase {
     u8 unk0[0x4C];
     s8 mTeam;
     u8 unk4D[0x54 - 0x4D];
-    struct Named {
-        virtual void V8();
-        virtual void VC();
-        virtual const char* Name();
-    } mNamed;
+};
+// The creature's own vtable follows the base's data, at +0x54.
+struct TeamPlayer : TeamPlayerBase {
+    virtual void V8();
+    virtual void VC();
+    virtual const char* Name(); // slot 0x10
     u8 unk58[0x4EC - 0x58];
     int mCanAnswer;
 };
@@ -866,7 +867,7 @@ int AskTeamMembers(Request* r, int team, int b, int c) {
         TeamPlayer* p = (TeamPlayer*)it.Get();
         if ((s8)team == p->mTeam) {
             int i = n;
-            strcpy(names[i], p->mNamed.Name());
+            strcpy(names[i], p->Name());
             n++;
             answers[i] = p->mCanAnswer != 0;
         }

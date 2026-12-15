@@ -355,7 +355,7 @@ extern "C" u8 fn_4_1702C(SAbioBox* box, SCreature* by) {
         EndHostMsg();
     }
     box->OnSpawn(by, spawned);
-    return spawned != 0;
+    return 1;
 }
 
 // Adds to the opener's score (0x274).

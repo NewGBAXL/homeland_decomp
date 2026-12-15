@@ -1744,8 +1744,7 @@ static u8 GatherAllies(SCreature* c, SCreatureList* list, u8 free, u8 first) {
                 AddTo(list, *p);
                 found |= 1;
             }
-        }
-        if (first && MeetBeside(*p, c) == 1) {
+        } else if (first && MeetBeside(*p, c) == 1) {
             AddTo(list, *p);
             found |= 1;
         }
@@ -2571,8 +2570,9 @@ void SPlayer::V164(List10C* list) {
         SCondition* c = &mParams;
         c->ClearAll();
         c->ShowCC1C0();
+    } else {
+        PlayerEventLeave(this);
     }
-    PlayerEventLeave(this);
 }
 
 void SPlayer::V168() {
