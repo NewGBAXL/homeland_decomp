@@ -92,20 +92,21 @@ mpsCipherManager::~mpsCipherManager() {
     }
 }
 
-#pragma push
-#pragma opt_propagation off
 void mpsCipherManager::Reserve(u16 sendLength, u16 recvLength, u32 blockLength) {
-    u32 keys = Round8(0xA + sendLength + recvLength);
-    u32 block = Round8(blockLength + 8);
+    u32 keys = 0xA + sendLength + recvLength;
+    keys = Round8(keys);
+    u32 block = blockLength + 8;
+    block = Round8(block);
     mtHeapReserve(keys >= block ? keys : block);
     mtHeapReserve(sendLength >= recvLength ? sendLength : recvLength);
     mtHeapReserve(sendLength >= recvLength ? sendLength : recvLength);
 }
-#pragma pop
 
 u8 mpsCipherManager::Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCipherModule* recvKey, u16 sendLength, u16 recvLength, u32 blockLength) {
-    u32 keys = Round8(0xA + sendLength + recvLength);
-    u32 block = Round8(blockLength + 8);
+    u32 keys = 0xA + sendLength + recvLength;
+    keys = Round8(keys);
+    u32 block = blockLength + 8;
+    block = Round8(block);
     mBufferSize = keys >= block ? keys : block;
     mBuffer = (u8*)mtHeapAlloc(mBufferSize);
     mKeyBufferSize = sendLength >= recvLength ? sendLength : recvLength;
