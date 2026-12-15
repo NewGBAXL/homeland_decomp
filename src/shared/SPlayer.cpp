@@ -1669,10 +1669,13 @@ static int MeetBoth(SCreature* a, SCreature* b) {
     b->mPos = pb;
     if (a->IsSpotClear(b, &pa) && b->IsSpotClear(a, &pb) && !field->IsBlocked(&pa, &pb) &&
         !field->IsBlocked(&oldA, &pa) && !field->IsBlocked(&oldB, &pb)) {
+        // Both spots are clear: meet there, or not at all (no side approach).
         int met = Meet(a, b);
-        if (met) {
-            return met;
+        if (!met) {
+            a->mPos = oldA;
+            b->mPos = oldB;
         }
+        return met;
     }
     a->mPos = oldA;
     b->mPos = oldB;
@@ -2259,6 +2262,14 @@ extern "C" void PlayerInit490(void* p, SCreature* owner, int a);
 // Whether it gets away from the monsters binding it: by its agility
 // against the fastest of them, better when none faces it, and with the
 // escape charm (item 0x46).
+// A monster kind's stats (kinds 0x27-0x147), as SMonster.cpp's StatsDirect.
+static inline const MonsterStats& StatsDirect(int kind) {
+    if (kind < 0x27 || kind > 0x147) {
+        HANG();
+    }
+    return (gMonsterStats - 0x27)[kind];
+}
+
 u8 SPlayer::CanEscape(Angle* dir) {
     u8 unseen;
     s16 fastest = -1;
@@ -2267,7 +2278,7 @@ u8 SPlayer::CanEscape(Angle* dir) {
     for (int i = 0; i < list.mCount; i++) {
         SCreature* m = list[i];
         if (m) {
-            if ((m->mType & 0x20) && ((const s8*)&(gMonsterStats - 0x27)[m->unk2])[1]) {
+            if ((m->mType & 0x20) && ((const s8*)&StatsDirect(m->unk2))[1]) {
                 return 0;
             }
             if (m->mParams.mSlots[2] != 4 && m->mParams.mSlots[2] != 3) {
