@@ -543,7 +543,7 @@ struct MpsNetSettings {
 } while (0)
 
 int mpsNetPoll();
-void mpsNetTerm();
+u8 mpsNetTerm();
 u8 mpsNetInit();
 struct mpsNetDefaults;
 void mpsNetGetDefaults(mpsNetDefaults* out);

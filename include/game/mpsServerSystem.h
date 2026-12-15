@@ -114,7 +114,7 @@ struct mpsNetStartParams {
     /* 0x40 */ u32 m40;
 };
 int mpsNetPoll();
-void mpsNetTerm();
+u8 mpsNetTerm();
 u8 mpsNetInit();
 void mpsNetGetDefaults(mpsNetDefaults* out);
 u8 mpsNetConfigure(mpsNetDefaults* d);

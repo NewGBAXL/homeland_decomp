@@ -644,7 +644,7 @@ void mpsSendDirect(int result, s16 socket);
 
 // ---- the library's setup ---------------------------------------------------
 
-void mpsNetTerm();
+u8 mpsNetTerm();
 
 u8 mpsNetInit();
 
@@ -902,7 +902,7 @@ u8 mpsNetInit() {
     return 1;
 }
 
-void mpsNetTerm() {
+u8 mpsNetTerm() {
     if (sInitialized) {
         avetcp_term();
         sInitialized = 0;
@@ -947,6 +947,7 @@ void mpsNetTerm() {
     }
     sDefaultsSet = 0;
     sReady = 0;
+    return 1;
 }
 
 void mpsSendDirect(int result, s16 socket) {
