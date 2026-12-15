@@ -1,7 +1,13 @@
 // The local player's status menu (alone and client): pages of the party,
 // the player's stats and level, and their conditions, switched with the
 // shoulder buttons and slid in and out. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: draft. Tried 2026-12-14:
+// - fn_3_6CA70/6CC50 (SlideOffset, curve 3): the original sign-extends the
+//   frame before 6 - frame (extsb; subfic; extsb). (s8) casts, an s8 or
+//   const s8& parameter and split locals all fold it away or cost more.
+// - fn_3_6D5B4: the original adds 1 to mLevel after LevelExp's kind check;
+//   ours adds it before the call. A u8 local, a (u8) cast at the call and an
+//   int parameter narrowed inside don't move the addi.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -716,9 +722,7 @@ static inline void CheckText(const char* text) {
 // attack, defense, and the HP and power with their maximums.
 extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     MenuStrategyStatus* base = (MenuStrategyStatus*)s;
-    MenuPoint line;
-    line.y = pos.y + 0x49;
-    line.x = pos.x;
+    MenuPoint line(pos.x, pos.y + 0x49);
     base->DrawLine(line, 0x122);
     fn_8002FFD4();
     lbl_804D7CDC = 0x140;
@@ -802,9 +806,7 @@ extern "C" void fn_2_8488C(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 // points, then the conditions.
 extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     MenuStrategyStatus* base = (MenuStrategyStatus*)s;
-    MenuPoint line;
-    line.y = pos.y + 0x49;
-    line.x = pos.x;
+    MenuPoint line(pos.x, pos.y + 0x49);
     base->DrawLine(line, 0x122);
     fn_8002FFD4();
     base->SetColor(lbl_804D5C8C);
@@ -828,14 +830,10 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     strcpy(text + 6, "\x81\x93");
     fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x32, 0, text);
     CheckText(text);
-    MenuPoint at;
-    at.y = pos.y + 0x50;
-    at.x = pos.x;
+    MenuPoint at(pos.x, pos.y + 0x50);
     fn_3_6D830(s, at);
     if (lbl_3_bss_5B78D) {
-        MenuPoint more;
-        more.y = pos.y + 0x50;
-        more.x = pos.x;
+        MenuPoint more(pos.x, pos.y + 0x50);
         fn_3_6DAA0(s, more);
     }
 }
@@ -902,9 +900,7 @@ extern "C" void fn_3_6DAA0(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
 // The player's name, centred over the window.
 extern "C" void fn_3_6DAA4(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     int length = strlen(s->mPlayer->GetName());
-    MenuPoint p;
-    p.y = pos.y - 0x1C;
-    p.x = pos.x + (0x122 - length * 10) / 2;
+    MenuPoint p(pos.x + (0x122 - length * 10) / 2, pos.y - 0x1C);
     ((MenuStrategyStatus*)s)->DrawLabel(s->mPlayer->GetName(), p);
 }
 
