@@ -4,6 +4,12 @@
 // four) and leader, and its turn wait; it announces itself with message
 // 0x17E. Placeholder names.
 // NONMATCHING: draft (in progress).
+// V134 and fn_2_BC31C/BC464/BC5F4/BC73C return early (HP gone, or warp
+// turns left): the original skips over an unconditional branch to the
+// epilogue (bgt .+8; b end) where ours folds it into one ble/bgt. Tried:
+// return, nested if, else return, do/while(0) with break, goto end, and
+// #pragma peephole off. (They used to hang there, which scored higher only
+// because the instruction count matched.)
 #include "game/MaxPlayers.h"
 #include "types.h"
 // The unit's .rodata (both modules): the host blocks, then more
@@ -2019,7 +2025,7 @@ struct ScriptValue {
 void SPlayer::V134(SCreature* helper) {
     if (!m4EC && ActionId(this) != 2) {
         if (mHp <= 0) {
-            HANG();
+            return;
         }
         if (VB8() && mParams.mSlots[2] != 4 && !ActConfused()) {
             ScriptValue arg = ScriptValue::Make(ScriptRawOf(helper->ScriptSelf()));
@@ -3779,7 +3785,7 @@ static inline void SendPosition(int type, u16 id, u8 mode, f32 x, f32 y, Facing 
 extern "C" void fn_2_BC31C(SPlayer* p, const PsPutAt* msg) {
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
-            HANG();
+            return;
         }
         p->TouchFollowers();
         p->mPos = msg->mPos;
@@ -3816,7 +3822,7 @@ void HostAddressOthers(SPlayer* player);
 extern "C" void fn_2_BC464(SPlayer* p, mpsStream* in) {
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
-            HANG();
+            return;
         }
         p->TouchFollowers();
         Vec2 pos;
@@ -3862,7 +3868,7 @@ extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
     p->ResetFollowers();
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
-            HANG();
+            return;
         }
         p->mPos = msg->mPos;
         if (!(p->mFlags23 & 0x10)) {
@@ -3894,7 +3900,7 @@ extern "C" void fn_2_BC5F4(SPlayer* p, const PsPutAt* msg) {
 extern "C" void fn_2_BC73C(SPlayer* p, mpsStream* in) {
     if (!p->CanGuard()) {
         if (p->mNoWarp > 0) {
-            HANG();
+            return;
         }
         Vec2 pos;
         u32 count;
