@@ -286,6 +286,9 @@ void mpsCommunicationModule::Connecting() {
     case 9:
     case 10:
         break;
+    case 0:
+    case 1:
+    case 5:
     default:
         mError = -0xB;
         Stop();
