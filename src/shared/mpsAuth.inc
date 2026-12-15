@@ -9,7 +9,10 @@ u8 WriteAuth(mtStreamOutputBuffer* out, MpsAuth* auth) {
     if (auth->len2 && auth->len2 != out->Write(auth->data2, auth->len2, 0, 2)) {
         return 0;
     }
-    return mtStreamOutputBuffer::sError == -1;
+    if (mtStreamOutputBuffer::sError != -1) {
+        return 0;
+    }
+    return 1;
 }
 
 // The server object's message pool and send (other units).
@@ -25,8 +28,9 @@ u8 fn_4_EB40C(u8* server, mpsMessage* msg);
 }
 
 u8 mpsSendAuth(MpsAuth* auth) {
+    mpsMessage* msg;
     u8* server = lbl_4_bss_BD7F4;
-    mpsMessage* msg = ((mpsMessagePool*)(server + 0x1FC))->Acquire(0);
+    msg = ((mpsMessagePool*)(server + 0x1FC))->Acquire(0);
     if (!msg) {
         return 0;
     }
