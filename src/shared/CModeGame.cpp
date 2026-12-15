@@ -4,7 +4,10 @@
 // moves to the next mode. Alone also opens the figure and accessory
 // modes (states 1, 2). Placeholder names.
 // NONMATCHING: draft. Update (82%): the original switches through a jump
-// table (cases 0-8); this one compiles to compares.
+// table (cases 0-8); this one compiles to compares. The table's entries for
+// 1-5 go to the same place as out-of-range values (just past the switch), so
+// those cases are empty. Listing them (together, separately, with a default)
+// and dropping the (u32) cast all leave the code unchanged (2026-12-14).
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CModeGame.h"

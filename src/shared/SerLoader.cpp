@@ -46,6 +46,9 @@ extern "C" void fn_2_18950(CameraFollow* f);
 #elif defined(MODULE_CLIENT)
 extern "C" void fn_3_17424(CameraFollow* f);
 #define FollowFree fn_3_17424
+#else
+extern "C" void fn_4_12D10(CameraFollow* f);
+#define FollowFree fn_4_12D10
 #endif
 
 // Names the other units call these by.
@@ -299,9 +302,7 @@ void CameraField::Release() {
     CF_MODELS[1] = 0;
     CF_MODELS[2] = 0;
     CF_MODELS[3] = 0;
-#ifndef MODULE_SERVER
     FollowFree(&mHead.mFollow);
-#endif
     if (mWalls != 0) {
         for (u32 i = 0; i < mWallInfo.mWallCount; i++) {
             fn_80018378(mWalls[i].mVerts);
