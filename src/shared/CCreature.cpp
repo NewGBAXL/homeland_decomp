@@ -74,36 +74,36 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, s16 f)
     mPower = f;
     mId = id;
     m369 = 0;
-    CF(f32, 0x2F4) = 0.0f;
+    mBobPhase = 0.0f;
     mTurning = 0;
     m385 = 0;
-    CF(s16, 0x33C) = 0;
-    CF(s16, 0x334) = mHp;
-    mPower338 = mPower;
-    mConditionMax = GetMaxHp();
-    mPowerMax33A = GetMaxPower();
+    mHpDelay = 0;
+    mDelayedHp = mHp;
+    mDelayedPower = mPower;
+    mDelayedMaxHp = GetMaxHp();
+    mDelayedMaxPower = GetMaxPower();
     mShownCondition = mCondition;
-    CF(int, 0x340) = mExp;
-    CF(s16, 0x344) = 0;
-    CF(u8, 0x346) = mLevel;
-    CF(s16, 0x348) = 0;
-    CF(s16, 0x34A) = 0;
+    mDelayedExp = mExp;
+    mExpDelay = 0;
+    mDelayedLevel = mLevel;
+    mLevelDelay = 0;
+    mGuardFrames = 0;
     m36B = 0;
     m36C = 0;
     m24 = 0;
     for (u8 i = 0; i < 2; i++) {
         (&mHeldBy)[i] = 0xFFFF;
     }
-    CF(u8, 0x368) = 0;
-    CF(u8, 0x36A) = 0;
-    CF(s16, 0x362) = 60;
+    unk368 = 0;
+    unk36A = 0;
+    mHoldCount = 60;
     Balloon* balloon = GetBalloon();
     *(f32*)((u8*)balloon + 0x10) = -1.5f;
     mBeamNode = fn_800197F8(&gObjectTable, this);
-    CF(s16, 0x394) = 0;
-    CF(f32, 0x390) = 0.0f;
-    CF(f32, 0x2F0) = 31.415928f;
-    CF(f32, 0x2EC) = 31.415928f;
+    mTurnFrames = 0;
+    mTurnSpeed = 0.0f;
+    mFacingHi = 31.415928f;
+    mFacingLo = 31.415928f;
     if (mType & 0x10) {
         ((SlotTable65*)&gCamera)->Add(this, 0, CAMERA_PLAYER_SLOTS);
     } else {
@@ -114,10 +114,10 @@ CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, s16 f)
     mSunk = 0;
     mDodgeFree = 1;
     mTurnFree = 1;
-    CF(u8, 0x387) = 0;
-    CF(f32, 0x388) = 0.0f;
-    CF(f32, 0x38C) = 0.0f;
-    CF(int, 0x350) = 0;
+    mBlink = 0;
+    mFade = 0.0f;
+    mFadeStep = 0.0f;
+    mShakeKind = 0;
     mReflect = 0;
     fn_3_29058(this);
     fn_3_29108(this);
@@ -195,29 +195,29 @@ Balloon* CCreature::GetBalloon() {
 
 // The HP set, shown after frames (now if 0).
 extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames) {
-    if (PF(c, s16, 0x33C) > 0) {
-        PF(c, s16, 0x334) = c->mHp;
+    if (c->mHpDelay > 0) {
+        c->mDelayedHp = c->mHp;
     }
     c->SetHp(hp);
-    PF(c, s16, 0x33C) = frames;
-    if (PF(c, s16, 0x33C) == 0) {
-        PF(c, s16, 0x334) = c->mHp;
+    c->mHpDelay = frames;
+    if (c->mHpDelay == 0) {
+        c->mDelayedHp = c->mHp;
     }
 }
 
 // The power set, shown after frames (now if 0).
 extern "C" void fn_3_1F99C(CCreature* c, s16 power, int frames) {
     c->mPower = power;
-    PF(c, s16, 0x33C) = frames;
-    if (PF(c, s16, 0x33C) == 0) {
-        c->mPower338 = c->mPower;
+    c->mHpDelay = frames;
+    if (c->mHpDelay == 0) {
+        c->mDelayedPower = c->mPower;
     }
 }
 
 // How hurt it looks: 0 above half HP, 2 at a fifth or less, else 1.
 extern "C" int fn_3_1F9BC(CCreature* c) {
-    s16 max = c->mConditionMax;
-    s16 shown = PF(c, s16, 0x334);
+    s16 max = c->mDelayedMaxHp;
+    s16 shown = c->mDelayedHp;
     if (shown > max / 2) {
         return 0;
     }
@@ -232,7 +232,7 @@ extern "C" int fn_3_1F9BC(CCreature* c) {
 extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
     int old = c->mExp;
     c->mExp = exp;
-    PF(c, s16, 0x344) = frames;
+    c->mExpDelay = frames;
     u8 level = c->mLevel;
     s16 later = frames + 3;
     u8 now = fn_3_85DF4(c, level, old, c->mExp);
@@ -240,7 +240,7 @@ extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
         fn_3_1FAE8(c, now - c->mLevel, later);
     }
     if (c->mLevel != level) {
-        PF(c, s16, 0x348) = later;
+        c->mLevelDelay = later;
     }
 }
 
@@ -248,12 +248,12 @@ extern "C" void fn_3_1F9F8(CCreature* c, int exp, s16 frames) {
 extern "C" void fn_3_1FA80(CCreature* c, int exp) {
     int old = c->mExp;
     c->mExp = exp;
-    PF(c, int, 0x340) = exp;
+    c->mDelayedExp = exp;
     u8 now = fn_3_85DF4(c, c->mLevel, old, c->mExp);
     if (now != c->mLevel) {
         fn_3_1FAE8(c, now - c->mLevel, -1);
     }
-    PF(c, u8, 0x346) = c->mLevel;
+    c->mDelayedLevel = c->mLevel;
 }
 
 extern "C" u8 fn_3_285B8(u8* level, u8 max, int delta); // raises or lowers a level within 1..max
@@ -310,19 +310,19 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects);
 
 // Per frame: the shown HP, power and experience catch up after their delays.
 extern "C" void fn_3_1FC20(CCreature* c) {
-    if (PF(c, s16, 0x33C) <= 0) {
-        PF(c, s16, 0x334) = c->mHp;
-        c->mPower338 = c->mPower;
+    if (c->mHpDelay <= 0) {
+        c->mDelayedHp = c->mHp;
+        c->mDelayedPower = c->mPower;
         fn_3_1FCA8(c, 1);
     }
-    if (PF(c, s16, 0x33C) >= 0) {
-        PF(c, s16, 0x33C)--;
+    if (c->mHpDelay >= 0) {
+        c->mHpDelay--;
     }
-    if (PF(c, s16, 0x344) <= 0) {
-        PF(c, int, 0x340) = c->mExp;
+    if (c->mExpDelay <= 0) {
+        c->mDelayedExp = c->mExp;
     }
-    if (PF(c, s16, 0x344) >= 0) {
-        PF(c, s16, 0x344)--;
+    if (c->mExpDelay >= 0) {
+        c->mExpDelay--;
     }
 }
 
@@ -375,22 +375,22 @@ extern "C" void fn_3_1FCA8(CCreature* c, u8 effects) {
                 fn_8002A3F8(look->mSound, c->GetPosition(), 100, 0, 1);
             }
         }
-        if (PF(c, u8, 0x307) == 5 && PF(real, u8, 3) != 5) {
-            PF(c, u8, 0x387) = 0x11;
+        if (c->mShownCondition.mSlots[3] == 5 && real->mSlots[3] != 5) {
+            c->mBlink = 0x11;
         }
     }
     if (c->mType == 0x4011) {
-        if (PF(c, u8, 0x311) != 0x17 && PF(real, u8, 0xD) == 0x17) {
+        if (c->mShownCondition.mSlots[0xD] != 0x17 && real->mSlots[0xD] == 0x17) {
             if (effects) {
-                PF(c, f32, 0x38C) = 0.1f;
+                c->mFadeStep = 0.1f;
             } else {
-                PF(c, f32, 0x388) = 1.0f;
+                c->mFade = 1.0f;
             }
-        } else if (PF(c, u8, 0x311) == 0x17 && PF(real, u8, 0xD) != 0x17) {
+        } else if (c->mShownCondition.mSlots[0xD] == 0x17 && real->mSlots[0xD] != 0x17) {
             if (effects) {
-                PF(c, f32, 0x38C) = -0.1f;
+                c->mFadeStep = -0.1f;
             } else {
-                PF(c, f32, 0x388) = 0.0f;
+                c->mFade = 0.0f;
             }
         }
     }
@@ -423,23 +423,23 @@ void CCreature::V98(int from, int to) {
 // The kind's variant: the maxima follow.
 void CCreature::SetRank(s8 a) {
     m20 = a;
-    mConditionMax = GetMaxHp();
-    mPowerMax33A = GetMaxPower();
+    mDelayedMaxHp = GetMaxHp();
+    mDelayedMaxPower = GetMaxPower();
 }
 
 // Per frame: the shown level catches up after its delay.
 extern "C" void fn_3_1FFE4(CCreature* c) {
-    if (PF(c, s16, 0x348) <= 0) {
-        if (c->mLevel == PF(c, u8, 0x346)) {
+    if (c->mLevelDelay <= 0) {
+        if (c->mLevel == c->mDelayedLevel) {
             return;
         }
-        c->mConditionMax = c->GetMaxHp();
-        c->mPowerMax33A = c->GetMaxPower();
-        c->V98(PF(c, u8, 0x346), c->mLevel);
-        PF(c, u8, 0x346) = c->mLevel;
+        c->mDelayedMaxHp = c->GetMaxHp();
+        c->mDelayedMaxPower = c->GetMaxPower();
+        c->V98(c->mDelayedLevel, c->mLevel);
+        c->mDelayedLevel = c->mLevel;
     }
-    if (PF(c, s16, 0x348) > 0) {
-        PF(c, s16, 0x348)--;
+    if (c->mLevelDelay > 0) {
+        c->mLevelDelay--;
     }
 }
 
@@ -475,10 +475,10 @@ u8 IsDrawn(CCreature* c) {
     }
     CCreature* me = gLocalPlayer;
     if (!CanSeeHidden(me)) {
-        if (!IsLocalPlayer(c) && PF(c, u8, 0x307) == 5 && !fn_3_875F4(c, me)) {
+        if (!IsLocalPlayer(c) && c->mShownCondition.mSlots[3] == 5 && !fn_3_875F4(c, me)) {
             return 0;
         }
-        u8 blink = PF(c, u8, 0x387);
+        u8 blink = c->mBlink;
         if (blink != 0) {
             u8 n = blink - 1;
             if (n < 9) {
@@ -547,7 +547,7 @@ extern "C" void fn_3_243FC(CCreature* c, int a, int frame);
 // An element taken on (shown from the frame); fire and ice stop a burning one.
 extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
     c->mCondition.Add(element);
-    PF(c, s16, 0x33C) = frame;
+    c->mHpDelay = frame;
     if ((element == 4 || element == 3) && (s8)c->unk4A) {
         fn_3_243FC(c, 0, frame);
     }
@@ -555,7 +555,7 @@ extern "C" void fn_3_20310(CCreature* c, int element, int frame) {
 
 void CCreature::ShowFieldReflect(int kind, int frame) {
     mCondition.Drop(kind);
-    CF(s16, 0x33C) = frame;
+    mHpDelay = frame;
 }
 
 // Warping in and out (condition 0x19).
@@ -667,9 +667,9 @@ extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a) {
 // The control last sent: none, at the creature's place and facing.
 extern "C" void fn_3_2070C(CCreature* c) {
     c->m386 = 0;
-    PF(c, f32, 0x370) = c->mPos.x;
-    PF(c, f32, 0x374) = c->mPos.y;
-    PF(c, f32, 0x378) = c->mFacing;
+    c->mSentPos.x = c->mPos.x;
+    c->mSentPos.y = c->mPos.y;
+    c->mSentFacing = c->mFacing;
 }
 
 // One-pointer holders (unk_0385AC.cpp, unk_00CB2C.cpp).
@@ -711,26 +711,26 @@ template <class T> static inline T ReadRef(T& v) { return v; }
 u8 CCreature::SetControl(int control, int b, int c, int d) {
     u8 changed = 0;
     if (!(u8)control || (u8)c) {
-        CF(s16, 0x362) = 60;
+        mHoldCount = 60;
     }
     if ((u8)c) {
         m386 = control;
         changed = 1;
-        CF(f32, 0x370) = *(f32*)((u8*)&mMover + 0);
-        CF(f32, 0x374) = *(f32*)((u8*)&mMover + 4);
-        CF(f32, 0x378) = *(f32*)((u8*)&mMover + 8);
+        mSentPos.x = *(f32*)((u8*)&mMover + 0);
+        mSentPos.y = *(f32*)((u8*)&mMover + 4);
+        mSentFacing = *(f32*)((u8*)&mMover + 8);
         goto done;
     }
     if (mMover.mActive) {
         goto done;
     }
     if ((u8)d || !V74()) {
-        if (m386 != (u8)control || SentPosDiffers(this) || CF(f32, 0x378) != mFacing) {
+        if (m386 != (u8)control || SentPosDiffers(this) || mSentFacing != mFacing) {
             m386 = control;
             changed = 1;
-            CF(f32, 0x370) = mPos.x;
-            CF(f32, 0x374) = mPos.y;
-            CF(f32, 0x378) = mFacing;
+            mSentPos.x = mPos.x;
+            mSentPos.y = mPos.y;
+            mSentFacing = mFacing;
         }
     }
     if (V74()) {
@@ -832,16 +832,16 @@ extern "C" void fn_3_20B18(CCreature* c) {
     f32 speed = fn_3_20C50(c);
     c->m385 = c->mTurning;
     f32 left = ((Angle*)&c->mFacing)->Distance(*(Angle*)&c->mFacing2E8);
-    s16 frames = PF(c, s16, 0x394);
+    s16 frames = c->mTurnFrames;
     if (frames != 0) {
         if (frames > 0) {
-            PF(c, s16, 0x394)--;
+            c->mTurnFrames--;
         }
-        if (PF(c, s16, 0x394) == 0) {
+        if (c->mTurnFrames == 0) {
             if (!(c->mFlags23 & 0x10)) {
                 c->mFacing2E8 = c->mFacing;
             }
-            PF(c, f32, 0x390) = 0.0f;
+            c->mTurnSpeed = 0.0f;
         } else {
             f32 a = NormalizeAngle(c->mFacing2E8 + NormalizeAngle(speed));
             if (!(c->mFlags23 & 0x10)) {
@@ -849,7 +849,7 @@ extern "C" void fn_3_20B18(CCreature* c) {
             }
         }
     } else if (left <= speed) {
-        PF(c, f32, 0x390) = 0.0f;
+        c->mTurnSpeed = 0.0f;
         c->mTurning = 0;
         if (0.0f != left && !(c->mFlags23 & 0x10)) {
             c->mFacing2E8 = c->mFacing;
@@ -866,7 +866,7 @@ extern "C" void fn_3_20B18(CCreature* c) {
 
 // The turn speed: set, or by kind (players and held creatures turn faster).
 extern "C" f32 fn_3_20C50(CCreature* c) {
-    f32 speed = PF(c, f32, 0x390);
+    f32 speed = c->mTurnSpeed;
     if (0.0f != speed) {
         return speed;
     }
@@ -903,7 +903,7 @@ void CCreature::PlayLoopMotion(int motion) {
         mFlags21 &= ~8;
         break;
     }
-    CF(f32, 0x2F4) = 0.0f;
+    mBobPhase = 0.0f;
     mHeight = before + mHeight - GroundHeight();
 }
 
@@ -926,9 +926,9 @@ f32 fn_3_21258(CCreature* c);
 Vec3 CCreature::GetPosition() {
     Vec3 p;
     fn_80008E84(&p, &mPos);
-    if (CF(int, 0x350) == 1) {
-        f32 c = cos(CF(f32, 0x35C));
-        p.x += CF(f32, 0x358) * c;
+    if (mShakeKind == 1) {
+        f32 c = cos(mShakePhase);
+        p.x += mShakeSize * c;
     }
     f32 ground = GroundHeight();
     f32 h = fn_3_21258(this);
@@ -944,12 +944,12 @@ f32 CCreature::GroundHeight() {
     if ((flags >> 1) & 1) {
         h += 5.0f;
         if (flags & 4) {
-            f32 s = sin(CF(f32, 0x2F4));
+            f32 s = sin(mBobPhase);
             h += s * ((mFlags21 & 8) ? 1.5f : 0.5f);
         }
     }
-    if (CF(int, 0x350) == 2) {
-        h += CF(f32, 0x358) * (f32)cos(CF(f32, 0x35C));
+    if (mShakeKind == 2) {
+        h += mShakeSize * (f32)cos(mShakePhase);
     }
     return h;
 }
@@ -979,27 +979,27 @@ extern "C" void fn_3_21004(CCreature* c) {
         return;
     }
     fn_3_2360C(c);
-    if (31.415928f == PF(c, f32, 0x2EC)) {
+    if (31.415928f == c->mFacingLo) {
         return;
     }
     Angle a;
     a.value = c->mFacing;
-    bool clamped = a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0));
+    bool clamped = a.Clamp(c->mFacingLo, c->mFacingHi);
     if (!(c->mFlags23 & 0x10)) {
         c->mFacing = a.value;
     }
     if (clamped && !c->V74()) {
-        c->SetFacing(NormalizeAngle(PF(c, f32, 0x2EC)));
+        c->SetFacing(NormalizeAngle(c->mFacingLo));
     }
 }
 
 // Whether the facing is within the allowed arc.
 extern "C" bool fn_3_2114C(CCreature* c) {
     fn_3_2360C(c);
-    if (31.415928f != PF(c, f32, 0x2EC)) {
+    if (31.415928f != c->mFacingLo) {
         Angle a;
         a.value = c->mFacing;
-        return !a.Clamp(PF(c, f32, 0x2EC), PF(c, f32, 0x2F0));
+        return !a.Clamp(c->mFacingLo, c->mFacingHi);
     }
     return 1;
 }
@@ -1197,19 +1197,19 @@ void CCreature::UpdateModel() {
         *(Vec3*)((u8*)GetBalloon() + 0x4) = p;
     }
     if (((mFlags21 >> 1) & 1) && (mFlags21 & 4)) {
-        CF(f32, 0x2F4) += (mFlags21 & 8) ? 0.05235988f : 0.10471976f;
+        mBobPhase += (mFlags21 & 8) ? 0.05235988f : 0.10471976f;
     }
-    if (CF(int, 0x350) != 0) {
-        f32 a = CF(f32, 0x35C) + 3.1415927f / CF(f32, 0x354);
+    if (mShakeKind != 0) {
+        f32 a = mShakePhase + 3.1415927f / mShakeSpeed;
         while (a < 0.0f) {
             a += 6.2831855f;
         }
         while (a > 6.2831855f) {
             a -= 6.2831855f;
         }
-        CF(f32, 0x35C) = a;
-        if (CF(s16, 0x360) >= 0 && --CF(s16, 0x360) <= 0) {
-            CF(int, 0x350) = 0;
+        mShakePhase = a;
+        if (mShakeFrames >= 0 && --mShakeFrames <= 0) {
+            mShakeKind = 0;
         }
     }
 }
@@ -1864,7 +1864,7 @@ extern "C" CCreature* fn_3_22EC0(CCreature* c, u8 which) {
 // Whether the creature sees hidden things (a buff, or a sharp enough eye).
 u8 CanSeeHidden(CCreature* c) {
     u8 sees = 0;
-    if ((c->mBuffs & 0x8000) || PF(c, f32, 0x388) >= 0.5f) {
+    if ((c->mBuffs & 0x8000) || c->mFade >= 0.5f) {
         sees = 1;
     }
     return sees;
@@ -1874,7 +1874,7 @@ u8 CanSeeHidden(CCreature* c) {
 extern "C" u8 fn_3_22F28(CCreature* c) {
     u8 hidden = 0;
     CCreature* me = gLocalPlayer;
-    if ((!me || !CanSeeHidden(me)) && PF(c, u8, 0x307) == 5) {
+    if ((!me || !CanSeeHidden(me)) && c->mShownCondition.mSlots[3] == 5) {
         hidden = 1;
     }
     return hidden;
@@ -1885,7 +1885,7 @@ void CCreature::VC8(CCreature* other, int effect) {
     VC4(1, other->mBeamNode);
     other->VC4(0, mBeamNode);
     other->unk36A = 0;
-    PF(other, s16, 0x362) = 60;
+    other->mHoldCount = 60;
     mModel->Hold(other->mBeamNode, effect);
     if (mType & 0x10) {
         ((CPlayer*)this)->V100(0);
@@ -2013,8 +2013,8 @@ extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
                 while (true) {
                 }
             }
-            if (--PF(c, s16, 0x362) <= 0) {
-                PF(c, s16, 0x362) = 60;
+            if (--c->mHoldCount <= 0) {
+                c->mHoldCount = 60;
                 return 2;
             }
             return 1;
@@ -2049,7 +2049,7 @@ extern "C" int fn_3_23390(CCreature* c, CCreature* target, u8 quiet) {
         }
         return 1;
     }
-    PF(c, s16, 0x362) = 60;
+    c->mHoldCount = 60;
     return 4;
 }
 
@@ -2099,15 +2099,15 @@ extern "C" void fn_3_2360C(CCreature* c) {
         heldHi = WrapAngle(2.3561945f + a);
     }
     if (31.415928f != holdLo || 31.415928f != heldLo) {
-        fn_3_2385C(c, &PF(c, f32, 0x2EC), &PF(c, f32, 0x2F0), holdLo, holdHi, heldLo, heldHi);
-        if (31.415928f == PF(c, f32, 0x2EC)) {
+        fn_3_2385C(c, &c->mFacingLo, &c->mFacingHi, holdLo, holdHi, heldLo, heldHi);
+        if (31.415928f == c->mFacingLo) {
             f32 mid = WrapAngle(0.5f * (heldHi + holdLo + (heldHi > holdLo ? 6.2831855f : 0.0f)));
-            PF(c, f32, 0x2F0) = mid;
-            PF(c, f32, 0x2EC) = mid;
+            c->mFacingHi = mid;
+            c->mFacingLo = mid;
         }
     } else {
-        PF(c, f32, 0x2EC) = 31.415928f;
-        PF(c, f32, 0x2F0) = 31.415928f;
+        c->mFacingLo = 31.415928f;
+        c->mFacingHi = 31.415928f;
     }
 }
 #pragma pop
@@ -2297,22 +2297,22 @@ void CCreature::VDC() {
     }
     fn_3_21004(this);
     fn_3_20B18(this);
-    if (unk387[0]) {
-        unk387[0]--;
+    if (mBlink) {
+        mBlink--;
     }
     if (mType == 0x4011) {
-        f32 step = CF(f32, 0x38C);
+        f32 step = mFadeStep;
         if (step != 0.0f) {
-            CF(f32, 0x388) += step;
-            if (CF(f32, 0x388) <= 0.0f) {
-                CF(f32, 0x388) = 0.0f;
-                CF(f32, 0x38C) = 0.0f;
-            } else if (CF(f32, 0x388) >= 1.0f) {
-                CF(f32, 0x388) = 1.0f;
-                CF(f32, 0x38C) = 0.0f;
+            mFade += step;
+            if (mFade <= 0.0f) {
+                mFade = 0.0f;
+                mFadeStep = 0.0f;
+            } else if (mFade >= 1.0f) {
+                mFade = 1.0f;
+                mFadeStep = 0.0f;
             }
         }
-        fn_800398CC(CF(f32, 0x388));
+        fn_800398CC(mFade);
     }
     if (mFlags21 & 0x10) {
         mFlags36D |= 2;
@@ -2384,8 +2384,8 @@ extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, int frames) 
         f32 f = amount;
         param.unk10 = f;
         c->StartEffect(&param);
-        PF(c, s16, 0x344) = at;
-        PF(c, s16, 0x348) = at;
+        c->mExpDelay = at;
+        c->mLevelDelay = at;
     }
 }
 #pragma pop
@@ -2433,16 +2433,16 @@ extern "C" void fn_3_243A8(CCreature* c) {
 
 extern "C" void fn_3_243FC(CCreature* c, int guarding, int frames) {
     c->unk4A = guarding;
-    PF(c, s16, 0x34A) = frames;
+    c->mGuardFrames = frames;
 }
 
 // Per frame: the guard's look ends with its time.
 extern "C" void fn_3_24408(CCreature* c) {
-    if (PF(c, s16, 0x34A) == 0 && !(s8)c->unk4A && (int)*((u8*)c->mModel + 0xBC48) == 4) {
+    if (c->mGuardFrames == 0 && !(s8)c->unk4A && (int)*((u8*)c->mModel + 0xBC48) == 4) {
         c->StopMotionEffect();
     }
-    if (PF(c, s16, 0x34A) >= 0) {
-        PF(c, s16, 0x34A)--;
+    if (c->mGuardFrames >= 0) {
+        c->mGuardFrames--;
     }
 }
 
@@ -2547,15 +2547,15 @@ void CCreature::Knockback(int kind, int frames, f32 speed, f32 size) {
         while (true) {
         }
     }
-    CF(int, 0x350) = kind;
-    CF(f32, 0x354) = speed;
-    CF(f32, 0x358) = size;
-    CF(s16, 0x360) = frames;
-    CF(f32, 0x35C) = 0.0f;
+    mShakeKind = kind;
+    mShakeSpeed = speed;
+    mShakeSize = size;
+    mShakeFrames = frames;
+    mShakePhase = 0.0f;
 }
 
 extern "C" void fn_3_2492C(CCreature* c) {
-    PF(c, int, 0x350) = 0;
+    c->mShakeKind = 0;
 }
 
 void CCreature::EndFieldReflect() {
@@ -2867,7 +2867,7 @@ extern "C" void fn_3_255C8(CCreature* c, const u8* msg) {
         c->mFacing = *(const f32*)(msg + 4);
     }
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
-    PF(c, f32, 0x390) = 0.0f;
+    c->mTurnSpeed = 0.0f;
     if (IsLocalPlayer(c)) {
         CControllablePlayer* player = fn_3_1EFB0(c);
         PF(player, f32, 0x434) = *(const f32*)(msg + 4);
@@ -2879,7 +2879,7 @@ extern "C" void fn_3_25648(CCreature* c, const u8* msg) {
         c->mFacing = *(const f32*)(msg + 4);
     }
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
-    PF(c, f32, 0x390) = 6.2831855f;
+    c->mTurnSpeed = 6.2831855f;
     if (IsLocalPlayer(c)) {
         CControllablePlayer* player = fn_3_1EFB0(c);
         PF(player, f32, 0x434) = *(const f32*)(msg + 4);
@@ -2891,7 +2891,7 @@ extern "C" void fn_3_256C8(CCreature* c, const u8* msg) {
         c->mFacing = *(const f32*)(msg + 4);
     }
     PF(c, f32, 0x90) = *(const f32*)(msg + 4);
-    PF(c, f32, 0x390) = *(const f32*)(msg + 8);
+    c->mTurnSpeed = *(const f32*)(msg + 8);
     if (IsLocalPlayer(c)) {
         CControllablePlayer* player = fn_3_1EFB0(c);
         PF(player, f32, 0x434) = *(const f32*)(msg + 4);
@@ -2934,8 +2934,8 @@ extern "C" void fn_3_25744(CCreature* c, const u8* msg) {
     if (turns == -1) {
         frames = -1;
     }
-    PF(c, s16, 0x394) = frames;
-    PF(c, f32, 0x390) = *(const f32*)(msg + 8);
+    c->mTurnFrames = frames;
+    c->mTurnSpeed = *(const f32*)(msg + 8);
 }
 
 extern "C" void fn_3_20AD4(CCreature* c, const f32* angle);

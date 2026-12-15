@@ -39,7 +39,7 @@ MotionStateCCGetouted::MotionStateCCGetouted(int motion) {
 void MotionStateCCGetouted::Enter(CCreature* owner) {
     owner->mTurnFree = 0;
     mFrame = 0;
-    if (mMotion != 0xFF && (s16)owner->mConditionNow != 0) {
+    if (mMotion != 0xFF && (s16)owner->mDelayedHp != 0) {
         CCondition* conditions = &owner->mShownCondition;
         if (conditions->Id(conditions->Find(4)) != 4) {
             CreatureEffect(owner, mMotion, 2, 0, 0, 0, 1);

@@ -255,8 +255,8 @@ void CPlayer::VDC() {
 void CPlayer::SetStats(int a, int b, s16 c) {
     ApplyStats();
     if (c == -1) {
-        mConditionMax = GetMaxHp();
-        mPowerMax33A = GetMaxPower();
+        mDelayedMaxHp = GetMaxHp();
+        mDelayedMaxPower = GetMaxPower();
     }
 }
 

@@ -888,7 +888,7 @@ void AppearanceCCreature::UpdateIdle() {
     f32 speed = -1.0f;
     if (owner->mAnimOverride != 0xFF) {
         anim = owner->mAnimOverride;
-    } else if ((!(owner->mFlags23 & 1) && (s16)owner->mConditionNow == 0) ||
+    } else if ((!(owner->mFlags23 & 1) && (s16)owner->mDelayedHp == 0) ||
                conditions->Id(conditions->Find(4)) == 4) {
         anim = 6;
     } else if (conditions->mSlots[2] == 3) {

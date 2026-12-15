@@ -127,17 +127,17 @@ extern "C" void fn_3_59100() {
 
 // One player's gauges.
 extern "C" void fn_3_5919C(CControllablePlayer* p) {
-    int maxPower = p->mPowerMax33A;
+    int maxPower = p->mDelayedMaxPower;
     s8 hpDigits[4];
-    int hpCount = fn_8001B4AC(p->mConditionNow, hpDigits);
+    int hpCount = fn_8001B4AC(p->mDelayedHp, hpDigits);
     s8 powerDigits[4];
-    int powerCount = fn_8001B4AC(p->mPower338, powerDigits);
+    int powerCount = fn_8001B4AC(p->mDelayedPower, powerDigits);
     int side = fn_3_1F9BC(p);
     u8 undead = fn_3_87740(p);
     fn_3_1F9BC(p);
     int sub = p->mType != 0x4011;
-    int hpLength = fn_3_59D1C(p->mConditionMax);
-    int hpFill = hpLength * p->mShownHp / p->mConditionMax;
+    int hpLength = fn_3_59D1C(p->mDelayedMaxHp);
+    int hpFill = hpLength * p->mShownHp / p->mDelayedMaxHp;
     int powerLength = fn_3_59D1C(maxPower);
     int powerFill = powerLength * p->mShownPower / maxPower;
     if (p->mType == 0x4012) {

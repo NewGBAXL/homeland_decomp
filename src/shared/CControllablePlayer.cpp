@@ -437,65 +437,65 @@ void CControllablePlayer::V90() {
 }
 
 void CControllablePlayer::UpdateShownHp() {
-    if (mShownHp < mConditionNow) {
+    if (mShownHp < mDelayedHp) {
         if (mHpStep == 0) {
-            mHpStep = (mConditionNow - mShownHp) / 30;
+            mHpStep = (mDelayedHp - mShownHp) / 30;
             if (mHpStep == 0) {
                 mHpStep = 1;
             }
         }
-        if ((mShownHp += mHpStep) > mConditionNow) {
-            mShownHp = mConditionNow;
+        if ((mShownHp += mHpStep) > mDelayedHp) {
+            mShownHp = mDelayedHp;
             mHpStep = 0;
         }
-    } else if (mShownHp > mConditionNow) {
+    } else if (mShownHp > mDelayedHp) {
         if (mHpStep == 0) {
-            mHpStep = (mShownHp - mConditionNow) / 7;
+            mHpStep = (mShownHp - mDelayedHp) / 7;
             if (mHpStep == 0) {
                 mHpStep = 1;
             }
         }
-        if ((mShownHp -= mHpStep) < mConditionNow) {
-            mShownHp = mConditionNow;
+        if ((mShownHp -= mHpStep) < mDelayedHp) {
+            mShownHp = mDelayedHp;
             mHpStep = 0;
         }
     } else {
         mHpStep = 0;
     }
-    if (mShownHp > mConditionMax) {
-        mShownHp = mConditionMax;
+    if (mShownHp > mDelayedMaxHp) {
+        mShownHp = mDelayedMaxHp;
         mHpStep = 0;
     }
 }
 
 void CControllablePlayer::UpdateShownPower() {
-    if (mShownPower < mPower338) {
+    if (mShownPower < mDelayedPower) {
         if (mPowerStep == 0) {
-            mPowerStep = (mPower338 - mShownPower) / 30;
+            mPowerStep = (mDelayedPower - mShownPower) / 30;
             if (mPowerStep == 0) {
                 mPowerStep = 1;
             }
         }
-        if ((mShownPower += mPowerStep) > mPower338) {
-            mShownPower = mPower338;
+        if ((mShownPower += mPowerStep) > mDelayedPower) {
+            mShownPower = mDelayedPower;
             mPowerStep = 0;
         }
-    } else if (mShownPower > mPower338) {
+    } else if (mShownPower > mDelayedPower) {
         if (mPowerStep == 0) {
-            mPowerStep = (mShownPower - mPower338) / 7;
+            mPowerStep = (mShownPower - mDelayedPower) / 7;
             if (mPowerStep == 0) {
                 mPowerStep = 1;
             }
         }
-        if ((mShownPower -= mPowerStep) < mPower338) {
-            mShownPower = mPower338;
+        if ((mShownPower -= mPowerStep) < mDelayedPower) {
+            mShownPower = mDelayedPower;
             mPowerStep = 0;
         }
     } else {
         mPowerStep = 0;
     }
-    if (mShownPower > mPowerMax33A) {
-        mShownPower = mPowerMax33A;
+    if (mShownPower > mDelayedMaxPower) {
+        mShownPower = mDelayedMaxPower;
         mPowerStep = 0;
     }
 }
@@ -543,7 +543,7 @@ u8 CControllablePlayer::CanWalk() {
     mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
                                                 ((s8*)&lbl_8030A138[pad->mPort])[3])
                                  : -1;
-    if (mMover.mActive || mConditionNow <= 0 || V74()) {
+    if (mMover.mActive || mDelayedHp <= 0 || V74()) {
         m434 = mFacing;
     } else if (!mTurning && !mWarping) {
         s8 dir = fn_80022944(&m420, &mPad);

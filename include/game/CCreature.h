@@ -785,18 +785,32 @@ public:
     /* 0x2E4 */ u16 mBeamNode; // where beams attach (placeholder)
     /* 0x2E6 */ u8 unk2E6[2];
     /* 0x2E8 */ f32 mFacing2E8;
-    /* 0x2EC */ u8 unk2EC[0xC];
+    /* 0x2EC */ f32 mFacingLo; // the facing's limits while held or holding (31.415928: none)
+    /* 0x2F0 */ f32 mFacingHi;
+    /* 0x2F4 */ f32 mBobPhase; // the bob while hovering
     /* 0x2F8 */ Vec2 mMoveTo; // where a monster is led to (placeholder)
     /* 0x300 */ AppearanceCCreature* mModel;
     /* 0x304 */ CCondition mShownCondition; // the conditions shown (catch up with mCondition)
-    /* 0x334 */ s16 mConditionNow; // placeholder (with mConditionMax)
-    /* 0x336 */ s16 mConditionMax; // placeholder
-    /* 0x338 */ s16 mPower338;    // the shown power (placeholder)
-    /* 0x33A */ s16 mPowerMax33A; // the shown maximum power (placeholder)
-    /* 0x33C */ u8 unk33C[0x10];
+    /* 0x334 */ s16 mDelayedHp;       // the HP shown: catches up with mHp after mHpDelay frames
+    /* 0x336 */ s16 mDelayedMaxHp;    // the maximum HP shown
+    /* 0x338 */ s16 mDelayedPower;    // the power shown (also after mHpDelay)
+    /* 0x33A */ s16 mDelayedMaxPower; // the maximum power shown
+    /* 0x33C */ s16 mHpDelay;    // frames until the shown HP and power catch up
+    /* 0x33E */ u8 unk33E[2];
+    /* 0x340 */ int mDelayedExp;
+    /* 0x344 */ s16 mExpDelay;   // frames until the shown experience catches up
+    /* 0x346 */ u8 mDelayedLevel;
+    /* 0x347 */ u8 unk347;
+    /* 0x348 */ s16 mLevelDelay; // frames until the shown level catches up
+    /* 0x34A */ s16 mGuardFrames; // the guard look's time (-1: until stopped)
     /* 0x34C */ u16 mHeldBy;  // the creature holding it (0xFFFF: none; V74)
     /* 0x34E */ u16 mHolding; // the creature it holds (0xFFFF: none; V78)
-    /* 0x350 */ u8 unk350[0x14];
+    /* 0x350 */ int mShakeKind;   // 1: sideways, 2: up and down (0: none)
+    /* 0x354 */ f32 mShakeSpeed;
+    /* 0x358 */ f32 mShakeSize;
+    /* 0x35C */ f32 mShakePhase;
+    /* 0x360 */ s16 mShakeFrames; // -1: until stopped
+    /* 0x362 */ s16 mHoldCount;   // counts down from 60 while held
     /* 0x364 */ s8 mBinds; // bind flags (SetFlagPair)
     /* 0x365 */ s8 mSunk;  // sunk into the ground (fn_3_213D4)
     /* 0x366 */ s8 mDodgeFree; // cleared while dodging (placeholder)
@@ -807,13 +821,20 @@ public:
     /* 0x36B */ u8 m36B; // the name may show (placeholder)
     /* 0x36C */ u8 m36C; // the name's alpha (placeholder)
     /* 0x36D */ s8 mFlags36D; // bit 0: hidden (blinks while vanishing)
-    /* 0x36E */ u8 unk36E[0xE];
+    /* 0x36E */ u8 unk36E[2];
+    /* 0x370 */ Vec2 mSentPos;   // the control last sent to the host
+    /* 0x378 */ f32 mSentFacing;
     /* 0x37C */ f32 mHeight; // vertical offset (warp rise/fall)
     /* 0x380 */ int mWalkMode; // 3: running (placeholder)
     /* 0x384 */ s8 mTurning;  // placeholder
     /* 0x385 */ s8 m385; // placeholder
     /* 0x386 */ s8 m386; // placeholder
-    /* 0x387 */ u8 unk387[0x11];
+    /* 0x387 */ u8 mBlink;       // blinks while it turns invisible
+    /* 0x388 */ f32 mFade;       // the local player's fade (condition 0x17)
+    /* 0x38C */ f32 mFadeStep;
+    /* 0x390 */ f32 mTurnSpeed;  // 0: by kind
+    /* 0x394 */ s16 mTurnFrames;
+    /* 0x396 */ u8 unk396[2];
     /* 0x398 */ CreatureMotionMachine mMotions;
     /* 0x3AC */ void* m3AC; // placeholder
     /* 0x3B0 */ MotionStateCCreature* mReflect; // field reflect running beside the motions (placeholder)

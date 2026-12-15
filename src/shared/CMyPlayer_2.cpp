@@ -247,8 +247,8 @@ CMyPlayer::CMyPlayer(int id, int a, int b, int c, int d, int e, s16 f, u8 level,
     mLevel = level;
     *((u8*)this + 0x346) = mLevel;
     ApplyStats();
-    mConditionMax = GetMaxHp();
-    mPowerMax33A = GetMaxPower();
+    mDelayedMaxHp = GetMaxHp();
+    mDelayedMaxPower = GetMaxPower();
     m7A6 = 0;
     mBindersDown = 0;
     SetInputMode(sUnkRelPrefixData[0x24]);

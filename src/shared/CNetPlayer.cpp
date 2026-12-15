@@ -33,8 +33,8 @@ CNetPlayer::CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int 
     if (fn_3_85440(kind) == 16) {
         ApplyStats();
     }
-    mConditionMax = GetMaxHp();
-    mPowerMax33A = GetMaxPower();
+    mDelayedMaxHp = GetMaxHp();
+    mDelayedMaxPower = GetMaxPower();
     strcpy(mName, (const char*)name);
     mShowLevelUp = 0;
     mNamed = named;
