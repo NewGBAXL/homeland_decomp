@@ -331,9 +331,9 @@ CModeGameAccessory::CModeGameAccessory() : Mode(14), mLoader(NULL) {}
 void CModeGameAccessory::Enter() {
     mMenus = fn_80015538(0);
     mState = 0;
-    *(int*)&mPad = 0;
-    mLoader.mPack = &sPack;
+    mPad.mPort = 0;
     *(int*)&mPad.unk1[3] = 0;
+    mLoader.mPack = &sPack;
     mLoader.Start();
     gTaskProcessManager.MarkAllEntries();
     gTaskProcessManager.SetupGameTasks();

@@ -298,7 +298,7 @@ CModeGameFigure::CModeGameFigure() : Mode(13), mLoader(NULL) {
 void CModeGameFigure::Enter() {
     mState = 0;
     mCursor = 0;
-    *(int*)&mPad = 0;
+    mPad.mPort = 0;
     *(int*)&mPad.unk1[3] = 0;
     mLabelFade = 0.0f;
     mLabelFigure = 0xFF;
