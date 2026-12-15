@@ -1510,7 +1510,7 @@ u8 mpsRemoveSendCallback(s16 socket) {
         sSendCallbacks[i] = 0;
         sSendContexts[i] = 0;
         if (!sReceiveCallbacks[i] && !sReceiveContexts[i]) {
-            sockets[i] = -1;
+            sSockets[i] = -1;
         }
         break;
     }
@@ -1578,7 +1578,7 @@ u8 mpsRemoveReceiveCallback(s16 socket) {
         sReceiveCallbacks[i] = 0;
         sReceiveContexts[i] = 0;
         if (!sSendCallbacks[i] && !sSendContexts[i]) {
-            sockets[i] = -1;
+            sSockets[i] = -1;
         }
         break;
     }

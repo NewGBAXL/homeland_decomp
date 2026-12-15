@@ -56,6 +56,21 @@ permuter. Example (CAbio_2 fn_3_EA78, 97.4% -> 100%): `extsh` hint -> declare th
 two adjacent assignments. tricks.py has these as `decl_widen`, `name_arg` and `swap_stmt`; run
 them with `--keep-gains` so fixes can chain over rounds.
 
+Two single-hunk hints that turned out to be source shape (2026-12-14):
+
+- `mr rX,rY | li rX,0` ("a variable reused for the value") in a loop: look for an inline
+  helper the code open-codes. AppearanceCCreature's ResetAll/SyncModel repeated the loop of
+  `KeyHeap::Reset()`; calling it gave the `mr` (i copied into the offset register). Matching
+  the locals' types or initialising them differently did not (BmiRingEscape::IsEnabled and
+  SPlayer::NotifyBinders, same hint, are still open).
+- An extra `lwz` in the original ("reloads a value"): check for a cached local pointer to
+  a global. mpsRemoveReceive/SendCallback stored through `s16* sockets = sSockets` where the
+  original writes `sSockets[i]` again.
+- `bgt .+8; b end | ble end` (a conditional jump over an unconditional one) at an early
+  exit: in exact functions it comes from switch range checks and from a return whose value
+  is already in place (`CreatureMover::Speed`). In void functions (SPlayer V134 and four
+  message handlers) no form tried reproduces it: see SPlayer.cpp's NONMATCHING note.
+
 ## Workflow per function
 
 1. **Read the unit's `NONMATCHING` comment.** Don't repeat recorded failures.
