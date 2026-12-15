@@ -11,6 +11,11 @@
 // (98%), UpdateLists, CommitList and state 3 (99%+): register and
 // stack-slot order. Alone's .data counts the weak PlayerNetIDArray
 // vtable copy as extra (the linker kept SNetStartupTask's).
+// MoveMaps, MovePlayers and MoveAll pass the zone a player is leaving to
+// FlagZone, as the original does. An earlier draft passed 0, which scored
+// higher for MoveMaps (92.9% against 91.5% now) but left those zones'
+// scripts running, so players could stay stuck after a zone load in the
+// full-source build. Keep the zone argument.
 #include "types.h"
 #include "game/common.h"
 #include "game/Camera.h"
@@ -740,8 +745,9 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
             SBC_10A474(zone);
         }
         for (int i = 0; i < maps->mCount; i++) {
-            if (SBC_1017EC((void*)maps->At(i)) != 0) {
-                SBC_10A474(0);
+            SZone* from = (SZone*)SBC_1017EC((void*)maps->At(i));
+            if (from != 0) {
+                SBC_10A474(from);
             }
             maps->Check(i);
         }
@@ -804,8 +810,9 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
         }
         while (p < end) {
             SCreature* c = *p;
-            if (*(u32*)((u8*)c + 0x110) != 0) {
-                SBC_10A474(0);
+            SZone* from = *(SZone**)((u8*)c + 0x110); // the zone it is leaving
+            if (from != 0) {
+                SBC_10A474(from);
             }
             move->Add(IdOf(c));
             while (*++p == 0 && p < end) {
@@ -840,8 +847,7 @@ void MoveAll(int map, int a, int b, u16 g) {
         target = zone->Update1017BC();
     }
     for (CellArray::Iterator z(&sZones); !z.IsEnd(); z.Next()) {
-        z.Get();
-        SBC_10A474(0);
+        SBC_10A474(z.Get());
     }
     SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
     new (move) SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
