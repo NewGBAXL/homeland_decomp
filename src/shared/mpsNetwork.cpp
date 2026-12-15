@@ -235,6 +235,10 @@ static inline u8 ReleaseDhcpInline() {
 // The original has a dead `b .+8` before `waiting = 0` (PollPpp, mpsConnectPpp and
 // mpsNetStop, 98.6-99.1%). Tried without effect: default first or last, split cases,
 // `break; default: continue;` then `waiting = 0;`, a while loop, bool/int flag.
+// NONMATCHING (PollPpp, mpsConnectPpp, mpsNetStop): the original's wait
+// loop has an unreachable "b" just before the "waiting = 0" case body.
+// Tried without effect: default first or last, default: continue, cases
+// split or reordered, int waiting, a while loop.
 static inline void StopPpp() {
     s16 how;
     memset(&how, 0, 2);
