@@ -2664,16 +2664,19 @@ extern "C" void fn_2_B993C(SPlayer* p) {
     }
 }
 
+static inline int FollowerIndex(SCreatureRing4* ring, SCreature* c) {
+    int i = 0;
+    for (FollowerRingIter it(ring); it.mIndex < it.mRing->mCount; it.Next(), i++) {
+        if (it.Get() == c) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 int SPlayer::FindFollower(SCreature* c) {
     if (mFollowers.mCount > 0) {
-        int i = 0;
-        for (FollowerRingIter it(&mFollowers); it.mIndex < it.mRing->mCount; it.Next()) {
-            if (it.Get() == c) {
-                return i;
-            }
-            i++;
-        }
-        return -1;
+        return FollowerIndex(&mFollowers, c);
     }
     return -1;
 }
@@ -2761,17 +2764,6 @@ void PushFollower(SCreature* leader, SCreature* c) {
 
 #pragma push
 #pragma opt_propagation off
-static inline int FollowerIndex(SCreatureRing4* ring, SCreature* c) {
-    int i = 0;
-    for (FollowerRingIter it(ring); it.mIndex < it.mRing->mCount; it.Next()) {
-        if (it.Get() == c) {
-            return i;
-        }
-        i++;
-    }
-    return -1;
-}
-
 void EraseFollower(SCreature* leader, SCreature* c) {
     SPlayer* p = (SPlayer*)leader;
     if (FollowerIndex(&p->mFollowers2, c) == -1) {

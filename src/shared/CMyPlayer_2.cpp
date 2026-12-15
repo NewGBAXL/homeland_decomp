@@ -1064,6 +1064,15 @@ void fn_3_AEDC(Balloon* b, ChatLine* line); // the typed text (placeholder)
 u32 strlen(const char* s);
 }
 
+// A player message with only the player id.
+static inline void SendPlayerMsg(CMyPlayer* p, u16 type) {
+    u16 id = p->mId;
+    if (NetMsgBegin(type)) {
+        NetMsgWriteU16(id);
+        NetMsgEnd();
+    }
+}
+
 // Closes the keyboard and sends the line typed, to the creature pointed
 // at or to everyone around.
 extern "C" void fn_3_2D5DC(CMyPlayer* p) {
@@ -1071,11 +1080,7 @@ extern "C" void fn_3_2D5DC(CMyPlayer* p) {
     fn_3_AE54(b);
     fn_3_BA9C(b);
     fn_8001BF98(p->mPad.mPort);
-    u16 id = p->mId;
-    if (NetMsgBegin(0x140)) {
-        NetMsgWriteU16(id);
-        NetMsgEnd();
-    }
+    SendPlayerMsg(p, 0x140);
     ChatLine line = sEmptyLine;
     fn_3_AEDC(b, &line);
     if (line.mText[0]) {
@@ -2543,15 +2548,6 @@ static inline void SendChatLine(CMyPlayer* p, s16 n, u16* buf) {
         NetMsgWriteU16(id);
         NetMsgWriteS16(n);
         NetMsgWriteU16Array(buf, n);
-        NetMsgEnd();
-    }
-}
-
-// A player message with only the player id.
-static inline void SendPlayerMsg(CMyPlayer* p, u16 type) {
-    u16 id = p->mId;
-    if (NetMsgBegin(type)) {
-        NetMsgWriteU16(id);
         NetMsgEnd();
     }
 }
