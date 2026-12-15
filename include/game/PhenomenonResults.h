@@ -95,4 +95,54 @@ struct DoppelgangerResult {
     /* 0x14 */ u16 mCopies[3];
 };
 
+// The kinds below are filled through PhenomenonResult's generic fields on the
+// host (mValue at 0x8, mValueC at 0xC, mBytes, mFailed...); these views give
+// each kind's fields their meaning, typed as the client reads them.
+
+// PhenomenonStealMoney (0xD).
+struct StealMoneyResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ int mAmount;
+    /* 0x0C */ int mTotalMoney; // the target's money afterwards
+    /* 0x10 */ u8 mFailed;
+};
+
+// PhenomenonStealItem (0xE).
+struct StealItemResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u16 mItem;
+    /* 0x0A */ u8 mResult; // 0: stolen; 1, 2: failed
+};
+
+// PhenomenonDemilitarize (0xF): an equipped item knocked off.
+struct DemilitarizeResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ u8 mSlot; // the equipment slot (ItemSubtype)
+    /* 0x09 */ u8 mFailed;
+};
+
+// PhenomenonHealHp (0x10; negative: hurt), PhenomenonHealPow (0x15) and
+// PhenomenonDamagePow (0x17): the amount and the new HP or power.
+struct HealResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ int mAmount;
+    /* 0x0C */ int mTotal;
+};
+
+// PhenomenonHealHpComplete (0x11) and PhenomenonHealPowComplete (0x16): the
+// new HP or power. PhenomenonHealHpPowComplete (0x12) adds the new power.
+struct HealCompleteResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ int mTotal;
+    /* 0x0C */ int mPower; // 0x12 only
+};
+
+// The kinds that only report whether they worked: PhenomenonRevival (0x19),
+// PhenomenonRevealForce (0x23), PhenomenonDevilVeil (0x3E, whether it is now
+// on).
+struct SuccessResult {
+    /* 0x00 */ u8 unk0[8];
+    /* 0x08 */ s8 mSuccess;
+};
+
 #endif

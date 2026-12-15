@@ -765,11 +765,12 @@ CMyPlayer* ToMyPlayer(CControllablePlayer* player);
 // Kind 0xD: money taken (0xB8; the local player's is set) or not (0xB9).
 extern "C" void fn_3_E920(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    StealMoneyResult& r = *(StealMoneyResult*)t;
     EffectParam e(0x63, 0x21);
     e.unkC = (int)"";
-    if (TD(t, u8, 0x10) == 0) {
+    if (r.mFailed == 0) {
         if (target->mType == 0x4011) {
-            fn_3_2C568((CMyPlayer*)target, TD(t, int, 0xC), frame);
+            fn_3_2C568((CMyPlayer*)target, r.mTotalMoney, frame);
         }
         e.unk8 = 0xB8;
     } else {
@@ -782,9 +783,10 @@ extern "C" void fn_3_E920(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kind 0xE: 0xBA or 0xBB.
 extern "C" void fn_3_E9DC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    StealItemResult& r = *(StealItemResult*)t;
     EffectParam e(0x63, 0x21);
     e.unkC = (int)"";
-    if (TD(t, u8, 0xA) == 0) {
+    if (r.mResult == 0) {
         e.unk8 = 0xBA;
     } else {
         e.unk8 = 0xBB;
@@ -796,9 +798,10 @@ extern "C" void fn_3_E9DC(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kind 0xF: an equipped item knocked off (0xBC) or not (0xBD).
 extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    DemilitarizeResult& r = *(DemilitarizeResult*)t;
     EffectParam e(0x63, 0x21);
-    if (TD(t, u8, 0x9) == 0) {
-        switch (TD(t, u8, 0x8)) {
+    if (r.mFailed == 0) {
+        switch (r.mSlot) {
         case 0:
             e.unkC = lbl_3_rodata_26948;
             break;
@@ -811,11 +814,11 @@ extern "C" void fn_3_EA78(ActionTarget* t, CCreature* actor, int frame, const Ac
         }
         if (target->mType == 0x4011) {
             CMyPlayer* me = ToMyPlayer((CControllablePlayer*)target);
-            Item* item = me->GetEquipped(TD(t, u8, 0x8));
+            Item* item = me->GetEquipped(r.mSlot);
             fn_3_2CF58(me, item, frame);
         } else if (target->mType == 0x4013) {
             CNetPlayer* other = fn_3_33654(target);
-            fn_3_33318(other, ((u16*)((CCreature*)other)->GetWeapon())[TD(t, u8, 0x8)], frame);
+            fn_3_33318(other, ((u16*)((CCreature*)other)->GetWeapon())[r.mSlot], frame);
         } else {
             while (true) {
             }
@@ -837,7 +840,8 @@ CreatureWeapon* CNetPlayer::GetWeapon() {
 // Kind 0x10: healed (0xC1; 0xC2 for the 0x33 technique), or hurt when negative.
 extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
-    int value = TD(t, int, 0x8);
+    HealResult& r = *(HealResult*)t;
+    int value = r.mAmount;
     EffectParam e;
     if (value >= 0) {
         InitCondition(e);
@@ -847,28 +851,29 @@ extern "C" void fn_3_EBF4(ActionTarget* t, CCreature* actor, int frame, const Ac
             e.unk8 = 0xC2;
         }
         e.unkC = lbl_3_rodata_26C7C;
-        e.unk10 = TD(t, int, 0x8);
+        e.unk10 = r.mAmount;
         target->StartEffect(&e);
-        fn_3_1F928(target, (s16)TD(t, int, 0xC), frame);
+        fn_3_1F928(target, (s16)r.mTotal, frame);
     } else {
         InitDamage(e);
         e.unk8 = 0xAA;
         e.unkC = -value;
         e.unk4 = frame;
         target->StartEffect(&e);
-        fn_3_24114(target, actor, -TD(t, int, 0x8), (s16)TD(t, int, 0xC), frame, 1);
+        fn_3_24114(target, actor, -r.mAmount, (s16)r.mTotal, frame, 1);
     }
 }
 
-// Kind 0x11: power restored (0xC3).
+// Kind 0x11: HP fully restored (0xC3).
 extern "C" void fn_3_ED38(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xC3;
     e.unkC = lbl_3_rodata_26C80;
     target->StartEffect(&e);
-    fn_3_1F928(target, (s16)TD(t, int, 0x8), frame);
+    fn_3_1F928(target, (s16)r.mTotal, frame);
 }
 
 extern const int lbl_3_rodata_26918; // (placeholders)
@@ -886,13 +891,14 @@ void fn_3_1F9F8(CCreature* c, int value, int frame); // (CCreature.cpp)
 // Kind 0x12: HP and power restored.
 extern "C" void fn_3_EDD4(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xC3;
     e.unkC = lbl_3_rodata_26C84;
     target->StartEffect(&e);
-    fn_3_1F928(target, (s16)TD(t, int, 0x8), frame);
-    fn_3_1F99C(target, (s16)TD(t, int, 0xC), frame);
+    fn_3_1F928(target, (s16)r.mTotal, frame);
+    fn_3_1F99C(target, (s16)r.mPower, frame);
 }
 
 // Kind 0x13: experience gained or lost.
@@ -957,8 +963,9 @@ extern "C" void fn_3_F038(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kinds 0x19 and 0x1A: 0x6B, or 0xDF when it failed.
 extern "C" void fn_3_F0EC(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    SuccessResult& r = *(SuccessResult*)t;
     EffectParam e;
-    if (t->mKind == 0x1A || TD(t, s8, 0x8)) {
+    if (t->mKind == 0x1A || r.mSuccess) {
         e.unk4 = frame;
         e.mId = 0x6B;
     } else {
@@ -973,6 +980,7 @@ extern "C" void fn_3_F0EC(ActionTarget* t, CCreature* actor, int frame, const Ac
 // Kind 0x15: power gained (0xBE; 0xBF for the 0x33 technique).
 extern "C" void fn_3_F19C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    HealResult& r = *(HealResult*)t;
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xBE;
@@ -980,25 +988,27 @@ extern "C" void fn_3_F19C(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unk8 = 0xBF;
     }
     e.unkC = lbl_3_rodata_26C88;
-    e.unk10 = TD(t, int, 0x8);
+    e.unk10 = r.mAmount;
     target->StartEffect(&e);
-    fn_3_1F99C(target, (s16)TD(t, int, 0xC), frame);
+    fn_3_1F99C(target, (s16)r.mTotal, frame);
 }
 
 // Kind 0x16: power set.
 extern "C" void fn_3_F26C(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    HealCompleteResult& r = *(HealCompleteResult*)t;
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xBE;
     e.unkC = lbl_3_rodata_26C80;
     target->StartEffect(&e);
-    fn_3_1F99C(target, (s16)TD(t, int, 0x8), frame);
+    fn_3_1F99C(target, (s16)r.mTotal, frame);
 }
 
 // Kind 0x17: power drained (0xC0; 0xDF for the 0x10 technique).
 extern "C" void fn_3_F308(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     CCreature* target = FindCreature(t->mId);
+    HealResult& r = *(HealResult*)t;
     EffectParam e(0x63, 0x21);
     e.unk4 = frame;
     e.unk8 = 0xC0;
@@ -1006,9 +1016,9 @@ extern "C" void fn_3_F308(ActionTarget* t, CCreature* actor, int frame, const Ac
         e.unk8 = 0xDF;
     }
     e.unkC = lbl_3_rodata_26C8C;
-    e.unk10 = TD(t, int, 0x8);
+    e.unk10 = r.mAmount;
     target->StartEffect(&e);
-    fn_3_1F99C(target, (s16)TD(t, int, 0xC), frame);
+    fn_3_1F99C(target, (s16)r.mTotal, frame);
 }
 
 extern const int lbl_3_rodata_26B3C; // (placeholder)
