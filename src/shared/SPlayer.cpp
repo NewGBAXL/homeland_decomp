@@ -2759,17 +2759,17 @@ u8 CanFollowAlone(SPlayer* p, SCreature* leader) {
 
 // The ring of creatures following it from the second ring (+0x51C).
 void PushFollower(SCreature* leader, SCreature* c) {
-    SCreatureRing4* ring = &((SPlayer*)leader)->mFollowers2;
-    if ((u32)ring->mCount >= 4) {
+    SPlayer* p = (SPlayer*)leader;
+    if ((u32)p->mFollowers2.mCount >= 4) {
         HANG();
     }
-    if ((u32)ring->mCount < 4) {
-        u32 j = ring->mHead + ring->mCount;
+    if ((u32)p->mFollowers2.mCount < 4) {
+        u32 j = p->mFollowers2.mHead + p->mFollowers2.mCount;
         if (j >= 4) {
             j -= 4;
         }
-        ring->mItems[j] = c;
-        ring->mCount++;
+        p->mFollowers2.mItems[j] = c;
+        p->mFollowers2.mCount++;
     }
 }
 
