@@ -266,7 +266,7 @@ extern "C" {
 bool fn_4_16E90(SAbioBox* box, SCreature* by, int item);
 u8 fn_4_1702C(SAbioBox* box, SCreature* by);
 void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score);
-u8 fn_4_17214(SAbioBox* box, SCreature* by, s16 amount);
+u8 fn_4_17214(SAbioBox* box, SCreature* by, int amount);
 u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount);
 u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code);
 u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code);
@@ -373,7 +373,7 @@ extern "C" void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score) {
     box->OnScore(by, score);
 }
 
-extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, s16 amount) {
+extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, int amount) { // (narrowed to s16 for the heal)
     Phenomenon* p = new PhenomenonHealHp(amount, VariantB(0xC1, by->unk2));
     u8 done = fn_4_173B0(box, by, p, 3);
     if (p) {
