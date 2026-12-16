@@ -3,6 +3,12 @@
 // object list's nodes) and the passenger groups (the object lists), with
 // their vtables and RTTI, the move list's node, and the passenger pool's
 // setup, release and lookup. Names are placeholders.
+// NONMATCHING (.data only; every function matches): the original lays out
+// the three instantiations' RTTI and vtables as SZoneCollectInfo,
+// SZonePassenger, SZonePassengerGroup, each with its type-name strings beside
+// it. Ours emits them in the reverse order with the strings first, although
+// this file already defines them in the original order. The server split
+// also seems to start 0x40 bytes late (its strings sit in the unit before).
 #include "types.h"
 #include "game/common.h"
 #include "game/ZonePools.h"
