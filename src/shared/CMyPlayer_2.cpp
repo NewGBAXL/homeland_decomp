@@ -1606,6 +1606,24 @@ CCreature* fn_3_84CF4(const int* cls, CControllablePlayer* player); // the defau
 struct MenuGame* fn_3_69F90();                                      // (MenuGame.cpp)
 }
 
+// The shortcut checks read the pad and the shown techniques through accessors:
+// the original computes &mPad afresh after the loop and keeps it in a register.
+static inline TechniqueArray* TechsOf(CMyPlayer* p) {
+    return &p->mTechsShown;
+}
+
+static inline PlayerPad* PadOf(CMyPlayer* p) {
+    return &p->mPad;
+}
+
+static inline u8 PadButton10Held(PlayerPad* pad) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0;
+}
+
+static inline u8 PadButton12Held(PlayerPad* pad) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 12) & 1 : 0;
+}
+
 static inline int TechniqueClassOf(int id) {
     int cls = GetTechnique(id).mClass;
     if (cls >= 0x1F) {
@@ -1617,11 +1635,10 @@ static inline int TechniqueClassOf(int id) {
 
 // Runs a shortcut whose button is pressed.
 u8 CMyPlayer::IsActing() {
-    PlayerPad* pad = &mPad;
     for (u32 i = 0; i < SHORTCUT_COUNT; i++) {
         MenuItemRing* item = sShortcuts[i];
         u32 mask = item->m0;
-        if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
+        if (PadButtonsHeld(PadOf(this), mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
             fn_80029D18(20);
@@ -1629,7 +1646,7 @@ u8 CMyPlayer::IsActing() {
             return 1;
         }
     }
-    if (((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 10) & 1 : 0)) && ((TechniqueArray*)&mTechsShown)->IndexOf(0xE2) >= 0 &&
+    if (PadButton10Held(PadOf(this)) && TechsOf(this)->IndexOf(0xE2) >= 0 &&
         ((CTechniqueUser*)this)->CanUseTechnique(0xE2)) {
         CancelInput();
         SetControl(0, 0, 0, 0);
@@ -1639,7 +1656,7 @@ u8 CMyPlayer::IsActing() {
         UseTechnique(0xE2, &cls, target, *(int*)&facing);
         return 1;
     }
-    if (SHORTCUT_LAST_OK((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 12) & 1 : 0)) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK PadButton12Held(PadOf(this)) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
@@ -2389,11 +2406,10 @@ static MenuItemRing* sHPZeroShortcuts[7] = {
 
 // Runs a shortcut whose button is pressed, with the HP at zero.
 u8 CMyPlayer::OnHPZero() {
-    PlayerPad* pad = &mPad;
     for (u32 i = 0; i < 7; i++) {
         MenuItemRing* item = sHPZeroShortcuts[i];
         u32 mask = item->m0;
-        if (PadButtonsHeld(pad, mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
+        if (PadButtonsHeld(PadOf(this), mask) && strlen(item->GetLabel(this)) && (u8)item->IsEnabled(this)) {
             CancelInput();
             SetControl(0, 0, 0, 0);
             fn_80029D18(20);
@@ -2401,7 +2417,7 @@ u8 CMyPlayer::OnHPZero() {
             return 1;
         }
     }
-    if (SHORTCUT_LAST_OK((u8)(fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> 12) & 1 : 0)) && fn_3_69F90()) {
+    if (SHORTCUT_LAST_OK PadButton12Held(PadOf(this)) && fn_3_69F90()) {
         CancelInput();
         SetControl(0, 0, 0, 0);
         fn_80029D18(20);
