@@ -181,7 +181,7 @@ struct MpsCipherConfig {
 // what it receives (message 0x30), with a key exchange (0x34-0x36) and
 // rekeying (0x31). The configuration's plain IDs go unencrypted.
 // (Whether the message ID goes unencrypted.)
-#define IS_PLAIN(id) (mPlain && (id) >= mMinId && (id) <= mMaxId && mPlain[(id) - mMinId])
+#define IS_PLAIN(id) (mPlain && (id) >= mMinId && mMaxId >= (id) && mPlain[(id) - mMinId])
 
 class mpsClientCipherManager : public mtObject_static {
 public:
@@ -911,8 +911,7 @@ inline NetMessage* mpsClientCipherManager::Receive() {
         return Receive();
     }
     mHolding = 1;
-    mHeld.mCur = mBuf;
-    mHeld.mBegin = mBuf;
+    mHeld.mBegin = mHeld.mCur = mBuf;
     mHeld.mSize = size;
     return &mHeld;
 }
