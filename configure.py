@@ -1148,7 +1148,7 @@ config.libs += [
             Object(Matching, "game/AMemManager.cpp"),
             Object(Matching, "game/unk_80024EB4.cpp"),
             Object(Matching, "game/memory_card.cpp"),
-            Object(NonMatching, "game/memory_card_driver.cpp"),
+            Object(Matching, "game/memory_card_driver.cpp"),
             Object(Matching, "game/save_buffer.cpp"),
             Object(Matching, "game/MemoryCardStateCreate.cpp"),
             Object(Matching, "game/MemoryCardStateFind.cpp"),

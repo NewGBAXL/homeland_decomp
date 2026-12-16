@@ -5,9 +5,6 @@
 // save file's checksum and the system area's icon and banner. Names are
 // guesses; the functions and globals other code uses keep their fn_/lbl_
 // names.
-// NONMATCHING: fn_80025928 only swaps r30/r31: the frontend CSEs
-// &sFileInfo.fileNo at the top of the function (so it is coloured after the
-// hoisted jump table address); the original's was hoisted later.
 #include "game/main/mpsStream.h"
 
 // From the SDK's dolphin/card.h.
@@ -267,6 +264,9 @@ extern "C" void fn_800258C8(const char* fileName, s32 offset, s32 length, u8* bu
     lbl_804D79E8 = buffer;
 }
 
+// Polls the pending async card call; on success the state machine moves on.
+static inline s32 PollAsyncStep() { return fn_80025EB8(1, 0); }
+
 // Creates the file and writes its system area.
 extern "C" s32 fn_80025928() {
     s32 result;
@@ -285,7 +285,7 @@ extern "C" s32 fn_80025928() {
             CARDCreateAsync(lbl_804D79B8, sFileName, 0x3A000, &sFileInfo, 0);
             lbl_804D79BC++;
         case 20:
-            result = fn_80025EB8(1, 0);
+            result = PollAsyncStep();
             break;
         case 21:
             result = CARDOpen(lbl_804D79B8, sFileName, &sFileInfo);
@@ -296,7 +296,7 @@ extern "C" s32 fn_80025928() {
             lbl_804D79BC++;
             break;
         case 22:
-            result = fn_80025EB8(1, 0);
+            result = PollAsyncStep();
             break;
         case 23:
             result = CARDGetStatus(lbl_804D79B8, sFileInfo.fileNo, &sStat);
@@ -309,14 +309,14 @@ extern "C" s32 fn_80025928() {
             CARDWriteAsync(&sFileInfo, lbl_804D79E8, lbl_804D79F0, lbl_804D79EC, 0);
             lbl_804D79BC++;
         case 25:
-            result = fn_80025EB8(1, 0);
+            result = PollAsyncStep();
             break;
         case 26:
             fn_80026020();
             CARDSetStatusAsync(lbl_804D79B8, sFileInfo.fileNo, &sStat, 0);
             lbl_804D79BC++;
         case 27:
-            result = fn_80025EB8(1, 0);
+            result = PollAsyncStep();
             break;
         case 28:
             CARDClose(&sFileInfo);
