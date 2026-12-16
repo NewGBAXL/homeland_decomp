@@ -76,7 +76,7 @@ int mtStreamInputBuffer::sError = -1;
 // ---- mtString --------------------------------------------------------------
 
 
-static inline mtString::Rep* NewRep(u32 n) {
+static inline mtString::Rep* NewRep(const u32& n) {
     mtString::Rep* r = (mtString::Rep*)fn_80017D84(sizeof(mtString::Rep));
     if (!r) {
         fprintf(stderr, "Memory allocation failure");
@@ -104,6 +104,20 @@ static inline const u32& Min(const u32& a, const u32& b) {
     return b < a ? b : a;
 }
 
+// The rep to write to: r itself, or a copy of it (size n) if it is shared.
+static inline mtString::Rep* Unshare(mtString::Rep* r, const u32& n, bool keep) {
+    if (r->mRefs <= 1) {
+        return r;
+    }
+    mtString::Rep* copy = NewRep(n);
+    r->mRefs--;
+    if (keep) {
+        memcpy(copy->mData, r->mData, Min(n, r->mLength) + 1);
+        copy->mLength = r->mLength;
+    }
+    return copy;
+}
+
 #pragma push
 #pragma opt_propagation off
 void mtString::resize(u32 n, bool keep) {
@@ -113,17 +127,7 @@ void mtString::resize(u32 n, bool keep) {
     }
     if (mRep->mRefs > 1) {
         u32 size = n;
-        Rep* r = mRep;
-        if (r->mRefs > 1) {
-            Rep* copy = NewRep(size);
-            r->mRefs--;
-            if (keep) {
-                memcpy(copy->mData, r->mData, Min(size, r->mLength) + 1);
-                copy->mLength = r->mLength;
-            }
-            r = copy;
-        }
-        mRep = r;
+        mRep = Unshare(mRep, size, keep);
     }
     Rep* r = mRep;
     if (n > r->mCapacity) {
