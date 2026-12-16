@@ -62,12 +62,12 @@ s32 ip4_chksum(s8 count, UserPiece* pieces) {
 }
 
 
-s32 AT_IP4_Close(); /* (no prototype in the original: no extension of its argument) */
+s32 AT_IP4_Close(s16 n);
 
 
 s32 ip4_close(s32 h) {
     s32 r;
-    s32 n;
+    s16 n;
 
     if ((h & 0xC00) != 0x800) {
         return -4;
@@ -151,18 +151,18 @@ s32 ip4_send(s32 h, s32 a, s32 b, IpOpts* opts, s8 count, UserPiece* pieces) {
 }
 
 
-s16 AT_IP4_Open();
-s16 AT_IP4_Bind();
-s32 AT_IP4_Create(void);
+s16 AT_IP4_Open(s16 n, s32 a, s32 b, s32 c);
+s16 AT_IP4_Bind(s16 n, s32 a, s32 b);
+s16 AT_IP4_Create(void);
 
 
 s16 ip4_open(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    s32 n;
+    s16 n;
     s16 r;
 
     LOCK();
     n = AT_IP4_Create();
-    if ((s16)n < 0) {
+    if (n < 0) {
         UNLOCK();
         return n;
     }
@@ -205,12 +205,12 @@ s32 AT_API_Ip4Recv(IoList* list, s32 a, s32 b, RecvCallback cb, s32 n) {
 }
 
 
-s32 AT_UDP_Close(s32 h);
+s32 AT_UDP_Close(s16 n);
 
 
 s32 udp_close(s32 h) {
     s32 r;
-    s32 n;
+    s16 n;
 
     if ((h & 0xC00) != 0x400) {
         return -4;
@@ -298,14 +298,14 @@ s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count
 }
 
 
-s16 AT_UDP_Open();
-s16 AT_UDP_Bind();
-s32 AT_UDP_Create(void);
+s16 AT_UDP_Open(s16 n, AveAddr *addr, s32 port, s32 event, RecvCallback cb);
+s16 AT_UDP_Bind(s16 n, AveAddr *addr, s32 port);
+s16 AT_UDP_Create(void);
 
 
 s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb) {
     AveAddr none;
-    s32 n;
+    s16 n;
     s16 r;
 
     AT_memset(&none, 0, 0x14);
