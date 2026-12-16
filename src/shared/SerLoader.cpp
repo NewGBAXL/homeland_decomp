@@ -1264,7 +1264,13 @@ void CameraField::LoadFile6(SerLoader* loader, int heap) {
 
 // Hides an object: off the draw list and out of the camera's models.
 void FieldHideObject(CameraField* f, u16 i) {
-    FieldObject* o = f->GetObject(i);
+    if (f->mObjects == 0) {
+        HANG_CF();
+    }
+    if (i >= f->mHead.mObjectCount) {
+        HANG_CF();
+    }
+    FieldObject* o = &f->mObjects[i];
     if (o->mFlags & 4) {
         return;
     }
@@ -1295,8 +1301,9 @@ void FieldShowObject(CameraField* f, u16 i, u8 setTime, int time) {
     if (o->mAnim != 0) {
         fn_800373BC((FieldAnim*)o->mAnim);
         if (o->mFlags & 1) {
+            f32 ms = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14)));
             TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
-            n->mTime = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14))) / 1000.0f;
+            n->mTime = ms / 1000.0f;
             n->WrapTime();
         } else {
             TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
@@ -1459,10 +1466,13 @@ void CameraField::LoadFile5(SerLoader* loader, int heap) {
         w->mMaxX = -99999.0f;
         for (int t = 0; t < w->mTriCount; t++) {
             u16* tri = &w->mTris[t * 3];
-            Vec2* b = &w->mVerts[tri[1]];
-            Vec2* a = &w->mVerts[tri[0]];
+            int i0 = tri[0];
+            int i1 = tri[1];
+            int i2 = tri[2];
+            Vec2* b = &w->mVerts[i1];
+            Vec2* a = &w->mVerts[i0];
             f32 minX = MinOf(a->x, b->x);
-            Vec2* c = &w->mVerts[tri[2]];
+            Vec2* c = &w->mVerts[i2];
             minX = MinOf(c->x, minX);
             f32 maxX = MaxOf(a->x, b->x);
             maxX = MaxOf(c->x, maxX);
