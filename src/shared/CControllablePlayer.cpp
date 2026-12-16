@@ -349,7 +349,10 @@ static inline bool IsSpell(int technique) {
 
 // A technique's class, checked.
 static inline int TechniqueClassOf(int id) {
-    int cls = GetTechnique(id).mClass;
+    if (id < 1 || id >= 0xFB) {
+        HANG();
+    }
+    int cls = gTechniqueInfo[id].mClass;
     if (cls >= 0x1F) {
         while (true) {
         }
@@ -1150,30 +1153,35 @@ int CControllablePlayer::BmiRingAttack::Run(void* user, Menu* menu) {
     return 0;
 }
 
+// The power a direct attack costs (as STechniqueDirectAttack.inc's AttackCost).
+static inline int AttackCost(int skill, u8 level) {
+    int base;
+    if (skill == 0) {
+        return 0;
+    }
+    switch (level) {
+    case 1:
+    case 2:
+    case 3:
+        base = 14;
+        break;
+    default:
+        base = 13.5 * (level - 1) - 23.5;
+        break;
+    }
+    f32 p = pow((f32)((skill - 1) / 33.0), 0.26f);
+    int cost = base * (1.0 + skill / 12.0f) / (3.0 + 37.0 * (1.0 - p));
+    return cost < 1 ? 1 : cost;
+}
+
 // The power the attack costs, if the player has it.
 const char* CControllablePlayer::BmiRingAttack::GetHelp(void* user) {
     static char sHelp[0x80];
     static char sCost[0x20];
     CCreature* player = (CCreature*)user;
-    int strength = player->m20;
+    int skill = player->m20;
     u8 level = player->mLevel;
-    s16 cost;
-    if (strength == 0) {
-        cost = 0;
-    } else {
-        int base;
-        if (level >= 1 && level < 4) {
-            base = 14;
-        } else {
-            base = 13.5 * (level - 1) - 23.5;
-        }
-        f32 p = pow((f32)((strength - 1) / 33.0), 0.26f);
-        int c = base * (1.0 + strength / 12.0f) / (3.0 + 37.0 * (1.0 - p));
-        cost = 1;
-        if (c >= 1) {
-            cost = c;
-        }
-    }
+    s16 cost = AttackCost(skill, level);
     if (cost > 0 && player->mPower >= cost) {
         fn_8001B56C(cost, sCost);
         sprintf(sHelp, "\x82\xC4\x82\xC2\x82\xC8\x82\xAC\x82\xCC\x82\xBF\x82\xA9\x82\xE7\x82\xC5 "
@@ -1291,6 +1299,7 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
     int id = tech;
     player->m4BC = id;
     int cls = TechniqueClassOf(id);
+    f32 facing;
     switch (id) {
     case 4:
         ChangeState(player, new (player) StateCCPWaitTalk(0xFFFF, 2));
@@ -1332,7 +1341,7 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
         }
         break;
     case 0xE2: {
-        f32 facing = player->mFacing;
+        facing = player->mFacing;
         CCreature* target = fn_3_84CF4(&cls, player);
         player->UseTechnique(0xE2, &cls, target, *(int*)&facing);
         return 3;
@@ -1347,7 +1356,11 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
             fn_80012418(m->mFrame);
             return 0;
         }
-        player->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
+        {
+            const char* text = fn_3_205EC();
+            FloatText* ft = &player->mFloatText;
+            ft->ShowColored(text, gFloatTextColor);
+        }
         return 1;
     case 0xE1:
         if (lbl_3_data_1B0F0 == 0) {
@@ -1356,7 +1369,11 @@ extern "C" int fn_3_1CFB0(CControllablePlayer* player, MenuTechnique* menu, u8 t
             fn_80012418(m->mFrame);
             return 0;
         }
-        player->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
+        {
+            const char* text = fn_3_205EC();
+            FloatText* ft = &player->mFloatText;
+            ft->ShowColored(text, gFloatTextColor);
+        }
         return 1;
     }
     if (fn_3_84C70(&cls)) {
