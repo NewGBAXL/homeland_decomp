@@ -1363,6 +1363,9 @@ void SCreature::TellLeader(int a) {
 
 // Gives the players of the chain their rank (the leader the highest; a
 // player that is out ranks 0) and tells the clients (placeholder).
+// NONMATCHING: the alone and server copies answer local changes in opposite
+// directions (dropping the `first` local: server 94->97%, alone 96->95%), so
+// the two were probably built from slightly different source.
 void SCreature::SpreadRank(int cause) {
     SCreature* first = ResolveFirst(this);
     int last = CountActiveChain() - 1;
@@ -1420,6 +1423,10 @@ u8 SCreature::IsFriendOf(Creature* other_) {
 
 // The HP and power a creature keeps when its rank changes from `from` to
 // `to`, in proportion to the maximums (placeholder).
+// NONMATCHING (99.6%): the original passes the saved rank back to SetRank
+// without the extsb ours adds; an s8 local drops the extsb at the load as
+// well (91%), and s16/int/long, a cast at the call or dropping either pragma
+// do not help.
 #pragma push
 #pragma optimization_level 2
 #pragma push
@@ -1434,7 +1441,10 @@ void RescaleStats(s16* hp, s16* power, SCreature* c, s8 from, s8 to) {
     c->SetRank(to);
     v = RoundF(hpRate * (s16)c->Base()->GetMaxHp());
     v = MinInt(v, (s16)c->Base()->GetMaxHp());
-    int newHp = v > 1 ? v : 1;
+    int newHp = 1;
+    if (v > 1) {
+        newHp = v;
+    }
     if (c->mHp <= 0) {
         newHp = 0;
     }

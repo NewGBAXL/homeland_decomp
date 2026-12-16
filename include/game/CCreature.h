@@ -630,6 +630,12 @@ public:
 #else
 #define CREATURE_SLOT(decl, body) virtual decl;
 #endif
+    // NONMATCHING (alone Creature_2, client CCreature, server SCreature weak
+    // copies, 65%): the original spills the hidden short argument (sth r4,8(r1),
+    // lha before the delete), uses a 0x20 frame and returns this. No other
+    // function in the binary has that shape. An out-of-class inline under
+    // optimization_level 0-3 or opt_propagation/dead_assignments/lifetimes/
+    // common_subs off does not reproduce it (O0/O1 reach ~71%).
     virtual ~Creature() {}
     CREATURE_SLOT(void SetRank(s8 rank), { m20 = rank; }) // slot 0x0C
 #ifdef MODULE_SERVER
