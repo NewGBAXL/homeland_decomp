@@ -22,7 +22,7 @@ s16 AT_IP_AddrCmp(AveAddr* a, AveAddr* b);  /* compares addresses */
 s32 AT_IP_IsReachable(AveAddr* a, AveAddr* b);
 s16 AT_IP_SetSrcFromDst(AveAddr* a, AveAddr* b);
 s16 AT_IP_Send(IoList* list, AveAddr* to, AveAddr* from, s32 a, s32 b, s32 proto);
-s32 AT_IP_MatchMyIpaddr(AveAddr* a);
+s16 AT_IP_MatchMyIpaddr(AveAddr* a);
 s16 AT_DL_Set_MTU(s16 n, s16 mtu);
 s32 AT_API_UdpRecv();
 void AT_API_rcv_call(RecvCallback cb, void* info, IoList* list);
@@ -56,11 +56,11 @@ s16 AT_UDP_Init(void) {
 
     AT_UDP_Assign(&gUdp);
     u = gUdp.mUcbs;
-    for (i = 0; i < gUdp.mCount; u++) {
+    for (i = 0; i < gUdp.mCount; i++, u++) {
         u->mMagic[0] = 'U';
         u->mMagic[1] = 'C';
         u->mMagic[2] = 'B';
-        u->mIndex = i++;
+        u->mIndex = i;
         u->mUsed = 0;
     }
     gUdp.mNextPort = 0;
