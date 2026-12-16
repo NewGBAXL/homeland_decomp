@@ -16,6 +16,18 @@
 // - RouteAreaRandomPoint: the original indexes the triangle list in bytes
 //   (i*6 + j*2). `&tris[i * 3]`, pointer arithmetic and a {u16 v[3]} struct
 //   all score lower; reusing verts/tris in the second loop gains 0.4.
+// Tried 2026-12-16, no gain:
+// - FindGround: an int copy of the cached triangle (or pushing it through an
+//   int-taking inline) gives the original's extsh and 97.36 -> 97.92, but the
+//   registers stay permuted (the original colours t first, like an inline
+//   parameter); a shared per-triangle inline restructures it (79%).
+// - FieldGround: only the FindGround argument loads are scheduled differently;
+//   a verts/count local or moving the *cell store doesn't reorder them.
+// - RouteNextGate: n, i and the constant-pool base are coloured differently;
+//   int n/i, RouteNodeCount16, an explicit sum and reordering the prologue
+//   statements all score the same or lower.
+// - IsBlocked: the original indexes edges with byte offsets (lhzx); index
+//   locals, Vec3 pointers and reordering the from/to copies score lower.
 #include "types.h"
 #include "game/common.h"
 #include "game/Camera.h"
