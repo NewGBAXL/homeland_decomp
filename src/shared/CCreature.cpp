@@ -1891,12 +1891,12 @@ void CCreature::VC8(CCreature* other, int effect) {
     }
 }
 
-extern "C" void fn_3_239A4(CCreature* c, u8 held, u8 holding);
+extern "C" void fn_3_239A4(CCreature* c, bool held, bool holding);
 
 // Lets go: of the creature holding it, and of the one it holds.
 #pragma push
 #pragma optimization_level 2
-extern "C" void fn_3_23068(CCreature* c, u8 held, u8 holding) {
+extern "C" void fn_3_23068(CCreature* c, bool held, bool holding) {
     if (held) {
         CCreature* holder = fn_3_22EC0(c, 0);
         if (!holder) {
@@ -2147,7 +2147,7 @@ extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b
 extern "C" void fn_3_83E94();
 
 // After letting go: the chain it leads drops its model flag.
-extern "C" void fn_3_239A4(CCreature* c, u8 held, u8 holding) {
+extern "C" void fn_3_239A4(CCreature* c, bool held, bool holding) {
     if (held) {
         if (c->V74()) {
             while (true) {

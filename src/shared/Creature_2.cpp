@@ -327,7 +327,7 @@ static inline s16 ChargeCost(u8 level, int charge) {
 }
 
 #ifdef CREATURE_HOST
-extern "C" u8 fn_2_207E0(CCreature* c) {
+extern "C" bool fn_2_207E0(CCreature* c) {
     return c->V74();
 }
 #endif

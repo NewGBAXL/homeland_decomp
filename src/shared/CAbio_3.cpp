@@ -378,11 +378,11 @@ u8 CCreature::VC0() {
 }
 
 #ifndef MODULE_ALONE // these are in another unit in alone
-u8 CCreature::V74() {
+bool CCreature::V74() {
     return mHeldBy != 0xFFFF;
 }
 
-u8 CCreature::V78() {
+bool CCreature::V78() {
     return mHolding != 0xFFFF;
 }
 

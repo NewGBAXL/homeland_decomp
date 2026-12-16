@@ -864,7 +864,7 @@ int SPlayer::CollectFollowers() {
             ok = !near;
         }
         if (ok) {
-            u8 linked = c->V74();
+            bool linked = c->V74();
             if (!linked) {
                 linked = c->V78();
             }
@@ -3092,7 +3092,7 @@ extern "C" void fn_4_2BFD8(SPlayer* p) {
             ok = !near;
         }
         if (ok) {
-            u8 linked = m->V74();
+            bool linked = m->V74();
             if (!linked) {
                 linked = m->V78();
             }

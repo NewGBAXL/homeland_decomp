@@ -1230,7 +1230,7 @@ int FindFreePos(CCreature* c, Vec2* out, int a, int b, Vec2* pos, f32* facing, i
 static inline bool CanBeMoved(SCreature* c) {
     bool ok = !c->CanGuard();
     if (ok) {
-        u8 linked = c->V74();
+        bool linked = c->V74();
         if (!linked) {
             linked = c->V78();
         }
@@ -2516,7 +2516,7 @@ static inline bool CanWander(SCreature* c) {
         ok = !near;
     }
     if (ok) {
-        u8 linked = c->V74();
+        bool linked = c->V74();
         if (!linked) {
             linked = c->V78();
         }

@@ -367,7 +367,7 @@ int SMonster::Watch(SCreature* target) {
                 ok = !near;
             }
             if (ok) {
-                u8 linked = ally->V74();
+                bool linked = ally->V74();
                 if (!linked) {
                     linked = ally->V78();
                 }

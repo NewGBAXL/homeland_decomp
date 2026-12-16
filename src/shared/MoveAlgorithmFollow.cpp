@@ -93,7 +93,7 @@ static inline bool CanMove(SCreature* c) {
         ok = !m;
     }
     if (ok) {
-        u8 h = c->V74();
+        bool h = c->V74();
         if (!h) h = c->V78();
         ok = !h;
     }

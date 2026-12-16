@@ -1381,7 +1381,7 @@ void AppearanceCCreature::V18() {
 
 #ifdef MODULE_ALONE
 // In alone these CCreature defaults live here (client: CAbio_3.cpp).
-u8 CCreature::V78() {
+bool CCreature::V78() {
     return mHolding != 0xFFFF;
 }
 #endif
@@ -1511,7 +1511,7 @@ void AppearanceCCreature::UpdateBind(u8 force) {
 }
 
 #ifdef MODULE_ALONE
-u8 CCreature::V74() {
+bool CCreature::V74() {
     return mHeldBy != 0xFFFF;
 }
 #endif

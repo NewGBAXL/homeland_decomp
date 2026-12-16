@@ -172,7 +172,7 @@ int IsNearCreature__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
 u8 fn_4_E67D8(void*);
 #define SBC_20770 fn_4_E67D8
-u8 fn_4_E6848(void*);
+bool fn_4_E6848(void*);
 #define SBC_207E0 fn_4_E6848
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv
@@ -3341,7 +3341,7 @@ int IsNearCreature__FP9SCreatureP9SCreature(int, int);
 #define SBC_20714 IsNearCreature__FP9SCreatureP9SCreature
 u8 fn_2_20770(void*);
 #define SBC_20770 fn_2_20770
-u8 fn_2_207E0(void*);
+bool fn_2_207E0(void*);
 #define SBC_207E0 fn_2_207E0
 int IsUndead__9CCreatureFv(int);
 #define SBC_2088C IsUndead__9CCreatureFv

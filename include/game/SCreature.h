@@ -1076,8 +1076,8 @@ public:
     bool NotFlag21(u8 f) const { return !Flag21(f); }
     bool HpIsZero() const { return mHp == 0; }
     virtual u8 V68(int a); // slot 0x68 (placeholder)
-    virtual u8 V74() { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
-    virtual u8 V78() { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
+    virtual bool V74() { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
+    virtual bool V78() { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual SCreature* V7C(int side) { return GetLinked(side); } // slot 0x7C (inline)
 #ifdef MODULE_SERVER
     virtual int V84(); // slot 0x84: its zone (placeholder; passed to FindFreePos)
