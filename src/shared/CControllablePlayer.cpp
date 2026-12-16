@@ -22,12 +22,13 @@
 // The menu stack read through a call (loaded before the points are built).
 class MenuStack;
 template <class T> static inline MenuStack* OwnerMenu(T* p) { return (MenuStack*)p->mMenu; }
+template <class T> static inline MenuStack* RemoteMenu(T* p) { return (MenuStack*)p->mRemoteMenu; }
 
 extern "C" {
 void fn_3_29248(CControllablePlayer* player); // (CMyPlayer.cpp)
 void fn_3_292A8(CControllablePlayer* player); // (CMyPlayer.cpp)
 int fn_80022728(s8 x, s8 y);                  // the stick's direction (main.dol)
-int fn_80022944(f32* angle, PlayerPad* pad);  // the direction pressed (main.dol)
+s8 fn_80022944(f32* angle, PlayerPad* pad);  // the direction pressed (main.dol)
 void fn_800088D0(Vec2* pos, const f32* angle, f32 distance); // moves pos along angle (main.dol)
 f32 fn_8000874C(const Vec2* a, const Vec2* b); // the distance (main.dol)
 u8 fn_8001A830(void* rng, u8 lo, u8 hi);      // a random number (main.dol)
@@ -537,7 +538,7 @@ u8 CControllablePlayer::CanWalk() {
     u8 walked = 0;
     mWalkMode = 0;
     PlayerPad* pad = &mPad;
-    s8 last;
+    u8 last;
     u8 hit = 0;
     last = mWalkFlag;
     mWalkFlag = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
@@ -1056,10 +1057,10 @@ int CControllablePlayer::BindMenuItemAttack::Run(void* user) {
 
 bool CControllablePlayer::BindMenuItemAttack::IsUsable(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
-    u8 usable = 0;
-    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
-    if (!((Condition*)((int)status))->IsActionLocked() && ((u8*)status)[2] != 3) {
-        usable = 1;
+    bool usable = false;
+    Condition* cond = &player->mCondition;
+    if (!cond->IsActionLocked() && cond->mSlots[2] != 3) {
+        usable = true;
     }
     return usable;
 }
@@ -1070,12 +1071,17 @@ int CControllablePlayer::BindMenuItemDefense::Run(void* user) {
 }
 
 bool CControllablePlayer::BindMenuItemDefense::IsUsable(void* user) {
+    bool usable;
     CControllablePlayer* player = (CControllablePlayer*)user;
-    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
-    if (((Condition*)((int)status))->IsActionLocked() || ((u8*)status)[2] == 3) {
+    Condition* cond = &player->mCondition;
+    if (cond->IsActionLocked() || cond->mSlots[2] == 3) {
         return 0;
     }
-    return !player->V74() && !player->V78() ? 1 : 0;
+    usable = false;
+    if (!player->V74() && !player->V78()) {
+        usable = true;
+    }
+    return usable;
 }
 
 int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
@@ -1105,13 +1111,13 @@ bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
         return 1;
     }
     mLabel = lbl_3_rodata_26E3C;
-    u8 usable = 0;
-    u8 held = 0;
+    bool usable = false;
+    bool held = false;
     if (player->V74() || player->V78()) {
-        held = 1;
+        held = true;
     }
     if (!held && !((Condition*)(player->V4C()))->IsActionLocked()) {
-        usable = 1;
+        usable = true;
     }
     return usable;
 }
@@ -1126,8 +1132,8 @@ const char* CControllablePlayer::BmiRingAttack::GetLabel(void* user) {
 int CControllablePlayer::BmiRingAttack::IsEnabled(void* user) {
     CControllablePlayer* player = (CControllablePlayer*)user;
     int usable = 0;
-    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
-    if (!((Condition*)((int)status))->IsActionLocked() && ((u8*)status)[2] != 3) {
+    Condition* cond = &player->mCondition;
+    if (!cond->IsActionLocked() && cond->mSlots[2] != 3) {
         usable = 1;
     }
     return usable;
@@ -1188,8 +1194,8 @@ const char* CControllablePlayer::BmiRingDefense::GetLabel(void* user) {
 int CControllablePlayer::BmiRingDefense::IsEnabled(void* user) {
     int enabled;
     CControllablePlayer* player = (CControllablePlayer*)user;
-    CreatureStatus* status = (CreatureStatus*)&player->mCondition;
-    if (((Condition*)((int)status))->IsActionLocked() || ((u8*)status)[2] == 3) {
+    Condition* cond = &player->mCondition;
+    if (cond->IsActionLocked() || cond->mSlots[2] == 3) {
         return 0;
     }
     enabled = 0;
@@ -1873,7 +1879,7 @@ extern "C" void fn_3_1E990(CControllablePlayer* player, const u8* msg) {
         if (dests.None()) {
             fn_8000C728(lbl_804D6FB8, gMsgNoWindDestination, 1);
         } else {
-            OpenWindMenu(MenuSize(0xF0, 0x78), me, me->mRemoteMenu, 1, &dests);
+            OpenWindMenu(MenuSize(0xF0, 0x78), me, RemoteMenu(me), 1, &dests);
         }
     } else {
         ActionStateCCP* state = (ActionStateCCP*)player->mStates.Get();
