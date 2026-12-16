@@ -174,6 +174,12 @@ Knowing this turns guessing into steering; check a variant with `dbgvar.py`.
 
 ## Tricks that closed functions
 
+- **`bool`, not `u8`, for a 0/1 result the callee doesn't mask** (2026-12-16, 7f538cc2). If the callee computes a comparison and returns it with no `clrlwi`, but callers test it with `clrlwi.`, the type is `bool`: with `u8` MWCC adds a `clrlwi` in the callee. Retype every declaration and the locals/parameters that carry the result (a `u8` local or parameter fed from a `bool` gains a `clrlwi`). Creature V74/V78: 8 functions.
+- **A zero-extended `0xFFFF` means a `u16` store** (2d46d65f). `lis rX,1; subi rX,rX,1` before an `sth` is the u16 constant 0x0000FFFF; an `s16` destination gives `li rX,-1`. Use the field's u16 view.
+- **Switch pivot: list the excluded case on the assert arm** (2d46d65f). MWCC's binary search pivots on the case values; `case 3: default: while (true) {}` (mode 3 already rejected above) moved the pivot from 1 to 2 as in the original.
+- **Name an array index to stop the -1 being folded** (2d46d65f). `int i = level - 1; return t[kind - 1][i];` keeps `subi; slwi` like the original, where `t[kind - 1][level - 1]` folds the -1 into the displacement.
+
+
 Each of these changes the compiler's virtual-register numbering, which decides
 who gets r31, r30, … Most were found by the permuter, then reused by hand.
 
