@@ -1357,7 +1357,7 @@ SMonster* CreatureCallC7BAC(CCreature* c);
 // Every monster binding it lets go (0x209).
 void SPlayer::V11C(int cause) {
     BindList* list = &mBinders;
-    u8 bound = V114() != 0;
+    bool bound = V114() != 0;
     for (int i = 0; i < list->mCount;) {
         BindEntry entry = (*list)[i];
         if (entry.mKind == 1) {
