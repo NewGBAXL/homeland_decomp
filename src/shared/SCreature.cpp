@@ -1401,10 +1401,10 @@ void SCreature::SpreadRank(int cause) {
 }
 
 u8 SCreature::IsFriendOf(Creature* other_) {
-    SCreature* other = (SCreature*)other_;
-    if (other == this) {
+    if (other_ == this) {
         return 1;
     }
+    SCreature* other = (SCreature*)other_;
     if (mType & 0x10) {
         SFellow* fellow = FellowOf(other);
         if (fellow) {

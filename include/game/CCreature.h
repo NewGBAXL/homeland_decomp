@@ -591,7 +591,7 @@ public:
     /* 0x004 */ u16 mType; // e.g. 0x4011 for the local player kind
     /* 0x006 */ u8 unk6[2];
     /* 0x008 */ f32 mRadius; // placeholder
-    /* 0x00C */ u8 unkC[2];
+    /* 0x00C */ s16 mBaseHp; // max HP before the level scaling (set from the kind/level stats; GetMaxHp)
     /* 0x00E */ s16 mHp;
     /* 0x010 */ int mExp;
     /* 0x014 */ union { u8 mLevel; u8 unk14; };

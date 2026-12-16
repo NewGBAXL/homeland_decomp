@@ -83,13 +83,13 @@ extern "C" void fn_3_85308(CCreature* c, int type, int kind, const Vec2* pos, co
         }
     }
     c->mRadius = stats.mSize;
-    PF(c, s16, 0xC) = stats.mHp;
-    PF(c, s16, 0x18) = stats.mMp;
-    c->mHp = PF(c, s16, 0xC);
-    c->mPower = PF(c, s16, 0x18);
-    PF(c, u8, 0x15) = stats.mA;
-    PF(c, u8, 0x16) = stats.mB;
-    PF(c, u8, 0x17) = stats.mC;
+    c->mBaseHp = stats.mHp;
+    c->m18 = stats.mMp;
+    c->mHp = c->mBaseHp;
+    c->mPower = c->m18;
+    c->mBaseParams[0] = stats.mA;
+    c->mBaseParams[1] = stats.mB;
+    c->mBaseParams[2] = stats.mC;
     c->unk48 = 0;
     c->mBuffs = 0;
     c->m20 = 0;
@@ -97,7 +97,7 @@ extern "C" void fn_3_85308(CCreature* c, int type, int kind, const Vec2* pos, co
         c->mCells[i] = -1;
     }
     c->mWarpCount = 0;
-    c->m3E = 0xFFFF;
+    c->m3EU = 0xFFFF;
     c->m4C = -1;
 }
 
@@ -149,7 +149,7 @@ extern "C" u8 fn_3_8550C(CCreature* a, CCreature* b) {
 
 // The maximum HP (monsters get more with their level).
 s16 CCreature::GetMaxHp() {
-    s16 hp = PF(this, s16, 0xC);
+    s16 hp = mBaseHp;
     if (!(mType & 0x20)) {
         f32 level = m20;
         f32 scale = pow(level, 0.6f);
@@ -281,7 +281,7 @@ u8 CCreature::GetBaseForce() {
         fn_3_8780C(&force, PF(&MonsterStatsOf(kind), s16, 0x14) / 3);
         return force;
     }
-    return PF(this, u8, 0x15);
+    return mBaseParams[0];
 }
 #pragma pop
 
@@ -289,14 +289,14 @@ u8 CCreature::GetBaseAgility() {
     if (unk2 == 8 && m24 != 0 && fn_3_85440(m24) == 0x20) {
         return MonsterStatsOf(m24).mB;
     }
-    return PF(this, u8, 0x16);
+    return mBaseParams[1];
 }
 
 u8 CCreature::GetBaseMind() {
     if (unk2 == 8 && m24 != 0 && fn_3_85440(m24) == 0x20) {
         return MonsterStatsOf(m24).mC;
     }
-    return PF(this, u8, 0x17);
+    return mBaseParams[2];
 }
 
 extern "C" u8 fn_3_87650(CCreature* c);
@@ -409,12 +409,11 @@ static inline u32 LevelExp(int kind, u8 level) {
         while (true) {
         }
     }
-    return gLevelExp[kind - 1][level - 1];
+    int i = level - 1;
+    return gLevelExp[kind - 1][i];
 }
 
 // The level a player reaches with an experience change.
-#pragma push
-#pragma peephole off
 extern "C" u8 fn_3_85DF4(CCreature* c, u8 level, int from, int to) {
     if (!(c->mType & 0x10)) {
         while (true) {
@@ -435,7 +434,6 @@ extern "C" u8 fn_3_85DF4(CCreature* c, u8 level, int from, int to) {
     }
     return level;
 }
-#pragma pop
 
 struct LevelStats {
     s16 mHp;
@@ -452,11 +450,11 @@ void CCreature::ApplyStats() {
     if (mType & 0x10) {
         LevelStats stats;
         GetLevelStats(unk2, mLevel, &stats);
-        PF(this, s16, 0xC) = stats.mHp;
-        PF(this, s16, 0x18) = stats.mMp;
-        PF(this, u8, 0x15) = stats.mA;
-        PF(this, u8, 0x16) = stats.mB;
-        PF(this, u8, 0x17) = stats.mC;
+        mBaseHp = stats.mHp;
+        m18 = stats.mMp;
+        mBaseParams[0] = stats.mA;
+        mBaseParams[1] = stats.mB;
+        mBaseParams[2] = stats.mC;
     }
 }
 
@@ -468,7 +466,7 @@ extern "C" void fn_3_85F64(CCreature* c, s16 power) {
 }
 
 int CCreature::GetMaxPower() {
-    s16 base = PF(this, s16, 0x18);
+    s16 base = m18;
     int v = base * (m20 / 12.0f);
     s16 power = base;
     fn_3_877D4(&power, v);
@@ -1256,6 +1254,7 @@ extern "C" u8 fn_3_8729C(CCreature* self, const Vec2* to, CCreature* other, int 
             return 0;
         }
         break;
+    case 3:
     default:
         while (true) {
         }
