@@ -694,7 +694,7 @@ extern u8 gManualMsgSender[];
 // Whether the creature has moved since its position was last sent.
 static inline u8 SentPosDiffers(const CCreature* c) {
     u8 moved = 0;
-    if (*(f32*)((u8*)c + 0x370) != c->mPos.x || *(f32*)((u8*)c + 0x374) != c->mPos.y) {
+    if (c->mSentPos.x != c->mPos.x || c->mSentPos.y != c->mPos.y) {
         moved = 1;
     }
     return moved;
@@ -754,7 +754,7 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
         if (m386) {
             if (n == 1) {
                 u32 facing = CF(u32, 0x378);
-                Vec2 pos = *(Vec2*)((u8*)this + 0x370);
+                Vec2 pos = mSentPos;
                 u16 id = ReadRef(mId);
                 if (NetMsgBegin(0x138)) {
                     NetMsgWriteU16(id);
@@ -769,14 +769,14 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
                 s->WriteU8(b);
                 s->WriteU32(n);
                 for (u32 i = 0; i < n; i++) {
-                    s->WriteVec2((const f32*)((u8*)chain[i] + 0x370));
+                    s->WriteVec2(&chain[i]->mSentPos.x);
                     s->WriteF32((const f32*)((u8*)chain[i] + 0x378));
                 }
                 fn_3_36A4(gManualMsgSender);
             }
         } else if (n == 1) {
             u32 facing = CF(u32, 0x378);
-            Vec2 pos = *(Vec2*)((u8*)this + 0x370);
+            Vec2 pos = mSentPos;
             u16 id = ReadRef(mId);
             if (NetMsgBegin(0x13A)) {
                 NetMsgWriteU16(id);
@@ -791,7 +791,7 @@ u8 CCreature::SetControl(int control, int b, int c, int d) {
             s->WriteU8(b);
             s->WriteU32(n);
             for (u32 i = 0; i < n; i++) {
-                s->WriteVec2((const f32*)((u8*)chain[i] + 0x370));
+                s->WriteVec2(&chain[i]->mSentPos.x);
                 s->WriteF32((const f32*)((u8*)chain[i] + 0x378));
             }
             fn_3_36A4(gManualMsgSender);

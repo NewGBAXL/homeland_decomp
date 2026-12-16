@@ -1148,8 +1148,9 @@ public:
     virtual bool V150() { return false; } // slot 0x150 (inline; placeholder)
     // (Slots 0x154 on are each subclass's own: SPlayer's are declared there.)
     // The layout below comes from the constructor (alone fn_2_A7E10), which
-    // is the same in alone and the server. SCreature is 0x47C bytes; the
-    // subclasses' fields start there.
+    // is the same in alone and the server. The constructor stops at 0x47C;
+    // the low-HP timer at 0x47C is set by UpdateB0A80 before it is read, and the
+    // subclasses' fields start at 0x480.
     /* 0x058 */ f32 m58; // sent with message 0x17C (placeholder)
     /* 0x05C */ f32 m5C;
     /* 0x060 */ AmeCreature mScriptObj; // the script instance (ScriptSelf)
@@ -1200,7 +1201,8 @@ public:
     /* 0x460 */ ZoneJump mZoneJump; // GetZoneJump; mId 0xFFFF: none
     /* 0x474 */ u16 m474; // 0xFFFF at first
     /* 0x476 */ s16 m476; // frames until onHelped (placeholder)
-    /* 0x478 */ int m478;
+    /* 0x478 */ int m478; // the low-HP state UpdateB0A80 last saw (ConditionKind: 1, 2; 0 none)
+    /* 0x47C */ s16 mDangerTimer; // frames until the next onDangerHP call (TickB0B14)
 };
 
 // Slots 0x5C/0x60, built at optimization level 0 as CCreature's are
@@ -1290,7 +1292,6 @@ public:
     virtual void Act(u16 target, int* kind);
     virtual void Escape();
 
-    /* 0x47C */ u8 unk47C[4];
     /* 0x480 */ int mCell;     // its jail cell, -1 for none
     /* 0x484 */ u32 mLockTime; // when it took its prisoner (GetModeFrameCount)
 };
@@ -1385,7 +1386,6 @@ public:
     virtual void V94();
     virtual void Escape();
 
-    /* 0x47C */ u8 unk47C[4];
 };
 
 // A citizen (SCitizen.cpp; type 0x8040): a townsperson with a name. As a
@@ -1404,7 +1404,6 @@ public:
     virtual void Escape();
     void UpdateCapture(); // fn_4_377A0
 
-    /* 0x47C */ u8 unk47C[4];
     /* 0x480 */ int mCapture; // the capture target, -1 for none
     /* 0x484 */ s16 mCaptureTime;
     /* 0x488 */ Vec2 m488[3];
@@ -1475,7 +1474,6 @@ public:
     void NopC7B5C();
     u8 Fights(SCreature* player); // the player fights it
 
-    /* 0x47C */ u8 unk47C[4];
     // A 2-bit mark per player (MonsterList480.cpp; units that define
     // MonsterList480 first may define SMONSTER_MARKS to see it as one).
 #if defined(SMONSTER_MARKS)
@@ -1667,7 +1665,6 @@ public:
     void CheckLukiRevert();
     u8 AnyChainBound();
 
-    /* 0x47C */ u8 unk47C[0x480 - 0x47C];
     /* 0x480 */ char mName[0xD]; // GetName (placeholder)
     /* 0x48D */ u8 m48D;
     /* 0x48E */ u8 unk48E[0x490 - 0x48E];

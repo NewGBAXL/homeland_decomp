@@ -3826,11 +3826,11 @@ void SCreature::UpdateB0A80(int a) {
         switch (kind) {
         case 1:
             m478 = 1;
-            *(s16*)((u8*)this + 0x47C) = (s16)a + 150;
+            mDangerTimer = (s16)a + 150;
             break;
         case 2:
             m478 = 2;
-            *(s16*)((u8*)this + 0x47C) = (s16)a + 150;
+            mDangerTimer = (s16)a + 150;
             break;
         default:
             m478 = 0;
@@ -3860,7 +3860,7 @@ void SCreature::TickB0B14() {
     if (mHp <= 0 || mParams.mSlots[2] == 4) {
         return;
     }
-    s16& time = *(s16*)((u8*)this + 0x47C);
+    s16& time = mDangerTimer;
     time -= mZone->mFrames;
     if (time <= 0) {
         CallMethod("onDangerHP", 0, 0);
