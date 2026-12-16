@@ -135,13 +135,14 @@ alone/ManualMsgSender.cpp:
 	.text       start:0x00003B98 end:0x00003EF4
 	.ctors      start:0x0000004C end:0x00000050
 	.rodata     start:0x000098D8 end:0x000098E0
-	.data       start:0x00004980 end:0x000049E8
+	.data       start:0x00004980 end:0x000049B8
 	.bss        start:0x000012B8 end:0x00001310
 
 alone/unk_003EF4.cpp:
 	.text       start:0x00003EF4 end:0x00004148
 	.ctors      start:0x00000050 end:0x00000054
 	.rodata     start:0x000098E0 end:0x000098E8
+	.data       start:0x000049B8 end:0x000049E8
 	.bss        start:0x00001310 end:0x00001368
 
 alone/NetConnectTask.cpp:

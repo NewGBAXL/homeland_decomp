@@ -5,8 +5,6 @@
 // master server, and reports the outcome through the caller's callback.
 // The two modules differ only in the master-server socket, the task states
 // they switch and the look-up's argument. Names are placeholders.
-// NONMATCHING (.data only): the original also has ManualMsgSender's and
-// ManualMsgRecver's RTTI and zeroed vtables here.
 #include "types.h"
 #include "game/common.h"
 #include "game/NetConnectTask.h"

@@ -128,19 +128,21 @@ server/unk_003558.cpp:
 	.text       start:0x00003558 end:0x000038B4
 	.ctors      start:0x00000048 end:0x0000004C
 	.rodata     start:0x000098D0 end:0x000098D8
+	.data       start:0x000013E8 end:0x00001420
 	.bss        start:0x000011B8 end:0x00001210
 
 server/unk_0038B4.cpp:
 	.text       start:0x000038B4 end:0x00003B08
 	.ctors      start:0x0000004C end:0x00000050
 	.rodata     start:0x000098D8 end:0x000098E0
+	.data       start:0x00001420 end:0x00001450
 	.bss        start:0x00001210 end:0x00001268
 
 server/ManualMsgSender.cpp:
 	.text       start:0x00003B08 end:0x00004180
 	.ctors      start:0x00000050 end:0x00000054
 	.rodata     start:0x000098E0 end:0x000098E8
-	.data       start:0x000013E8 end:0x00001478
+	.data       start:0x00001450 end:0x00001478
 	.bss        start:0x00001268 end:0x000012C8
 
 server/FrameDialog.cpp:
