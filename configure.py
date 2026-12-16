@@ -2564,7 +2564,7 @@ config.libs += [
             Object(NonMatching, "server/SModeStateWorldClear.cpp"),
             Object(Matching, "server/STaskProcessManager.cpp"),
             Object(Matching, "server/STaskDrawManager.cpp"),
-            Object(NonMatching, "server/SNetStartupTask.cpp"),
+            Object(Matching, "server/SNetStartupTask.cpp"),
             Object(Matching, "server/GameObject.cpp"),
             Object(NonMatching, "server/unk_06CE00.cpp"),
             Object(Matching, "server/SManualMsgSender.cpp"),

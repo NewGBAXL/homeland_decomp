@@ -49,8 +49,8 @@ public:
     virtual void Unk24() = 0; // a poll failed
 };
 
-// Link-up helper used by the startup sequence (unk_088DC8.cpp; placeholder
-// name).
+// The network error watch the startup sequence keeps (unk_088DC8.cpp, which
+// defines it in full; placeholder name).
 class NetLinkTask {
 public:
     NetLinkTask();

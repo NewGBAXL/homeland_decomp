@@ -4,8 +4,6 @@
 // interface up from the saved network settings; the host counterpart of the
 // client's CNetStartupTask.cpp. Other units call these by their address
 // names. Placeholder names.
-// NONMATCHING: Unk14 (90.1%) addresses gClientsActive through a register
-// (addi + lwz) where the original loads it directly.
 #include "types.h"
 #include "game/SSocketMS.h"
 #include "game/NetStartupTask.h"
@@ -162,7 +160,6 @@ int NetStartBlocking__21mpsPlayerServerSystemFPC17mpsNetStartParams(mpsPlayerSer
 u8 Listen__21mpsPlayerServerSystemFUsUcUc(mpsPlayerServerSystem* sys, u16 port, u8 a, u8 b);
 
 // The link-up helper (NetLinkTask; by address name).
-void fn_4_E0F4C(NetLinkTask* task);
 void fn_4_E0F94(NetLinkTask* task, void* ctx, void (*callback)(void* ctx, bool ok));
 void fn_4_E0F7C(NetLinkTask* task);
 void fn_4_E0FE0(NetLinkTask* task);

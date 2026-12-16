@@ -22,7 +22,9 @@ extern int lbl_804D7984;
 
 typedef void (*NetErrorCallback)(void* ctx, int raised);
 
-struct NetErrorWatch {
+struct NetLinkTask {
+    NetLinkTask();
+
     /* 0x0 */ int mState; // 0 off, 1 watching, 2 raised, 3 shown
     /* 0x4 */ void* mContext;
     /* 0x8 */ NetErrorCallback mCallback;
@@ -30,32 +32,31 @@ struct NetErrorWatch {
 };
 
 extern "C" {
-void fn_3_88DF8(NetErrorWatch* w);
-void fn_3_88EC8(NetErrorWatch* w);
-void fn_3_88F68(NetErrorWatch* w);
+void fn_3_88DF8(NetLinkTask* w);
+void fn_3_88EC8(NetLinkTask* w);
+void fn_3_88F68(NetLinkTask* w);
 void fn_3_88FD0(void* arg);
 }
 
-extern "C" NetErrorWatch* fn_3_88DC8(NetErrorWatch* w) {
-    fn_3_88DF8(w);
-    return w;
+NetLinkTask::NetLinkTask() {
+    fn_3_88DF8(this);
 }
 
-extern "C" void fn_3_88DF8(NetErrorWatch* w) {
+extern "C" void fn_3_88DF8(NetLinkTask* w) {
     w->mState = 0;
     w->mContext = 0;
     w->mCallback = 0;
     w->mError = 0;
 }
 
-extern "C" void fn_3_88E10(NetErrorWatch* w, void* ctx, NetErrorCallback callback) {
+extern "C" void fn_3_88E10(NetLinkTask* w, void* ctx, NetErrorCallback callback) {
     fn_3_88DF8(w);
     w->mContext = ctx;
     w->mCallback = callback;
     w->mState = 1;
 }
 
-extern "C" void fn_3_88E5C(NetErrorWatch* w) {
+extern "C" void fn_3_88E5C(NetLinkTask* w) {
     int state;
     do {
         state = w->mState;
@@ -72,7 +73,7 @@ extern "C" void fn_3_88E5C(NetErrorWatch* w) {
 
 #ifdef MODULE_SERVER
 // Whether the error is being shown (server).
-extern "C" int fn_4_E104C(NetErrorWatch* w) {
+extern "C" int fn_4_E104C(NetLinkTask* w) {
     switch (w->mState) {
     case 2:
     case 3:
@@ -82,7 +83,7 @@ extern "C" int fn_4_E104C(NetErrorWatch* w) {
 }
 #endif
 
-extern "C" void fn_3_88EC8(NetErrorWatch* w) {
+extern "C" void fn_3_88EC8(NetLinkTask* w) {
     w->mError = fn_3_33E0();
     if (w->mError) {
 #ifndef MODULE_SERVER
@@ -102,7 +103,7 @@ extern "C" void fn_3_88EC8(NetErrorWatch* w) {
     }
 }
 
-extern "C" void fn_3_88F68(NetErrorWatch* w) {
+extern "C" void fn_3_88F68(NetLinkTask* w) {
     if (lbl_804D7984 == 0 && fn_80023CDC()) {
         fn_8000D6F4(fn_3_3308(w->mError), 3, w, fn_3_88FD0);
         w->mState = 3;
@@ -110,7 +111,7 @@ extern "C" void fn_3_88F68(NetErrorWatch* w) {
 }
 
 extern "C" void fn_3_88FD0(void* arg) {
-    NetErrorWatch* w = (NetErrorWatch*)arg;
+    NetLinkTask* w = (NetLinkTask*)arg;
     if (w->mCallback) {
         w->mCallback(w->mContext, 0);
     }
