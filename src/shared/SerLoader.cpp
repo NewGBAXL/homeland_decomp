@@ -517,12 +517,15 @@ u8 FieldBlocked(CameraField* field, Vec3* pos, s16* cache, int count, f32 radius
         for (int t = 0; t < w->mTriCount; t++) {
             u16* tri = &w->mTris[t * 3];
             Vec2* verts = w->mVerts;
-            v[0].x = verts[tri[0]].x;
-            v[0].z = verts[tri[0]].y;
-            v[1].x = verts[tri[1]].x;
-            v[1].z = verts[tri[1]].y;
-            v[2].x = verts[tri[2]].x;
-            v[2].z = verts[tri[2]].y;
+            Vec2* p0 = &verts[tri[0]];
+            Vec2* p1 = &verts[tri[1]];
+            Vec2* p2 = &verts[tri[2]];
+            v[0].x = p0->x;
+            v[0].z = p0->y;
+            v[1].x = p1->x;
+            v[1].z = p1->y;
+            v[2].x = p2->x;
+            v[2].z = p2->y;
             if (maxZ < Min3(v[0].z, v[1].z, v[2].z)) {
                 continue;
             }
@@ -1977,10 +1980,12 @@ void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
 u8 RouteRandomPoint(CameraField* f, u16 node, Vec2* out) {
     u16 i;
     switch (RouteNodeKind(f, node, &i)) {
-    case 0:
-        out->x = f->mRoute.mPoints[i].x;
-        out->y = f->mRoute.mPoints[i].y;
+    case 0: {
+        Vec2* pts = f->mRoute.mPoints;
+        out->x = pts[i].x;
+        out->y = pts[i].y;
         return 1;
+    }
     case 1:
         out->x = fn_8001AA98(&lbl_801ACAA4, f->mRoute.mMarkers[i].m00, f->mRoute.mMarkers[i].m08);
         out->y = fn_8001AA98(&lbl_801ACAA4, f->mRoute.mMarkers[i].m04, f->mRoute.mMarkers[i].m0C);
