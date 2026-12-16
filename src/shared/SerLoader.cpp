@@ -16,6 +16,13 @@
 // - RouteAreaRandomPoint: the original indexes the triangle list in bytes
 //   (i*6 + j*2). `&tris[i * 3]`, pointer arithmetic and a {u16 v[3]} struct
 //   all score lower; reusing verts/tris in the second loop gains 0.4.
+//   (2026-12-16: the original loads verts/tris afresh before the second
+//   loop, as the scoped locals now do; the i*6 + j*2 indexing remains.)
+// - IsBlocked: the original loads a wall triangle's three indices before
+//   the first store but then indexes with lfsx (index*8 + 4); index locals
+//   give the early loads but add+lfs. Inline tri[k], const, f32* views and
+//   vertex pointers don't give both. The edge loop's lhzx (i*4 + 2) also
+//   remains (u32/u16 counters, 2*i, index locals: no gain).
 // Tried 2026-12-16, no gain:
 // - FindGround: an int copy of the cached triangle (or pushing it through an
 //   int-taking inline) gives the original's extsh and 97.36 -> 97.92, but the
@@ -932,13 +939,14 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
             continue;
         }
         total += *(u32*)((u8*)o->mModel + 0x10);
-        *(Vec3*)&RootOf(o->mModel)->mPos = o->mPos;
+        *(Vec3*)&RootOf(o->mModel)->mPos = Vec3(o->mPos.x, o->mPos.y, o->mPos.z);
+        Vec3 rot(o->mRot.x, o->mRot.y, o->mRot.z);
         TFHSubstNodeTransform* root = RootOf(o->mModel);
-        *(Vec3*)&root->mRot = o->mRot;
+        *(Vec3*)&root->mRot = rot;
         root->mRot.x = WrapAngle(root->mRot.x);
         root->mRot.y = WrapAngle(root->mRot.y);
         root->mRot.z = WrapAngle(root->mRot.z);
-        *(Vec3*)&RootOf(o->mModel)->mScale = o->mScale;
+        *(Vec3*)&RootOf(o->mModel)->mScale = Vec3(o->mScale.x, o->mScale.y, o->mScale.z);
         o->mModel->mLightMask = 2;
         if (flags & 2) {
             fn_8003A9F4(o->mModel, 1);
@@ -962,12 +970,14 @@ void CameraField::LoadObjects(SerLoader* loader, int heap) {
                     ((FieldAnim*)o->mAnim)->mNode->mLoop = 1;
                 }
                 if (flags & 1) {
+                    f32 t = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)((FieldAnim*)o->mAnim)->mNode->mNode + 0x14))) / 1000.0f;
                     TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
-                    n->mTime = fn_8001A9D8(&lbl_801ACAA4, 0, (int)(1000.0f * *(f32*)((u8*)n->mNode + 0x14))) / 1000.0f;
+                    n->mTime = t;
                     n->WrapTime();
                 } else {
-                    ((FieldAnim*)o->mAnim)->mNode->mTime = time;
-                    ((FieldAnim*)o->mAnim)->mNode->WrapTime();
+                    TFHSubstNodeAnimation* n = ((FieldAnim*)o->mAnim)->mNode;
+                    n->mTime = time;
+                    n->WrapTime();
                 }
             }
         }
@@ -1842,9 +1852,9 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
     Vec2 a = *from;
     u16* edges = mEdges;
     u16 n = mEdgeCount;
-    Vec2 hit;
     Vec3* verts = mVerts;
     Vec2 b = *to;
+    Vec2 hit;
     for (int i = 0; i < n; i++) {
         Vec2 p;
         p.x = verts[edges[i * 2]].x;
@@ -1875,15 +1885,18 @@ u8 CameraField::IsBlocked(const Vec2* from, const Vec2* to) {
             for (int t = 0; t < walls[i].mTriCount; t++) {
                 u16* tri = &walls[i].mTris[t * 3];
                 Vec2* wv = walls[i].mVerts;
+                int i0 = tri[0];
+                int i1 = tri[1];
+                int i2 = tri[2];
                 Vec2 c0;
-                c0.x = wv[tri[0]].x;
-                c0.y = wv[tri[0]].y;
+                c0.x = wv[i0].x;
+                c0.y = wv[i0].y;
                 Vec2 c1;
-                c1.x = wv[tri[1]].x;
-                c1.y = wv[tri[1]].y;
+                c1.x = wv[i1].x;
+                c1.y = wv[i1].y;
                 Vec2 c2;
-                c2.x = wv[tri[2]].x;
-                c2.y = wv[tri[2]].y;
+                c2.x = wv[i2].x;
+                c2.y = wv[i2].y;
                 if (fn_80008A24(&a, &b, &c0, &c1, &hit)) {
                     return 1;
                 }
@@ -1914,19 +1927,21 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
         HANG();
     }
     f32 total = 0.0f;
-    Vec2* verts = a->mVerts;
-    u16* tris = a->mTris;
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < 3; j++) {
-            v[j] = &verts[tris[i * 3 + j]];
+    {
+        Vec2* verts = a->mVerts;
+        u16* tris = a->mTris;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < 3; j++) {
+                v[j] = &verts[tris[i * 3 + j]];
+            }
+            f32 cross = (v[2]->x - v[0]->x) * (v[1]->y - v[0]->y) - (v[1]->x - v[0]->x) * (v[2]->y - v[0]->y);
+            if (cross >= 0.0f) {
+                weights[i] = cross / 2.0f;
+            } else {
+                weights[i] = cross / -2.0f;
+            }
+            total += weights[i];
         }
-        f32 cross = (v[2]->x - v[0]->x) * (v[1]->y - v[0]->y) - (v[1]->x - v[0]->x) * (v[2]->y - v[0]->y);
-        if (cross >= 0.0f) {
-            weights[i] = cross / 2.0f;
-        } else {
-            weights[i] = cross / -2.0f;
-        }
-        total += weights[i];
     }
     f32 r = fn_8001AA98(&lbl_801ACAA4, 0.0f, total);
     int i;
@@ -1939,9 +1954,13 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
     if (i >= n) {
         i = 0;
     }
-    for (int j = 0; j < 3; j++) {
-        tri[j].x = a->mVerts[a->mTris[i * 3 + j]].x;
-        tri[j].y = a->mVerts[a->mTris[i * 3 + j]].y;
+    {
+        Vec2* verts = a->mVerts;
+        u16* tris = a->mTris;
+        for (int j = 0; j < 3; j++) {
+            tri[j].x = verts[tris[i * 3 + j]].x;
+            tri[j].y = verts[tris[i * 3 + j]].y;
+        }
     }
     RandomPointInTriangle(out, &tri[0], &tri[1], &tri[2]);
 }
