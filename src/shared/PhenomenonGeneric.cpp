@@ -1,7 +1,12 @@
 // STechniqueFeatSearchTreasure and the PhenomenonGeneric result it sends
 // (the unit is named after the phenomenon's RTTI string). Placeholder names.
 // NONMATCHING: .data only (all functions match): the original emits the
-// "Phenomenon" type name before "PhenomenonGeneric"; ours is the other way.
+// "Phenomenon" type name and RTTI before the "PhenomenonGeneric" name; ours
+// puts the derived name first. Linked as Matching, alone.rel differs in just
+// those 14 bytes (the weak inline copies here are dropped harmlessly). MWCC
+// emits the base first only for an intermediate class (STechnique before
+// STechniqueFeatSearchTreasure here), so the original reached this RTTI some
+// other way. GC/2.0 to 2.7 all give our order; 1.x and 3.x can't build the file.
 #include "game/STechnique.h"
 #include "game/TargetFilter.h"
 
