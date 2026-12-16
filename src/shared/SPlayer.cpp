@@ -1113,7 +1113,7 @@ void SPlayer::V154(u8* out) {
 void SPlayer::V158(const u8* look) {
 }
 
-u8 SPlayer::V10C() {
+bool SPlayer::V10C() {
     if (mFlags48 == 0 && mHp > 0 && !V74() && m3C == 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
         return V114() != 8;
     }
@@ -1916,7 +1916,7 @@ void SPlayer::FindEncounter() {
     }
 }
 
-u8 SPlayer::V130(SCreature* other) {
+bool SPlayer::V130(SCreature* other) {
     BindEntry key = {0, 2};
     key.mId = other->mId;
     return FindBinder(mBinders, key) >= 0;

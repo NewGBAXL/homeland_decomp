@@ -522,7 +522,7 @@ void SMonster::EnterZone(SZone* zone, const Vec2& pos) {
 }
 
 // It can be acted on (placeholder).
-u8 SMonster::V10C() {
+bool SMonster::V10C() {
     if (mFlags48 == 0 && mHp > 0 && m3C == 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
         return 1;
     }
@@ -785,7 +785,7 @@ u8 SMonster::V70() {
     return 0;
 }
 
-u8 SMonster::V130(SCreature* other) {
+bool SMonster::V130(SCreature* other) {
     if (other->mType & 0x10) {
         return other->V130(this);
     }

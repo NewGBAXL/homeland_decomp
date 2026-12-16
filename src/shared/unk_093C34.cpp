@@ -143,7 +143,7 @@ extern "C" void fn_3_93CB0() {
 }
 
 // Adds an object (0: the list is full).
-extern "C" u8 fn_3_93CD0(PooledObject* o) {
+extern "C" bool fn_3_93CD0(PooledObject* o) {
     return sObjects.PushBack(o).mNode != 0;
 }
 

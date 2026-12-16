@@ -107,7 +107,7 @@ void SFellow::UpdateMove() {
     SCreature::UpdateMove();
 }
 
-u8 SFellow::V10C() {
+bool SFellow::V10C() {
     if (mLeader) {
         return SPlayer::V10C();
     }

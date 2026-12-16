@@ -9,7 +9,7 @@
 #include "game/Effect.h"
 
 extern "C" {
-u8 fn_3_93CD0(void* o);   // add to the object list (0: it is full)
+bool fn_3_93CD0(void* o);   // add to the object list (0: it is full)
 void fn_3_93DB0(void* o); // remove from the object list
 void fn_800370C8(EffectModel* model);
 void fn_80037360(EffectModelGroup* group);

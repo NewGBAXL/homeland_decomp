@@ -1126,7 +1126,7 @@ public:
     virtual struct SBag* GetBag() { return 0; } // slot 0x100 (inline; placeholder)
     virtual struct SEquipSlots* GetEquipSlots() { return 0; } // slot 0x104 (inline; placeholder)
     virtual void* V108() { return 0; } // slot 0x108 (inline): the equipped items (placeholder)
-    virtual u8 V10C() { return 0; } // slot 0x10C (inline)
+    virtual bool V10C() { return 0; } // slot 0x10C (inline)
     virtual u8 V110(SCreature* other) { return 0; } // slot 0x110 (inline)
     virtual u8 V114() { return 0; } // slot 0x114 (inline; placeholder; a size class?)
     virtual void OnEscaped() {} // slot 0x118 (inline; placeholder)
@@ -1136,7 +1136,7 @@ public:
     virtual SCreatureList GetWatchers(int a) { return SCreatureList(0); } // slot 0x124 (inline: none)
     virtual int V128() { return 0; } // slot 0x128 (inline)
     virtual u8 V12C(SCreature* other) { return 0; } // slot 0x12C (inline)
-    virtual u8 V130(SCreature* other) { return 0; } // slot 0x130 (inline; placeholder)
+    virtual bool V130(SCreature* other) { return 0; } // slot 0x130 (inline; placeholder)
     virtual void V134(SCreature* helper) {} // slot 0x134 (inline): an ally helps (placeholder)
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
@@ -1442,7 +1442,7 @@ public:
     virtual void UpdateMove();
     virtual void VF8();
     virtual void Escape();
-    virtual u8 V10C();
+    virtual bool V10C();
     virtual u8 V110(SCreature* other);
     virtual u8 V114();
     virtual void OnEscaped();
@@ -1451,7 +1451,7 @@ public:
     virtual SCreatureList GetWatchers(int a);
     virtual int V128();
     virtual u8 V12C(SCreature* other);
-    virtual u8 V130(SCreature* other);
+    virtual bool V130(SCreature* other);
     virtual void V134(SCreature* helper);
     virtual void OnTechniqueTarget(SCreature* target);
     virtual void EnterZone(SZone* zone, const Vec2& pos);
@@ -1554,7 +1554,7 @@ public:
     virtual void UpdateMove();
     virtual void VF8();
     virtual void Escape();
-    virtual u8 V10C();
+    virtual bool V10C();
     virtual u8 V110(SCreature* other);
     virtual u8 V114();
     virtual u8 CanGuard();
@@ -1565,7 +1565,7 @@ public:
     virtual int V128();
     virtual u8 V12C(SCreature* other);
     virtual u8 V70();
-    virtual u8 V130(SCreature* other);
+    virtual bool V130(SCreature* other);
     virtual void V134(SCreature* helper);
     virtual void Act(u16 target, int* kind);
     virtual bool VB8();
@@ -1723,7 +1723,7 @@ public:
     virtual void OnHpZero();
     virtual void OnDying();
     virtual void UpdateMove();
-    virtual u8 V10C();
+    virtual bool V10C();
     virtual void V164(class List10C* list);
     virtual void V174(class mpsStream* stream);
     virtual void V178(class mpsStream* stream);
