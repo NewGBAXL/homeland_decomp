@@ -1018,25 +1018,24 @@ u8 mpsClientCipherManager::Matches(const MpsCipherConfig* config) {
     }
     const u16* ids = config->mPlainIds;
     if (ids) {
-        int count = config->mPlainIdCount;
-        if (count) {
+        if (config->mPlainIdCount) {
             if (!mPlain) {
                 return 0;
             }
             for (int id = mMinId; id <= mMaxId; id++) {
                 if (mPlain[id - mMinId]) {
                     int j;
-                    for (j = 0; j < count; j++) {
+                    for (j = 0; j < config->mPlainIdCount; j++) {
                         if (id == ids[j]) {
                             break;
                         }
                     }
-                    if (j == count) {
+                    if (j == config->mPlainIdCount) {
                         return 0;
                     }
                 }
             }
-            for (int j = 0; j < count; j++) {
+            for (int j = 0; j < config->mPlainIdCount; j++) {
                 u16 id = ids[j];
                 if (id < mMinId || mMaxId < id) {
                     return 0;
