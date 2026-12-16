@@ -15,7 +15,7 @@ s32 udp_close(s32 h);      /* closes a UDP socket */
 s32 AT_TASK_SetTimer(s32 ms, s32 a, void (*task)(void)); /* starts a timer task */
 s32 AT_TASK_ResetTimer(void (*task)(void));                /* stops it */
 s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces);
-s32 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb);
+s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb);
 s16 if_config(s16 n, void* cfg);
 s16 if_get(s16 n, void* buf, s32 size, void* mac);
 s16 if_down(s16 n, s32 family);

@@ -95,7 +95,7 @@ s32 AT_IP6_IsReachable(u8 *arg0, s32 arg1);
 u8 *AT_IP6_RouteSearch(u8 *arg0, s32 arg1);
 s16 AT_IP6_RouteAdd(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5);
 s16 AT_IP6_NeedRD(s32 n);
-s32 AT_IP6_NeedND(s32 n);
+s16 AT_IP6_NeedND(s32 n);
 s16 AT_IP6_IsMyAddr(s32 arg0);
 s16 AT_IP6_IsMyIfAddr(s32 arg0, s16 arg1);
 s32 AT_IP6_IsPreferred(s32 arg0, s16 arg1);

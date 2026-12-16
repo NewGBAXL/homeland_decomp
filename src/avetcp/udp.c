@@ -19,12 +19,12 @@ u16 AT_IP_Chksum(AveAddr* a, AveAddr* b, s32 proto, IoList* list, s32 mode); /* 
 s16 AT_IP_IsBroadcast(AveAddr* to, s32 a);
 s16 AT_IP_IsAnyAddress(AveAddr* a);              /* the address is unset */
 s16 AT_IP_AddrCmp(AveAddr* a, AveAddr* b);  /* compares addresses */
-s32 AT_IP_IsReachable(AveAddr* a, AveAddr* b);
+s16 AT_IP_IsReachable(AveAddr* a, AveAddr* b);
 s16 AT_IP_SetSrcFromDst(AveAddr* a, AveAddr* b);
 s16 AT_IP_Send(IoList* list, AveAddr* to, AveAddr* from, s32 a, s32 b, s32 proto);
 s16 AT_IP_MatchMyIpaddr(AveAddr* a);
 s16 AT_DL_Set_MTU(s16 n, s16 mtu);
-s32 AT_API_UdpRecv();
+s16 AT_API_UdpRecv();
 void AT_API_rcv_call(RecvCallback cb, void* info, IoList* list);
 s32 AT_TASK_ResetTimer(void (*task)(void));
 s32 AT_TASK_SetTimer(s32 ms, s32 a, void (*task)(void));

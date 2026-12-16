@@ -21,7 +21,7 @@ void AT_SleepTask(void);       /* sleeps */
 void AT_WakeUpTask(s32 queue);  /* wakes a queue */
 s32 udp_close(s32 h);       /* closes a UDP socket */
 s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces);
-s32 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb);
+s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb);
 
 #define DISABLE() lock_at_sem()
 #define ENABLE() unlock_at_sem()

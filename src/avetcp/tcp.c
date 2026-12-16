@@ -57,7 +57,7 @@ s16 AT_IP_MatchMyIpaddr();
 s16 AT_IP_IsBroadcast();
 s16 AT_IP_IsAnyAddress();
 s16 AT_IP_AddrCmp();
-s16 AT_IP_GetMssFromDstSrc();
+s32 AT_IP_GetMssFromDstSrc();
 s32 AT_MP_Free();
 s16 AT_MP_Alloc();
 s32 AT_TCP_SetRecvReq();

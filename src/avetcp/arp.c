@@ -22,7 +22,7 @@ s16 AT_DL_RawSend();
 s16 AT_DL_Get_MacAddress(s16 a, s16 b, u8 *c);
 s16 AT_DL_Get_MacAddressLen(s16 a, s16 b);
 s32 AT_DL_Close(s16 n, s32 a);
-s32 AT_DL_Open(s16 n, s32 a, s16 b, u8 *c);
+s16 AT_DL_Open(s16 n, s32 a, s16 b, u8 *c);
 s32 AT_TASK_ResetTimer();
 s32 AT_TASK_SetTimer();
 s32 AT_TASK_ResetReceiver();

@@ -33,7 +33,7 @@ s32 ppp_is_abort();
 s32 PP_fsm_init();
 s32 PP_stop_timer();
 s32 AT_GC_BufferTerm();
-s16 AT_GC_BufferInit();
+s32 AT_GC_BufferInit();
 s32 pppoe_disp();
 s16 pppoe_init();
 s32 sp_skip();

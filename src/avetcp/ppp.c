@@ -26,7 +26,7 @@ typedef struct PppRxPool {
 
 u16 PP_ComLineSence();
 s32 PP_ComRead();
-s16 PP_ComWrite();
+s32 PP_ComWrite();
 s32 AT_GetCurrentMiliSec();
 s32 AT_SignalSemaphore();
 s32 AT_WaitSemaphore();
