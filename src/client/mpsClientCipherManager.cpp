@@ -1135,14 +1135,10 @@ u8 mpsClientCipherManager::Init(const MpsCipherConfig* config) {
                             }
                             return 0;
                         }
-                        return 0;
                     }
-                    return 0;
                 }
             }
-            return 0;
         }
-        return 0;
     }
     return 0;
 }
