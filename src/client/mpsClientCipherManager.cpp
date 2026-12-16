@@ -447,7 +447,11 @@ extern "C" u32 fn_3_9F9BC(const MpsBufferConfig* buf, const MpsCipherConfig* cip
             continue;
         }
         MpsSession* s = sSessions[i];
-        if (buf->mBuffer != s->mOut.mSize || buf->mCipher != s->mIn.mSize || buf->mPort != s->mPort) {
+        MpsBufferConfig own; // the session's own configuration
+        own.mBuffer = s->mOut.mSize;
+        own.mCipher = s->mIn.mSize;
+        own.mPort = s->mPort;
+        if (buf->mBuffer != own.mBuffer || buf->mCipher != own.mCipher || buf->mPort != own.mPort) {
             continue;
         }
         if (cipher && cipher->mOn) {
@@ -1052,18 +1056,19 @@ u8 mpsClientCipherManager::Matches(const MpsCipherConfig* config) {
 
 // The buffer a message needs: the larger of a block-padded payload and the
 // padded key exchange.
+static inline u32 Round8(u32 n) {
+    if (n & 7) {
+        n = ((n >> 3) + 1) * 8;
+    }
+    return n;
+}
+
 static inline u16 BufferSize(const MpsCipherConfig* config) {
     u32 block = config->mBlockLength + 8;
-    if (block & 7) {
-        block = ((block >> 3) + 1) * 8;
-    }
+    block = Round8(block);
     u16 size = block + 2;
-    u32 keys = config->mClientKeyLength;
-    keys += config->mSessionKeyLength;
-    keys += 0xA;
-    if (keys & 7) {
-        keys = ((keys >> 3) + 1) * 8;
-    }
+    u32 keys = 0xA + config->mClientKeyLength + config->mSessionKeyLength;
+    keys = Round8(keys);
     u16 size2 = keys + 2;
     if (size < size2) {
         size = size2;
@@ -1155,11 +1160,10 @@ void mpsClientCipherManager::CountHeap(const MpsCipherConfig* config) {
     mpsCipherManager::Reserve(config->mSessionKeyLength, config->mClientKeyLength, config->mBlockLength);
     const u16* ids = config->mPlainIds;
     if (ids) {
-        u16 count = config->mPlainIdCount;
-        if (count) {
+        if (config->mPlainIdCount) {
             u16 min = 0xFFFF;
             u16 max = 0;
-            for (int i = 0; i < count; i++) {
+            for (int i = 0; i < config->mPlainIdCount; i++) {
                 u16 id = ids[i];
                 if (id < min) {
                     min = id;
