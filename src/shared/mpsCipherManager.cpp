@@ -4,6 +4,8 @@
 // tests both loop counts with cmplwi x,0 + ble (an unsigned > 0 kept as is);
 // `words >= 1` gets closest (cmplwi 1 + blt); > 0, != 0, 0 <, (int) casts and
 // counted for-loops give beq or a different loop. Tricks and pragmas: no win.
+// Also tried: u8/u16 counts (much worse), int counts, while (n-- > 0),
+// rest >= 1, separate down-counting indices.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"

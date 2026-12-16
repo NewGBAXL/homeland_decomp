@@ -161,9 +161,7 @@ void mtString::init(const char* begin, const char* end, const Alloc& a, Tag t) {
     }
     mRep = r;
     u32 n = end - begin;
-    if (mRep) {
-        new (mRep) Rep(n);
-    }
+    new (mRep) Rep(n);
     memcpy(mRep->mData, begin, n);
     mRep->mLength = n;
     mRep->mData[n] = sEos2;
@@ -175,8 +173,7 @@ mtString::mtString(const char* s, u32 n, const Alloc& a) {
         fprintf(stderr, "string constructor: n > max_size\n");
         abort();
     }
-    Tag tag;
-    init(s, s + n, a, tag);
+    init(s, s + n, a, Tag());
 }
 
 mtString::~mtString() {
@@ -217,9 +214,7 @@ mtString& mtString::assign(const mtString& str, u32 pos, u32 n) {
             r = copy;
         }
         mRep = r;
-        return *this;
-    }
-    if (this == &str) {
+    } else if (this == &str) {
         erase(0, pos);
         resize(len, true);
     } else {
