@@ -1,5 +1,11 @@
 // The network library's ping manager and library-level messages (client).
-// NONMATCHING: draft.
+// NONMATCHING: every function matches, but the client REL does not link
+// byte-identical (.text 540 bytes short): with MTNET_INLINE_DTORS this unit
+// emits weak copies of ~mtObject_static, ~mtNetStreamInputBuffer and
+// ~mtNetStreamOutputBuffer (and mtObject_static's vtable), which the
+// original object does not have. mwld keeps the first weak copy, so ours
+// replaces the ones in the units that own them. Needs the inlining rearranged
+// without losing what MTNET_INLINE_DTORS gives the code here.
 #define MPSCOMM_STATES_DECL_ONLY
 #define MTNET_INLINE_DTORS // (the stream destructors inline here)
 #include "types.h"
