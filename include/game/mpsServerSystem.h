@@ -330,7 +330,7 @@ void mpsUniMessageFactory<T>::Release(mpsMessage* msg) {
 // ---- the server's settings ---------------------------------------------------
 
 struct mpsServerConfig {
-    /* 0x00 */ u32 mNetMode; // 0: offline, 1: online, 3: local
+    /* 0x00 */ u32 mNetMode; // 0: offline, 1: online with mLocal set, 3: online without (see fn_4_E9C6C)
     /* 0x04 */ u32 mNet4;
     /* 0x08 */ u16 mNet8;
     /* 0x0C */ mpsGameObject* mGame;

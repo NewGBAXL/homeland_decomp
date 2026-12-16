@@ -554,7 +554,7 @@ extern "C" u8 fn_4_E9654(const mpsServerConfig* config) {
     mpsNetDefaults net;
     mpsNetGetDefaults(&net);
     net.mOnline = gServerConfig.mNetMode != 0;
-    net.mLocal = gServerConfig.mNetMode == 1 || gServerConfig.mNetMode == 3;
+    net.mLocal = gServerConfig.mNetMode == 0 || gServerConfig.mNetMode == 1;
     net.m2 = 1;
     net.mSocketMax = gServerConfig.mMaxClients + 3;
     net.m8 = gServerConfig.mNet4;
