@@ -1394,12 +1394,9 @@ extern "C" int fn_3_2DEB0(CMyPlayer* p) {
     return 1;
 }
 
-static const MenuGrid sBagGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
-
 // Opens the backpack.
 extern "C" void fn_3_2DEC0(CMyPlayer* p) {
-    MenuGrid grid = sBagGrid;
-    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     new MenuBackpack(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
@@ -2155,12 +2152,9 @@ public:
     /* 0x10 */ u8 unk10[0x34 - 0x10]; // the strategy (see its unit)
 };
 
-static const MenuGrid sImbibeGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
-
 // Opens the backpack to imbibe an item (the imbibe feat).
 extern "C" void fn_3_2F6D8(CMyPlayer* p) {
-    MenuGrid grid = sImbibeGrid;
-    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     new MenuBackpackFeatImbibeItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
@@ -2185,12 +2179,9 @@ int ImbibeItem(BackpackOwner* owner, Item* item) {
     return 3;
 }
 
-static const MenuGrid sDuplicateGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
-
 // Opens the backpack to duplicate an item (the duplicate feat).
 extern "C" void fn_3_2F828(CMyPlayer* p) {
-    MenuGrid grid = sDuplicateGrid;
-    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     new MenuBackpackFeatDuplicateItem(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerMenu(p), &grid);
 }
 
@@ -3296,22 +3287,16 @@ public:
     /* 0x10 */ u8 unk10[0x38 - 0x10]; // the strategy (see its unit)
 };
 
-static const MenuGrid sValuablesGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
-
 extern "C" void fn_3_31A34(CMyPlayer* p) {
-    MenuGrid grid = sValuablesGrid;
-    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     Menu* m = new MenuBackpackValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
     }
 }
 
-static const MenuGrid sKeeperGrid = {0, 0x14, 0xEC, 0xF6, 0xA, 1};
-
 extern "C" void fn_3_31AE0(CMyPlayer* p, const u8* msg) {
-    MenuGrid grid = sKeeperGrid;
-    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0xF6, 0xA, 1};
     Menu* m = new MenuItemKeeperValuables(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid,
                                           msg + 2);
     if (lbl_804D6DA4) {
@@ -3319,11 +3304,8 @@ extern "C" void fn_3_31AE0(CMyPlayer* p, const u8* msg) {
     }
 }
 
-static const MenuGrid sDropGrid = {0, 0x14, 0xEC, 0x124, 0xC, 1};
-
 extern "C" void fn_3_31B9C(CMyPlayer* p, const u8* msg) {
-    MenuGrid grid = sDropGrid;
-    grid.mCount = ((Backpack*)p->mBag)->mList.mCount;
+    MenuGrid grid = {((Backpack*)p->mBag)->mList.mCount, 0x14, 0xEC, 0x124, 0xC, 1};
     Menu* m = new MenuBackpackDrop(MenuPoint(20, 0x56), (BackpackOwner*)p, PlayerRemoteMenu(p), &grid,
                                    ((const s8*)msg)[2]);
     if (lbl_804D6DA4) {
