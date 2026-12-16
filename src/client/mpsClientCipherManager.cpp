@@ -30,13 +30,11 @@ u8 NetMessage::ReadString(char* out) {
 u8 NetMessage::WriteString(const char* str) {
     u32 len = 0;
     u32 room = mSize - (mCur - mBegin);
-    const char* p = str;
-    for (u32 n = room; n > 0; n--) {
-        if (*p == 0) {
+    for (u32 i = 0; i < room; i++) {
+        if (str[i] == 0) {
             break;
         }
         len++;
-        p++;
     }
     if (room < len + 1) {
         return 0;
