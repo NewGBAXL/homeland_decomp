@@ -676,6 +676,11 @@ extern "C" void fn_3_9FEA8() {
 }
 
 // Makes the sessions (and their cipher wrappers).
+// NONMATCHING (this and fn_3_A036C): the original copies &sMgr into a
+// register of its own (addi rX,r31,0) for each block that uses it, and
+// keeps that copy alive. Ours always folds it into the base. A local
+// pointer (at the top or per block), a reference, and an inline accessor
+// all fold the same way.
 extern "C" u8 fn_3_A0030() {
     int i;
     if (!mpsNetInit()) {
