@@ -63,7 +63,7 @@ s16 AT_MP_Alloc();
 s32 AT_TCP_SetRecvReq();
 s32 AT_TCP_FinNotify();
 s32 AT_TCP_PutRecvWindow();
-s32 AT_TCP_PutRecvWindowDisorder();
+s32 AT_TCP_PutRecvWindowDisorder(void *list, u16 off, void *t, void *seg);
 s32 AT_TCP_FreeSendWindow();
 s32 AT_TCP_GetSendWindow();
 s32 AT_TCP_PutSendWindow();

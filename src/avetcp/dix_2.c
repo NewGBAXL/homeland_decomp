@@ -31,7 +31,7 @@ s32 AT_DIX_Assign();
 s32 AT_GC_SetCfgFlag();
 s16 AT_GC_CheckCfgFlag();
 s32 AT_memset();
-s32 AT_ARP_ProbeCancel();
+s32 AT_ARP_ProbeCancel(s16 arg0);
 s32 arp_del_addr();
 s32 arp_add_addr();
 s32 arp_close();

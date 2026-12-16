@@ -18,7 +18,7 @@ s32 AT_Free();
 u32 AT_Malloc();
 s32 AT_memcmp();
 s32 AT_memset();
-u16 AT_VP_ChksumBuffs();
+u16 AT_VP_ChksumBuffs(void *list, s16 reverse);
 s32 AT_VP_SetVptrLocal();
 s32 AT_VP_FreeBuffs();
 void * AT_VP_AllocBuffs();
