@@ -3,6 +3,25 @@
 // models round the player. The state is a block of the player's data.
 // Placeholder names.
 // NONMATCHING: draft.
+// - fn_3_553C4, fn_3_574C4: the original indexes the flags as
+//   (gTechniqueClass + 4) + idx*8 (addi 4 + lhzx; also Creature fn_3_84C70).
+//   MWCC does that when the index is in two variables: in fn_3_574C4, masking
+//   gTechniqueClass[technique] and gTechniqueClass[t->mTechnique] separately
+//   (technique a local copy) gives all but the last test (85.9 -> 93.5). Not
+//   used: no reason for the copy is known, and it does nothing in fn_3_553C4.
+//   No change: an array, sub-struct or wrapped table, flag or technique
+//   classes, helpers taking the number by value or reference.
+// - fn_3_574C4's end: "int mode = 1; if (area == 0x1000) mode = 2;" gives the
+//   original's li/bnelr/li; ternaries and early returns fold to a compare.
+// - fn_3_56BF0: each table copies one white key through the stack. A helper
+//   returning the key by value gives 100% when only the first entry uses it
+//   (all three: 90.8, a bigger frame). Not used: nothing explains the mix.
+// - fn_3_55E64: n and the marked loops' offset swap r29/r31, and the angle
+//   helper's local is one slot low. Passing the dim colour by value to an
+//   inline (to move that slot) is worse (98.6).
+// - The function order (and so the float offsets) depends on what each one
+//   uses first: MWCC emits a function late when it is the first to need an
+//   implicit copy. Without AreaKind, fn_3_55E64 comes out after fn_3_568D0.
 #ifdef MODULE_ALONE
 #define lbl_3_rodata_26EF4 lbl_2_rodata_3AA0C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
@@ -85,6 +104,8 @@ static inline TFHSubstNodeTransform* Root(ModelSkeleton* model) {
 
 struct ObjectRange {
     ObjectRange(Camera* area);
+    // Written out: an implicit copy makes MWCC emit fn_3_55784 late.
+    ObjectRange(const ObjectRange& o) : mBegin(o.mBegin), mEnd(o.mEnd), mCur(o.mCur) {}
     void Next();
 
     CCreature** mBegin;
@@ -99,6 +120,13 @@ struct TargetList {
 
 // Walks a list's creatures, skipping empty entries.
 struct TargetIter {
+    TargetIter() {}
+    // Written out: an implicit one makes MWCC emit fn_3_56CD8 late.
+    TargetIter& operator=(const TargetIter& o) {
+        mBegin = o.mBegin;
+        mCur = o.mCur;
+        return *this;
+    }
     TargetIter(TargetList& list) : mBegin(list.mItems), mCur(list.mItems) {
         if (!*mCur) {
             Next();
@@ -187,6 +215,12 @@ extern "C" void fn_3_55370(TechniqueTargeting* t) {
     }
 }
 
+static inline void SetScale(TFHSubstNodeTransform* n, f32 x, f32 y, f32 z) {
+    n->mScale.x = x;
+    n->mScale.y = y;
+    n->mScale.z = z;
+}
+
 static inline PlayerData* DataOf(CCreature* c) {
     return ((CControllablePlayer*)c)->GetData();
 }
@@ -218,7 +252,7 @@ extern "C" void fn_3_553C4(TechniqueTargeting* t, CCreature* actor, const int* t
     }
     t->mAimModel = fn_3_37C64(DataOf(t->mActor));
     TFHSubstNodeTransform* aim = Root(t->mAimModel);
-    aim->mScale.x = aim->mScale.y = aim->mScale.z = 3.0f;
+    SetScale(aim, 3.0f, 3.0f, 3.0f);
     Root(t->mAimModel)->mVisible = 0;
     fn_3_55E64(t, &found, 0);
     t->mSpin = 0.0f;
@@ -387,9 +421,6 @@ static inline void SetRot(TFHSubstNodeTransform* n, f32 x, f32 y, f32 z) {
     n->mRot.z = WrapRad(n->mRot.z);
 }
 
-// Marks the targets: for a self technique each listed creature (keeping
-// their marked counts), otherwise the target under the aim model, which
-// eases there; the local player sees what it cannot target dimmed.
 static inline f32 NodeDistance(const NodeVec& a, const Vec3& b) {
     Vec3 d;
     d.x = a.x - b.x;
@@ -397,6 +428,54 @@ static inline f32 NodeDistance(const NodeVec& a, const Vec3& b) {
     d.z = a.z - b.z;
     return PSVECMag(&d);
 }
+
+// Whether anything is marked.
+extern "C" u8 fn_3_55D5C(TechniqueTargeting* t) {
+    if (t->mFocus != 0xFFFF) {
+        return 1;
+    }
+    for (int i = 0; i < MAX_PLAYERS; i++) {
+        if (t->mMarked[i] != 0xFFFF) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Whether a creature is within the aim (or too near to miss).
+extern "C" bool fn_3_55DAC(TechniqueTargeting* t, CCreature* c, const Angle* aim) {
+    f32 radius = c->mRadius;
+    f32 d = CreatureDistance(t->mActor, c);
+    if (0.0f == d || radius > d) {
+        return 1;
+    }
+    f32 half = asin(radius / d);
+    Angle a;
+    AngleBetween(&a.value, t->mActor, c);
+    return !(AngleDistance(*aim, a) > half);
+}
+
+static inline f32 AngleTo(CCreature* from, CCreature* to) {
+    f32 a;
+    AngleBetween(&a, from, to);
+    return a;
+}
+
+// The iterator's creature, as a const value.
+static inline CCreature* const TargetAt(const TargetIter& it) {
+    return it.Get();
+}
+
+static inline f32 SinF(f32 x) {
+    return sin(x);
+}
+static inline f32 CosF(f32 x) {
+    return cos(x);
+}
+
+// Marks the targets: for a self technique each listed creature (keeping
+// their marked counts), otherwise the target under the aim model, which
+// eases there; the local player sees what it cannot target dimmed.
 extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
     static const u32 sOnTarget = 0xFF8080FF;
     static const u32 sOffTarget = 0x808080FF;
@@ -413,7 +492,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
         u16 ids[MAX_PLAYERS + 2]; // the players listed (size from the stack frame)
         int n = 0;
         for (TargetIter it(*list); !it.IsDone(); it.Next()) {
-            CCreature* c = it.Get();
+            CCreature* c = TargetAt(it);
             if (c->mType & 0x10) {
                 ids[n++] = c->mBeamNode;
             }
@@ -477,9 +556,7 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
                 pos.y += 3.0f;
                 break;
             case 2: {
-                f32 a;
-                AngleBetween(&a, t->mActor, t->mTarget);
-                aim.value = a;
+                aim.value = AngleTo(t->mActor, t->mTarget);
                 f32 r = t->mTarget->mRadius;
                 dist = CreatureDistance(t->mActor, t->mTarget) - r - 3.0f;
                 height = 4.0f + t->mTarget->GroundY();
@@ -520,9 +597,9 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
             if (!ease || NodeDistance(cur, pos) < lbl_3_data_1196C) {
                 cur = *(NodeVec*)&pos;
             } else {
-                cur.x = cur.x + 0.5f * (pos.x - cur.x);
-                cur.y = cur.y + 0.5f * (pos.y - cur.y);
-                cur.z = cur.z + 0.5f * (pos.z - cur.z);
+                cur.x += 0.5f * (pos.x - cur.x);
+                cur.y += 0.5f * (pos.y - cur.y);
+                cur.z += 0.5f * (pos.z - cur.z);
             }
             Root(t->mAimModel)->mPos = cur;
             SetRot(Root(t->mAimModel), 1.5707964f, 0.0f, 0.0f);
@@ -542,8 +619,8 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
                 cur.y = height;
                 t->mCurDist = dist;
             }
-            cur.x = t->mActor->mPos.x + t->mCurDist * (f32)sin(t->mCurAim.value);
-            cur.z = t->mActor->mPos.y + t->mCurDist * (f32)cos(t->mCurAim.value);
+            cur.x = t->mActor->mPos.x + t->mCurDist * SinF(t->mCurAim.value);
+            cur.z = t->mActor->mPos.y + t->mCurDist * CosF(t->mCurAim.value);
             Root(t->mAimModel)->mPos = cur;
             SetRot(Root(t->mAimModel), 0.0f, t->mCurAim.value, 0.0f);
             break;
@@ -570,30 +647,9 @@ extern "C" void fn_3_55E64(TechniqueTargeting* t, TargetList* list, u8 ease) {
     }
 }
 
-// Whether anything is marked.
-extern "C" u8 fn_3_55D5C(TechniqueTargeting* t) {
-    if (t->mFocus != 0xFFFF) {
-        return 1;
-    }
-    for (int i = 0; i < MAX_PLAYERS; i++) {
-        if (t->mMarked[i] != 0xFFFF) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// Whether a creature is within the aim (or too near to miss).
-extern "C" bool fn_3_55DAC(TechniqueTargeting* t, CCreature* c, const Angle* aim) {
-    f32 radius = c->mRadius;
-    f32 d = CreatureDistance(t->mActor, c);
-    if (0.0f == d || radius > d) {
-        return 1;
-    }
-    f32 half = asin(radius / d);
-    Angle a;
-    AngleBetween(&a.value, t->mActor, c);
-    return !(AngleDistance(*aim, a) > half);
+// A technique's area flags.
+static inline u16 AreaKind(int technique) {
+    return gTechniqueClass[technique].mFlags & 0x3000;
 }
 
 // The ring of markers round the player, spinning (for area techniques).
@@ -601,11 +657,11 @@ extern "C" void fn_3_568D0(TechniqueTargeting* t) {
     f32 radius;
     f32 speed;
     u32 count;
-    if ((gTechniqueClass[t->mTechnique].mFlags & 0x3000u) == 0x1000 && fn_3_574C4(t) != 2) {
+    if (AreaKind(t->mTechnique) == 0x1000 && fn_3_574C4(t) != 2) {
         radius = 6.0f;
         count = 7;
         speed = -4.0f;
-    } else if ((gTechniqueClass[t->mTechnique].mFlags & 0x3000u) == 0x2000) {
+    } else if (AreaKind(t->mTechnique) == 0x2000) {
         radius = 2.0f + (t->mTechnique == 7 ? 20.0f : 18.0f);
         speed = -2.0f;
         count = 20;
@@ -688,12 +744,13 @@ static inline f32 SqrtF(f32 x) {
     return y;
 }
 
-// Steps the target the way the pad is pushed: the nearest along that way
-// (sideways counts three times), by ID when two stand together.
 // An angle turned by an offset (the original adds even a zero one).
 static inline f32 Turn(f32 a, f32 by) {
     return NormalizeAngle(a + by);
 }
+
+// Steps the target the way the pad is pushed: the nearest along that way
+// (sideways counts three times), by ID when two stand together.
 extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* pad) {
     if (CountTargets(*list) == 0) {
         t->mTarget = 0;
@@ -705,17 +762,20 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
     }
     TargetList ahead;
     TargetFilter::Clear(ahead.mItems);
-    u8 stepped = 0;
-    u8 forward = 1;
+    bool stepped = 0;
+    bool forward = 1;
     Angle way;
-    TargetList* from;
+    TargetIter it;
     if (t->mTarget) {
         if (!(PadGetStatus(pad)->mRepeat & 0x0F000000)) {
             return;
         }
-        s8 dir = fn_80022DE0(pad) ? fn_80022728(lbl_8030A138[pad->mPort].mStickX,
-                                                ((s8*)&lbl_8030A138[pad->mPort])[3])
-                                  : -1;
+        s8 dir;
+        if (fn_80022DE0(pad)) {
+            dir = fn_80022728(lbl_8030A138[pad->mPort].mStickX, ((s8*)&lbl_8030A138[pad->mPort])[3]);
+        } else {
+            dir = -1;
+        }
         if (dir == -1) {
             return;
         }
@@ -725,7 +785,7 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
         forward = AngleDistance(way, down) <= 1.5707964f;
         stepped = 1;
         for (TargetIter it(*list); !it.IsDone(); it.Next()) {
-            CCreature* c = it.Get();
+            CCreature* c = TargetAt(it);
             CCreature* cur = t->mTarget;
             if (c == cur) {
                 continue;
@@ -735,7 +795,7 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
                 same = 1;
             }
             if (same) {
-                bool after = forward ? cur->mBeamNode < c->mBeamNode : c->mBeamNode < cur->mBeamNode;
+                bool after = forward ? c->mBeamNode > cur->mBeamNode : c->mBeamNode < cur->mBeamNode;
                 if (after) {
                     TargetFilter::Add(ahead.mItems, c);
                 }
@@ -748,15 +808,18 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
             }
         }
         t->mFrom = t->mTarget->mPos;
-        from = &ahead;
+        it = TargetIter(ahead);
     } else {
-        from = list;
+        it = TargetIter(*list);
     }
-    TargetIter it(*from);
-    f32 best = -1.0f;
-    f32 theta = WrapRad(best * way.value);
-    f32 sn = sin(theta);
-    f32 cs = cos(theta);
+    f32 sn;
+    f32 cs;
+    f32 best;
+    f32 theta;
+    best = -1.0f;
+    theta = WrapRad(best * way.value);
+    sn = sin(theta);
+    cs = cos(theta);
     for (; !it.IsDone(); it.Next()) {
         CCreature* c = it.Get();
         f32 d = fn_8000874C(&c->mPos, &t->mFrom);
@@ -767,14 +830,15 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
             fn_800087E0(&angle, &t->mFrom, &c->mPos);
             AngleDistance(*(Angle*)&angle, way);
             f32 along = pow(dz * cs - dx * sn, 2.0);
-            f32 side = pow((dz * sn + dx * cs) * 3.0f, 2.0);
-            d = along + side;
+            f32 across = dz * sn + dx * cs;
+            across *= 3.0f;
+            d = along + (f32)pow(across, 2.0);
             if (d > 0.0f) {
                 d = SqrtF(d);
             }
         }
         if (best < 0.0f || best > d ||
-            (best == d && (forward ? c->mBeamNode < t->mTarget->mBeamNode : t->mTarget->mBeamNode < c->mBeamNode))) {
+            (best == d && (forward ? t->mTarget->mBeamNode > c->mBeamNode : t->mTarget->mBeamNode < c->mBeamNode))) {
             best = d;
             t->mTarget = c;
         }
@@ -782,11 +846,6 @@ extern "C" void fn_3_56CD8(TechniqueTargeting* t, TargetList* list, PlayerPad* p
 }
 
 // The target nearest the aim (or the only one).
-// The iterator's creature, as a const value.
-static inline CCreature* const TargetAt(const TargetIter& it) {
-    return it.Get();
-}
-
 extern "C" void fn_3_572E8(TechniqueTargeting* t, TargetList* list) {
     if (CountTargets(*list) == 0) {
         t->mTarget = 0;
