@@ -3,6 +3,25 @@
 // stick, labels show the selected figure's name and comment, and picking
 // an owned figure plays a short "taken" animation before returning to the
 // game (lbl_804D6DD8 holds the figure picked, 0xFF for none).
+//
+// NONMATCHING: Take, UpdateMarker, Setup, DrawLabels, fn_2_8C35C.
+// - Take and Setup copy a shelf position into a model instance with the
+//   loads running ahead of the stores (lfs x; lfs y; stfs x; lfs z; ...),
+//   as if the compiler knew the two don't alias. Plain member copies, a
+//   pointer local (const or not), a reference, x/y/z locals, a Pos3 or Vec3
+//   local and small copy inlines (by pointer, reference or value) all keep
+//   each load after the previous store, or reorder the loads.
+// - UpdateMarker: the original reloads mCursor after reading the marker's
+//   position, and range-checks it twice before the tint's mOwned.Get (one
+//   compare, two branches). A file-local IsOwned inline with its own check
+//   gives the double check (98.0 -> 98.8) but has no evidence, so it is
+//   not used. A by-value TFHColor argument for fn_8003A8D0 is worse.
+// - DrawLabels: the Rect constructor's float-to-int temporaries take y's
+//   slot below x's in the original; reordering the constructor's stores,
+//   b[] initialisation or the x/y locals doesn't move them.
+// - fn_2_8C35C: only the angle and the cosine swap FPRs; declaration
+//   order, casts and operand order don't change it.
+// rsearch (1500 iterations each) found nothing for any of these.
 #include "types.h"
 
 static const u32 sGodUnk[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x4000, 0x14000, 0xC000};
@@ -375,7 +394,7 @@ static inline f32 SqrtD(double x) {
 extern "C" void fn_2_8C35C() {
     fn_8002FF78();
     fn_8002F36C();
-    f32 r = 10.0f + SqrtD(160000.0);
+    f32 r = 10.0f + SqrtD(320.0 * 320.0 + 240.0 * 240.0);
     GXBegin(0xA0, 0, 38);
     GX_FIFO_S16 = 320;
     GX_FIFO_S16 = 240;
