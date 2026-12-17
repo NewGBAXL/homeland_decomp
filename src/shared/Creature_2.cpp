@@ -876,22 +876,21 @@ extern "C" u8 fn_2_20230(Camera* area, const Vec2* at, f32 size);
 // Whether a spot of a size is free: open ground and (unless any will do)
 // no creature there.
 bool SZone::IsFreeSpot(Vec2* pos, int any, f32 size) {
-    Camera* area = (Camera*)this;
-    if (area->GetField()) {
+    if (((Camera*)this)->GetField()) {
         Vec3 at;
         fn_80008E84(&at, pos);
         s16 cells[4];
         for (int i = 0; i < 4; i++) {
             cells[i] = -1;
         }
-        if (!FieldBlocked(area->GetField(), &at, cells, 4, size)) {
+        if (!FieldBlocked(((Camera*)this)->GetField(), &at, cells, 4, size)) {
             return 0;
         }
     }
     if ((u8)any) {
         return 1;
     }
-    return !fn_2_20230(area, pos, size);
+    return !fn_2_20230((Camera*)this, pos, size);
 }
 
 extern "C" u8 fn_2_20230(Camera* area, const Vec2* at, f32 size) {
@@ -911,8 +910,9 @@ extern "C" u8 fn_2_20230(Camera* area, const Vec2* at, f32 size) {
 #ifdef CREATURE_HOST
 // Whether a creature of the other side is within a distance of a point.
 extern "C" u8 fn_2_1FE1C(CCreature* c, const Vec2* at, f32 distance) {
+    CreatureIter it = AreaCreatures(c->GetCamera());
     f32 radius = c->mRadius;
-    for (CreatureIter it = AreaCreatures(c->GetCamera()); it.mCur < it.mEnd; it.Next()) {
+    for (; it.mCur < it.mEnd; it.Next()) {
         CCreature* other = *it.mCur;
         if (SameSide(c, other)) {
             f32 r = other->mRadius;
@@ -1147,19 +1147,18 @@ extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
 // Whether the creature can walk straight from one point to another,
 // checking along the way.
 u8 WalkTo(SCreature* creature, int area, Vec2* from, Vec2* to, int mode) {
-    CCreature* c = (CCreature*)creature;
-    f32 step = 1.5f * fn_3_861A4(c);
+    f32 step = 1.5f * fn_3_861A4(creature->Base());
     f32 angle;
     fn_800087E0(&angle, from, to);
     f32 facing = angle;
     f32 length = fn_8000874C(from, to);
-    if (!fn_3_87148(c, (Camera*)area, from, mode) || !fn_3_87148(c, (Camera*)area, to, mode)) {
+    if (!fn_3_87148(creature->Base(), (Camera*)area, from, mode) || !fn_3_87148(creature->Base(), (Camera*)area, to, mode)) {
         return 0;
     }
     Vec2 p = *from;
     for (f32 d = 0.0f; d < length; d += step) {
         fn_800088D0(&p, &facing, step);
-        if (!fn_3_87148(c, (Camera*)area, &p, mode)) {
+        if (!fn_3_87148(creature->Base(), (Camera*)area, &p, mode)) {
             return 0;
         }
     }
