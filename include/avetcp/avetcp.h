@@ -249,11 +249,12 @@ typedef struct UdpRecvInfo {
 /* A PPPoE session's settings, as given to open (0x200 bytes): the AC name
  * at 0, the service name at 0x100 (NUL-terminated strings). */
 typedef struct PppoeConfig {
-    u16 mWords[0x100];
+    /* 0x000 */ u8 mAcName[0x100];
+    /* 0x100 */ u8 mService[0x100];
 } PppoeConfig;
 
-#define PPPOE_AC_NAME(s) ((u8*)(s)->mConfig.mWords)
-#define PPPOE_SERVICE(s) ((u8*)(s)->mConfig.mWords + 0x100)
+#define PPPOE_AC_NAME(s) ((s)->mConfig.mAcName)
+#define PPPOE_SERVICE(s) ((s)->mConfig.mService)
 
 /* A PPPoE session (0xE18 bytes): pppoe_2.c (sessions) and pppoe.c
  * (discovery). */

@@ -27,7 +27,7 @@ void ETHSetMACAddr(u8* macaddr);
 
 s32 AT_memcmp(const void* a, const void* b, u32 size); /* compares bytes */
 void AT_memset(void* dst, s32 c, u32 size);           /* fills bytes */
-s16 AT_strlen(const u8* s);                           /* a string's length */
+u32 AT_strlen(const u8* s);                           /* a string's length (strlen) */
 s16 AT_CreateTask(void (*entry)(void), void** thread);    /* makes a thread */
 void AT_StartTask(void* thread);                         /* starts a thread */
 void AT_TerminateTask(void* arg0);
@@ -206,6 +206,7 @@ s16 createPADR(PppoeSession* s) {
     AT_memcpy(p + 2, &n1, 2);
     AT_memcpy(p + 4, s->mCookie, 8);
     cookie = 0;
+    total += 0xC;
     p += 0xC;
     if (s->m28 != 0) {
         t2 = 0x104;
@@ -213,13 +214,14 @@ s16 createPADR(PppoeSession* s) {
         n2 = s->m2C;
         AT_memcpy(p + 2, &n2, 2);
         p += 4;
-        AT_memcpy(p, s->m28, (s16)s->m2C);
+        AT_memcpy(p, s->m28, s->m2C);
         cookie = s->m2C + 4;
         p += s->m2C;
     }
     if (cookie < 0) {
         return -1;
     }
+    total += cookie;
     relay = 0;
     if (s->m30 != 0) {
         t3 = 0x110;
@@ -227,18 +229,19 @@ s16 createPADR(PppoeSession* s) {
         n3 = s->m34;
         AT_memcpy(p + 2, &n3, 2);
         p += 4;
-        AT_memcpy(p, s->m30, (s16)s->m34);
+        AT_memcpy(p, s->m30, s->m34);
         relay = s->m34 + 4;
         p += s->m34;
     }
     if (relay < 0) {
         return -1;
     }
+    total += relay;
     end0 = 0;
     AT_memcpy(p, &end0, 2);
     end1 = 0;
     AT_memcpy(p + 2, &end1, 2);
-    return total + 0xC + cookie + relay + 4;
+    return total + 4;
 }
 
 
@@ -276,6 +279,7 @@ s16 createPADI(PppoeSession* s) {
     if (ac < 0) {
         return -1;
     }
+    total += ac;
     t1 = 0x103;
     AT_memcpy(p, &t1, 2);
     n1 = 8;
@@ -289,12 +293,17 @@ s16 createPADI(PppoeSession* s) {
     end1 = 0;
     p += 2;
     AT_memcpy(p, &end1, 2);
-    return total + ac + 0x10;
+    return total + 0x10;
 }
 
 
 
-/* The end-of-list tag. */
+/* The end-of-list tag.
+ * Note: timeoutproc's call in the original passes the session as a second
+ * argument (r4), so the real signature is probably (u8** p, PppoeSession* s)
+ * like createAcNameTag. With that signature and without the two unused
+ * locals below (which only keep the frame layout), this function scores
+ * 99.87 (t/n sit 2 bytes low) and timeoutproc gains 0.7. */
 s16 createEndOfListTag(u8** p) {
     u16 t;
     u16 n;
@@ -316,7 +325,7 @@ s16 createEndOfListTag(u8** p) {
 s16 createAcNameTag(u8** p, PppoeSession* s) {
     u16 t;
     u16 n;
-    int len;
+    s16 len;
 
     if (PPPOE_AC_NAME(s)[0] == 0) {
         return 0;
@@ -335,54 +344,69 @@ s16 createAcNameTag(u8** p, PppoeSession* s) {
 
 
 
-/* The discovery timer: resends the session's frame or gives up. */
-void timeoutproc(PppoeSession* s) {
+s16 pppoendi_status(void); /* ethif.c: the link state (< 0: down) */
+
+/* Restarts the session's timer: timeout ms, retries left. */
+static inline void PoeRestart(PppoeSession* s, s32 timeout, s16 retries) {
+    AT_GetCurrentMiliSec(&s->mStart);
+    s->mTimeout = timeout;
+    s->mRetries = retries;
+}
+
+/* An LCP Terminate-Request (code 5, id 1) in a session frame. */
+static inline void PoeSendLcpTerm(PppoeSession* s) {
     u16 type;
     u16 n;
     u8* p;
-    s16 len;
-    s16 retries;
-    s32 timeout;
 
+    p = s->mFrame + 0x14;
+    type = 0xC021;
+    AT_memcpy(p, &type, 2);
+    p[2] = 5;
+    p[3] = 1;
+    n = 4;
+    AT_memcpy(p + 4, &n, 2);
+    s->mFrameLen = createHeader(s->mFrame, s->mPeerMac, s->mMac, 0x8864, 0, s->mId, 6);
+    pppoendi_ethSend(s->mFrame, s->mFrameLen);
+}
+
+/* A PADT for the session. */
+static inline void PoeSendPadt(PppoeSession* s) {
+    u8* p;
+    s16 len;
+
+    p = s->mFrame + 0x14;
+    len = createEndOfListTag(&p);
+    if (len < 0) {
+        len = -1;
+    }
+    if (len >= 0) {
+        s->mFrameLen = createHeader(s->mFrame, s->mPeerMac, s->mMac, 0x8863, 0xA7, s->mId, len);
+        pppoendi_ethSend(s->mFrame, s->mFrameLen);
+    }
+}
+
+/* The discovery timer: resends the session's frame or gives up.
+ * NONMATCHING (94%): the original passes s to createEndOfListTag (see
+ * there) and its frame is 8 bytes bigger. */
+void timeoutproc(PppoeSession* s) {
     switch (s->mState) {
     case 0:
         if (s->mRetries > 0) {
             if (pppoendi_status() >= 0) {
                 if (s->m6 != 0) {
-                    p = s->mFrame + 0x14;
-                    type = 0xC021;
-                    AT_memcpy(p, &type, 2);
-                    p[2] = 5;
-                    p[3] = 1;
-                    n = 4;
-                    AT_memcpy(p + 4, &n, 2);
-                    s->mFrameLen = createHeader(s->mFrame, s->mPeerMac, s->mMac, 0x8864, 0, s->mId, 6);
-                    pppoendi_ethSend(s->mFrame, s->mFrameLen);
-                    len = createEndOfListTag(&p);
-                    if (len < 0) {
-                        len = -1;
-                    }
-                    if (len >= 0) {
-                        s->mFrameLen =
-                            createHeader(s->mFrame, s->mPeerMac, s->mMac, 0x8863, 0xA7, s->mId, len);
-                        pppoendi_ethSend(s->mFrame, s->mFrameLen);
-                    }
+                    PoeSendLcpTerm(s);
+                    PoeSendPadt(s);
                 }
                 s->mId = 0;
                 if (createPacket(s) >= 0) {
                     pppoendi_ethSend(s->mFrame, s->mFrameLen);
                     s->mState = 1;
-                    AT_GetCurrentMiliSec(&s->mStart);
-                    s->mTimeout = 3000;
-                    s->mRetries = 2;
+                    PoeRestart(s, 3000, 2);
                     return;
                 }
             }
-            retries = s->mRetries;
-            timeout = s->mTimeout;
-            AT_GetCurrentMiliSec(&s->mStart);
-            s->mTimeout = timeout;
-            s->mRetries = retries - 1;
+            PoeRestart(s, s->mTimeout, s->mRetries - 1);
             return;
         }
         s->mTimeout = 0;
@@ -394,11 +418,7 @@ void timeoutproc(PppoeSession* s) {
             if (createPacket(s) >= 0) {
                 pppoendi_ethSend(s->mFrame, s->mFrameLen);
             }
-            retries = s->mRetries;
-            timeout = s->mTimeout * 2;
-            AT_GetCurrentMiliSec(&s->mStart);
-            s->mTimeout = timeout;
-            s->mRetries = retries - 1;
+            PoeRestart(s, s->mTimeout * 2, s->mRetries - 1);
             return;
         }
         s->mTimeout = 0;
@@ -408,6 +428,10 @@ void timeoutproc(PppoeSession* s) {
             s->m4 = 2;
         }
         s->mState = 5;
+        break;
+    case 2:
+    case 4:
+    case 5:
         break;
     }
 }
