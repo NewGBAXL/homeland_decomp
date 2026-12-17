@@ -94,7 +94,7 @@ typedef struct DixDriver {
     /* 0x0C */ s32 (*mJoin)(s16 key, u8 *mac);  /* joins a multicast group */
     /* 0x10 */ s32 (*mLeave)(s16 key, u8 *mac); /* leaves it */
     /* 0x14 */ s16 (*mGetMac)(s16 ifno, u8 *mac);  /* reads the MAC address */
-    /* 0x18 */ u8 unk18[4];
+    /* 0x18 */ s32 (*mSend)(s16 dev, u8 *frame, s16 len); /* sends a frame */
 } DixDriver;
 
 /* The DIX entry points registered for each driver. */
@@ -299,11 +299,23 @@ u8 *AT_DixReceive(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
 
 /* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header
    for a unicast (0), broadcast (1) or multicast (2) destination. */
+/* The device entry with id, or 0. */
+static inline u8 *DixFindDev(u8 *st, s16 id) {
+    u8 *dev;
+    s16 n;
+
+    for (dev = *(u8 **)(st + 0xC), n = *(s16 *)(st + 2); n > 0; n--, dev += 0x10) {
+        if (*(s16 *)dev != 0 && *(s16 *)(dev + 2) == id) {
+            return dev;
+        }
+    }
+    return 0;
+}
+
 s32 AT_DIX_RawSend(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
     u8 *dev;
     u8 *ent;
     u8 *st;
-    s16 n;
     s16 id;
     s16 len;
     s32 total;
@@ -320,14 +332,7 @@ s32 AT_DIX_RawSend(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
         return -2;
     }
     id = *(s16 *)(ent + 2);
-    for (dev = *(u8 **)(st + 0xC), n = *(s16 *)(st + 2); n > 0; n--, dev += 0x10) {
-        if (*(s16 *)dev == 0 || *(s16 *)(dev + 2) != id) {
-            continue;
-        }
-        goto found;
-    }
-    dev = 0;
-found:
+    dev = DixFindDev(st, id);
     if (dev == 0) {
         return -2;
     }
@@ -347,7 +352,8 @@ found:
             hdr[4] = arg2[2];
             hdr[5] = arg2[3];
         } else if (*(u16 *)(ent + 6) == 0x86DD) {
-            hdr[0] = hdr[1] = 0x33;
+            hdr[0] = 0x33;
+            hdr[1] = 0x33;
             hdr[2] = arg2[0xC];
             hdr[3] = arg2[0xD];
             hdr[4] = arg2[0xE];
@@ -375,12 +381,13 @@ found:
     *(u16 *)(hdr + 0xC) = *(u16 *)(ent + 6);
     AT_memcpy(*(u8 **)(dev + 0xC), hdr, 0xE);
     copyrevbufftoflat(*(u8 **)(dev + 0xC) + 0xE, arg3);
-    if ((send = *(s32 (**)(s16, u8 *, s16))(*(u8 **)(st + 8) + *(s16 *)(ent + 4) * 0x1C + 0x18)) != 0) {
+    if ((send = ((DixDriver *)(*(u8 **)(st + 8) + *(s16 *)(ent + 4) * 0x1C))->mSend) != 0) {
         send(*(s16 *)(dev + 4), *(u8 **)(dev + 0xC), total);
-        return 0;
+    } else {
+        AT_GC_FreeBuffer(*(u8 **)(dev + 0xC));
+        return -0x111;
     }
-    AT_GC_FreeBuffer(*(u8 **)(dev + 0xC));
-    return -0x111;
+    return 0;
 }
 
 
