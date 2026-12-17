@@ -56,7 +56,7 @@ void dl_receiver(void *pkt, s16 len, s16 id, s32 k, u16 proto);
 s16 WaitStringConnect();
 
 s32 AT_PPP_Recv(void);
-void AT_PPP_Proc(u8 **arg0);
+void AT_PPP_Proc(PppRxFrame *bp);
 s32 AT_PPP_DlRecv(u8 *data, s16 len, u16 proto);
 s32 pp_init(void);
 s32 ppp_iostatus(s16 arg0);
@@ -109,7 +109,7 @@ s32 AT_PPP_Recv(void) {
             if (!(proto & 1)) {
                 proto = proto << 8 | d[1];
             }
-            AT_PPP_Proc((u8 **)head_bp);
+            AT_PPP_Proc((PppRxFrame *)head_bp);
         } while (proto == 0x21 || proto == 0x2D || proto == 0x2F);
         if ((s16)PPP_ConnectionStatus == 4 && PP_ComLineSence() == 0) {
             PPP_ConnectionStatus = 5;
@@ -137,7 +137,7 @@ s32 AT_PPP_Recv(void) {
             if (head_bp != NULL && ((PppRxFrame *)head_bp)->mLen < 0x800 && calc_fcs_166 == 0xF0B8) {
                 PP_trim_mbuf(&head_bp, PP_len_p() - 2);
                 AT_GetCurrentMiliSec(&ppp_interval_time);
-                AT_PPP_Proc((u8 **)head_bp);
+                AT_PPP_Proc((PppRxFrame *)head_bp);
                 head_bp = NULL;
                 return 1;
             }
@@ -177,199 +177,190 @@ s32 AT_PPP_Recv(void) {
 
 
 
-void AT_PPP_Proc(u8 **arg0) {
-    u8 **sp30;
-    u8 **sp8;
-    s32 var_r3;
-    s32 var_r3_2;
-    s32 var_r4;
-    s32 var_r4_2;
-    u16 var_r30;
-    u8 **temp_r3_4;
-    u8 **temp_r3_6;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *temp_r3_3;
-    u8 *temp_r3_5;
-    u8 *temp_r3_7;
-    u8 var_r0;
-    u8 var_r3_3;
+/* The PPP link state (PP_ppp_str): the phase, then the control protocols'
+ * state machines and the receive counters. */
+typedef struct PppIpcpPdv {
+    u8 pad0[0x28];
+    s16 mFlags; /* 0x28: bit 2 = VJ compression agreed */
+    u8 pad2A[0x98 - 0x2A];
+    s32 mSlhc; /* 0x98 */
+} PppIpcpPdv;
+typedef struct PppStr {
+    u8 mPhase;
+    u8 pad1[3];
+    u8 mLcp[0x34];   /* 0x04 */
+    u8 mPap[0x34];   /* 0x38 */
+    u8 mIpcp[0x30];  /* 0x6C: the state byte first */
+    PppIpcpPdv *mIpcpPdv; /* 0x9C */
+    u8 mChap[0x34];  /* 0xA0 */
+    u8 mIpv6cp[0x5C]; /* 0xD4 */
+    s16 mLcpIn;      /* 0x130 */
+    s16 mPapIn;      /* 0x132 */
+    s16 mIpcpIn;     /* 0x134 */
+    s16 mChapIn;     /* 0x136 */
+    s16 mIpv6cpIn;   /* 0x138 */
+    s16 mUnknown;    /* 0x13A */
+    u8 pad13C[4];
+    s16 mDiscarded;  /* 0x140 */
+    s16 mNoMem;      /* 0x142 */
+} PppStr;
+#define PPP ((PppStr *)PP_ppp_str)
 
-    sp8 = arg0;
-    if (sp8 != NULL) {
-        if ((s16) PPP_pppoeFlag == 0) {
-            temp_r3 = FIELD(sp8, u8 **, 0);
-            if (((u8) FIELD(temp_r3, u8 *, 0) == 0xFF) && ((u8) FIELD(temp_r3, u8 *, 1) == 3) && (PP_pullup(&sp8, PP_tpp_buf, 2) == 2)) {
-                PP_get16(PP_tpp_buf);
-            }
-        }
-        var_r4 = 0;
-        var_r3 = 0;
-        if ((&sp8 != NULL) && (sp8 != NULL)) {
-            var_r3 = 1;
-        }
-        if ((var_r3 != 0) && ((u16) FIELD(sp8, u16 *, 4) > 1U)) {
-            var_r4 = 1;
-        }
-        if (var_r4 != 0) {
-            FIELD(sp8, u16 *, 4) = (u16) (FIELD(sp8, u16 *, 4) - 1);
-            temp_r3_2 = FIELD(sp8, u8 **, 0);
-            FIELD(sp8, u8 **, 0) = temp_r3_2 + 1;
-            var_r0 = *temp_r3_2;
-        } else if (PP_pullup(&sp8, &PP_tpp_c, 1) != 1) {
-            var_r0 = -1U;
-        } else {
-            var_r0 = (u8) (s16) PP_tpp_c;
-        }
-        var_r30 = (u16) var_r0;
-        if (!(var_r0 & 1)) {
-            var_r4_2 = 0;
-            var_r3_2 = 0;
-            if ((&sp8 != NULL) && (sp8 != NULL)) {
-                var_r3_2 = 1;
-            }
-            if ((var_r3_2 != 0) && ((u16) FIELD(sp8, u16 *, 4) > 1U)) {
-                var_r4_2 = 1;
-            }
-            if (var_r4_2 != 0) {
-                FIELD(sp8, u16 *, 4) = (u16) (FIELD(sp8, u16 *, 4) - 1);
-                temp_r3_3 = FIELD(sp8, u8 **, 0);
-                FIELD(sp8, u8 **, 0) = temp_r3_3 + 1;
-                var_r3_3 = *temp_r3_3;
-            } else if (PP_pullup(&sp8, &PP_tpp_c, 1) != 1) {
-                var_r3_3 = -1U;
-            } else {
-                var_r3_3 = (u8) (s16) PP_tpp_c;
-            }
-            var_r30 = (var_r30 << 8) | var_r3_3;
-        }
-        switch ((s32) var_r30) {                    /* irregular */
-        case 0x21:
-            if ((u8) FIELD(PP_ppp_str, u8 *, 0x6C) != 5) {
-                FIELD(PP_ppp_str, s16 *, 0x140) = (s16) (FIELD(PP_ppp_str, s16 *, 0x140) + 1);
-                return;
-            }
-            AT_PPP_DlRecv(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
-            return;
-        case 0x57:
-            if ((u8) FIELD(PP_ppp_str, u8 *, 0xD4) != 5) {
-                FIELD(PP_ppp_str, s16 *, 0x140) = (s16) (FIELD(PP_ppp_str, s16 *, 0x140) + 1);
-                return;
-            }
-            AT_PPP_DlRecv(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(-0x7923));
-            return;
-        case 0x2D:
-            if ((u8) FIELD(PP_ppp_str, u8 *, 0x6C) != 5) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            if (!(FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s16 *, 0x28) & 4)) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            if (PP_slhc_uncompress(FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x98), &sp8) <= 0) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            AT_PPP_DlRecv(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
-            return;
-        case 0x2F:
-            if ((u8) FIELD(PP_ppp_str, u8 *, 0x6C) != 5) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            if (!(FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s16 *, 0x28) & 4)) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            if (PP_slhc_remember(FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x98), &sp8) <= 0) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            AT_PPP_DlRecv(FIELD(sp8, u8 **, 0), (s16)(FIELD(sp8, u16 *, 4)), (u16)(0x800));
-            return;
-        case 0xC021:
-            FIELD(PP_ppp_str, s16 *, 0x130) = (s16) (FIELD(PP_ppp_str, s16 *, 0x130) + 1);
-            PP_fsm_proc(PP_ppp_str + 4, sp8);
-            return;
-        case 0xC023:
-            if (((u8) FIELD(PP_ppp_str, u8 *, 0) != 2) && ((u8) FIELD(PP_ppp_str, u8 *, 0) != 3)) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                if ((u8) FIELD(PP_ppp_str, u8 *, 0) == 0) {
-                    lcp_opening(PP_ppp_str + 4);
-                    return;
-                }
-            } else {
-                FIELD(PP_ppp_str, s16 *, 0x132) = (s16) (FIELD(PP_ppp_str, s16 *, 0x132) + 1);
-                PP_pap_proc(PP_ppp_str + 0x38, sp8);
-                return;
-            }
-            break;
-        case 0xC223:
-            if (((u8) FIELD(PP_ppp_str, u8 *, 0) != 2) && ((u8) FIELD(PP_ppp_str, u8 *, 0) != 3)) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                if ((u8) FIELD(PP_ppp_str, u8 *, 0) == 0) {
-                    lcp_opening(PP_ppp_str + 4);
-                    return;
-                }
-            } else {
-                FIELD(PP_ppp_str, s16 *, 0x136) = (s16) (FIELD(PP_ppp_str, s16 *, 0x136) + 1);
-                PP_chap_proc(PP_ppp_str + 0xA0, sp8);
-                return;
-            }
-            break;
-        case 0x8021:
-            if ((u8) FIELD(PP_ppp_str, u8 *, 0) != 3) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            FIELD(PP_ppp_str, s16 *, 0x134) += 1;
-            PP_fsm_proc(PP_ppp_str + 0x6C, sp8);
-            return;
-        case 0x8057:
-            if ((u8) FIELD(PP_ppp_str, u8 *, 0) != 3) {
-                FIELD(PP_ppp_str, s16 *, 0x140) += 1;
-                return;
-            }
-            if (((s16) PPP_iptype != 6) && ((s16) PPP_iptype != 0)) {
-                FIELD(PP_ppp_str, s16 *, 0x13A) += 1;
-                temp_r3_4 = PP_pushdown(sp8, 4);
-                temp_r3_5 = *temp_r3_4;
-                FIELD(temp_r3_5, u8 *, 0) = 0xFF;
-                FIELD(temp_r3_5, s8 *, 1) = 3;
-                PP_put16(temp_r3_5 + 2, var_r30);
-                sp30 = temp_r3_4;
-                if (temp_r3_4 == NULL) {
-                    FIELD(PP_ppp_str, s16 *, 0x142) += 1;
-                    return;
-                }
-                if (PP_pullup(&sp30, PP_tpp_buf, 2) == 2) {
-                    PP_get16(PP_tpp_buf);
-                }
-                PP_fsm_send(PP_ppp_str + 4, 8, 0, sp30);
-                return;
-            }
-            FIELD(PP_ppp_str, s16 *, 0x138) += 1;
-            PP_fsm_proc(PP_ppp_str + 0xD4, sp8);
-            return;
-        default:
-            FIELD(PP_ppp_str, s16 *, 0x13A) += 1;
-            temp_r3_6 = PP_pushdown(sp8, 4);
-            temp_r3_7 = *temp_r3_6;
-            FIELD(temp_r3_7, u8 *, 0) = 0xFF;
-            FIELD(temp_r3_7, s8 *, 1) = 3;
-            PP_put16(temp_r3_7 + 2, var_r30);
-            sp30 = temp_r3_6;
-            if (temp_r3_6 == NULL) {
-                FIELD(PP_ppp_str, s16 *, 0x142) += 1;
-                return;
-            }
-            if (PP_pullup(&sp30, PP_tpp_buf, 2) == 2) {
-                PP_get16(PP_tpp_buf);
-            }
-            PP_fsm_send(PP_ppp_str + 4, 8, 0, sp30);
+/* Strips a 16-bit field off the front of the frame. */
+static inline s32 PppPull16(PppRxFrame **bpp) {
+    if (PP_pullup(bpp, PP_tpp_buf, 2) != 2) {
+        return -1;
+    }
+    return PP_get16(PP_tpp_buf);
+}
+
+static inline s16 PppPullChar(PppRxFrame **bpp) {
+    return PP_pullup(bpp, &PP_tpp_c, 1) != 1 ? -1 : PP_tpp_c;
+}
+
+#define PPP_PULLCHAR(bpp)                                                    \
+    ((bpp) != NULL && *(bpp) != NULL && (*(bpp))->mLen > 1                   \
+         ? ((*(bpp))->mLen--, *(*(bpp))->mData++)                            \
+         : PppPullChar(bpp))
+
+/* Puts the address, control and protocol fields in front of the frame. */
+static inline PppRxFrame *PppPutHdr(PppRxFrame *bp, u16 proto) {
+    u8 *cp;
+
+    bp = (PppRxFrame *)PP_pushdown(bp, 4);
+    cp = bp->mData;
+    *cp++ = 0xFF;
+    *cp++ = 3;
+    PP_put16(cp, proto);
+    return bp;
+}
+
+/* An unknown protocol: send it back in an LCP Protocol-Reject. */
+static inline void PppProtoReject(PppStr *ppp, PppRxFrame *bp, u16 proto) {
+    PppRxFrame *rbp;
+
+    ppp->mUnknown++;
+    if ((rbp = PppPutHdr(bp, proto)) == NULL) {
+        ppp->mNoMem++;
+        return;
+    }
+    PppPull16(&rbp);
+    PP_fsm_send(ppp->mLcp, 8, 0, rbp);
+}
+
+/* NONMATCHING (98%): the original's frame is 16 bytes bigger, it switches on
+ * a copy of proto, its PULLCHAR result gets an extsh, and it passes the
+ * frame length unextended (lhz) and 0x86DD as li -31011, as if
+ * AT_PPP_DlRecv took (u16 len, s16 proto); declaring that costs DlRecv. */
+void AT_PPP_Proc(PppRxFrame *bp) {
+    PppStr *ppp;
+    u16 proto;
+
+    if (bp == NULL) {
+        return;
+    }
+    ppp = PPP;
+    if (PPP_pppoeFlag == 0 && bp->mData[0] == 0xFF && bp->mData[1] == 3) {
+        PppPull16(&bp);
+    }
+    proto = PPP_PULLCHAR(&bp);
+    if (!(proto & 1)) {
+        proto = (proto << 8) | PPP_PULLCHAR(&bp);
+    }
+    switch (proto) {
+    case 0x21:
+        if (ppp->mIpcp[0] != 5) {
+            ppp->mDiscarded++;
             break;
         }
+        AT_PPP_DlRecv(bp->mData, bp->mLen, 0x800);
+        break;
+    case 0x57:
+        if (ppp->mIpv6cp[0] != 5) {
+            ppp->mDiscarded++;
+            break;
+        }
+        AT_PPP_DlRecv(bp->mData, bp->mLen, 0x86DD);
+        break;
+    case 0x2D:
+        if (ppp->mIpcp[0] != 5) {
+            ppp->mDiscarded++;
+            break;
+        }
+        if (!(ppp->mIpcpPdv->mFlags & 4)) {
+            ppp->mDiscarded++;
+            break;
+        }
+        if (PP_slhc_uncompress(ppp->mIpcpPdv->mSlhc, &bp) <= 0) {
+            ppp->mDiscarded++;
+            break;
+        }
+        AT_PPP_DlRecv(bp->mData, bp->mLen, 0x800);
+        break;
+    case 0x2F:
+        if (ppp->mIpcp[0] != 5) {
+            ppp->mDiscarded++;
+            break;
+        }
+        if (!(ppp->mIpcpPdv->mFlags & 4)) {
+            ppp->mDiscarded++;
+            break;
+        }
+        if (PP_slhc_remember(ppp->mIpcpPdv->mSlhc, &bp) <= 0) {
+            ppp->mDiscarded++;
+            break;
+        }
+        AT_PPP_DlRecv(bp->mData, bp->mLen, 0x800);
+        break;
+    case 0xC021:
+        ppp->mLcpIn++;
+        PP_fsm_proc(ppp->mLcp, bp);
+        break;
+    case 0xC023:
+        if (ppp->mPhase != 2 && ppp->mPhase != 3) {
+            ppp->mDiscarded++;
+            if (ppp->mPhase == 0) {
+                lcp_opening(ppp->mLcp);
+            }
+            break;
+        }
+        ppp->mPapIn++;
+        PP_pap_proc(ppp->mPap, bp);
+        break;
+    case 0xC223:
+        if (ppp->mPhase != 2 && ppp->mPhase != 3) {
+            ppp->mDiscarded++;
+            if (ppp->mPhase == 0) {
+                lcp_opening(ppp->mLcp);
+            }
+            break;
+        }
+        ppp->mChapIn++;
+        PP_chap_proc(ppp->mChap, bp);
+        break;
+    case 0x8021:
+        if (ppp->mPhase != 3) {
+            ppp->mDiscarded++;
+            break;
+        }
+        ppp->mIpcpIn++;
+        PP_fsm_proc(ppp->mIpcp, bp);
+        break;
+    case 0x8057:
+        if (ppp->mPhase != 3) {
+            ppp->mDiscarded++;
+            break;
+        }
+        if (PPP_iptype != 6 && PPP_iptype != 0) {
+            PppProtoReject(ppp, bp, proto);
+            break;
+        }
+        ppp->mIpv6cpIn++;
+        PP_fsm_proc(ppp->mIpv6cp, bp);
+        break;
+    default:
+        PppProtoReject(ppp, bp, proto);
+        break;
     }
 }
 
