@@ -4,7 +4,26 @@
 // NONMATCHING: draft. Tried 2026-12-14:
 // - fn_3_6CA70/6CC50 (SlideOffset, curve 3): the original sign-extends the
 //   frame before 6 - frame (extsb; subfic; extsb). (s8) casts, an s8 or
-//   const s8& parameter and split locals all fold it away or cost more.
+//   const s8& parameter and split locals all fold it away or cost more. A
+//   ClampFrame(s8) inline on the members (6 - s->mOutFrame) compiles the same.
+// Tried 2026-12-16:
+// - Draw (MenuFrameStatusMy): the original copies y1 (mr) before the edges
+//   and recomputes y1 - 8 there instead of reusing the inner fill's. An
+//   edges inline, a whole-box inline (worse: args before the colour), every
+//   order and s16/int/u16 mix of the four corner locals don't do it.
+// - fn_3_6DCA8: the original loads c->mLevel between the address setup and
+//   the third pair of text-size stores (no alias order) and stores direct.
+//   A level local before the stores gets 88%; between the two stores 93.6%
+//   (not kept: contrived). A FormatNumber inline doesn't move it.
+// - fn_3_6CF00: s has 29 interference neighbours in ours, so it is coloured
+//   first (r31); the original's s is coloured last. Loop shapes, the row
+//   inlines written out and the p.y expression orders don't fix it.
+// - fn_3_6CFD4: pos and the string pool base swap r29/r31, and the original
+//   sets r3 before narrowing r4 for SetCompareColor. u8 locals, & 0xFF and
+//   dropping the base local don't help.
+// - __sinit: the original reads lbl_804D91A8 through an addi base (lhz 0,
+//   lhz 2), ours with lhzu. A MenuPoint sSize moves it to .bss; const, a u16
+//   array and operand orders change nothing.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
