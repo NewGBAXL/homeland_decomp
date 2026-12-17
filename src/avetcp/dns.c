@@ -586,7 +586,9 @@ void AT_DNS_TimerUdpSend(DnsQuery* q) {
     DnsState* d = &gDns;
     AveAddr* s;
     s16 err;
+    s32 unused0; /* sizes the original frame */
     UserPiece p;
+    s32 unused1; /* sizes the original frame */
 
     if ((s = DnsNextServer(q)) == 0) {
         AT_DNS_ErrorControlBlock(q, -0x44, 1);
@@ -688,6 +690,9 @@ s16 AT_DNS_ParsePacket(DnsQuery* q);
 s16 AT_DNS_UdpReceiver(s16 query, UdpRecvInfo* info) {
     DnsQuery* q;
     s16 len;
+    s32 unused0; /* sizes the original frame */
+    s32 unused1; /* sizes the original frame */
+    s32 unused2; /* sizes the original frame */
 
     if ((u16)info->mPort != 0x35) {
         return 1;
@@ -1173,7 +1178,7 @@ s32 AT_DNS_FreeControlBlock(DnsQuery* q) {
     q->mKind = 0;
     q->mTried = -0x41;
     q->mSent = 0;
-    if (q->mWait != -1) {
+    if (q->mWait != 0xFFFFFFFF) {
         AT_WakeUpTask(q->mWait);
         q->mWait = -1;
     }

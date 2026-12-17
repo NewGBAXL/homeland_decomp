@@ -384,7 +384,7 @@ s32 AT_DIX_RawSend(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
     *(u16 *)(hdr + 0xC) = *(u16 *)(ent + 6);
     AT_memcpy(*(u8 **)(dev + 0xC), hdr, 0xE);
     copyrevbufftoflat(*(u8 **)(dev + 0xC) + 0xE, arg3);
-    if ((send = ((DixDriver *)(*(u8 **)(st + 8) + *(s16 *)(ent + 4) * 0x1C))->mSend) != 0) {
+    if ((send = (*(DixDriver **)(st + 8))[*(s16 *)(ent + 4)].mSend) != 0) {
         send(*(s16 *)(dev + 4), *(u8 **)(dev + 0xC), total);
     } else {
         AT_GC_FreeBuffer(*(u8 **)(dev + 0xC));
@@ -574,7 +574,8 @@ s32 AT_DIX_MacAddress(s16 arg0, s32 arg1) {
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
-    p = &st->mProtos[arg0];
+    p = st->mProtos;
+    p += arg0;
     if (p->mUsed == 0) {
         return -2;
     }

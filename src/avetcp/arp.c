@@ -761,10 +761,11 @@ static inline ArpPend *ArpPendAlloc(ArpPendGlob *g) {
 
 
 s32 AT_ARP_AddAddr(s16 arg0, s32 arg1) {
+    s16 max;
     ArpEnt *e;
     ArpPend *a;
-    ArpPend *p;
     ArpPend *q;
+    ArpPend *p;
     s16 i;
 
     e = ArpIfGet((ArpPendGlob *)AT_ArpParam, arg0);
@@ -784,11 +785,12 @@ s32 AT_ARP_AddAddr(s16 arg0, s32 arg1) {
     if ((ArpPend *)e->m1C == NULL) {
         e->m1C = (s32)a;
     } else {
+        max = ((ArpPendGlob *)AT_ArpParam)->mPendCount;
         p = (ArpPend *)e->m1C;
         i = 0;
         while ((q = p->mNext) != NULL) {
             i++;
-            if (((ArpPendGlob *)AT_ArpParam)->mPendCount <= i) {
+            if (max <= i) {
                 return -1;
             }
             p = q;

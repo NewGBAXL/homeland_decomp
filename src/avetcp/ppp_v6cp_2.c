@@ -307,9 +307,9 @@ static inline s32 OptCode(s32 k) {
 }
 
 static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
-    s16 i;
     s32 m;
     u8 *len;
+    s16 i;
 
     if (*buf == 0) {
         *buf = PP_alloc_mbuf_work(0);
@@ -317,9 +317,9 @@ static inline void OptAddAll(u32 *buf, s32 maskp, s16 mask) {
             return;
         }
     }
-    len = ipv6cp_option_length + 1;
     m = mask;
-    for (i = 1; i < 0x20; i++, len++) {
+    len = ipv6cp_option_length + 1;
+    for (i = 1; i < 0x20; len++, i++) {
         if (m & (1 << i)) {
             ipv6cp_option((u8 **)buf, (u8 *)maskp, OptCode(i), *len, 0);
         }
@@ -344,7 +344,23 @@ u32 ipv6cp_makereq(u8 *arg0) {
 
 
 void ipv6cp_makeoptions(u8 *arg0, s32 arg1, s16 arg2) {
-    OptAddAll((u32 *)arg0, arg1, arg2);
+    u8 *len;
+    s32 m;
+    s16 i;
+
+    if (*(u32 *)arg0 == 0) {
+        *(u32 *)arg0 = PP_alloc_mbuf_work(0);
+        if (*(u32 *)arg0 == 0) {
+            return;
+        }
+    }
+    m = arg2;
+    len = ipv6cp_option_length + 1;
+    for (i = 1; i < 0x20; len++, i++) {
+        if (m & (1 << i)) {
+            ipv6cp_option((u8 **)arg0, (u8 *)arg1, OptCode(i), *len, 0);
+        }
+    }
 }
 
 

@@ -464,8 +464,8 @@ s16 AT_PPP_Start(u8 *arg0) {
         *(s32 *)(g + 0xBC) = (s32) FIELD(arg0, s32 *, 0x58);
         AT_memcpy(g + 0xC0, arg0 + 0x5C, 8);
         AT_memcpy(g + 0xC8, arg0 + 0x64, 8);
-        PPP_ConnectionStatus = 1;
         PPP_LastError = 0;
+        PPP_ConnectionStatus = 1;
         PPP_OpenRequest = 1;
         ppp_open_mode = (s32) *(u16 *)g;
         PPPConnectNotifyCall = (s32 (*)(s32, s32))*(s32 *)(g + 0x18);

@@ -1116,8 +1116,8 @@ s32 AT_TCP_Accept(s16 s, s32 func, s32 arg) {
  * -4: no such socket, -6: addr is not ours. */
 s32 AT_TCP_Bind(s16 s, u8 *addr, u16 port) {
     s16 r;
-    Tcb *t;
     s16 i;
+    Tcb *t;
     Tcb *o;
 
     if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {

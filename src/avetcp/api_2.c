@@ -674,6 +674,7 @@ s32 AT_TCP_SetOpt(s32 n, s32 a, u32 b);
 
 
 s32 tcp_set_opt(s32 h, s32 a, u32 b) {
+    s32 r;
 
     if (h & 0xC00) {
         return -2;
@@ -683,9 +684,9 @@ s32 tcp_set_opt(s32 h, s32 a, u32 b) {
         return -2;
     }
     LOCK();
-    h = AT_TCP_SetOpt(h, a, b);
+    r = AT_TCP_SetOpt(h, a, b);
     UNLOCK();
-    return h;
+    return r;
 }
 
 
@@ -927,11 +928,10 @@ s32 AT_TCP_Listen(s32 n, AveAddr* addr, s32 a, s32 b);
 
 
 s32 tcp_listen(s32 h, AveAddr* addr, s32 a, s32 b, TcpOpts* opts, TcpTimeouts* timeouts) {
-    TcpTimeouts noTimeouts;
     AveAddr none;
     TcpOpts noOpts;
-    s16 sfill0;
-    s32 sfill1;
+    TcpTimeouts noTimeouts;
+    s32 r;
 
     if (h & 0xC00) {
         return -4;
@@ -959,9 +959,9 @@ s32 tcp_listen(s32 h, AveAddr* addr, s32 a, s32 b, TcpOpts* opts, TcpTimeouts* t
         return -9;
     }
     AT_TCP_SetTcpOpt(h, opts, timeouts);
-    h = AT_TCP_Listen(h, addr, a, b);
+    r = AT_TCP_Listen(h, addr, a, b);
     UNLOCK();
-    return h;
+    return r;
 }
 
 
@@ -1063,7 +1063,7 @@ s32 tcp_create(void) {
 }
 
 
-typedef void (*SockEvent)(s32 h, s32 event);
+typedef void (*SockEvent)(s16 h, s16 event);
 
 
 /* A socket event: hands it to the callback with the handle's kind; a TCP
