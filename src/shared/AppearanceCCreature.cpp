@@ -1690,7 +1690,7 @@ void LoadModelPack(void* pack, u32 size, int mode) {
     }
 }
 
-int AppearanceCCreature::GetWeaponKind() {
+int AppearanceCCreature::GetWeaponKind() const {
     return gCreatureKindTable[mKind];
 }
 
@@ -1701,7 +1701,7 @@ extern "C" const CreatureKindInfo* fn_2_26F4C(int kind) {
 }
 #endif
 
-const CreatureKindInfo* AppearanceCCreature::KindInfo() {
+const CreatureKindInfo* AppearanceCCreature::KindInfo() const {
     return &gCreatureKindInfo[GetWeaponKind()];
 }
 
@@ -1711,7 +1711,7 @@ void LoadModelPackFile(int a, int b, void* buffer) {
     fn_80018378(buffer);
 }
 
-u8 AppearanceCCreature::GetJoint(Vec3* out, int joint) {
+u8 AppearanceCCreature::GetJoint(Vec3* out, int joint) const {
     if ((u8)joint >= 11) {
         while (true) {
         }
@@ -1764,7 +1764,7 @@ u8 AppearanceCCreature::GetJoint(Vec3* out, int joint) {
     return 1;
 }
 
-void AppearanceCCreature::JointPosition(Vec3* out, const JointOffset* offset) {
+void AppearanceCCreature::JointPosition(Vec3* out, const JointOffset* offset) const {
     TFHSubstNodeTransform* node;
     if (offset->mJoint == 0) {
         node = Root(mSkeleton);
@@ -1807,7 +1807,7 @@ void AppearanceCCreature::JointPosition(Vec3* out, const JointOffset* offset) {
     }
 }
 
-f32 AppearanceCCreature::PoseOffset() {
+f32 AppearanceCCreature::PoseOffset() const {
     ::PoseOffset offsets[29] = {
         {1, 6, -2.5f}, {2, 6, -2.5f}, {3, 6, -2.5f}, {4, 6, -2.5f}, {5, 6, -2.5f}, {6, 6, -2.5f},
         {7, 6, -2.5f}, {8, 6, -2.5f}, {9, 6, -2.5f}, {10, 6, -2.5f}, {11, 6, -2.5f}, {12, 6, -2.5f},
@@ -1829,7 +1829,7 @@ f32 AppearanceCCreature::PoseOffset() {
 
 // Where the head is: from the kind's head offset raised by the model's
 // height, or the head joint when there are no attached models.
-u8 AppearanceCCreature::HeadPosition(Vec3* out) {
+u8 AppearanceCCreature::HeadPosition(Vec3* out) const {
     if (mMode != 2) {
         JointOffset offset = KindInfo()->mJoints[5];
         offset.mOffset.y += mHeight;
@@ -1839,7 +1839,7 @@ u8 AppearanceCCreature::HeadPosition(Vec3* out) {
     return GetJoint(out, 5);
 }
 
-f32 AppearanceCCreature::ScaledSize() {
+f32 AppearanceCCreature::ScaledSize() const {
     TFHSubstNodeTransform* root = Root(mSkeleton);
     return root->mScale.x * KindInfo()->mSize;
 }

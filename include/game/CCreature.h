@@ -145,8 +145,8 @@ public:
         }
         mBC5A = frames;
     }
-    const struct CreatureKindInfo* KindInfo();
-    f32 ScaledSize();
+    const struct CreatureKindInfo* KindInfo() const;
+    f32 ScaledSize() const;
     f32 MassRatio();
     void SetShadow(u8 on);
     void UpdateField();
@@ -159,20 +159,20 @@ public:
     void UpdateIdle(); // fn_3_8E818 (placeholder)
     static void ResetAll(); // fn_3_907AC (placeholder)
     void StartAnim(int anim, int speed, int arg); // fn_3_8E47C (placeholder)
-    f32 PoseOffset();
-    u8 HeadPosition(Vec3* out);
-    void JointPosition(Vec3* out, const struct JointOffset* offset); // fn_3_90ECC (placeholder)
+    f32 PoseOffset() const;
+    u8 HeadPosition(Vec3* out) const;
+    void JointPosition(Vec3* out, const struct JointOffset* offset) const; // fn_3_90ECC (placeholder)
 
     void SetScale(f32 scale); // fn_3_8E15C (placeholder)
     void SetScale3(f32 x, f32 y, f32 z); // fn_3_8E1C8 (placeholder)
-    int GetWeaponKind(); // fn_3_90C6C (placeholder)
+    int GetWeaponKind() const; // fn_3_90C6C (placeholder)
     void SetGlow(f32 strength); // fn_3_8E454 (placeholder)
     void SetVisible(u8 on); // fn_3_913E8 (placeholder)
     void SetPose(int pose);  // fn_3_8E42C (placeholder)
     void PlayAnim(int mode, int anim, u8 priority, bool hold, int arg, int speed); // fn_3_8E264 (placeholder)
     void Shake(f32 strength); // fn_3_8E39C (placeholder)
     f32 Scale();              // fn_3_8E0B8 (placeholder)
-    u8 GetJoint(Vec3* out, int joint); // fn_3_90CF8 (placeholder)
+    u8 GetJoint(Vec3* out, int joint) const; // fn_3_90CF8 (placeholder)
     Vec3 Position(); // fn_3_8E080: the root bone's position (placeholder)
 
     /* 0x000C */ u8 unkC[0x14];
