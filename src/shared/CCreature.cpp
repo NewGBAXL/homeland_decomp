@@ -1879,11 +1879,13 @@ extern "C" u8 fn_3_22F28(CCreature* c) {
 
 // Holds another creature.
 void CCreature::VC8(CCreature* other, int effect) {
-    VC4(1, other->mBeamNode);
+    const u16 node = other->mBeamNode;
+    VC4(1, node);
     other->VC4(0, mBeamNode);
     other->unk36A = 0;
     other->mHoldCount = 60;
-    mModel->Hold(other->mBeamNode, effect);
+    const u16 held = other->mBeamNode; // (read again after the calls, as the original does)
+    mModel->Hold(held, effect);
     if (mType & 0x10) {
         ((CPlayer*)this)->V100(0);
     }
