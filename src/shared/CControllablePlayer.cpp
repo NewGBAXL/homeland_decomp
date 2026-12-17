@@ -1110,13 +1110,9 @@ int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
     return 1;
 }
 
-bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
-    CControllablePlayer* player = (CControllablePlayer*)user;
-    if (((u8*)&player->mCondition)[2] == 3) {
-        mLabel = lbl_3_rodata_26E40;
-        return 1;
-    }
-    mLabel = lbl_3_rodata_26E3C;
+// Whether the player can break free: not linked to another creature and
+// not locked by a condition.
+static inline bool CanStruggle(CControllablePlayer* player) {
     bool usable = false;
     bool held = false;
     if (player->V74() || player->V78()) {
@@ -1126,6 +1122,16 @@ bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
         usable = true;
     }
     return usable;
+}
+
+bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
+    CControllablePlayer* player = (CControllablePlayer*)user;
+    if (((u8*)&player->mCondition)[2] == 3) {
+        mLabel = lbl_3_rodata_26E40;
+        return 1;
+    }
+    mLabel = lbl_3_rodata_26E3C;
+    return CanStruggle(player);
 }
 
 CControllablePlayer::BmiRingAttack::BmiRingAttack() {
