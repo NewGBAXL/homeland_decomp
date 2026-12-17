@@ -102,7 +102,7 @@ typedef struct IpcpOpts {
 #define READ8(rd) ((s16) PP_pullup((rd), &PP_tpp_c, 1) != 1 ? -1 : (s16) PP_tpp_c)
 
 s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2);
-s32 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4);
+s16 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4);
 u32 ipcp_makereq(u8 *arg0);
 void ipcp_makeoptions(u8 *arg0, s32 arg1, s16 arg2);
 void ipcp_option(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -265,12 +265,12 @@ s32 ipcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
 
 
 s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
-    s16 best;
     s32 result;
+    s16 rc;
     PppOptCtx *ctx;
     s32 left;
+    s16 best;
     u8 opt[4];
-    s16 rc;
     u8 n;
 
     best = 2;
@@ -313,9 +313,9 @@ s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 
-s32 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
+s16 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
     s32 t;
-    s32 rc;
+    s16 rc;
     s16 left;
     s16 v;
 

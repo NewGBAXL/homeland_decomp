@@ -184,23 +184,21 @@ s16 ipv6cp_request(u8 *arg0, u8 *arg1, s32 arg2) {
     s16 r;
     u8 *pkt;
     u8 *self;
-    s32 cursor;
     u8 *out;
     u8 opt[2];
 
     self = arg0;
     pkt = arg1;
     res = 2;
-    cursor = arg2;
     st = *(u8 **)(arg0 + 0x30);
     left = *(s16 *)(arg1 + 2);
     out = 0;
     *(s16 *)(st + 0x50) = 0;
-    while (left > 0 && PP_ntohopt(opt, &cursor) != -1) {
+    while (left > 0 && PP_ntohopt(opt, &arg2) != -1) {
         if ((left -= opt[1]) < 0) {
             return -1;
         }
-        r = ipv6cp_check((s32)&cursor, st, st + 0x34, opt, 1);
+        r = ipv6cp_check((s32)&arg2, st, st + 0x34, opt, 1);
         if (r == -1) {
             return -1;
         }
@@ -214,7 +212,7 @@ s16 ipv6cp_request(u8 *arg0, u8 *arg1, s32 arg2) {
         if (r != 4) {
             *(s16 *)(st + 0x50) |= 1 << Ipv6cpTypeBit(opt[0]);
         }
-        ipv6cp_option(&out, st + 0x50, opt[0], opt[1], (s32)&cursor);
+        ipv6cp_option(&out, st + 0x50, opt[0], opt[1], (s32)&arg2);
         if (r > 3) {
             PP_fsm_send(self, (u8)res, pkt[1], out);
         }

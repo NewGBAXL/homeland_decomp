@@ -36,7 +36,7 @@ s32 arp_del_addr(s16 h, s32 addr);
 s32 arp_add_addr(s16 h, s32 addr);
 s32 arp_close();
 s16 arp_resolve();
-s16 arp_open();
+s16 arp_open(s16 arg0, s16 arg1, s16 arg2, u16 arg3, s16 arg4, u8 *arg5, s32 arg6, s32 arg7);
 s32 dl_receiver();
 s16 getrevbufflen();
 s32 copyrevbufftoflat();
@@ -89,7 +89,7 @@ s32 AT_DIX_Term(void) {
 /* A driver's entry in the DIX driver table (0x1C bytes; only the init used here). */
 typedef struct DixDriver {
     /* 0x00 */ s16 (*mInit)(s16 index);
-    /* 0x04 */ u8 unk4[4];
+    /* 0x04 */ s16 (*mOpen)(s16 key, u16 type);  /* a protocol is opened */
     /* 0x08 */ s32 (*mClose)(s16 key, u16 type); /* a protocol is closed */
     /* 0x0C */ s32 (*mJoin)(s16 key, u8 *mac);  /* joins a multicast group */
     /* 0x10 */ s32 (*mLeave)(s16 key, u8 *mac); /* leaves it */
@@ -688,16 +688,15 @@ static inline DixProto *DixAllocProto(DixAll *st) {
     return 0;
 }
 
-typedef s16 (*DixOpenFn)(u16 type);
-typedef s16 (*DixMacFn)(s16 key, u8 *mac);
 
 
 /* Opens protocol arg1 (IPv4, IPv6 or ARP) on interface arg0; IPv4 also
  * opens its ARP side. Returns the protocol entry's index.
- * NONMATCHING (92%): the original keeps &st->mProtos in a register from the
+ * NONMATCHING (96%): the original keeps &st->mProtos in a register from the
  * duplicate check to the index computation, and tests the two call results
  * with bge; b, where this gives blt. FIELD in DixFindIfProto or in the
- * index computation doesn't reproduce the first. */
+ * index computation doesn't reproduce the first; nested ifs, an inline for
+ * the driver calls and assignment in the test don't give the second. */
 s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     DixAll *st;
     DixEntry *e;
@@ -727,13 +726,13 @@ s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     p->mKey = e->m4;
     d = &st->mDrivers[e->m4];
     idx = p - st->mProtos;
-    if (*(DixOpenFn *)d->unk4 != 0) {
-        r = (*(DixOpenFn *)d->unk4)(arg1);
+    if (d->mOpen != 0) {
+        r = d->mOpen(e->m4, arg1);
         if (r < 0) {
             goto fail;
         }
         if (d->mGetMac != 0) {
-            r = ((DixMacFn)d->mGetMac)(e->m4, e->unk6);
+            r = d->mGetMac(e->m4, e->unk6);
             if (r != 6) {
                 goto fail;
             }
