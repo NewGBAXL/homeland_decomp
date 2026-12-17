@@ -965,9 +965,9 @@ static inline u16 PointedPlace(CMyPlayer* p) {
 
 void CMyPlayer::UseItemTechnique(CControllablePlayer* owner, CItem* item, int a, int choice) {
     if (fn_3_2D0E8(this, item)) {
-        u16 ownerId = owner ? owner->mId : 0xFFFF;
+        u16 ownerId = owner ? owner->mId : (u16)0xFFFF;
         CCreature* t = GetData()->mHud.Target();
-        u16 targetId = t ? t->mId : 0xFFFF;
+        u16 targetId = t ? t->mId : (u16)0xFFFF;
         u16 itemId = item->mNetId;
         u16 id = mId;
         if (NetMsgBegin(0x149)) {
@@ -2041,9 +2041,8 @@ extern "C" int fn_3_2F2C0(MenuMoney* menu, CMyPlayer* p) {
         return 1;
     }
     CCreature* t = p->GetData()->mHud.Target();
-    u16 itemId;
-    u16 targetId = t ? t->mId : 0xFFFF;
-    itemId = item->mNetId;
+    u16 targetId = t ? t->mId : (u16)0xFFFF;
+    u16 itemId = item->mNetId;
     u16 id = p->mId;
     if (NetMsgBegin(0x10E)) {
         NetMsgWriteU16(id);
