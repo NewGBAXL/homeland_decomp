@@ -2,7 +2,7 @@
 // interpreter. A thread has a value stack, a frame, a program counter and
 // a run state; Step decodes one opcode's arguments by its type string and
 // calls its handler through a member-function table. gScriptManager is the
-// run record: the running thread, a running flag and the jump buffer that
+// running thread; beside it are a running flag and the jump buffer that
 // script errors longjmp to. Names are placeholders.
 // NONMATCHING: all functions are written; the remaining misses are mostly
 // the forms of value temporaries in the pop/store opcodes and the frame
@@ -333,14 +333,13 @@ public:
     /* 0x374 */ const char* mName;
 };
 
-// The running thread and the jump buffer script errors return to.
-struct ScriptRunState {
-    ScriptObj* mCurrent;
-    u8 mRunning;
-    jmp_buf mJump;
-    int unk198;
-};
-ScriptRunState gScriptManager;
+// The running thread, a running flag and the jump buffer script errors
+// return to: three objects, not one struct, since the functions using
+// several of them address them from this file's .bss base. Other units read
+// the running thread through gScriptManager.
+ScriptObj* gScriptManager;
+static u8 sScriptRunning;
+static jmp_buf sScriptJump;
 
 void ScriptObjStop(ScriptObj* obj);
 
@@ -398,10 +397,11 @@ int ScriptObj::Read16() {
 }
 
 int ScriptObj::Read32() {
-    u8 b0 = *mPc++;
-    u8 b1 = *mPc++;
-    u8 b2 = *mPc++;
-    return (b0 << 24) | (b1 << 16) | (b2 << 8) | *mPc++;
+    int v = *mPc++ << 24;
+    v |= *mPc++ << 16;
+    v |= *mPc++ << 8;
+    v |= *mPc++;
+    return v;
 }
 
 int ScriptObj::ReadArg(char type) {
@@ -458,7 +458,7 @@ void ScriptObj::RemoveWait(void* a, void* b) {
 }
 
 static inline ScriptInstance* CurrentSelf() {
-    ScriptObj* t = gScriptManager.mCurrent;
+    ScriptObj* t = gScriptManager;
     if (t == 0) {
         while (true) {
         }
@@ -507,18 +507,18 @@ void* CurrentSelf98() {
 }
 
 ScriptValue ScriptObjValue(ScriptObj* t, int untilReturn) {
-    ScriptObj* saved = gScriptManager.mCurrent;
+    ScriptObj* saved = gScriptManager;
     jmp_buf savedJump;
-    memcpy(savedJump, gScriptManager.mJump, sizeof(jmp_buf));
+    memcpy(savedJump, sScriptJump, sizeof(jmp_buf));
     int depth = t->mDepth;
-    u8 savedRunning = gScriptManager.mRunning;
+    u8 savedRunning = sScriptRunning;
     if (depth < 1) {
         untilReturn = 0;
     }
     ScriptValue result;
-    gScriptManager.mCurrent = t;
-    gScriptManager.mRunning = 1;
-    if (__setjmp(gScriptManager.mJump) != 0) {
+    gScriptManager = t;
+    sScriptRunning = 1;
+    if (__setjmp(sScriptJump) != 0) {
         result = gScriptNil;
     } else {
         int r;
@@ -544,9 +544,9 @@ ScriptValue ScriptObjValue(ScriptObj* t, int untilReturn) {
             result = t->mStack.Pop();
         }
     }
-    gScriptManager.mRunning = savedRunning;
-    memcpy(gScriptManager.mJump, savedJump, sizeof(jmp_buf));
-    gScriptManager.mCurrent = saved;
+    sScriptRunning = savedRunning;
+    memcpy(sScriptJump, savedJump, sizeof(jmp_buf));
+    gScriptManager = saved;
     if (!(u8)untilReturn) {
         t->Unwind(0);
         t->mState = 3;
@@ -565,11 +565,11 @@ void ScriptObj::Run() {
         }
     }
     if (mState == 0) {
-        gScriptManager.mCurrent = this;
-        gScriptManager.mRunning = 1;
-        if (__setjmp(gScriptManager.mJump) != 0) {
-            gScriptManager.mCurrent = 0;
-            gScriptManager.mRunning = 0;
+        gScriptManager = this;
+        sScriptRunning = 1;
+        if (__setjmp(sScriptJump) != 0) {
+            gScriptManager = 0;
+            sScriptRunning = 0;
             ScriptObjStop(this);
             return;
         }
@@ -577,8 +577,8 @@ void ScriptObj::Run() {
         do {
             r = Step();
         } while (r == 0);
-        gScriptManager.mCurrent = 0;
-        gScriptManager.mRunning = 0;
+        gScriptManager = 0;
+        sScriptRunning = 0;
         if (r == 3) {
             Unwind(0);
             mState = 3;
