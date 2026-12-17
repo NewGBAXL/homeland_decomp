@@ -678,6 +678,12 @@ typedef s16 (*DixOpenFn)(u16 type);
 typedef s16 (*DixMacFn)(s16 key, u8 *mac);
 
 
+/* Opens protocol arg1 (IPv4, IPv6 or ARP) on interface arg0; IPv4 also
+ * opens its ARP side. Returns the protocol entry's index.
+ * NONMATCHING (92%): the original keeps &st->mProtos in a register from the
+ * duplicate check to the index computation, and tests the two call results
+ * with bge; b, where this gives blt. FIELD in DixFindIfProto or in the
+ * index computation doesn't reproduce the first. */
 s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
     DixAll *st;
     DixEntry *e;
@@ -714,25 +720,31 @@ s16 AT_DIX_Open(s16 arg0, u16 arg1, s32 arg2, s32 arg3) {
         }
         if (d->mGetMac != 0) {
             r = ((DixMacFn)d->mGetMac)(e->m4, e->unk6);
-            if (r == 6) {
-                if (arg1 == 0x800) {
-                    AT_ARP_ProbeCancel(arg0);
-                    r = arp_open(arg0, idx, 1, arg1, 6, e->unk6, arg2, arg3);
-                    if (r < 0) {
-                        goto fail;
-                    }
-                    *(s16 *)p->unk8 = r;
-                } else {
-                    *(s16 *)p->unk8 = -1;
-                }
-                return idx;
+            if (r != 6) {
+                goto fail;
             }
+        } else {
+            r = -0x111;
             goto fail;
         }
+    } else {
         r = -0x111;
         goto fail;
     }
-    r = -0x111;
+    switch (arg1) {
+    case 0x800:
+        AT_ARP_ProbeCancel(arg0);
+        r = arp_open(arg0, idx, 1, arg1, 6, e->unk6, arg2, arg3);
+        if (r < 0) {
+            goto fail;
+        }
+        *(s16 *)p->unk8 = r;
+        break;
+    default:
+        *(s16 *)p->unk8 = -1;
+        break;
+    }
+    return idx;
 fail:
     p->mUsed = 0;
     p->mType = 0;
