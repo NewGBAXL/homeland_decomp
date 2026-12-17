@@ -251,29 +251,47 @@ void SMonster::ClearEvent() {
 #pragma push
 #pragma optimization_level 1
 void SMonster::V90(int noWarp) {
+    u16 id;
+    u16 kind;
+    u32 lookWord;
+    u8 m44;
+    s8 d;
+    u8 c;
+    u32 mask;
+    s8 m4A;
+    s8 m165;
+    u8 state;
+    u16 m24;
+    u8 m160;
+    s8 active;
+    s16 hp;
+    f32 speed;
+    f32 a;
+    f32 b;
+    f32 x;
+    f32 y;
     u32 look = 0;
     memcpy(&look, &unk21, 3);
-    s8 active = mActive49;
-    u8 m160 = this->m160;
-    s16 m24 = this->m24S;
-    u8 state = mState40;
-    s8 m165 = this->m165;
-    s8 m4A = unk4A;
-    u32 mask = mParams.GetMask();
-    u8 m44 = this->m44;
-    s16 hp = mHp;
-    f32 b = m5C;
-    f32 a = m58;
-    u32 lookWord;
-    s8 c = m162;
-    s8 d = m161;
+    active = mActive49;
+    m160 = this->m160;
+    m24 = this->m24;
+    state = mState40;
+    m165 = this->m165;
+    m4A = unk4A;
+    mask = mParams.GetMask();
+    m44 = this->m44;
+    hp = mHp;
+    b = m5C;
+    a = m58;
+    c = m162;
+    d = m161;
     lookWord = look;
-    u16 kind = unk2;
-    f32 speed = CreatureSpeed(this);
+    kind = unk2;
+    speed = CreatureSpeed(this);
     Facing facing = *(const Facing*)&mFacing;
-    f32 x = mPos.x;
-    f32 y = mPos.y;
-    u16 id = mId;
+    x = mPos.x;
+    y = mPos.y;
+    id = mId;
     if (BeginHostMsg(0x17F)) {
         HostWriteU16(id);
         HostWriteFloat(x);
@@ -343,59 +361,63 @@ void SMonster::OnWatchedEscaped(SCreature* who) {
     }
 }
 
+// Whether a creature is free to act (as MoveAlgorithmFollow.cpp has it).
+static inline bool CanMove(SCreature* c) {
+    bool ok = !c->V4C()->IsActionBlocked();
+    if (ok) {
+        ok = c->mHp > 0;
+    }
+    if (ok) {
+        ok = !c->CanGuard();
+    }
+    if (ok) {
+        u8 m = (c->mType >> 5) & 1;
+        if (m) {
+            m = c->V70();
+        }
+        ok = !m;
+    }
+    if (ok) {
+        bool h = c->V74();
+        if (!h) {
+            h = c->V78();
+        }
+        ok = !h;
+    }
+    if (ok) {
+        ok = !(c->mFlags23 & 8);
+    }
+    if (ok) {
+        ok = c->mNoWarp <= 0;
+    }
+    if (ok) {
+        ActionStateSCreature* state = c->mActionStates.Cur();
+        bool busy = state != 0;
+        if (busy) {
+            busy = state->V18();
+        }
+        ok = !busy;
+    }
+    if (ok) {
+        u16 kind = c->unk2;
+        bool big = kind == 0x10E;
+        if (!big) {
+            big = kind == 0x10F;
+        }
+        ok = !big;
+    }
+    return ok;
+}
+
 // Found an enemy: its allies near it that are free watch it too.
 int SMonster::Watch(SCreature* target) {
     int result = SCreature::Watch(target);
     NearIter it = NearIter(&mPos, mCallRange, mZone);
     while (it.mCur < it.mEnd) {
-        SCreature* ally = *it.mCur;
-        ally = (ally->mType & 0x20) ? ally : 0;
+        SCreature* ally = ((*it.mCur)->mType & 0x20) ? *it.mCur : 0;
         it.Next();
         if (ally && ally != this) {
-            bool ok = !ally->V4C()->IsActionBlocked();
-            if (ok) {
-                ok = ally->mHp > 0;
-            }
-            if (ok) {
-                ok = !ally->CanGuard();
-            }
-            if (ok) {
-                u8 near = (ally->mType >> 5) & 1;
-                if (near) {
-                    near = ally->V70();
-                }
-                ok = !near;
-            }
-            if (ok) {
-                bool linked = ally->V74();
-                if (!linked) {
-                    linked = ally->V78();
-                }
-                ok = !linked;
-            }
-            if (ok) {
-                ok = !(ally->mFlags23 & 8);
-            }
-            if (ok) {
-                ok = ally->mNoWarp <= 0;
-            }
-            if (ok) {
-                ActionStateSCreature* state = ally->mActionStates.Cur();
-                u8 busy = state != 0;
-                if (busy) {
-                    busy = state->V18();
-                }
-                ok = !busy;
-            }
-            if (ok) {
-                u16 kind = ally->unk2;
-                u8 statue = kind == 0x10E;
-                if (!statue) {
-                    statue = kind == 0x10F;
-                }
-                ok = !statue;
-            }
-            if (ok && ActionId(ally) != 2 && ally->mParams.mSlots[1] != 1 && ally->IsEnemyOf(target)) {
+            if (CanMove(ally) && ActionId(ally) != 2 && ally->mParams.mSlots[1] != 1 && ally->IsEnemyOf(target)) {
                 ally->SCreature::Watch(target);
             }
         }
@@ -455,7 +477,7 @@ void SMonster::OnActionTurn(SCreature* player) {
     }
     IdPair pair = *fn_2_CA55C(&mZone->mActions, player->mId);
     int index = ((SPlayer*)player)->mPlayerIndex;
-    u8 acts;
+    bool acts;
     if (mMarks.Get(index)) {
         acts = 1;
     } else {
@@ -582,16 +604,13 @@ void SMonster::TakeTurn(SCreature* player) {
         }
         if (!V4C()->IsActionBlocked()) {
             ActionStateSCreature* state = mActionStates.Cur();
-            if (!(state ? state->V18() : 0)) {
+            if (!(state ? state->V18() : false)) {
                 mTarget = player->mId;
                 if (player) {
-                    bool moved = 0;
-                    if (mPos.x != player->mPos.x || mPos.y != player->mPos.y) {
-                        moved = 1;
-                    }
-                    if (moved) {
+                    Vec2* to = &player->mPos;
+                    if (mPos != *to) {
                         f32 angle;
-                        fn_800087E0(&angle, &mPos, &player->mPos);
+                        fn_800087E0(&angle, &mPos, to);
                         if (!(mFlags23 & 0x10)) {
                             mFacing = angle;
                         }
@@ -715,9 +734,14 @@ void SMonster::FaceTarget() {
         SCreature* c = mZone->Find(mTarget);
         if (!c || c->mHp <= 0) {
             mTarget = 0xFFFF;
+            // Only the first watcher is ever looked at (the original is laid
+            // out as a loop that always stops after it).
             SCreatureList list = GetWatchers(3);
-            if (list.mCount > 0 && list[0]->mHp > 0) {
-                mTarget = WorldKeyB(list[0])->mId;
+            for (int i = 0; i < list.mCount; i++) {
+                if (list[i]->mHp > 0) {
+                    mTarget = WorldKeyB(list[i])->mId;
+                }
+                break;
             }
         }
         SCreature* target = mZone->Find(mTarget);
@@ -944,14 +968,15 @@ void SMonster::OnHpZero() {
     }
     if (!mDropped) {
         if (mStolenItem != 0 || fn_8001A740(&lbl_801ACAA4, (u8)MonsterStat29(unk2))) {
-            int dir = (int)(0.19634955f + (mFacing * 16.0f) / 6.2831855f);
+            int dir = (int)(0.19634955f + (mFacing * 16.0f) / 6.2831855f) % 16;
             SZone* zone = mZone;
-            SAbioBoxUnstable* box = (SAbioBoxUnstable*)zone->CreateBox(dir % 16, &mPos, MonsterStat28(unk2));
+            SAbioBoxUnstable* box = (SAbioBoxUnstable*)zone->CreateBox(dir, &mPos, MonsterStat28(unk2));
             if (box) {
                 mDropped = 1;
-                if (mStolenItem) {
+                u16 stolen = mStolenItem;
+                if (stolen) {
                     box->mState = 1;
-                    box->mPending = mStolenItem;
+                    box->mPending = stolen;
                     mStolenItem = 0;
                 }
             }
