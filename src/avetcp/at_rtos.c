@@ -50,7 +50,8 @@ s32 strlen();
 s32 strncmp();
 s32 toupper();
 
-u8 *AT_SetRtosBuff(u8 *arg0, u8 *arg1, u8 *arg2);
+struct RtosCfg;
+u8 *AT_SetRtosBuff(struct RtosCfg *cfg, u8 *p, u8 *end);
 s32 AT_GetRtosBuffSize(u8 *arg0);
 void AT_Free(u32 arg0);
 s32 AT_Malloc(s32 arg0);
@@ -101,103 +102,100 @@ void ipv6cp_reset(u8 *arg0);
 extern u8 MboxInfo[0x750]; /* defined at the end: MWCC addresses file-defined .bss above a function from the section base */
 u8 SemInfo[0x100];
 extern u8 AlarmInfo[0xc00]; /* defined at the end (see MboxInfo) */
+/* AT_SetRtosBuff's configuration (at_cfg.c's AveConfig). */
+typedef struct RtosCfg {
+    /* 0x00 */ s16 m0;       /* an extra task if set */
+    /* 0x02 */ s16 m2;       /* two extra tasks if set */
+    /* 0x04 */ u16 m4;
+    /* 0x06 */ u16 mNumTcb;  /* two buffers per TCP connection */
+    /* 0x08 */ u32 mBufSize;
+    /* 0x0C */ u32 mStackSize;
+    /* 0x10 */ u32 m10;
+    /* 0x14 */ u32 mDebugSize;
+    /* 0x18 */ u32 mPdumpSize;
+} RtosCfg;
+
+/* A buffer slot (0xC bytes). */
+typedef struct AveHbuf {
+    s32 mUsed;
+    u32 mSize;
+    u8 *mData;
+} AveHbuf;
+
+typedef struct AveTask {
+    /* 0x000 */ s32 mUsed;
+    /* 0x004 */ s32 mId;
+    /* 0x008 */ u8 mThread[0x318];   /* an OSThread */
+    /* 0x320 */ s32 mArg;
+    /* 0x324 */ s32 mStackSize;
+    /* 0x328 */ s32 mStack;
+    /* 0x32C */ u8 unk32C[4];
+} AveTask;
+
 static u16 HbufNum;
 static u8 * Hbuf;
 static u16 TaskNum;
 static u8 * TaskInfo;
 s32 gTaskPri = 0x10;
 
-u8 *AT_SetRtosBuff(u8 *arg0, u8 *arg1, u8 *arg2) {
-    u16 var_ctr;
-    u16 var_ctr_2;
-    u32 temp_r0;
-    u32 temp_r0_2;
-    u8 *temp_r7;
-    u8 *var_r4;
-    u8 *var_r6;
-    u8 *var_r7;
-    u8 *var_r7_2;
+/* Lays out the stack's buffers, task stacks and debug buffers from p
+ * (to end) as cfg asks; returns the next free byte, or NULL if they
+ * don't fit. */
+u8 *AT_SetRtosBuff(RtosCfg *cfg, u8 *p, u8 *end) {
+    AveHbuf *h;
+    AveTask *task;
+    s32 i;
 
+    HbufNum = cfg->mNumTcb * 2;
     TaskNum = 2;
-    HbufNum = (FIELD(arg0, u16 *, 6) * 2) & 0xFFFE;
-    if ((s16) FIELD(arg0, s16 *, 0) != 0) {
+    if (cfg->m0 != 0) {
         TaskNum += 1;
     }
-    if ((s16) FIELD(arg0, s16 *, 2) != 0) {
+    if (cfg->m2 != 0) {
         TaskNum += 2;
     }
-    Hbuf = arg1;
-    if ((var_r7_2 = arg1 + (HbufNum * 0xC)) > arg2) {
+    Hbuf = p;
+    if ((p += HbufNum * sizeof(AveHbuf)) > end) {
         return NULL;
     }
-    var_ctr = HbufNum;
-    var_r6 = Hbuf;
-    if ((s32) HbufNum > 0) {
-loop_7:
-        FIELD(var_r6, s32 *, 0) = 0;
-        FIELD(var_r6, s32 *, 4) = (s32) FIELD(arg0, s32 *, 8);
-        FIELD(var_r6, u8 **, 8) = var_r7_2;
-        var_r7_2 += FIELD(arg0, s32 *, 8);
-        if (var_r7_2 > arg2) {
+    for (h = (AveHbuf *)Hbuf, i = 0; i < HbufNum; h++, i++) {
+        h->mUsed = 0;
+        h->mSize = cfg->mBufSize;
+        h->mData = p;
+        if ((p += cfg->mBufSize) > end) {
             return NULL;
         }
-        var_r6 += 0xC;
-        var_ctr -= 1;
-        if (var_ctr == 0) {
-            goto block_10;
-        }
-        goto loop_7;
     }
-block_10:
-    TaskInfo = var_r7_2;
-    if ((var_r7 = var_r7_2 + (TaskNum * 0x330)) > arg2) {
+    TaskInfo = p;
+    if ((p += TaskNum * sizeof(AveTask)) > end) {
         return NULL;
     }
-    var_ctr_2 = TaskNum;
-    var_r4 = TaskInfo;
-    if ((s32) TaskNum > 0) {
-loop_13:
-        FIELD(var_r4, s32 *, 0x324) = (s32) FIELD(arg0, s32 *, 0xC);
-        FIELD(var_r4, u8 **, 0x328) = var_r7;
-        var_r7 += FIELD(arg0, s32 *, 0xC);
-        if (var_r7 > arg2) {
+    for (task = (AveTask *)TaskInfo, i = 0; i < TaskNum; task++, i++) {
+        task->mStackSize = cfg->mStackSize;
+        task->mStack = (s32)p;
+        if ((p += cfg->mStackSize) > end) {
             return NULL;
         }
-        var_r4 += 0x330;
-        var_ctr_2 -= 1;
-        if (var_ctr_2 == 0) {
-            goto block_16;
-        }
-        goto loop_13;
     }
-block_16:
-    if ((u32) FIELD(arg0, u32 *, 0x14) != 0U) {
-        AT_GC_DebugBufferCurrent = (s32)var_r7;
-        if ((temp_r7 = var_r7 + FIELD(arg0, u32 *, 0x14)) > arg2) {
+    if (cfg->mDebugSize != 0) {
+        AT_GC_DebugBufferCurrent = (s32)p;
+        if ((p += cfg->mDebugSize) > end) {
             return NULL;
         }
-        AT_GC_DebugBufferDisplay = temp_r7;
-        temp_r0 = FIELD(arg0, u32 *, 0x14);
-        var_r7 = temp_r7 + temp_r0;
-        if (var_r7 > arg2) {
+        AT_GC_DebugBufferDisplay = p;
+        if ((p += cfg->mDebugSize) > end) {
             return NULL;
         }
-        AT_GC_DebugBufferSize = temp_r0;
-        goto block_22;
+        AT_GC_DebugBufferSize = cfg->mDebugSize;
     }
-block_22:
-    if ((u32) FIELD(arg0, u32 *, 0x18) != 0U) {
-        AT_GC_PdumpBuffer = (u32)var_r7;
-        temp_r0_2 = FIELD(arg0, u32 *, 0x18);
-        var_r7 += temp_r0_2;
-        if (var_r7 > arg2) {
+    if (cfg->mPdumpSize != 0) {
+        AT_GC_PdumpBuffer = (u32)p;
+        if ((p += cfg->mPdumpSize) > end) {
             return NULL;
         }
-        AT_GC_PdumpBufferSize = temp_r0_2;
-        /* Duplicate return node #26. Try simplifying control flow for better match */
-        return var_r7;
+        AT_GC_PdumpBufferSize = cfg->mPdumpSize;
     }
-    return var_r7;
+    return p;
 }
 
 
@@ -291,15 +289,6 @@ s32 AT_TerminateRTOS(void) {
 /* The stack's tasks, semaphores and mailboxes are slots in tables: each
  * has an in-use word and an id, which is the address of the OS object
  * right after it (an OSThread, OSSemaphore or OSMessageQueue). */
-typedef struct AveTask {
-    /* 0x000 */ s32 mUsed;
-    /* 0x004 */ s32 mId;
-    /* 0x008 */ u8 mThread[0x318];   /* an OSThread */
-    /* 0x320 */ s32 mArg;
-    /* 0x324 */ s32 mStackSize;
-    /* 0x328 */ s32 mStack;
-    /* 0x32C */ u8 unk32C[4];
-} AveTask;
 
 typedef struct AveSem {
     /* 0x0 */ u32 mUsed;
