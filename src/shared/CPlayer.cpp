@@ -4,10 +4,8 @@
 // are at 79-99.7%. Most misses are the binder list walks. The .data can't
 // match: this unit emits a weak __vt__15BindCCrIterator that the linker
 // dropped (it kept the copy at 0x7894), shifting what follows.
-// Leads (2026-12-16): the callers of RemovePreBinder/RemoveNearBinder pass
-// the iterator itself (no copy), so those take a const BindIter& (their
-// mangled names are placeholders); renaming them lifts VF4, ReleasePreBinders,
-// UpdatePreBind and UpdateBind to 95-98%. EndPreBind/EndBind get the player
+// RemovePreBinder/RemoveNearBinder take a const BindIter& (their callers
+// pass the iterator itself, no copy). Leads (2026-12-16): EndPreBind/EndBind get the player
 // in r4 (an unused binder argument, like StartBind). BindsMonster,
 // PreBindsMonster and HoldsMonster (like SPlayer's V130) differ only in an
 // lhzu and in scheduling the template load before the frame; named-local,
@@ -206,8 +204,8 @@ u8 fn_8001A830(void* rng, u8 lo, u8 hi);          // a random number in [lo, hi]
 extern u8 lbl_801ACAA4[];                         // the game's random generator
 }
 
-BindIter RemovePreBinder(CCreature* player, BindIter it); // fn_3_34894 (placeholder)
-BindIter RemoveNearBinder(CCreature* player, BindIter it); // fn_3_34C40 (placeholder)
+BindIter RemovePreBinder(CCreature* player, const BindIter& it); // fn_3_34894 (placeholder)
+BindIter RemoveNearBinder(CCreature* player, const BindIter& it); // fn_3_34C40 (placeholder)
 extern "C" void fn_3_83E94(); // (unk_083xxx)
 extern "C" void fn_3_34F54(CPlayer* player);         // (placeholder)
 u8 HasBinderKind(CPlayer* player, int mask);          // fn_3_3464C (placeholder)
@@ -441,7 +439,7 @@ void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* 
     }
 }
 
-BindIter RemovePreBinder(CCreature* obj, BindIter it) {
+BindIter RemovePreBinder(CCreature* obj, const BindIter& it) {
     CPlayer* player = (CPlayer*)obj;
     BindEntry entry = (*it.mList)[it.mIndex];
     if (entry.mKind != 4) {
@@ -507,7 +505,7 @@ void UpdateBind(CCreature* obj, CMonster* monster) {
 
 #pragma push
 #pragma opt_propagation off
-BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
+BindIter RemoveNearBinder(CCreature* obj, const BindIter& it) {
     if (it.mIndex >= it.mList->mCount) {
         while (true) {
         }
@@ -535,8 +533,6 @@ BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
 }
 #pragma pop
 
-#pragma push
-#pragma opt_propagation off
 void CPlayer::VF4() {
     ReleasePreBinders(this);
     for (BindIter it(&mBinders); !it.IsEnd();) {
@@ -552,10 +548,7 @@ void CPlayer::VF4() {
         }
     }
 }
-#pragma pop
 
-#pragma push
-#pragma opt_propagation off
 void ReleasePreBinders(CPlayer* player) {
     for (BindIter it(&player->mBinders); !it.IsEnd();) {
         BindEntry entry = *it;
@@ -566,7 +559,6 @@ void ReleasePreBinders(CPlayer* player) {
         }
     }
 }
-#pragma pop
 
 // Drops the pre-binders that have stopped walking.
 extern "C" void fn_3_34F54(CPlayer* player) {
