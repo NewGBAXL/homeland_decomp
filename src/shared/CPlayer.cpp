@@ -1,9 +1,19 @@
 // A player (client): the common base of the local and remote players, with
 // the creatures binding it. Placeholder names.
-// NONMATCHING: all 70 functions written (.text 92%); 30 match, the rest
-// are at 73-99.9%. Most misses are the binder list walks. The .data can't
+// NONMATCHING: all 69 functions written (.text 97%); 51 match, the rest
+// are at 79-99.7%. Most misses are the binder list walks. The .data can't
 // match: this unit emits a weak __vt__15BindCCrIterator that the linker
 // dropped (it kept the copy at 0x7894), shifting what follows.
+// Leads (2026-12-16): the callers of RemovePreBinder/RemoveNearBinder pass
+// the iterator itself (no copy), so those take a const BindIter& (their
+// mangled names are placeholders); renaming them lifts VF4, ReleasePreBinders,
+// UpdatePreBind and UpdateBind to 95-98%. EndPreBind/EndBind get the player
+// in r4 (an unused binder argument, like StartBind). BindsMonster,
+// PreBindsMonster and HoldsMonster (like SPlayer's V130) differ only in an
+// lhzu and in scheduling the template load before the frame; named-local,
+// by-pointer, while/for and pragma forms of FindBinder didn't help.
+// fn_3_369C0 reads msg bytes 4 and 5 before the template's last word is
+// stored; u8 fields at EffectSpec+0x10/0x11 didn't do it.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CPlayer.h"
@@ -366,6 +376,8 @@ void CPlayer::VE8(CCreature* monster) {
     AddBinder(mBinders, key);
 }
 
+#pragma push
+#pragma opt_loop_invariants off
 // Removes a creature binding the player from afar.
 void CPlayer::VEC(CCreature* monster) {
     BindEntry key = {0, 2};
@@ -377,6 +389,7 @@ void CPlayer::VEC(CCreature* monster) {
     }
     mBinders.Erase(it.mIndex);
 }
+#pragma pop
 
 // The creatures binding the player by any of the kinds in flags.
 BinderList CPlayer::VA4(int flags) {
