@@ -404,16 +404,16 @@ u8 HasBinderKind(CPlayer* player, int mask) {
 // A monster starts binding the player from near: the player walks to it
 // unless busy.
 void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* angle, u8 slow) {
-    CPlayer* player = (CPlayer*)obj;
     if (!monster) {
         while (true) {
         }
     }
-    if (PreBindsMonster(player, monster)) {
+    if (PreBindsMonster(obj, monster)) {
         while (true) {
         }
     }
     u8 move = 0;
+    CPlayer* player = (CPlayer*)obj;
     if (!((CControllablePlayer*)player)->IsBusy() && !player->CanGuard()) {
         move = 1;
     }
@@ -422,14 +422,12 @@ void AddPreBinder(CCreature* obj, CMonster* monster, const Vec2* to, const f32* 
     if (AddBinder(player->mBinders, key)) {
         if (move) {
             player->mMoveTo = *to;
-            player->mMover.Start(player, &player->mMoveTo, angle, 1, 0, !slow, 2.0f);
+            player->mMover.Start(player, &player->mMoveTo, angle, 1, 0, slow ? 0 : 1, 2.0f);
         }
         player->VE0(monster);
     }
 }
 
-#pragma push
-#pragma peephole off
 BindIter RemovePreBinder(CCreature* obj, BindIter it) {
     CPlayer* player = (CPlayer*)obj;
     BindEntry entry = (*it.mList)[it.mIndex];
@@ -443,15 +441,14 @@ BindIter RemovePreBinder(CCreature* obj, BindIter it) {
         while (true) {
         }
     }
+    player->mBinders.Erase(it.mIndex);
     int index = it.mIndex;
-    player->mBinders.Erase(index);
     monster->EndPreBind();
     player->VE4(monster);
     BindIter next(&player->mBinders);
     next.mIndex = index;
     return next;
 }
-#pragma pop
 
 // A monster binds the player.
 void CPlayer::VF0(CCreature* other) {
@@ -496,13 +493,8 @@ void UpdateBind(CCreature* obj, CMonster* monster) {
 #pragma pop
 
 #pragma push
-#pragma optimization_level 2
-#pragma push
 #pragma opt_propagation off
-#pragma push
-#pragma peephole off
 BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
-    CPlayer* player = (CPlayer*)obj;
     if (it.mIndex >= it.mList->mCount) {
         while (true) {
         }
@@ -518,19 +510,16 @@ BindIter RemoveNearBinder(CCreature* obj, BindIter it) {
         while (true) {
         }
     }
-    int index = it.mIndex;
-    player->mBinders.Erase(index);
-    if (!player->CanGuard()) {
-        player->VF8();
+    ((CPlayer*)obj)->mBinders.Erase(it.mIndex);
+    BindIter next(&((CPlayer*)obj)->mBinders);
+    next.mIndex = it.mIndex;
+    if (!((CPlayer*)obj)->CanGuard()) {
+        ((CPlayer*)obj)->VF8();
         fn_3_83E94();
     }
     monster->EndBind();
-    BindIter next(&player->mBinders);
-    next.mIndex = index;
     return next;
 }
-#pragma pop
-#pragma pop
 #pragma pop
 
 #pragma push
