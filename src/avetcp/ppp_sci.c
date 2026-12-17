@@ -1,5 +1,4 @@
-/* AVE-TCP: ppp_sci (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_sci (see docs/avetcp.md). Matching; parts are still in m2c form. */
 #include "avetcp/avetcp.h"
 #include "ppp_task.h"
 
@@ -508,24 +507,22 @@ typedef struct PppoeCfgArg { u8 unk0[0x1A]; s16 m1A; s32 *m1C; u32 m20; u32 m24;
 
 s32 PP_ComOpen(u8 *arg0) {
     PppoeCfgArg *c = (PppoeCfgArg *) arg0;
-    u8 *gb;
     u8 *name;
     s32 r;
 
-    gb = gSendEventQueue;
     if ((u32) sendbuf == 0U) {
         return 2;
     }
     if ((s16) c->m1A != 0) {
         gPppoe = 1;
-        AT_memset(gb + 0x48, 0, 0x200);
+        AT_memset(gPppoeParam, 0, 0x200);
         if ((u32) c->m20 != 0U) {
-            AT_memcpy((void*)(gb + 0x48), (const void*)(c->m20), (u32)(AT_strlen(c->m20)));
+            AT_memcpy(gPppoeParam, (const void*)(c->m20), (u32)(AT_strlen(c->m20)));
         }
         if ((u32) c->m24 != 0U) {
-            AT_memcpy((void*)(gb + 0x148), (const void*)(c->m24), (u32)(AT_strlen(c->m24)));
+            AT_memcpy(gPppoeParam + 0x100, (const void*)(c->m24), (u32)(AT_strlen(c->m24)));
         }
-        gPppoeHandle = pppoe_open(gb + 0x48);
+        gPppoeHandle = pppoe_open(gPppoeParam);
         if (gPppoeHandle < 0) {
             return 2;
         }
@@ -544,7 +541,7 @@ s32 PP_ComOpen(u8 *arg0) {
         AT_WaitSemaphore(AT_PppTaskParam.mLock);
         if (r == 1) {
             MDMSetFWT(5);
-            OSInitMessageQueue(gb, gb + 0x20, 0xA);
+            OSInitMessageQueue(gSendEventQueue, gSendEventMessageArray, 0xA);
             if (AT_CreateSemaphore(&PP_fifoSemaId) < 0) {
                 return 2;
             }

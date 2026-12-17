@@ -624,7 +624,7 @@ config.libs += [
             Object(Matching, "avetcp/ppp_auth.c"),
             Object(Matching, "avetcp/ppp_cfg.c"),
             Object(Matching, "avetcp/ppp_rtos.c"),
-            Object(NonMatching, "avetcp/ppp_sci.c"),
+            Object(Matching, "avetcp/ppp_sci.c"),
             Object(Matching, "avetcp/at_cfg.c"),
             Object(NonMatching, "avetcp/at_rtos.c"),
             Object(NonMatching, "avetcp/at_stdlib.c"),
