@@ -347,6 +347,25 @@ static inline void InitCondition(EffectParam& e) {
     e.unk18 = 0;
 }
 
+// The same two, with the frame set right after the kind.
+static inline void InitCondition(EffectParam& e, int frame) {
+    e.mId = 0x63;
+    e.unk4 = frame;
+    e.unk8 = 0xAE;
+    e.unkC = 0;
+    e.unk10 = 0;
+    e.unk14 = 0x21;
+    e.unk18 = 0;
+}
+
+static inline void InitDamage(EffectParam& e, int frame) {
+    e.mId = 0x61;
+    e.unk4 = frame;
+    e.unk8 = 0x9E;
+    e.unkC = 0;
+    e.unk10 = 0x21;
+}
+
 static inline void InitDamage(EffectParam& e) {
     e.mId = 0x61;
     e.unk8 = 0x9E;
@@ -451,14 +470,14 @@ extern "C" void fn_3_DC14(ActionTarget* t, CCreature* actor, int frame, const Ac
             case 3:
                 e.unk8 = 0xA7;
                 break;
+            case 6:
+                e.unk8 = 0xA5;
+                break;
             case 4:
                 e.unk8 = 0xA6;
                 break;
             case 5:
                 e.unk8 = 0xA4;
-                break;
-            case 6:
-                e.unk8 = 0xA5;
                 break;
             }
         }
@@ -594,8 +613,7 @@ static inline void ShowHit(ActionTarget* t, CCreature* target, CCreature* actor,
         shown = -2;
     }
     EffectParam e;
-    InitDamage(e);
-    e.unk4 = frame;
+    InitDamage(e, frame);
     e.unk8 = kind;
     e.unkC = shown;
     e.unk10 = t->unkA.unkC;
@@ -633,8 +651,7 @@ extern "C" void fn_3_E438(ActionTarget* t, CCreature* actor, int frame, const Ac
         shown = -2;
     }
     EffectParam e;
-    InitDamage(e);
-    e.unk4 = frame;
+    InitDamage(e, frame);
     e.unkC = shown;
     e.unk10 = t->unkA.unkC;
     e.unk8 = 0xA7;
@@ -692,7 +709,7 @@ extern "C" void fn_3_E640(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Up, down or level.
-static inline void SetCompareKind(EffectParam& e, s16 a, s16 b) {
+static inline void SetCompareKind(EffectParam& e, const s16& a, const s16& b) {
     if (a > b) {
         e.unk8 = 0xD5;
     } else if (a < b) {
@@ -1149,7 +1166,6 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
     KnockResult& r = *(KnockResult*)t;
     u8 flags = r.mFlags;
     EffectParam e;
-    KnockEffect& k = *(KnockEffect*)&e;
     if (flags & 4) {
         e.unk4 = frame;
         InitDamage(e);
@@ -1160,8 +1176,9 @@ extern "C" void fn_3_F7B0(ActionTarget* t, CCreature* actor, int frame, const Ac
         return;
     }
     u8 moved = flags & 1;
-    u32 hurt = (flags >> 1) & 1;
+    u8 hurt = (flags >> 1) & 1;
     if (moved || hurt) {
+        KnockEffect& k = *(KnockEffect*)&e;
         k.unk4 = 0;
         k.mId = 0x1D;
         k.mFrame = frame;
@@ -1225,7 +1242,7 @@ extern "C" void fn_3_F998(ActionTarget* t, CCreature* actor, int frame, const Ac
     }
     u8 result = r.mFlags;
     u8 moved = result & 1;
-    u32 hurt = (result >> 1) & 1;
+    u8 hurt = (result >> 1) & 1;
     if (flags & 2) {
         if ((flags & 8) && actor) {
             FaceActor(target, actor);
@@ -1462,8 +1479,6 @@ extern "C" void fn_3_FFA0(ActionTarget* t, CCreature* actor, int frame, const Ac
 }
 
 // Kind 0x37: 0xD0, and the creature's charge is set.
-#pragma push
-#pragma peephole off
 extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const ActionParam* param) {
     DevilCurseResult& r = *(DevilCurseResult*)t;
     CCreature* target = FindCreature(t->mId);
@@ -1471,17 +1486,16 @@ extern "C" void fn_3_10078(ActionTarget* t, CCreature* actor, int frame, const A
         while (true) {
         }
     }
-    EffectParam e(0x63, 0x21);
-    e.unk4 = frame;
-    e.unk8 = 0xD0;
+    EffectParam e;
+    InitCondition(e, frame);
     e.unkC = lbl_3_rodata_26CB8;
+    e.unk8 = 0xD0;
     e.unk10 = r.mChance;
     target->StartEffect(&e);
     if (target->V88()) {
         target->V88()->SetChecked(r.mCurse);
     }
 }
-#pragma pop
 
 FlagAndValue* Creature::V88() {
     return 0;
