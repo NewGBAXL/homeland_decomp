@@ -7,6 +7,14 @@
 // c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
 // straight from memory; the original doesn't: its checks take a u32 and are
 // passed a named u16 local (IsSentenceEnd in fn_8001C5B0 and fn_8001E178).
+// Dead ends: the KPadPressed/KPadRepeat pad address (base + port * 0x28)
+// colours its two registers the other way round in fn_8001CCF4, fn_8001D22C
+// and fn_8001D470 (typed KPad indexing and a pad-pointer parameter change
+// nothing). fn_8001C8E0/fn_800200D4 merge the 0xFD/0xFE checks into a range
+// that the original keeps as two compares (a u32 helper doesn't help there).
+// fn_8001EB9C: the original keeps &t.e[0].v in a saved register (frame 112,
+// three saved GPRs); a float[4][2] table and other pragmas didn't do it.
+// fn_800201F8 only lacks a clrlwi on the final return c ((u16)c gives it).
 #include "types.h"
 #include "game/common.h"
 #include "game/main/KtieEditor.h"
@@ -1314,6 +1322,7 @@ void fn_8001D470(void* ctx) {
         }
     } else if (KPadPressed(6)) {
         fn_8001C1D4();
+        fn_8001E0C0(ctx);
         fn_80029D18(0x10);
     } else if (KPadRepeat(26)) {
         fn_8001C1D4();
