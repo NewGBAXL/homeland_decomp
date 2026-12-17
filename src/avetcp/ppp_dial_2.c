@@ -216,8 +216,10 @@ struct DialState {
     u8 *mDial;     /* the expanded dial command */
     u8 *mOut;
     u8 *mRx;
-    u8 pad38[0xE];
+    u8 *mResp;     /* 0x38: the modem's last bytes, newest at the end */
+    u8 pad3C[0xA];
     s16 mMax;
+    s16 mRespSize; /* 0x48 */
 };
 #define DIAL ((struct DialState *)AT_PppDialParam)
 #define DIAL_MACROS ((u8 **)scr_macro)
@@ -536,97 +538,95 @@ s16 get_word(u8 *arg0, u8 *arg1, u8 **arg2) {
 
 
 
-s32 WaitStringConnect(s16 arg0) {
-    s16 var_r4;
-    s32 temp_r3_2;
-    s32 temp_r3_3;
-    s32 temp_r3_4;
-    s32 temp_r3_5;
-    s32 temp_r3_6;
-    s32 temp_r3_7;
-    s32 var_r28;
-    u8 *var_r3;
-    u8 *var_r4_2;
-    u8 temp_r0;
-    u8 temp_r3_8;
-    u8 *temp_r3;
+/* The modem's settings (0x60 bytes, pppcb + 0x1C): whether it reports the
+ * connect rate, the dial strings and the replies it gives. */
+typedef struct ModemProp {
+    u8 pad0[8];
+    s16 mReportRate;  /* 0x08: read the rate after CONNECT */
+    u8 padA[0x12];
+    u8 *mConnect;     /* 0x1C */
+    u8 *mFail[3];     /* 0x20: answers that mean failure (2) */
+    u8 *mBusy[2];     /* 0x2C: answers that mean busy (3) */
+    u8 pad34[4];
+    u8 mRateEnd;      /* 0x38: the byte after the rate */
+} ModemProp;
 
-    temp_r3 = ppp_get_modem_property();
-    if (temp_r3 == NULL) {
+/* 0 if the receive buffer ends with s (ignoring case). */
+#define RESP_ENDS_WITH(s)                                                    \
+    (n = AT_strlen(s), AT_strnicmp(&DIAL->mResp[DIAL->mRespSize] - n, (s), n))
+
+/* Waits up to tmo seconds (0x7FFF: for ever) for the modem's answer to a
+ * dial: 0 on CONNECT (reading the rate after it when asked), 2 on a
+ * failure reply, 3 when busy, 4 on a timeout, 1 without settings.
+ * NONMATCHING (95%): register choice; the original also forms
+ * mResp + (mRespSize - 1) with the subtraction first. */
+s32 WaitStringConnect(s16 tmo) {
+    ModemProp *m;
+    u8 *p;
+    s32 n;
+    s32 i;
+    s16 k;
+    s32 c;
+
+    m = ppp_get_modem_property();
+    if (m == NULL) {
         return 1;
     }
     AT_GetCurrentMiliSec(&pp_wait_time_start);
-    if (arg0 == 0x7FFF) {
+    if (tmo == 0x7FFF) {
         pp_wait_time_count = -1;
     } else {
-        pp_wait_time_count = arg0 * 0x3E8;
+        pp_wait_time_count = tmo * 1000;
     }
-    AT_memset(FIELD(AT_PppDialParam, u8 **, 0x38), 0, FIELD(AT_PppDialParam, s16 *, 0x48));
-loop_6:
-    AT_memmove(FIELD(AT_PppDialParam, u8 **, 0x38), FIELD(AT_PppDialParam, u8 **, 0x38) + 1, FIELD(AT_PppDialParam, s16 *, 0x48) - 1);
-    if (WaitNstrRecv((s32)(&FIELD(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)], u8 *, -1)), (s16)(1)) != 0) {
-        return 4;
-    }
-    temp_r3_2 = AT_strlen(FIELD(temp_r3, s32 *, 0x1C));
-    if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_2, FIELD(temp_r3, s32 *, 0x1C), temp_r3_2) != 0) {
-        temp_r3_3 = AT_strlen(FIELD(temp_r3, s32 *, 0x20));
-        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_3, FIELD(temp_r3, s32 *, 0x20), temp_r3_3) == 0) {
-            return 2;
-        }
-        temp_r3_4 = AT_strlen(FIELD(temp_r3, s32 *, 0x24));
-        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_4, FIELD(temp_r3, s32 *, 0x24), temp_r3_4) == 0) {
-            return 2;
-        }
-        temp_r3_5 = AT_strlen(FIELD(temp_r3, s32 *, 0x28));
-        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_5, FIELD(temp_r3, s32 *, 0x28), temp_r3_5) == 0) {
-            return 2;
-        }
-        temp_r3_6 = AT_strlen(FIELD(temp_r3, s32 *, 0x2C));
-        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_6, FIELD(temp_r3, s32 *, 0x2C), temp_r3_6) == 0) {
-            return 3;
-        }
-        temp_r3_7 = AT_strlen(FIELD(temp_r3, s32 *, 0x30));
-        if (AT_strnicmp(&FIELD(AT_PppDialParam, u8 **, 0x38)[FIELD(AT_PppDialParam, s16 *, 0x48)] - temp_r3_7, FIELD(temp_r3, s32 *, 0x30), temp_r3_7) == 0) {
-            return 3;
-        }
-        goto loop_6;
-    }
-    if ((s16) FIELD(temp_r3, s16 *, 8) != 0) {
-        PP_ConnectRate = 0;
-        var_r28 = 0;
-loop_25:
-        if (var_r28 >= (s32) (FIELD(AT_PppDialParam, s16 *, 0x48) - 1)) {
-            goto block_26;
-        }
-        if (WaitNstrRecv((s32)(&FIELD(AT_PppDialParam, u8 **, 0x38)[var_r28]), (s16)(1)) != 0) {
+    AT_memset(DIAL->mResp, 0, DIAL->mRespSize);
+    for (;;) {
+        AT_memmove(DIAL->mResp, DIAL->mResp + 1, DIAL->mRespSize - 1);
+        if (WaitNstrRecv((s32)(DIAL->mResp + (DIAL->mRespSize - 1)), 1) != 0) {
             return 4;
         }
-        if ((u8) FIELD(temp_r3, u8 *, 0x38) != (u8) FIELD(AT_PppDialParam, u8 **, 0x38)[var_r28]) {
-            var_r28 += 1;
-            goto loop_25;
+        if (RESP_ENDS_WITH(m->mConnect) == 0) {
+            break;
         }
-block_26:
-        var_r4 = 0;
-        FIELD(AT_PppDialParam, u8 **, 0x38)[var_r28] = 0;
-        var_r3 = FIELD(AT_PppDialParam, u8 **, 0x38);
-loop_28:
-        temp_r0 = *var_r3;
-        var_r3 += 1;
-        if (temp_r0 == 0x20) {
-            var_r4 += 1;
-            goto loop_28;
+        if (RESP_ENDS_WITH(m->mFail[0]) == 0) {
+            return 2;
         }
-        var_r4_2 = &FIELD(AT_PppDialParam, u8 **, 0x38)[var_r4];
-loop_30:
-        temp_r3_8 = *var_r4_2;
-        var_r4_2 += 1;
-        if (((s32) temp_r3_8 >= 0x30) && ((s32) temp_r3_8 <= 0x39)) {
-            PP_ConnectRate = (temp_r3_8 + (PP_ConnectRate * 0xA)) - 0x30;
-            goto loop_30;
+        if (RESP_ENDS_WITH(m->mFail[1]) == 0) {
+            return 2;
         }
-        goto block_33;
+        if (RESP_ENDS_WITH(m->mFail[2]) == 0) {
+            return 2;
+        }
+        if (RESP_ENDS_WITH(m->mBusy[0]) == 0) {
+            return 3;
+        }
+        if (RESP_ENDS_WITH(m->mBusy[1]) == 0) {
+            return 3;
+        }
     }
-block_33:
+    if (m->mReportRate != 0) {
+        PP_ConnectRate = 0;
+        for (i = 0; i < DIAL->mRespSize - 1; i++) {
+            if (WaitNstrRecv((s32)&DIAL->mResp[i], 1) != 0) {
+                return 4;
+            }
+            if (m->mRateEnd == DIAL->mResp[i]) {
+                break;
+            }
+        }
+        DIAL->mResp[i] = 0;
+        k = 0;
+        for (p = DIAL->mResp; *p++ == ' ';) {
+            k++;
+        }
+        p = &DIAL->mResp[k];
+        for (;;) {
+            c = *p++;
+            if (c < '0' || c > '9') {
+                break;
+            }
+            PP_ConnectRate = c + PP_ConnectRate * 10 - '0';
+        }
+    }
     PP_ConnectCarrier = PP_ConnectRate;
     return 0;
 }
