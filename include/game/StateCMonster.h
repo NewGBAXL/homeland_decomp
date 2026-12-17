@@ -53,7 +53,7 @@ public:
         virtual ActionStateCMonster* Get() { return (ActionStateCMonster*)mState; }
     };
 
-    CMonster(int id, int a, int b, int c, int d, int e, f32 f);
+    CMonster(u16 id, int a, int b, int c, int d, s16 e, f32 f);
     virtual void VBC();
     virtual const char* GetName();
     virtual void V90();

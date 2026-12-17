@@ -217,7 +217,7 @@ static inline const char* PlayerKindName(int kind) {
     return gCitizenNames[kind];
 }
 
-CPlayer::CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f)
+CPlayer::CPlayer(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     : CCreature(id, type, a, b, c, d, e, f) {
     mBinders.mCount = 0;
     m400 = 0;

@@ -63,7 +63,7 @@ inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing
     fn_3_85308((CCreature*)cr, type, a, b, facing);
 }
 
-CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, s16 f)
+CCreature::CCreature(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f)
     : Creature(type, a, b, (const f32*)c), mCondition(this), mShownCondition(this), mBinds(0), mFlags36D(0), m3B4(0) {
     if (!((mFlags23 >> 4) & 1)) {
         mFacing2E8 = *(const f32*)c;

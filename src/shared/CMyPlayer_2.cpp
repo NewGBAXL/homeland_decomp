@@ -241,7 +241,7 @@ static inline SlotArray3* SlotsOf(CMyPlayer* p) {
     return (SlotArray3*)p->mSlots;
 }
 
-CMyPlayer::CMyPlayer(int id, int a, int b, int c, int d, int e, s16 f, u8 level, int exp, int techs)
+CMyPlayer::CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level, int exp, int techs)
     : CControllablePlayer(id, 0x4011, a, b, c, d, e, f, (const u8*)techs) {
     m710 = 0;
     unk72C = 1;

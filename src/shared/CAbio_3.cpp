@@ -15,7 +15,7 @@
 
 class CAbio : public CCreature {
 public:
-    CAbio(int id, int a, int b, int c, int d, int flags);
+    CAbio(u16 id, int a, int b, int c, int d, u16 flags);
     virtual ~CAbio();
     virtual int VD0();
     virtual void VDC();
@@ -56,7 +56,7 @@ extern const char* const lbl_3_rodata_26C40;
 extern const char* const lbl_3_rodata_26C44;
 extern const u32 lbl_3_rodata_367D8; // (placeholder colour)
 
-CAbio::CAbio(int id, int a, int b, int c, int d, int flags) : CCreature(id, 0x4080, a, b, c, d, 999, 0) {
+CAbio::CAbio(u16 id, int a, int b, int c, int d, u16 flags) : CCreature(id, 0x4080, a, b, c, d, 999, 0) {
     u16 f = flags;
     if (f & 0x8000) {
         mType = 0x4081;

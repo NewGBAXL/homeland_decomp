@@ -88,7 +88,7 @@ public:
 
 class CSubPlayer : public CControllablePlayer {
 public:
-    CSubPlayer(int id, int a, int b, int c, int d, int e, s16 f, int type, int g);
+    CSubPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 type, int g);
     virtual ~CSubPlayer();
     virtual FlagAndValue* V88();
     virtual FlagAndValue* V8C();
@@ -128,7 +128,7 @@ static MenuShortcutDesc sBindDesc = {5, 0x14, 0x74, 0x83, 5, 1, sBindUsable, sBi
 static inline MenuStack* MenuOf(CControllablePlayer* p) { return (MenuStack*)p->mMenu; }
 
 // type (the caller's kind) is unused: a sub player is always 0x4012.
-CSubPlayer::CSubPlayer(int id, int a, int b, int c, int d, int e, s16 f, int type, int g)
+CSubPlayer::CSubPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 type, int g)
     : CControllablePlayer(id, 0x4012, a, b, c, d, e, f, (const u8*)g) {
     mDelayedHp = mHp;
     mDelayedPower = mPower;

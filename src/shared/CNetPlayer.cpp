@@ -19,7 +19,7 @@ void fn_3_3325C(CNetPlayer* p, const char* name);
 }
 extern CCreature* gLocalPlayer;
 
-CNetPlayer::CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int level, int exp, int name,
+CNetPlayer::CNetPlayer(u16 id, int kind, int b, int c, int d, s16 e, s16 f, u8 level, int exp, int name,
                        u8 showName, u8 named, int equips)
     : CPlayer(id, 0x4013, kind, b, c, d, e, f) {
     m414 = 0;

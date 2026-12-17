@@ -11,7 +11,7 @@ extern const char* gCitizenNames[0x26C];
 
 class CCitizen : public CCreature {
 public:
-    CCitizen(int id, int name, int a, int b, int c, int d, f32 e);
+    CCitizen(u16 id, int name, int a, int b, int c, s16 d, f32 e);
     virtual ~CCitizen();
     virtual const char* GetName();
     virtual u8 V80();
@@ -26,7 +26,7 @@ public:
     /* 0x3B8 */ char mName[0x15];
 };
 
-CCitizen::CCitizen(int id, int name, int a, int b, int c, int d, f32 e) : CCreature(id, 0x4040, name, a, b, c, d, 0) {
+CCitizen::CCitizen(u16 id, int name, int a, int b, int c, s16 d, f32 e) : CCreature(id, 0x4040, name, a, b, c, d, 0) {
     m30 = e;
     mModel = new AppearanceCNpc(this);
     InitModel(unk2, 0);

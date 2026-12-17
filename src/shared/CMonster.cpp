@@ -112,7 +112,7 @@ void* ActionStateCMonster::operator new(unsigned long size, CMonster* owner) {
     return owner->mStates.mBuffers[1];
 }
 
-CMonster::CMonster(int id, int a, int b, int c, int d, int e, f32 f) : CCreature(id, 0x4020, a, b, c, d, e, 0) {
+CMonster::CMonster(u16 id, int a, int b, int c, int d, s16 e, f32 f) : CCreature(id, 0x4020, a, b, c, d, e, 0) {
     m30 = f;
     mModel = new AppearanceCNpc(this);
     InitModel(unk2, 0);

@@ -25,7 +25,7 @@ static inline void SendNear(CCreature* self, CCreature* player) {
 
 class CThoughtBeing : public CCreature {
 public:
-    CThoughtBeing(int id, int a, int b, int c, int d);
+    CThoughtBeing(u16 id, int a, int b, int c, int d);
     virtual ~CThoughtBeing();
     virtual bool V60();
     virtual int VD0();
@@ -35,7 +35,7 @@ public:
     /* 0x3BA */ u8 mCooldown[2]; // frames before a player can be reported again
 };
 
-CThoughtBeing::CThoughtBeing(int id, int a, int b, int c, int d) : CCreature(id, 0x4100, a, b, c, d, 999, 0) {
+CThoughtBeing::CThoughtBeing(u16 id, int a, int b, int c, int d) : CCreature(id, 0x4100, a, b, c, d, 999, 0) {
     mModel = new AppearanceCNpc(this);
     InitModel(unk2, 0);
     for (int i = 0; i < 2; i++) {

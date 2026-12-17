@@ -115,7 +115,7 @@ public:
 // Adds the virtual slots 0xE0-0x10C. Placeholder names.
 class CPlayer : public CCreature {
 public:
-    CPlayer(int id, int type, int a, int b, int c, int d, int e, s16 f); // fn_3_33BD8
+    CPlayer(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f); // fn_3_33BD8
     ~CPlayer() {}
     static void* operator new(unsigned long size); // fn_3_33CAC: from the object table
 
@@ -285,7 +285,7 @@ public:
         virtual TState<CControllablePlayer>* Get(); // fn_3_1C364
     };
 
-    CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, s16 f, const u8* techs);
+    CControllablePlayer(u16 id, int type, int a, int b, int c, int d, s16 e, s16 f, const u8* techs);
     void UpdateShownHp();    // fn_3_1AAC8: eases the shown HP toward the HP (placeholder)
     void UpdateShownPower(); // fn_3_1ABC4 (placeholder)
     void SetControlLater(int a, int b); // fn_3_1ADD8 (placeholder)
@@ -424,7 +424,7 @@ public:
     /* 0x7A7 */ u8 unk7A7;
     /* 0x7A8 */ class Menu* mBondMenu; // the bond item menu, while open
 
-    CMyPlayer(int id, int a, int b, int c, int d, int e, s16 f, u8 level, int exp, int techs);
+    CMyPlayer(u16 id, int a, int b, int c, int d, s16 e, s16 f, u8 level, int exp, int techs);
     virtual ~CMyPlayer();
     virtual const char* GetName();
     virtual int GetHitBonus();
@@ -466,7 +466,7 @@ CMyPlayer* ToMyPlayer(CControllablePlayer* player); // fn_3_322B4: hangs unless 
 // A remote player (kind 0x4013). Placeholder names.
 class CNetPlayer : public CPlayer {
 public:
-    CNetPlayer(int id, int kind, int b, int c, int d, int e, int f, int level, int exp, int name, u8 showName,
+    CNetPlayer(u16 id, int kind, int b, int c, int d, s16 e, s16 f, u8 level, int exp, int name, u8 showName,
                u8 named, int equips); // name: a string, equips: three item IDs
     virtual ~CNetPlayer();
     virtual const char* GetName();
