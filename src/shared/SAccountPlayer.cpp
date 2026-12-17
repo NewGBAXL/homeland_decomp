@@ -1,8 +1,17 @@
 // An account player on the host (alone and server): a player with an
 // account (money), a look, its jump slots, its pending script request and
 // the request replies from the clients. Placeholder names.
-// NONMATCHING: a draft; many functions are not written yet. The layout is in
-// game/SCreature.h (class SAccountPlayer).
+// NONMATCHING: a few functions are not exact yet. The layout is in
+// game/SCreature.h (class SAccountPlayer). Leads, tried but not used:
+// - SendAppear: passing the fields straight to HostSendAppear (no locals)
+//   helps the server copy (it reads them after GetMask) but costs alone 8%.
+// - Recv10F: fetching the player's item through an inline (a wrapper around
+//   fn_8001983C) removes the last extra copy (97.9 -> 98.5); the rest is
+//   the registers of this, msg and itemId.
+// - CollectParty, PartyReady: PartyIter's copy-initialised form (WarpTo)
+//   makes the FollowerIter loops worse.
+// - Recv132: reading the id after data and size makes the server copy exact
+//   but costs alone its match (100 -> 99.7).
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/main/mpsStream.h"
@@ -440,7 +449,7 @@ void HostSendAppear(u16 id, Vec2* pos, f32* facing, u16 kind, u32 look3, u8 b44,
 #endif
 
 // Message 0x21F: the items in a player's bag.
-static inline void HostSendBag(u16 id, u16 bag, int money, u8 n, u16* ids, u16* kinds, u8* flags) {
+static inline void HostSendBag(u16 id, u16 bag, int money, int n, u16* ids, u16* kinds, u8* flags) {
     if (BeginHostMsg(0x21F)) {
         HostWriteU16(id);
         HostWriteU16(bag);
@@ -501,7 +510,7 @@ void SAccountPlayer::SendAppear() {
     if (bag) {
         int n = bag->mCount;
         if (n > 0) {
-            ItemArrayIter it = ItemArrayIter(bag->mItems, n, 0);
+            ItemArrayIter it = ItemArrayIter(bag->mItems, bag->mCount, 0);
             int i = 0;
             for (; !it.IsEnd(); it.Next(), i++) {
                 SItem* item = (SItem*)ItemIterGet(&it);
@@ -861,7 +870,7 @@ void SAccountPlayer::WarpHere(int map, int a, int b, u16 point, f32 f) {
     PlayerParty party;
     CollectParty(&party);
     StartList4(mZone, map, a, b);
-    for (PartyIter it(&party); it.Valid(); it.Next()) {
+    for (PartyIter it = PartyIter(&party); it.Valid(); it.Next()) {
         AddToListHere(*it.mCur, point, f);
     }
     CommitList();
@@ -925,7 +934,7 @@ void SAccountPlayer::WarpTo(int map, int a, int b, Vec2* pos, f32* angle) {
     PlayerParty party;
     CollectParty(&party);
     StartList4(mZone, map, a, b);
-    for (PartyIter it(&party); it.Valid(); it.Next()) {
+    for (PartyIter it = PartyIter(&party); it.Valid(); it.Next()) {
         AddToListAt(*it.mCur, (const f32*)pos, &mFacing);
     }
     CommitList();
@@ -2076,9 +2085,16 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         HANG();
     }
     if (mHp > 0 && !CanGuard() && ActionId(this) != 2) {
+        u16 myKind;
+        SItem* mine;
+        u16 kind;
+        u16 obj;
+        int amount;
+        SAccountPlayer* other;
+        SItem* theirs;
         u16 to = msg->mTo;
         u16 itemId = msg->mItem;
-        SItem* mine = (SItem*)fn_8001983C(gIdObjects, itemId);
+        mine = (SItem*)fn_8001983C(gIdObjects, itemId);
         SCreature* c = mZone->Find(to);
         if (!mine) {
             return;
@@ -2092,14 +2108,14 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
         if (ActionId(c) != 3) {
             return;
         }
-        SAccountPlayer* other = ToAccountPlayer(c);
+        other = ToAccountPlayer(c);
         StateSCreatureShowGift* st = (StateSCreatureShowGift*)other->mActionStates.Cur();
-        u16 kind = st->mKind;
-        u16 obj = st->mObj;
-        SItem* theirs = 0;
-        u16 myKind = mine->mId;
+        kind = st->mKind;
+        obj = st->mObj;
+        myKind = mine->mId;
         u16 target = st->mTarget;
-        int amount = st->mAmount;
+        amount = st->mAmount;
+        theirs = 0;
         if (obj != 0xFFFF) {
             SItem* t = (SItem*)fn_8001983C(gIdObjects, obj);
             theirs = t;
@@ -2166,12 +2182,10 @@ void SAccountPlayer::Recv10F(const MsgGift* msg) {
             BagTake(GetBag(), mine);
         }
         if (!gave) {
-            SItem* item = (SItem*)fn_8001983C(gIdObjects, obj);
-            BagAdd(GetBag(), item, 1);
+            BagAdd(GetBag(), (SItem*)fn_8001983C(gIdObjects, obj), 1);
         }
         if (!got) {
-            SItem* item = (SItem*)fn_8001983C(gIdObjects, itemId);
-            BagAdd(other->GetBag(), item, 1);
+            BagAdd(other->GetBag(), (SItem*)fn_8001983C(gIdObjects, itemId), 1);
         }
         HostAddressZone(this);
         u16 id = mId;
