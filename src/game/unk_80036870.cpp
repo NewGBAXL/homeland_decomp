@@ -837,7 +837,6 @@ extern GXTexObj gTFHEnvTexObj;
 extern GXTexObj lbl_804869C8;
 extern GXColor lbl_804D6238; // the shadow texture's clear colour
 extern GXColor lbl_804D623C; // the shadow colour
-extern f32 lbl_800F4DE0[0x18];
 extern s32 lbl_804D9B68;
 s32 Apply__24TFHSubstNodeObjectCameraFv(void *);
 s32 CalcSize__9TFHModuleFPUlP10DataStream(s32 *, s32 *);
@@ -1310,6 +1309,13 @@ static inline f32 TFHPlaneDist(const Vec& n, const Vec& a, const Vec& b) {
 // planes, culls the submitted polygons against the frustum (sphere of the
 // polygon's radius around its origin), sorts each pass's survivors, loads
 // the submitted lights and draws the three passes, then the fade.
+// Flips t (t = 1 - t) for the texture matrix (lbl_800F4DE0, the first
+// object in the unit's .rodata).
+static const Mtx sFlipMtx = {
+    {1.0f, 0.0f, 0.0f, 0.0f},
+    {0.0f, -1.0f, 0.0f, 1.0f},
+    {0.0f, 0.0f, 1.0f, 0.0f},
+};
 #pragma push
 #pragma opt_loop_invariants off
 void fn_80037E6C() {
@@ -1321,7 +1327,7 @@ void fn_80037E6C() {
     for (u32 i = 0; i < 3; i++) {
         lbl_8048668C[i] = 0;
     }
-    GXLoadTexMtxImm((const f32(*)[4])lbl_800F4DE0, 0x39, GX_MTX3x4);
+    GXLoadTexMtxImm(sFlipMtx, 0x39, GX_MTX3x4);
     ((TFHSubstNodeObjectCamera*)gTFHCamera)->Apply();
     cam = (TFHSubstNodeObjectCamera*)gTFHCamera;
     f32 aspect = (f32)lbl_801ACACC.mFbWidth / (f32)lbl_801ACACC.mEfbHeight;
