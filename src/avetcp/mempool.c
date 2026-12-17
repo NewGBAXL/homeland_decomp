@@ -517,6 +517,23 @@ static inline s16 Ip6IsLinkLocal(u8 *a) {
     return r;
 }
 
+/* A packet buffer (0x3C bytes) of gPktTable: its free counts and 8 slots. */
+typedef struct PktSlot {
+    s16 mState; /* 0: unused, -1: free */
+    u16 mOff;
+    u16 mLen;
+} PktSlot;
+typedef struct PktBlk {
+    u8 unk0[4];
+    s32 mFree;      /* 0x04 */
+    s32 mFreeBytes; /* 0x08 */
+    PktSlot mSlot[8]; /* 0x0C */
+} PktBlk;
+typedef struct PktRef {
+    u32 mId;  /* 0x0 */
+    u8 mKind; /* 0x4: 2 a pool piece, 4 an AT_Malloc block */
+} PktRef;
+
 s32 AT_MP_Term(void) {
     AT_MP_Unassign(&gPktTable);
     gPktTable.mCount = 0;
@@ -569,100 +586,64 @@ s32 AT_MP_Init(void) {
 
 
 
-s32 AT_MP_Free(u8 *arg0) {
-    s16 temp_r3_4;
-    s16 var_r7;
-    s32 temp_r4;
-    u32 temp_r0;
-    u32 temp_r3;
-    u8 temp_r6;
-    u8 var_r0;
-    u8 *temp_r3_2;
-    u8 *temp_r3_3;
-    u8 *temp_r8;
-    u8 *var_r5;
-    u8 *var_r6;
+/* Frees the packet piece ref names (or the AT_Malloc block, kind 4) and
+ * merges the free slots around it. */
+s32 AT_MP_Free(u8 *ref) {
+    PktRef *r = (PktRef *)ref;
+    PktBlk *b;
+    s16 bi;
+    s16 k;
+    s16 i;
+    u8 j;
 
-    if ((u8) FIELD(arg0, u8 *, 4) == 4) {
-        AT_Free(FIELD(arg0, u32 *, 0));
+    if (r->mKind == 4) {
+        AT_Free(r->mId);
         return 0;
     }
-    temp_r3 = FIELD(arg0, u32 *, 0);
-    temp_r0 = temp_r3 >> 0x18U;
-    temp_r6 = (u8) (temp_r3 >> 0x10U);
-    if (((s16) temp_r0 < 0) || ((s16) temp_r6 < 0)) {
+    bi = r->mId >> 24;
+    k = (u8)(r->mId >> 16);
+    if (bi < 0 || k < 0) {
         return -1;
     }
-    if ((s16) temp_r0 > (s16) FIELD(&AT_MpParam, s16 *, 0)) {
+    if (bi > gPktTable.mCount) {
         return -1;
     }
-    if ((s16) temp_r6 > 8) {
+    if (k > 8) {
         return -1;
     }
-    temp_r4 = (s16) temp_r6 * 6;
-    temp_r8 = (u8 *) (FIELD(&AT_MpParam, s32 *, 4) + ((s16) temp_r0 * 0x3C));
-    temp_r3_2 = temp_r8 + temp_r4;
-    if ((s16) FIELD(temp_r3_2, s16 *, 0xC) == -1) {
+    b = (PktBlk *)gPktTable.mBufs + bi;
+    if (b->mSlot[k].mState == -1) {
         return -1;
     }
-    FIELD(temp_r3_2, s16 *, 0xC) = -1;
-    temp_r3_3 = temp_r8 + temp_r4;
-    FIELD(temp_r8, s32 *, 4) += 1;
-    FIELD(temp_r8, s32 *, 8) += FIELD(temp_r3_3, u16 *, 0x10);
-    if (((s16) temp_r6 == 7) || ((s16) FIELD(temp_r3_3, s16 *, 0x12) != -1)) {
-        var_r0 = temp_r6;
+    b->mSlot[k].mState = -1;
+    b->mFree++;
+    b->mFreeBytes += b->mSlot[k].mLen;
+    if (k == 7 || b->mSlot[k + 1].mState != -1) {
+        j = k;
     } else {
-        var_r0 = (s16) temp_r6 + 1;
+        j = k + 1;
     }
-    var_r7 = (s16) var_r0 - 1;
-    var_r5 = temp_r8 + (var_r7 * 6);
-    var_r6 = temp_r8 + ((s16) var_r0 * 6);
-loop_21:
-    if (var_r7 >= 0) {
-        temp_r3_4 = FIELD(var_r5, s16 *, 0xC);
-        if (temp_r3_4 <= 0) {
-            if (temp_r3_4 == 0) {
-                FIELD(var_r5, s16 *, 0xC) = -1;
-                FIELD(var_r6, s16 *, 0xC) = 0;
-                FIELD(var_r5, u16 *, 0xE) = (u16) FIELD(var_r6, u16 *, 0xE);
-                FIELD(var_r5, u16 *, 0x10) = (u16) FIELD(var_r6, u16 *, 0x10);
-                FIELD(var_r6, u16 *, 0xE) += FIELD(var_r5, u16 *, 0x10);
-                FIELD(var_r6, u16 *, 0x10) = 0U;
-                goto block_20;
-            }
-            if (temp_r3_4 == -1) {
-                FIELD(var_r6, s16 *, 0xC) = 0;
-                FIELD(var_r5, u16 *, 0x10) += FIELD(var_r6, u16 *, 0x10);
-                FIELD(var_r6, u16 *, 0x10) = 0U;
-                FIELD(var_r6, u16 *, 0xE) = (u16) (FIELD(var_r5, u16 *, 0xE) + FIELD(var_r5, u16 *, 0x10));
-block_20:
-                var_r6 -= 6;
-                var_r5 -= 6;
-                var_r7 -= 1;
-                goto loop_21;
-            }
+    for (i = j - 1; i >= 0; i--) {
+        if (b->mSlot[i].mState == 0) {
+            b->mSlot[i].mState = -1;
+            b->mSlot[i + 1].mState = 0;
+            b->mSlot[i].mOff = b->mSlot[i + 1].mOff;
+            b->mSlot[i].mLen = b->mSlot[i + 1].mLen;
+            b->mSlot[i + 1].mOff += b->mSlot[i].mLen;
+            b->mSlot[i + 1].mLen = 0;
+        } else if (b->mSlot[i].mState == -1) {
+            b->mSlot[i + 1].mState = 0;
+            b->mSlot[i].mLen += b->mSlot[i + 1].mLen;
+            b->mSlot[i + 1].mLen = 0;
+            b->mSlot[i + 1].mOff = b->mSlot[i].mOff + b->mSlot[i].mLen;
+        } else {
+            break;
         }
     }
     return 0;
 }
 
 
-/* A packet buffer (0x3C bytes) of gPktTable: its free counts and 8 slots. */
-typedef struct PktSlot {
-    s16 mState; /* 0: unused, -1: free */
-    u16 mOff;
-    u16 mLen;
-} PktSlot;
-typedef struct PktBlk {
-    u8 unk0[4];
-    s32 mFree;      /* 0x04 */
-    s32 mFreeBytes; /* 0x08 */
-    PktSlot mSlot[8]; /* 0x0C */
-} PktBlk;
-typedef struct PktRef {
-    u32 mId;  /* 0x0 */
-    s8 mKind; /* 0x4 */
-} PktRef;
 
 
 s32 AT_MP_Alloc(u8 *arg0, s32 arg1, s16 arg2) {
