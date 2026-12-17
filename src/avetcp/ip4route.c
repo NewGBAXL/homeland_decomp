@@ -22,7 +22,7 @@ s16 AT_DL_IsLoopback();
 
 s32 AT_IP4_RouteTerm(void);
 s32 AT_IP4_RouteInit(void);
-s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2);
+s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s32 arg2);
 s16 AT_IP4_GetPathMTU(s16 arg0);
 s32 AT_IP4_SrcAddrSel(u8 *arg0, s32 arg1, s16 arg2);
 s32 AT_IP4_InfoList(s16 arg0, s32 arg1, s16 arg2, s32 arg3);
@@ -104,13 +104,28 @@ s32 AT_IP4_RouteInit(void) {
 
 
 
-s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2) {
-    u32 spC;
-    s16 var_r0;
-    u8 *temp_r30;
-    u8 *temp_r3;
+/* Whether addr is a broadcast on interface n (cf. AT_IP4_IsBroadcast,
+ * which looks the entry up itself). */
+static inline s16 Ip4IsBcast(s32 n, u32 addr) {
+    u8 *e = (u8 *)AT_IP4_GetIpEntry(n);
 
-    spC = arg1;
+    if (e == NULL) {
+        return 0;
+    }
+    if (FIELD(e, u32 *, 8) == 0 || addr == 0xFFFFFFFF || addr == FIELD(e, u32 *, 0xC)) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Sends list arg0 to next hop arg1 on interface arg2, raw for broadcasts.
+ * NONMATCHING (96%): the original keeps arg2 as passed and sign-extends a
+ * copy for the range check and the index. Here the check uses it as is.
+ * (s16) casts on the check, an s16 parameter and inline check/lookup
+ * helpers all score lower. */
+s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s32 arg2) {
+    u8 *temp_r30;
+
     if ((arg2 < 0) || (arg2 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
         return -0x109;
     }
@@ -118,22 +133,10 @@ s32 AT_IP4_PktSend(s32 arg0, u32 arg1, s16 arg2) {
     if ((s16) FIELD(temp_r30, s16 *, 0) != 1) {
         return -6;
     }
-    if (spC != 0U) {
-        temp_r3 = (u8 *)AT_IP4_GetIpEntry((s16)(arg2));
-        if (temp_r3 == NULL) {
-            var_r0 = 0;
-        } else if (((u32) FIELD(temp_r3, u32 *, 8) == 0U) || ((u32) (spC) == 0xFFFFFFFF) || (spC == (u32) FIELD(temp_r3, u32 *, 0xC))) {
-            var_r0 = 1;
-        } else {
-            var_r0 = 0;
-        }
-        if (var_r0 != 0) {
-            goto block_14;
-        }
-        return AT_DL_Send(arg2, FIELD(temp_r30, s16 *, 2), &spC, arg0);
+    if (arg1 == 0 || Ip4IsBcast(arg2, arg1)) {
+        return AT_DL_RawSend(arg2, FIELD(temp_r30, s16 *, 2), 1, &arg1, arg0);
     }
-block_14:
-    return AT_DL_RawSend(arg2, FIELD(temp_r30, s16 *, 2), 1, &spC, arg0);
+    return AT_DL_Send(arg2, FIELD(temp_r30, s16 *, 2), &arg1, arg0);
 }
 
 
