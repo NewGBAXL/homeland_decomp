@@ -555,11 +555,16 @@ s16 parsePADTTag(PppoeSession* s, u8* tags, u16 len) {
 
 
 
-/* A PADS's tags: the relay ID, or an error (service, AC system, generic). */
+/* A PADS's tags: the relay ID, or an error (service, AC system, generic).
+ * NONMATCHING (91%): the original's switch tests 0x110 first, then 0x202.
+ * Here the tree splits at 0x201 first. More break-only cases (0x101-0x105)
+ * and reordering the cases didn't change that. tags and len also get each
+ * other's registers. */
 s16 parsePADSTag(PppoeSession* s, u8* tags, u16 len) {
     u16 type;
     u16 size;
-    s32 result;
+    s16 result;
+    u8* data;
 
     result = 1;
     while (len != 0) {
@@ -568,9 +573,12 @@ s16 parsePADSTag(PppoeSession* s, u8* tags, u16 len) {
             break;
         }
         AT_memcpy(&size, tags + 2, 2);
+        data = tags + 4;
         switch (type) {
+        case 0x102:
+            break;
         case 0x110:
-            s->m30 = tags + 4;
+            s->m30 = data;
             s->m34 = size;
             break;
         case 0x201:
