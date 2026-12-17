@@ -57,7 +57,7 @@ s16 WaitStringConnect();
 
 s32 AT_PPP_Recv(void);
 void AT_PPP_Proc(PppRxFrame *bp);
-s32 AT_PPP_DlRecv(u8 *data, s16 len, u16 proto);
+s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto);
 s32 pp_init(void);
 s32 ppp_iostatus(s16 arg0);
 s16 ppp_send(PppRxFrame *bp, s16 type);
@@ -256,10 +256,10 @@ static inline void PppProtoReject(PppStr *ppp, PppRxFrame *bp, u16 proto) {
     PP_fsm_send(ppp->mLcp, 8, 0, rbp);
 }
 
-/* NONMATCHING (98%): the original's frame is 16 bytes bigger, it switches on
- * a copy of proto, its PULLCHAR result gets an extsh, and it passes the
- * frame length unextended (lhz) and 0x86DD as li -31011, as if
- * AT_PPP_DlRecv took (u16 len, s16 proto); declaring that costs DlRecv. */
+/* NONMATCHING (98.7%): the original's frame is 16 bytes bigger, it switches
+ * on a copy of proto, its PULLCHAR result gets an extsh, and both
+ * Protocol-Reject paths share one stack slot for the reply (sharing a local
+ * through the helper changes nothing). */
 void AT_PPP_Proc(PppRxFrame *bp) {
     PppStr *ppp;
     u16 proto;
@@ -395,16 +395,17 @@ typedef struct PppRxSide {
 
 /* Passes a received frame up to the protocol bound for it: copies it
  * into a free receive buffer (cut to the buffer's size). */
-s32 AT_PPP_DlRecv(u8 *data, s16 len, u16 proto) {
+s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto) {
     u8 *buf;
     s16 i;
     s16 k;
     s16 n;
     s16 *size;
+    s16 step;
     s16 *busy;
 
     for (i = 0; i < 2; i++) {
-        if (PPP_RX.mBinds[i].mUsed != 0 && PPP_RX.mBinds[i].mProto == proto) {
+        if (PPP_RX.mBinds[i].mUsed != 0 && PPP_RX.mBinds[i].mProto == (u16)proto) {
             k = i;
             break;
         }
@@ -414,15 +415,12 @@ s32 AT_PPP_DlRecv(u8 *data, s16 len, u16 proto) {
     }
     busy = PPP_RX.mBusy;
     buf = PPP_RX.mBufs;
+    step = PPP_RX.mBufSize;
     size = &PPP_RX.mBufSize;
-    for (i = 0; i < PPP_RX.mBufCount; buf += *size, i++, busy++) {
+    for (i = 0; i < PPP_RX.mBufCount; buf += step, i++, busy++) {
         if (*busy == 0) {
             *busy = 1;
-            if (len < *size) {
-                n = len;
-            } else {
-                n = *size;
-            }
+            n = (s16)len < *size ? (s16)len : *size;
             AT_memcpy(buf, data, n);
             dl_receiver(buf, n, PPP_RX.mId, k, PPP_RX.mBinds[k].mProto);
             return 0;

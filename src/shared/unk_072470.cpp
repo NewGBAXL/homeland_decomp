@@ -268,9 +268,10 @@ extern "C" int fn_3_72A94(MenuSwitch* menu, void* user, int sel) {
 #ifndef MODULE_ALONE
     fn_3_73290();
 #endif
-    MenuPoint pos;
     MenuPoint from = sSavedPos;
-    Place__8MenuTextF9MenuPointPCci(&pos, &from, lbl_804D95CC, 0x14);
+    MenuPoint at;
+    Place__8MenuTextF9MenuPointPCci(&at, &from, lbl_804D95CC, 0x14);
+    MenuPoint pos = at;
     MenuText* text = new MenuText(pos, 0, menu->mStack, 0, 0);
     strcpy(text->mText, lbl_804D95CC);
     int height = MenuText::TextHeight(text->mText, text->mFrame->mFontSize);
