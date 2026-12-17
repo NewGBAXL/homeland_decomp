@@ -59,9 +59,9 @@ s32 AT_InitializeRTOS(void);
 void AT_GetCurrentSec(u8 *arg0);
 void AT_GetCurrentMiliSec(u8 *arg0);
 void AT_GetCounter(u8 *arg0);
-void AT_ReceiveMessage(u32 arg0, s32 arg1, s32 arg2);
-void AT_SendMessage(u32 arg0);
-void AT_DeleteMessageBox(u32 arg0);
+void AT_ReceiveMessage(u32 id, void *buf, u32 len);
+void AT_SendMessage(u32 id, void *data, u32 len);
+void AT_DeleteMessageBox(u32 id);
 s32 AT_CreateMessageBox(s32 *id);
 void AT_SignalSemaphore(void);
 void AT_WaitSemaphore(void);
@@ -307,17 +307,63 @@ typedef struct AveSem {
     /* 0x8 */ u8 mSem[0x18];
 } AveSem;
 
+
+/* A message (0x18 bytes) and a mailbox (0x3A8): its in-use word, its id,
+ * an OSMessageQueue, 32 message slots and the queue's 32 pointers. */
+typedef struct AveMsg {
+    /* 0x0 */ s32 mUsed;
+    /* 0x4 */ u8 mData[0x14];
+} AveMsg;
+
 typedef struct AveMbox {
-    /* 0x0 */ u32 mUsed;
-    /* 0x4 */ void *mId;
-    /* 0x8 */ u8 mQueue[0x3A8 - 8];
+    /* 0x000 */ s32 mUsed;
+    /* 0x004 */ u32 mId;
+    /* 0x008 */ u8 mQueue[0x20];
+    /* 0x028 */ AveMsg mSlots[32];
+    /* 0x328 */ void *mMsgs[32];
 } AveMbox;
+#define gMbox ((AveMbox *)MboxInfo)
+
+/* The slot of mailbox id (2: none). */
+static inline s32 MboxFind(AveMbox *b, u32 id) {
+    s32 n = 0;
+
+    if (id != b[0].mId) {
+        n = 1;
+        if (id != b[1].mId) {
+            n = 2;
+        }
+    }
+    return n;
+}
+
+/* The first free mailbox (2: none). */
+static inline s32 MboxFindFree(AveMbox *b) {
+    s32 n = 0;
+
+    if (b[0].mUsed != 0) {
+        n = 1;
+        if (b[1].mUsed != 0) {
+            n = 2;
+        }
+    }
+    return n;
+}
 
 /* An alarm (AlarmInfo holds 64). */
 typedef struct AveAlarm {
     /* 0x00 */ u8 unk0[0x2C];
     /* 0x2C */ u32 m2C;
 } AveAlarm;
+
+/* AlarmInfo, SemInfo and MboxInfo lie in a row, and some functions reach
+ * all three from AlarmInfo's address, as the original does. */
+typedef struct AveRtosBss {
+    /* 0x000 */ AveAlarm mAlarms[64];
+    /* 0xC00 */ AveSem mSems[8];
+    /* 0xD00 */ AveMbox mMboxes[2];
+} AveRtosBss;
+#define gRtos ((AveRtosBss *)AlarmInfo)
 
 /* NONMATCHING (90%): the original keeps the 0 it stores in r30 (saving
  * r30/r31 in a 40-byte frame); the stores and loops are otherwise the same. */
@@ -340,7 +386,7 @@ s32 AT_InitializeRTOS(void) {
     }
     for (i = 0; i < 2; i++) {
         ((AveMbox *)MboxInfo)[i].mUsed = 0;
-        ((AveMbox *)MboxInfo)[i].mId = ((AveMbox *)MboxInfo)[i].mQueue;
+        ((AveMbox *)MboxInfo)[i].mId = (u32)((AveMbox *)MboxInfo)[i].mQueue;
     }
     for (i = 0; i < HbufNum; i++) {
         *(u32 *)(Hbuf + i * 0xC) = 0;
@@ -379,165 +425,74 @@ void AT_GetCounter(u8 *arg0) {
 
 
 
-void AT_ReceiveMessage(u32 arg0, s32 arg1, s32 arg2) {
-    s32 *sp14;
-    s32 *msg;
-    s32 var_r5;
-    s32 fill; /* frame filler */
+void AT_ReceiveMessage(u32 id, void *buf, u32 len) {
+    void *m;
+    AveMsg *msg;
+    s32 n;
 
-    var_r5 = 0;
-    if (arg0 != (u32) FIELD(MboxInfo, u32 *, 4)) {
-        var_r5 = 1;
-        if (arg0 != (u32) FIELD(MboxInfo, u32 *, 0x3AC)) {
-            var_r5 = 2;
-        }
-    }
-    if (var_r5 < 2) {
-        OSReceiveMessage(MboxInfo + (var_r5 * 0x3A8) + 8, &sp14, 1);
-        msg = sp14;
-        AT_memcpy((void*)(arg1), (const void*)((u8 *) msg + 4), (u32)(arg2));
-        *msg = 0;
+    n = MboxFind(gMbox, id);
+    if (n < 2) {
+        OSReceiveMessage(gMbox[n].mQueue, &m, 1);
+        msg = m;
+        AT_memcpy(buf, msg->mData, len);
+        msg->mUsed = 0;
     }
 }
 
 
 
-void AT_SendMessage(u32 arg0) {
-    s32 temp_r3_7;
-    s32 temp_r7;
-    s32 var_ctr;
-    s32 var_r8;
-    s32 var_r8_2;
-    u8 *temp_r30;
-    u8 *temp_r31;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *temp_r3_3;
-    u8 *temp_r3_4;
-    u8 *temp_r3_5;
-    u8 *temp_r3_6;
-    u8 *var_r3;
+void AT_SendMessage(u32 id, void *data, u32 len) {
+    AveRtosBss *p = gRtos;
+    AveMbox *b;
+    AveMsg *msg;
+    s32 n;
+    s32 i;
 
-    var_r8 = 0;
-    if (arg0 != (u32) FIELD(AlarmInfo, u32 *, 0xD04)) {
-        var_r8 = 1;
-        if (arg0 != (u32) FIELD((AlarmInfo + 0xD00), u32 *, 0x3AC)) {
-            var_r8 = 2;
-        }
-    }
-    if (var_r8 < 2) {
-        temp_r7 = var_r8 * 0x3A8;
-        temp_r31 = AlarmInfo + temp_r7 + 0xD00;
-        var_ctr = 4;
-        var_r3 = temp_r31;
-        var_r8_2 = 0;
-loop_5:
-        if ((s32) FIELD(var_r3, s32 *, 0x28) != 0) {
-            temp_r3 = var_r3 + 0x18;
-            var_r8_2 += 1;
-            if ((s32) FIELD(var_r3, s32 *, 0x40) != 0) {
-                temp_r3_2 = temp_r3 + 0x18;
-                var_r8_2 += 1;
-                if ((s32) FIELD(temp_r3, s32 *, 0x40) != 0) {
-                    temp_r3_3 = temp_r3_2 + 0x18;
-                    var_r8_2 += 1;
-                    if ((s32) FIELD(temp_r3_2, s32 *, 0x40) != 0) {
-                        temp_r3_4 = temp_r3_3 + 0x18;
-                        var_r8_2 += 1;
-                        if ((s32) FIELD(temp_r3_3, s32 *, 0x40) != 0) {
-                            temp_r3_5 = temp_r3_4 + 0x18;
-                            var_r8_2 += 1;
-                            if ((s32) FIELD(temp_r3_4, s32 *, 0x40) != 0) {
-                                temp_r3_6 = temp_r3_5 + 0x18;
-                                var_r8_2 += 1;
-                                if ((s32) FIELD(temp_r3_5, s32 *, 0x40) != 0) {
-                                    var_r8_2 += 1;
-                                    if ((s32) FIELD(temp_r3_6, s32 *, 0x40) != 0) {
-                                        var_r3 = temp_r3_6 + 0x18 + 0x18;
-                                        var_r8_2 += 1;
-                                        var_ctr -= 1;
-                                        if (var_ctr != 0) {
-                                            goto loop_5;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+    n = MboxFind(p->mMboxes, id);
+    if (n < 2) {
+        b = &p->mMboxes[n];
+        for (i = 0; i < 32; i++) {
+            if (b->mSlots[i].mUsed == 0) {
+                break;
             }
         }
-        if (var_r8_2 < 0x20) {
-            temp_r3_7 = var_r8_2 * 0x18;
-            temp_r30 = temp_r31 + temp_r3_7;
-            FIELD((AlarmInfo + temp_r7 + temp_r3_7), s32 *, 0xD28) = 1;
-            AT_memcpy(temp_r30 + 0x2C, 0, 0 /* arity */);
-            OSSendMessage(temp_r31 + 8, temp_r30 + 0x28, 0);
+        if (i < 32) {
+            msg = &b->mSlots[i];
+            p->mMboxes[n].mSlots[i].mUsed = 1;
+            AT_memcpy(msg->mData, data, len);
+            OSSendMessage(b->mQueue, msg, 0);
         }
     }
 }
 
 
 
-void AT_DeleteMessageBox(u32 arg0) {
-    s32 var_r5;
+void AT_DeleteMessageBox(u32 id) {
+    s32 n;
 
-    var_r5 = 0;
-    if (arg0 != (u32) FIELD(MboxInfo, u32 *, 4)) {
-        var_r5 = 1;
-        if (arg0 != (u32) FIELD(MboxInfo, u32 *, 0x3AC)) {
-            var_r5 = 2;
-        }
-    }
-    if (var_r5 < 2) {
-        *(u32 *)(MboxInfo + (var_r5 * 0x3A8)) = 0;
+    n = MboxFind(gMbox, id);
+    if (n < 2) {
+        gMbox[n].mUsed = 0;
     }
 }
 
 
-/* A message box (0x3A8 bytes, two of them at the pools' 0xD00): in use,
- * its id, an OSMessageQueue and the queue's 32 slots. */
-typedef struct MsgBox {
-    s32 mUsed;
-    s32 mId;
-    u8 mQueue[0x20];
-    u8 unk28[0x300];
-    u32 mMsgs[0x20];   /* 0x328 */
-} MsgBox;
-
-typedef struct MsgPools {
-    u8 unk0[0xD00];
-    MsgBox mBoxes[2];  /* 0xD00 */
-} MsgPools;
-
-/* The first free box of two (2: none). */
-static inline s32 MsgFindFree(MsgBox *b) {
-    s32 n = 0;
-
-    if (b[0].mUsed != 0) {
-        n = 1;
-        if (b[1].mUsed != 0) {
-            n = 2;
-        }
-    }
-    return n;
-}
 
 
 /* Opens a free message box, giving its id; -1 when both are in use. */
 s32 AT_CreateMessageBox(s32 *id) {
-    MsgPools *p = (MsgPools *)AlarmInfo;
+    AveRtosBss *p = gRtos;
+    AveMbox *b;
     s32 n;
-    MsgBox *m;
 
-    n = MsgFindFree(p->mBoxes);
+    n = MboxFindFree(p->mMboxes);
     if (n >= 2) {
         return -1;
     }
-    OSInitMessageQueue(p->mBoxes[n].mQueue, p->mBoxes[n].mMsgs, 0x20);
-    m = &p->mBoxes[n];
-    m->mUsed = 1;
-    *id = p->mBoxes[n].mId;
+    OSInitMessageQueue(p->mMboxes[n].mQueue, p->mMboxes[n].mMsgs, 0x20);
+    b = &p->mMboxes[n];
+    b->mUsed = 1;
+    *id = p->mMboxes[n].mId;
     return 0;
 }
 
