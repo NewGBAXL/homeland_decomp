@@ -228,7 +228,7 @@ s32 dhcp_get_param(u8* msg) {
     dhcp_calc_lease(opts);
     n = SearchOption(opts, 0xF, &v);
     if (n != 0) {
-        DHCP_set_inf(3, n, v);
+        DHCP_set_inf(3, (s16)n, v); /* it takes an s16, and is declared without parameters */
     } else {
         DHCP_set_inf(3, 1, 0);
     }

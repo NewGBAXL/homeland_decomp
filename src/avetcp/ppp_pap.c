@@ -441,35 +441,24 @@ s16 pap_request(PapFsm *fsm, u8 *arg1, PapFrame *bp) {
 
 
 s16 pap_check(u8 *arg0, u8 *arg1, s32 arg2) {
-    s32 sp10;
-    s16 temp_r27;
-    s16 temp_r31;
-    s16 var_r0;
-    s16 var_r3;
-    u8 *temp_r29;
+    s16 c;
+    s16 n;
+    s16 total;
+    u8 *st;
 
-    sp10 = arg2;
-    temp_r29 = FIELD(arg0, u8 **, 0x30);
-    if ((u8) FIELD(arg1, u8 *, 1) != (u8) FIELD(arg0, u8 *, 1)) {
+    st = FIELD(arg0, u8 **, 0x30);
+    if (arg1[1] != arg0[1]) {
         return -1;
     }
-    if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-        var_r0 = -1;
-    } else {
-        var_r0 = (s16) PP_tpp_c;
-    }
-    if (var_r0 != -1) {
-        if (var_r0 != 0) {
-            temp_r31 = PP_len_p(sp10);
-            temp_r27 = PP_dqdata(sp10, FIELD(AT_PppPapParam, s32 *, 8), var_r0);
-            AT_PPP_AUTH_SetMessageLen(temp_r27);
-            *(s32 *)((u8 *)FIELD(AT_PppPapParam, s32 *, 8) + temp_r27) = 0;
-            var_r3 = 1;
-            FIELD(temp_r29, s32 *, 8) = (s32) FIELD(AT_PppPapParam, s32 *, 8);
-            if ((temp_r27 >= var_r0) && (var_r0 >= temp_r31)) {
-                var_r3 = 0;
-            }
-            return var_r3;
+    c = PP_pullup(&arg2, &PP_tpp_c, 1) != 1 ? -1 : (s16)PP_tpp_c;
+    if (c != -1) {
+        if (c != 0) {
+            total = PP_len_p(arg2);
+            n = PP_dqdata(arg2, FIELD(AT_PppPapParam, s32 *, 8), c);
+            AT_PPP_AUTH_SetMessageLen(n);
+            FIELD(AT_PppPapParam, u8 **, 8)[n] = 0;
+            FIELD(st, u8 **, 8) = FIELD(AT_PppPapParam, u8 **, 8);
+            return n < c || c < total;
         }
         AT_PPP_AUTH_SetMessageLen(0);
         return 0;
