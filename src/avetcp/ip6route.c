@@ -604,7 +604,7 @@ s32 AT_IP6_RouteIer(s16 idx, u32 event, u8 *info) {
     }
     ok = 1;
     if (ifp->m28 != 0) {
-        ok = AT_API_IERCall(idx, event, info);
+        ok = AT_API_IERCall(idx, event, info, ifp->m28);
     }
     switch (event) {
     case 0:

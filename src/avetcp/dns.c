@@ -225,7 +225,7 @@ s32 dns_get_addr(s16 n, AveAddr* addrs, s16* count, u8* name, s16* namelen, DnsC
     if (cb == 0) {
         DISABLE();
         if (q->mTried > 0 || q->mSent > 0) {
-            if (q->mWait != -1) {
+            if (q->mWait != 0xFFFFFFFF) {
                 ENABLE();
                 return -2;
             }
