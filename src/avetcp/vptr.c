@@ -207,7 +207,7 @@ u32 AT_VP_GetVptrLocal(BufCursor* c) {
             return 0;
         }
         e = (PktBuf*)(gPktTable.mBufs + idx * 0x3C);
-        return e->mSegs[(s16)(u8)(h >> 16)].mOffset + ((u16)h + e->mBase);
+        return e->mSegs[(s16)(u8)(h >> 16)].mOffset + (u16)h + e->mBase;
     case 3:
         return c->mAddr;
     default:
@@ -239,7 +239,7 @@ void AT_VP_SetVptrLocal(BufCursor* c, u32 addr) {
 
 #define PKT_RESOLVE(h, out)                                                 \
     e = (PktBuf*)(gPktTable.mBufs + idx * 0x3C);                            \
-    out = e->mSegs[(s16)(u8)((h) >> 16)].mOffset + ((u16)(h) + e->mBase)
+    out = e->mSegs[(s16)(u8)((h) >> 16)].mOffset + (u16)(h) + e->mBase
 
 
 void AT_VP_Vmemcpy(dst, src, n)
@@ -268,7 +268,7 @@ u32 n;
                 AT_memcpy((void*)a, (void*)src->mAddr, n);
                 return;
             }
-            return;
+            break;
         case 3:
             AT_memcpy((void*)dst->mAddr, (void*)src->mAddr, n);
             return;
