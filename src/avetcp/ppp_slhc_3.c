@@ -1,11 +1,7 @@
-/* AVE-TCP: ppp_slhc_3 (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: Van Jacobson TCP/IP header compression (RFC 1144; see
+ * docs/avetcp.md).
+ * NONMATCHING: PP_slhc_compress (noted there). */
 #include "avetcp/avetcp.h"
-
-/* The saved TCP/IP headers (0x84 bytes), copied as one struct. */
-typedef struct VjSave {
-    u32 w[0x21];
-} VjSave;
 
 /* still largely m2c output: fields are reached by offset */
 #define FIELD(expr, type_ptr, offset) (((type_ptr)(expr))[(offset) / sizeof(*(type_ptr)0)])
@@ -21,12 +17,12 @@ s32 AT_memcmp();
 s32 ppp_close_sub();
 s32 ppp_open_sub();
 u16 PP_cksum();
-s32 PP_ntohip();
+s16 PP_ntohip();
 s8 ** PP_htonip();
 s8 ** PP_pushdown();
 u16 PP_pullup();
 u16 PP_len_p();
-u8 * PP_put16();
+u8 *PP_put16(u8 *p, u16 v);
 s32 AT_PPP_Recv();
 
 s32 PP_slhc_compress(u8 *arg0, s8 ***arg1, s16 arg2);
@@ -46,220 +42,249 @@ u16 **PP_htontcp(u8 *arg0, s32 arg1, u8 *arg2);
 static u8 _slhc_work_buf[0x38];
 static u8 _rslots_work_buf[0x8c0];
 static u8 _tslots_work_buf[0x8c0];
-static u8 new_seq_29[0x10];
 
-s32 PP_slhc_compress(u8 *arg0, s8 ***arg1, s16 arg2) {
-    u8 sp28[0x84]; /* the received headers (IP and TCP), one object: m2c had split it as sp28/sp40/sp60/sp68/sp84 */
-    s16 temp_r22_2;
-    s16 temp_r24_2;
-    s16 var_r28;
-    s32 temp_r24;
-    s8 **temp_r3_2;
-    s8 **temp_r3_4;
-    s8 *temp_r3_3;
-    s8 *temp_r3_5;
-    u8 * var_r25;
-    u8 * var_r3;
-    u8 * var_r3_2;
-    u8 * var_r3_3;
-    u8 * var_r3_4;
-    u8 * var_r3_5;
-    s8 *var_r3_6;
-    u16 temp_r22;
-    u16 temp_r26_3;
-    u16 temp_r3;
-    u16 temp_r4;
-    u16 temp_r4_2;
-    u8 *temp_r26;
-    u8 *temp_r26_2;
-    u8 *temp_r5;
-    u8 *temp_r6;
-    u8 *var_r22;
-    u8 *var_r31;
+/* An IP header in host order, as PP_ntohip fills it in (0x40 bytes). */
+typedef struct VjIp {
+    /* 0x00 */ u32 mSrc;
+    /* 0x04 */ u32 mDst;
+    /* 0x08 */ u16 mLen;
+    /* 0x0A */ u16 mId;
+    /* 0x0C */ u16 mOffset;
+    /* 0x0E */ u16 mSum;
+    /* 0x10 */ u8 m10;
+    /* 0x11 */ u8 m11;
+    /* 0x12 */ u8 m12;     /* nonzero: a fragment (with mOffset) */
+    /* 0x13 */ u8 m13;
+    /* 0x14 */ u8 m14;
+    /* 0x15 */ u8 m15;
+    /* 0x16 */ u8 mProto;
+    /* 0x17 */ u8 mOptLen;
+    /* 0x18 */ u8 mOpts[0x28];
+} VjIp;
 
-    var_r25 = _slhc_work_buf + 0x11B8;
-    var_r28 = 0;
-    temp_r26 = (u8 *) (FIELD(arg0, s32 *, 0) + (FIELD(arg0, u8 *, 0xA) * 0x8C));
-    var_r31 = FIELD(temp_r26, u8 **, 4);
-    var_r22 = temp_r26;
-    temp_r24 = PP_ntohip(sp28, _slhc_work_buf);
-    if (((*(u8 *)(sp28 + 0x16)) != 6) || ((*(u16 *)(sp28 + 0xC)) != 0) || ((*(u8 *)(sp28 + 0x12)) != 0)) {
-        if ((*(u8 *)(sp28 + 0x16)) != 6) {
-            FIELD(arg0, s32 *, 0x10) += 1;
-        } else {
-            FIELD(arg0, s32 *, 0x14) += 1;
-        }
-        *arg1 = PP_htonip(sp28, *arg1, 1);
-        return 0x40;
-    }
-    temp_r24_2 = temp_r24 + PP_ntohtcp((u8 *)((u8*)(sp28 + 0x40)), (u8 *)(arg1));
-    if (((*(u8 *)((sp28 + 0x40) + 0x19)) != 0) || ((*(u8 *)((sp28 + 0x40) + 0x1A)) != 0) || ((*(u8 *)((sp28 + 0x40) + 0x18)) != 0) || ((*(u8 *)((sp28 + 0x40) + 0x16)) == 0)) {
-        FIELD(arg0, s32 *, 0x14) += 1;
-        *arg1 = (s8 **)PP_htontcp((u8 *)((u8*)(sp28 + 0x40)), (s32)(*arg1), (u8 *)(0));
-        *arg1 = PP_htonip(sp28, *arg1, 1);
-        return 0x40;
-    }
-loop_12:
-    if (((*(u32 *)sp28) != (u32) FIELD(var_r31, u32 *, 8)) || ((*(u32 *)(sp28 + 0x4)) != (u32) FIELD(var_r31, u32 *, 0xC)) || ((*(u16 *)(sp28 + 0x40)) != (u16) FIELD(var_r31, u16 *, 0x48)) || ((*(u16 *)((sp28 + 0x40) + 0x2)) != (u16) FIELD(var_r31, u16 *, 0x4A))) {
-        if (var_r31 != temp_r26) {
-            var_r22 = (u8 *) (var_r31);
-            var_r31 = FIELD(var_r31, u8 **, 4);
-            FIELD(arg0, s32 *, 0x20) = (s32) (FIELD(arg0, s32 *, 0x20) + 1);
-            goto loop_12;
-        }
-        FIELD(arg0, s32 *, 0x24) += 1;
-        FIELD(arg0, u8 *, 0xA) = (u8) FIELD(var_r22, u8 *, 0);
-        goto block_83;
-    }
-    if (var_r22 != temp_r26) {
-        if (var_r31 == temp_r26) {
-            FIELD(arg0, u8 *, 0xA) = (u8) FIELD(var_r22, u8 *, 0);
-        } else {
-            FIELD(var_r22, u8 **, 4) = (void *) FIELD(var_r31, u8 **, 4);
-            FIELD(var_r31, u8 **, 4) = (void *) FIELD(temp_r26, u8 **, 4);
-            FIELD(temp_r26, u8 **, 4) = var_r31;
-        }
-    }
-    temp_r26_2 = (u8 *) (var_r31 + 0x48);
-    if (((*(u8 *)(sp28 + 0x13)) == (u8) FIELD(var_r31, u8 *, 0x1B)) && ((*(u8 *)(sp28 + 0x17)) == (u8) FIELD(var_r31, u8 *, 0x1F)) && ((*(u16 *)(sp28 + 0x14)) == (u8) FIELD(var_r31, u8 *, 0x1C)) && ((*(u8 *)(sp28 + 0x11)) == (u8) FIELD(var_r31, u8 *, 0x19)) && ((*(u8 *)(sp28 + 0x15)) == (u8) FIELD(var_r31, u8 *, 0x1D)) && ((*(u8 *)((sp28 + 0x40) + 0x1B)) == (u8) FIELD(var_r31, u8 *, 0x63)) && (((*(u8 *)(sp28 + 0x17)) == 0) || (AT_memcmp((sp28 + 0x18), var_r31 + 0x20) == 0)) && (((*(u8 *)((sp28 + 0x40) + 0x1B)) == 0) || (AT_memcmp((sp28 + 0x5C), var_r31 + 0x64) == 0))) {
-        if ((*(u8 *)((sp28 + 0x40) + 0x15)) != 0) {
-            if (((*(u16 *)((sp28 + 0x40) + 0x10)) >= 0x100U) || ((*(u16 *)((sp28 + 0x40) + 0x10)) == 0)) {
-                FIELD(_slhc_work_buf, s8 *, 0x11B8) = 0;
-                var_r3 = PP_put16(var_r25 + 1);
-            } else {
-                FIELD(_slhc_work_buf, s8 *, 0x11B8) = (s8) (*(u16 *)((sp28 + 0x40) + 0x10));
-                var_r3 = var_r25 + 1;
-            }
-            var_r25 = var_r3;
-            var_r28 = 1;
-            goto block_40;
-        }
-        if ((*(u16 *)((sp28 + 0x40) + 0x10)) == (u16) FIELD(temp_r26_2, u16 *, 0x10)) {
-block_40:
-            if ((temp_r4 = (*(u16 *)((sp28 + 0x40) + 0xC)) - FIELD(temp_r26_2, u16 *, 0xC)) != 0) {
-                if ((temp_r4 >= 0x100U) || (temp_r4 == 0)) {
-                    *var_r25 = 0;
-                    var_r3_2 = PP_put16(var_r25 + 1, temp_r4);
-                } else {
-                    *var_r25 = (s8) temp_r4;
-                    var_r3_2 = var_r25 + 1;
-                }
-                var_r25 = var_r3_2;
-                var_r28 |= 2;
-            }
-            temp_r22 = (*(u16 *)((sp28 + 0x40) + 0x8)) - FIELD(temp_r26_2, s32 *, 8);
-            if (temp_r22 != 0) {
-                if (temp_r22 <= -1U) {
-                    if ((temp_r22 >= 0x100U) || (temp_r22 == 0)) {
-                        *var_r25 = 0;
-                        var_r3_3 = PP_put16(var_r25 + 1, temp_r22);
-                    } else {
-                        *var_r25 = (s8) temp_r22;
-                        var_r3_3 = var_r25 + 1;
-                    }
-                    var_r25 = var_r3_3;
-                    var_r28 |= 4;
-                    goto block_53;
-                }
-                goto block_83;
-            }
-block_53:
-            temp_r26_3 = (*(u16 *)((sp28 + 0x40) + 0x4)) - FIELD(temp_r26_2, s32 *, 4);
-            if (temp_r26_3 != 0) {
-                if (temp_r26_3 <= -1U) {
-                    if ((temp_r26_3 >= 0x100U) || (temp_r26_3 == 0)) {
-                        *var_r25 = 0;
-                        var_r3_4 = PP_put16(var_r25 + 1, temp_r26_3);
-                    } else {
-                        *var_r25 = (s8) temp_r26_3;
-                        var_r3_4 = var_r25 + 1;
-                    }
-                    var_r25 = var_r3_4;
-                    var_r28 |= 8;
-                    goto block_60;
-                }
-                goto block_83;
-            }
-block_60:
-            if ((u32) var_r28 <= 0xFU) {
-                switch (var_r28) {
-                case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 9: case 10: case 13: case 14:
-                    goto block_70;
-                case 11: case 15:
-                    goto block_83;
-                case 0:
-                    temp_r3 = FIELD(var_r31, u16 *, 0x10);
-                    if ((*(u16 *)(sp28 + 0x8)) != temp_r3) {
-                        if ((s32) temp_r3 != temp_r24_2) {
-                            goto block_83;
-                        }
-                        goto block_70;
-                    }
-                    goto block_83;
-                case 12:
-                    if ((temp_r26_3 == temp_r22) && (temp_r26_3 == (u32) (FIELD(var_r31, u16 *, 0x10) - temp_r24_2))) {
-                        var_r25 = _slhc_work_buf + 0x11B8;
-                        var_r28 = 0xB;
-                    }
-                    goto block_70;
-                case 8:
-                    if (temp_r26_3 == (u32) (FIELD(var_r31, u16 *, 0x10) - temp_r24_2)) {
-                        var_r28 = 0xF;
-                        var_r25 = _slhc_work_buf + 0x11B8;
-                    }
-                    goto block_70;
-                }
-            } else {
-block_70:
-                if ((temp_r4_2 = (*(u16 *)(sp28 + 0xA)) - FIELD(var_r31, u16 *, 0x12)) != 1) {
-                    if ((temp_r4_2 >= 0x100U) || (temp_r4_2 == 0)) {
-                        *var_r25 = 0;
-                        var_r3_5 = PP_put16(var_r25 + 1, temp_r4_2);
-                    } else {
-                        *var_r25 = (s8) temp_r4_2;
-                        var_r3_5 = var_r25 + 1;
-                    }
-                    var_r25 = var_r3_5;
-                    var_r28 |= 0x20;
-                }
-                if ((*(u8 *)((sp28 + 0x40) + 0x17)) != 0) {
-                    var_r28 |= 0x10;
-                }
-                *(VjSave *)(var_r31 + 8) = *(VjSave *)sp28; /* the saved headers, one struct copy */
-                temp_r22_2 = var_r25 - (_slhc_work_buf + 0x11B8);
-                if ((arg2 == 0) || ((u8) FIELD(arg0, u8 *, 0xB) != (u8) FIELD(var_r31, u8 *, 0))) {
-                    temp_r3_2 = PP_pushdown(*arg1, temp_r22_2 + 4);
-                    *arg1 = temp_r3_2;
-                    temp_r3_3 = *temp_r3_2;
-                    FIELD(temp_r3_3, s8 *, 0) = var_r28 | 0x40;
-                    FIELD(temp_r3_3, u8 *, 1) = (u8) FIELD(var_r31, u8 *, 0);
-                    var_r3_6 = temp_r3_3 + 2;
-                    FIELD(arg0, u8 *, 0xB) = (u8) FIELD(var_r31, u8 *, 0);
-                } else {
-                    temp_r3_4 = PP_pushdown(*arg1, temp_r22_2 + 3);
-                    *arg1 = temp_r3_4;
-                    temp_r3_5 = *temp_r3_4;
-                    *temp_r3_5 = (s8) var_r28;
-                    var_r3_6 = temp_r3_5 + 1;
-                }
-                PP_put16(var_r3_6, (*(u16 *)((sp28 + 0x40) + 0xE)));
-                AT_memcpy(var_r3_6, _slhc_work_buf + 0x11B8, temp_r22_2);
-                FIELD(arg0, s32 *, 0x1C) += 1;
-                return 0x80;
-            }
-        } else {
-            goto block_83;
-        }
+/* A TCP header in host order, as PP_ntohtcp fills it in (0x44 bytes). */
+typedef struct VjTcp {
+    /* 0x00 */ u16 mSrc;
+    /* 0x02 */ u16 mDst;
+    /* 0x04 */ u32 mSeq;
+    /* 0x08 */ u32 mAck;
+    /* 0x0C */ u16 mWnd;
+    /* 0x0E */ u16 mSum;
+    /* 0x10 */ u16 mUrgPtr;
+    /* 0x12 */ u8 unk12[3];
+    /* 0x15 */ u8 mUrg;
+    /* 0x16 */ u8 mAckFlag;
+    /* 0x17 */ u8 mPsh;
+    /* 0x18 */ u8 mRst;
+    /* 0x19 */ u8 mSyn;
+    /* 0x1A */ u8 mFin;
+    /* 0x1B */ u8 mOptLen;
+    /* 0x1C */ u8 mOpts[0x28];
+} VjTcp;
+
+typedef struct VjHdr {
+    VjIp mIp;
+    VjTcp mTcp;
+} VjHdr;
+
+/* A connection's saved headers (0x8C bytes). */
+typedef struct VjCstate {
+    /* 0x00 */ u8 mId;
+    /* 0x04 */ struct VjCstate *mNext;
+    /* 0x08 */ VjHdr mHdr;
+} VjCstate;
+
+/* The compressor state (RFC 1144's struct slcompress, laid out as here). */
+typedef struct VjComp {
+    /* 0x000 */ VjCstate *mTstate;  /* the send states (a ring) */
+    /* 0x004 */ VjCstate *mRstate;  /* the receive states */
+    /* 0x008 */ u8 mTslotLimit;
+    /* 0x009 */ u8 mRslotLimit;
+    /* 0x00A */ u8 mXmitOldest;     /* the least recently used send state */
+    /* 0x00B */ u8 mXmitCurrent;    /* the last connection id sent */
+    /* 0x00C */ u8 mFlags;
+    /* 0x00D */ u8 unkD[3];
+    /* 0x010 */ s32 mNonTcp;        /* the counters */
+    /* 0x014 */ s32 mTcp;
+    /* 0x018 */ s32 mUncompressed;
+    /* 0x01C */ s32 mCompressed;
+    /* 0x020 */ s32 mSearches;
+    /* 0x024 */ s32 mMisses;
+    /* 0x028 */ u8 unk28[0x10];
+    /* 0x038 */ VjCstate mRstates[16];
+    /* 0x8F8 */ VjCstate mTstates[16];
+} VjComp;
+
+/* RFC 1144: a delta in one byte, or 0 and two bytes. */
+static inline s8 *VjEncode(s8 *cp, u16 n) {
+    if (n >= 0x100 || n == 0) {
+        *cp++ = 0;
+        cp = (s8 *)PP_put16((u8 *)cp, n);
     } else {
-block_83:
-        (*(u8 *)(sp28 + 0x16)) = FIELD(var_r31, u8 *, 0);
-        *(VjSave *)(var_r31 + 8) = *(VjSave *)sp28; /* the saved headers, one struct copy */
-        FIELD(arg0, u8 *, 0xB) = (u8) FIELD(var_r31, u8 *, 0);
-        FIELD(arg0, s32 *, 0x18) += 1;
-        *arg1 = (s8 **)PP_htontcp((u8 *)((u8*)(sp28 + 0x40)), (s32)(*arg1), (u8 *)(0));
-        *arg1 = PP_htonip(sp28, *arg1, 1);
-        return 0x70;
+        *cp++ = n;
     }
+    return cp;
+}
+
+/* Compresses the TCP/IP headers of *bpp (RFC 1144): returns 0x40 (sent as
+ * IP), 0x70 (uncompressed TCP, the state saved) or 0x80 (compressed).
+ * NONMATCHING (99.4%): the original narrows the AT_memcpy length to s16
+ * (an extsh) and picks other registers for csum and the length; only a
+ * pointless (s16) cast would give the extsh. */
+s32 PP_slhc_compress(u8 *arg0, s8 ***bpp, s16 cid) {
+    static u8 new_seq[0x10];
+    VjComp *comp = (VjComp *)arg0;
+    VjTcp th;
+    VjIp iph;
+    VjCstate *ocs;
+    VjCstate *lcs;
+    VjCstate *cs;
+    s8 *cp;
+    u16 csum;
+    s16 hlen;
+    s16 changes;
+    VjTcp *oth;
+    u32 deltaS;
+    u32 deltaA;
+
+    cp = (s8 *)new_seq;
+    changes = 0;
+    ocs = &comp->mTstate[comp->mXmitOldest];
+    cs = ocs->mNext;
+    lcs = ocs;
+    hlen = PP_ntohip(&iph, bpp);
+    if (iph.mProto != 6 || iph.mOffset != 0 || iph.m12 != 0) {
+        if (iph.mProto != 6) {
+            comp->mNonTcp++;
+        } else {
+            comp->mTcp++;
+        }
+        *bpp = PP_htonip(&iph, *bpp, 1);
+        return 0x40;
+    }
+    hlen += PP_ntohtcp((u8 *)&th, (u8 *)bpp);
+    if (th.mSyn != 0 || th.mFin != 0 || th.mRst != 0 || th.mAckFlag == 0) {
+        comp->mTcp++;
+        *bpp = (s8 **)PP_htontcp((u8 *)&th, (s32)*bpp, NULL);
+        *bpp = PP_htonip(&iph, *bpp, 1);
+        return 0x40;
+    }
+
+    /* find the connection, least recently used last */
+    for (;;) {
+        if (iph.mSrc == cs->mHdr.mIp.mSrc && iph.mDst == cs->mHdr.mIp.mDst
+            && th.mSrc == cs->mHdr.mTcp.mSrc && th.mDst == cs->mHdr.mTcp.mDst) {
+            break;
+        }
+        if (cs != ocs) {
+            lcs = cs;
+            cs = cs->mNext;
+            comp->mSearches++;
+            continue;
+        }
+        comp->mMisses++;
+        comp->mXmitOldest = lcs->mId;
+        goto uncompressed;
+    }
+    if (lcs != ocs) {
+        if (cs == ocs) {
+            comp->mXmitOldest = lcs->mId;
+        } else {
+            lcs->mNext = cs->mNext;
+            cs->mNext = ocs->mNext;
+            ocs->mNext = cs;
+        }
+    }
+
+    oth = &cs->mHdr.mTcp;
+    if (iph.m13 != cs->mHdr.mIp.m13 || iph.mOptLen != cs->mHdr.mIp.mOptLen
+        || iph.m14 != cs->mHdr.mIp.m14 || iph.m11 != cs->mHdr.mIp.m11
+        || iph.m15 != cs->mHdr.mIp.m15 || th.mOptLen != cs->mHdr.mTcp.mOptLen
+        || (iph.mOptLen != 0 && AT_memcmp(iph.mOpts, cs->mHdr.mIp.mOpts, iph.mOptLen) != 0)
+        || (th.mOptLen != 0 && AT_memcmp(th.mOpts, cs->mHdr.mTcp.mOpts, th.mOptLen) != 0)) {
+        goto uncompressed;
+    }
+    if (th.mUrg != 0) {
+        deltaS = th.mUrgPtr;
+        cp = VjEncode(cp, deltaS);
+        changes |= 1;
+    } else if (th.mUrgPtr != oth->mUrgPtr) {
+        goto uncompressed;
+    }
+    if ((deltaS = th.mWnd - oth->mWnd) != 0) {
+        cp = VjEncode(cp, deltaS);
+        changes |= 2;
+    }
+    if ((deltaA = th.mAck - oth->mAck) != 0) {
+        if (deltaA > 0xFFFF) {
+            goto uncompressed;
+        }
+        cp = VjEncode(cp, deltaA);
+        changes |= 4;
+    }
+    if ((deltaS = th.mSeq - oth->mSeq) != 0) {
+        if (deltaS > 0xFFFF) {
+            goto uncompressed;
+        }
+        cp = VjEncode(cp, deltaS);
+        changes |= 8;
+    }
+    switch (changes) {
+    case 0:
+        if (iph.mLen != cs->mHdr.mIp.mLen && cs->mHdr.mIp.mLen == hlen) {
+            break;
+        }
+        goto uncompressed;
+    case 11:
+    case 15:
+        goto uncompressed;
+    case 12:
+        if (deltaS == deltaA && deltaS == cs->mHdr.mIp.mLen - hlen) {
+            changes = 11;
+            cp = (s8 *)new_seq;
+        }
+        break;
+    case 8:
+        if (deltaS == cs->mHdr.mIp.mLen - hlen) {
+            changes = 15;
+            cp = (s8 *)new_seq;
+        }
+        break;
+    }
+    if ((deltaS = iph.mId - cs->mHdr.mIp.mId) != 1) {
+        cp = VjEncode(cp, deltaS);
+        changes |= 0x20;
+    }
+    if (th.mPsh != 0) {
+        changes |= 0x10;
+    }
+    csum = th.mSum;
+    cs->mHdr.mIp = iph;
+    cs->mHdr.mTcp = th;
+    deltaS = cp - (s8 *)new_seq;
+    if (cid == 0 || comp->mXmitCurrent != cs->mId) {
+        cp = *(*bpp = PP_pushdown(*bpp, deltaS + 4));
+        *cp++ = changes | 0x40;
+        *cp++ = cs->mId;
+        comp->mXmitCurrent = cs->mId;
+    } else {
+        cp = *(*bpp = PP_pushdown(*bpp, deltaS + 3));
+        *cp++ = changes;
+    }
+    cp = (s8 *)PP_put16((u8 *)cp, csum);
+    AT_memcpy(cp, new_seq, deltaS);
+    comp->mCompressed++;
+    return 0x80;
+
+uncompressed:
+    iph.mProto = cs->mId;
+    cs->mHdr.mIp = iph;
+    cs->mHdr.mTcp = th;
+    comp->mXmitCurrent = cs->mId;
+    comp->mUncompressed++;
+    *bpp = (s8 **)PP_htontcp((u8 *)&th, (s32)*bpp, NULL);
+    *bpp = PP_htonip(&iph, *bpp, 1);
+    return 0x70;
 }
 
 
@@ -271,25 +296,6 @@ void PP_slhc_free(u32 arg0) {
 }
 
 
-/* VJ compression state (RFC 1144's struct slcompress). */
-typedef struct VjCstate {
-    /* 0x00 */ u8 mId;
-    /* 0x04 */ struct VjCstate* mNext;
-    /* 0x08 */ u8 unk8[0x84];
-} VjCstate;
-
-typedef struct VjComp {
-    /* 0x000 */ VjCstate* mTstate; /* the send states (a ring) */
-    /* 0x004 */ VjCstate* mRstate; /* the receive states */
-    /* 0x008 */ u8 mTslotLimit;
-    /* 0x009 */ u8 mRslotLimit;
-    /* 0x00A */ u8 mLastRecv;
-    /* 0x00B */ u8 mLastXmit;
-    /* 0x00C */ u8 mFlags;
-    /* 0x00D */ u8 unkD[0x2B];
-    /* 0x038 */ VjCstate mRstates[16];
-    /* 0x8F8 */ VjCstate mTstates[16];
-} VjComp;
 
 
 s32 *PP_slhc_init(s16 arg0, s16 arg1) {
@@ -305,8 +311,8 @@ s32 *PP_slhc_init(s16 arg0, s16 arg1) {
         comp->mTstate = comp->mTstates;
         comp->mTslotLimit = arg1 - 1;
     }
-    comp->mLastRecv = 0;
-    comp->mLastXmit = 0xFF;
+    comp->mXmitOldest = 0;
+    comp->mXmitCurrent = 0xFF;
     comp->mFlags = 0xFF;
     if (arg1 > 0) {
         tstate = comp->mTstate;
