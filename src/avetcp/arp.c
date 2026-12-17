@@ -13,7 +13,7 @@ s32 AT_DIX_Term();
 s32 AT_ARP_Unassign();
 s32 AT_ARP_Assign();
 s16 AT_GC_CheckCfgFlag();
-s32 AT_memcmp();
+s32 AT_memcmp(const void* a, const void* b, u32 n);
 s32 AT_memset();
 s32 AT_VP_SetVptrLocal();
 s32 AT_VP_FreeBuffs();

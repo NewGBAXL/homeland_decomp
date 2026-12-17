@@ -14,7 +14,7 @@ s32 AT_VP_SetVptrLocal();
 s32 AT_VP_FreeBuffs();
 void * AT_VP_AllocBuffs();
 s16 AT_ICMP4_Recv();
-s32 AT_ICMP4_SendError();
+s32 AT_ICMP4_SendError(void *icmp, void *pkt, s16 len, s32 ifn);
 s16 AT_IP4_PktSend();
 s16 AT_IP4_GetPathMTU(s16 arg0);
 s16 AT_IP4_SrcAddrSel();

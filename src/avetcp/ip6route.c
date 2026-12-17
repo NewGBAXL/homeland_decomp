@@ -28,7 +28,7 @@ s16 AT_DL_Ctl_UniCast();
 s32 AT_DL_Get_MacAddress(s16 n, s32 a, s32 b);
 s16 AT_DL_Get_MacAddressLen(s16 n, s32 a);
 s16 AT_DL_Get_MTU(s16 n, s16 kind);
-s32 AT_DL_Close();
+s32 AT_DL_Close(s16 n, s32 a);
 s16 AT_DL_Open();
 s16 AT_DL_GetEUI64();
 s16 AT_DL_NeedRD(s16 n);
