@@ -552,10 +552,21 @@ s16 ppp_send(PppRxFrame *bp, s16 type) {
 
 
 /* Sends bp with the PPP header for proto. iface and dest are unused.
- * NONMATCHING (88%): the frame is 8 bytes smaller and proto is copied
- * at entry with a clrlwi. s32 or s16 proto made it worse. */
+ * NONMATCHING (90%): the frame is 8 bytes smaller. proto is copied at
+ * entry and zero-extended for PP_put16, where the original copies it after
+ * the phase check with no clrlwi. An s32 parameter (prototyped or K&R)
+ * scores lower, and so does writing out PppPutHdr by hand. */
 s16 ppp_output(s32 iface, s32 dest, u16 proto, PppRxFrame *bp) {
-    return PppSendProto(bp, proto);
+    if (PPP->mPhase == 0) {
+        PPP->mOutErr++;
+        return -1;
+    }
+    bp = PppPutHdr(bp, proto);
+    if (bp == NULL) {
+        PPP->mOutNoMem++;
+        return -1;
+    }
+    return ppp_raw(bp);
 }
 
 
