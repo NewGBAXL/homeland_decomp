@@ -1,8 +1,19 @@
 // Applying an action's targets on the client (alone and client; the
 // splitter's unit name): each kind of target has a handler, run when the
 // host's action reaches the frame. Placeholder names.
-// NONMATCHING: all 57 functions written (client .text 93%); the data and
+// NONMATCHING: all 57 functions written (client .text 99.3%, 44 exact); the data and
 // the constants (placeholders, defined elsewhere for now) are not laid out.
+// Tried without success (2026-12-17):
+// - fn_3_10078 (92%), fn_3_10944: an inline that fills the whole record, with
+//   the text passed by reference or by value; every place for the frame in it.
+// - fn_3_10944: testing flags & 4 twice instead of `end` leaves only the order
+//   of the first block's stores, but scores lower (95.7).
+// - fn_3_DC14, fn_3_DEDC, Apply: every order of the record's first stores.
+// - fn_3_EE84: exact if fn_3_1F99C takes an s16 frame, but five functions
+//   here that are exact need the int.
+// - fn_3_F50C: a result view with mValues[3] and mArgs[3] gives the original's
+//   instructions with other registers (93.7); no declaration order fixes them.
+// - fn_3_108B0, PhenomenonResult::Write: no other optimizer pragma does better.
 // Alone builds it as alone/CAbio (src/alone/CAbio.cpp includes this file):
 // the same 57 functions after one host one, PhenomenonResult::Write.
 #ifdef MODULE_ALONE
