@@ -5,7 +5,23 @@
 // spawned creature, healing, a condition or an elemental hit, each told to
 // the clients and passed on to the subclass. MonsterItem picks a monster's
 // drop by weight. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: what is left.
+// - fn_4_173B0/fn_4_174F0/fn_4_17328/WorldStateQuery13C: the original passes
+//   the code as an int (zero-extended only for WriteU8, not for OnPhenomenon
+//   or by the callers), so OnPhenomenon's code is likely an int; retyping it
+//   (header, SAbioBoxStable/Unstable and their symbols) makes the first three
+//   exact.
+// - Configure/TryOpen switch on the kind with no extsb: mKind (and the
+//   parameter) look unsigned, a header change.
+// - V90: the original keeps the look word in a register (a copy local does
+//   that but is a redundant assignment), ORs the stunned flag without a
+//   clrlwi, and passes m162 to HostWriteS8 unextended (an s8 field would).
+//   int/u32 state, s8 or cast views of m162 and an inline look helper are
+//   all worse.
+// - TryOpen's 0x188 block: id loaded before facing/x/y gains in server and
+//   loses in alone (the modules differ there, as in SCreature's senders).
+// - alone fn_2_A691C/A6B60 and fn_4_1702C: who/id (or the spawned creature)
+//   in swapped saved registers; the alone order loses in server.
 #ifdef MODULE_ALONE
 #define lbl_4_rodata_17A58 lbl_2_rodata_50650 // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
