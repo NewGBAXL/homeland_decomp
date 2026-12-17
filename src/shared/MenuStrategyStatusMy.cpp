@@ -171,12 +171,17 @@ struct StatusCondition {
     const char* mName;
 };
 
+static inline TextColor MarkColor(const MenuFrame* frame) {
+    return (frame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
+}
+
 void MenuFrameStatusMy::Draw() {
     if (mOpenTimer) {
         DrawWindow__9MenuFrameFv(this);
         return;
     }
-    TextColor color = (mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
+    MenuPoint pos;
+    TextColor color = MarkColor(this);
     s16 y1 = mBottom;
     s16 x1 = mRight;
     s16 x0 = mX;
@@ -196,7 +201,6 @@ void MenuFrameStatusMy::Draw() {
     fn_8002FC3C(&lbl_800F4598, x0 + 16, y1 - 8, x1 - 8, y1 + 8, 0);
     fn_8002FC3C(&lbl_800F4588, x1 - 8, y0 + 16, x1 + 8, y1 - 8, 0);
     fn_8002FC38();
-    MenuPoint pos;
     pos.x = mX + 8;
     pos.y = mY + 8;
     ((MenuStrategy*)mStrategy)->DrawItem(0, pos, this);
@@ -350,6 +354,14 @@ static s16 sCurves[5][11] = {
 #define STR_EXP "\x82\xAF\x82\xA2\x82\xAF\x82\xF1:"
 #endif
 
+// Scales a colour by t (each channel times t's over 255).
+static inline void Scale(Color& c, TextColor t) {
+    c.r = c.r * t.r / 0xFF;
+    c.g = c.g * t.g / 0xFF;
+    c.b = c.b * t.b / 0xFF;
+    c.a = c.a * t.a / 0xFF;
+}
+
 void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* frame) const {
     sCurves[2][1] = 0x64;
     sCurves[2][2] = 0xB4;
@@ -402,11 +414,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     if (mLeftAlpha > 0) {
         Color c(0xFF, 0xFF, 0xFF, mLeftAlpha);
         if (!(mFrame->mFrameFlags & 1)) {
-            TextColor t = (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
-            c.r = c.r * t.r / 0xFF;
-            c.g = c.g * t.g / 0xFF;
-            c.b = c.b * t.b / 0xFF;
-            c.a = c.a * t.a / 0xFF;
+            Scale(c, (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         }
         fn_8002F108();
         fn_8002FAA4(1, 3, *(TextColor*)&c);
@@ -416,11 +424,7 @@ void MenuStrategyStatusMy::DrawItem(int index, const MenuPoint& pos, MenuFrame* 
     if (mRightAlpha > 0) {
         Color c(0xFF, 0xFF, 0xFF, mRightAlpha);
         if (!(mFrame->mFrameFlags & 1)) {
-            TextColor t = (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4;
-            c.r = c.r * t.r / 0xFF;
-            c.g = c.g * t.g / 0xFF;
-            c.b = c.b * t.b / 0xFF;
-            c.a = c.a * t.a / 0xFF;
+            Scale(c, (mFrame->mFrameFlags & 1) ? lbl_804D5400 : lbl_804D91A4);
         }
         fn_8002F108();
         fn_8002FAA4(1, 3, *(TextColor*)&c);
@@ -843,17 +847,22 @@ static const RawPoint sConditionGrid[8] = {
     {0x00, 0x00}, {0x00, 0x14}, {0x00, 0x28}, {0x63, 0x00}, {0x63, 0x14}, {0x63, 0x28}, {0xC6, 0x00}, {0xC6, 0x14},
 };
 
+// The conditions a creature shows, as the tests read them.
+static inline const ConditionState* ShownConditions(CCreature* c) {
+    return (const ConditionState*)&c->mShownCondition;
+}
+
 // The player's conditions (or, with none, whether it is well, inactive or
 // buffed).
 extern "C" void fn_3_6D830(const MenuStrategyStatusMy* s, const MenuPoint& pos) {
     fn_8002FFD4();
     ((MenuStrategyStatus*)s)->SetColor(lbl_804D5C8C);
-    const ConditionState* state = (const ConditionState*)((u8*)s->mPlayer + 0x304);
+    const ConditionState* state = ShownConditions(s->mPlayer);
     lbl_804D7CDC = 0x140;
-    const RawPoint* at = sConditionGrid;
-    s8 shown = 0;
     lbl_804D7CE6 = 2;
     MenuPoint base = pos;
+    const RawPoint* at = sConditionGrid;
+    s8 shown = 0;
     if (!state) {
         while (true) {
         }
@@ -881,7 +890,7 @@ extern "C" void fn_3_6D830(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
                 static const char* sBuffs[6] = {lbl_3_rodata_26EBC, lbl_3_rodata_26EC0, lbl_3_rodata_26EC4,
                                                 lbl_3_rodata_26EC8, lbl_3_rodata_26ECC, lbl_3_rodata_26ED0};
                 for (int i = 0; i < 6; i++) {
-                    if (s->mPlayer->mBuffs & (1 << i)) {
+                    if ((1 << i) & s->mPlayer->mBuffs) {
                         text = sBuffs[i];
                         break;
                     }
@@ -939,10 +948,11 @@ extern "C" void fn_3_6DCA8(const MenuStrategyStatusMy* s, const MenuPoint& pos, 
     lbl_804D7CDC = 0x100;
     lbl_804D7CE6 = 2;
     int w = fn_8002DF28(pos.x + 0x78, pos.y + 6, 0, "LV");
+    u8 level = c->mLevel;
     lbl_804D7CDC = 0x140;
     lbl_804D7CE6 = 2;
     char text[0x20];
-    sprintf(text, "%d", c->mLevel);
+    sprintf(text, "%d", level);
     fn_8002DF28(pos.x + 0x78 + w, pos.y + 3, 0, text);
     fn_3_59D98(pos.x + 0xA0, pos.y, c, 0xFF, s->mFrame);
 }
