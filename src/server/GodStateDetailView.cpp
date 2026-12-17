@@ -2,9 +2,10 @@
 // scrolled after the cursor (or a picked creature), the creatures marked on
 // it, a count of the players there, and the way back to the world or
 // dungeon map. Names are placeholders.
-// NONMATCHING: Scroll (81%), PickNext (77%), UpdateMarks (94%), Start
-// (95%): register allocation (and the pool's 2.0/640 order); SetTarget and
-// SetCursor (40%): the original converts and stores x before loading y.
+// NONMATCHING: PickNext (92%), UpdateMarks (96%): register allocation; in
+// PickNext the original holds &t.mSlots in a register and re-adds the end
+// pointer (as if read through an accessor), and colours this/sound into
+// r30/r31.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
@@ -129,11 +130,13 @@ static inline void ScrollToCursor(GodView* v, ScreenPos* sc) {
     if (sc->y < v->mMinY) {
         sc->y = v->mMinY;
     }
-    f32 w = 640.0f * v->mWidth / (2.0f * v->mScaleX);
+    f32 kx = 2.0f * v->mScaleX;
+    f32 ky = 2.0f * v->mScaleY;
+    f32 w = 640.0f * v->mWidth / kx;
     if ((f32)sc->x + w > (f32)v->mMaxX) {
         sc->x = (f32)v->mMaxX - w;
     }
-    f32 h = 480.0f * v->mHeight / (2.0f * v->mScaleY);
+    f32 h = 480.0f * v->mHeight / ky;
     if ((f32)sc->y + h > (f32)v->mMaxY) {
         sc->y = (f32)v->mMaxY - h;
     }
@@ -225,13 +228,23 @@ static inline u8 PadButton(PlayerPad* pad, int bit) {
     return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mButtons >> bit) & 1 : 0;
 }
 
+// A creature's position and last step, by value (the original reads each
+// coordinate from its own returned copy: a dead store to the stack shows it).
+static inline Vec2 PosOf(GodCreature* c) {
+    return c->mPos;
+}
+
+static inline Vec2 DeltaOf(GodCreature* c) {
+    return c->mDelta;
+}
+
 // Moves the cursor with the stick (the scroll follows it to the edges) and
 // picks the creature under it.
 u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
+    s16 ox;
+    s16 oy;
     u8 keep = 0;
     int owner1BC = *(int*)((u8*)owner + 0x1BC);
-    int ox;
-    int oy;
     if (fn_80015A68(owner1BC) == 0 || mFollowing) {
         ox = sCursor.x;
         oy = sCursor.y;
@@ -246,49 +259,51 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
                 keep = 1;
             }
         } else {
-            sCursor.y -= dy;
             sCursor.x += dx;
+            sCursor.y -= dy;
         }
     } else if (mPicked != 0) {
         keep = 1;
     }
-    f32 kx = 2.0f * lbl_4_bss_69588.mScaleX;
-    f32 ky = 2.0f * lbl_4_bss_69588.mScaleY;
-    s16 sx = kx * (sCursor.x - (f32)lbl_4_bss_695A4.x) / lbl_4_bss_69588.mWidth;
-    s16 sy = ky * (sCursor.y - (f32)lbl_4_bss_695A4.y) / lbl_4_bss_69588.mHeight;
+    ScreenPos* sc = &lbl_4_bss_695A4;
+    GodView* v = &lbl_4_bss_69588;
+    f32 kx = 2.0f * v->mScaleX;
+    f32 ky = 2.0f * v->mScaleY;
+    s16 sx = kx * (sCursor.x - (f32)sc->x) / v->mWidth;
+    s16 sy = ky * (sCursor.y - (f32)sc->y) / v->mHeight;
     if ((f32)sx <= 64.0f) {
-        lbl_4_bss_695A4.x = (f32)lbl_4_bss_695A4.x - lbl_4_bss_69588.mWidth * (64.0f - (f32)sx) / kx;
-        if (lbl_4_bss_695A4.x < lbl_4_bss_69588.mMinX) {
-            lbl_4_bss_695A4.x = lbl_4_bss_69588.mMinX;
+        sc->x = (f32)sc->x - v->mWidth * (64.0f - (f32)sx) / kx;
+        if (sc->x < v->mMinX) {
+            sc->x = v->mMinX;
             if (sx < 0) {
                 sCursor.x = ox;
             }
         }
     }
     if ((f32)sy <= 64.0f) {
-        lbl_4_bss_695A4.y = (f32)lbl_4_bss_695A4.y - lbl_4_bss_69588.mHeight * (64.0f - (f32)sy) / ky;
-        if (lbl_4_bss_695A4.y < lbl_4_bss_69588.mMinY) {
-            lbl_4_bss_695A4.y = lbl_4_bss_69588.mMinY;
+        sc->y = (f32)sc->y - v->mHeight * (64.0f - (f32)sy) / ky;
+        if (sc->y < v->mMinY) {
+            sc->y = v->mMinY;
             if (sy < 0) {
                 sCursor.y = oy;
             }
         }
     }
     if ((f32)sx >= 576.0f) {
-        f32 w = 640.0f * lbl_4_bss_69588.mWidth / kx;
-        lbl_4_bss_695A4.x = (f32)lbl_4_bss_695A4.x + lbl_4_bss_69588.mWidth * ((f32)sx - 576.0f) / kx;
-        if ((f32)lbl_4_bss_695A4.x + w > (f32)lbl_4_bss_69588.mMaxX) {
-            lbl_4_bss_695A4.x = (f32)lbl_4_bss_69588.mMaxX - w;
+        sc->x = (f32)sc->x + v->mWidth * ((f32)sx - 576.0f) / kx;
+        f32 w = 640.0f * v->mWidth / kx;
+        if ((f32)sc->x + w > (f32)v->mMaxX) {
+            sc->x = (f32)v->mMaxX - w;
             if ((f32)sx > 640.0f) {
                 sCursor.x = ox;
             }
         }
     }
     if ((f32)sy >= 416.0f) {
-        f32 h = 480.0f * lbl_4_bss_69588.mHeight / ky;
-        lbl_4_bss_695A4.y = (f32)lbl_4_bss_695A4.y + lbl_4_bss_69588.mHeight * ((f32)sy - 416.0f) / ky;
-        if ((f32)lbl_4_bss_695A4.y + h > (f32)lbl_4_bss_69588.mMaxY) {
-            lbl_4_bss_695A4.y = (f32)lbl_4_bss_69588.mMaxY - h;
+        sc->y = (f32)sc->y + v->mHeight * ((f32)sy - 416.0f) / ky;
+        f32 h = 480.0f * v->mHeight / ky;
+        if ((f32)sc->y + h > (f32)v->mMaxY) {
+            sc->y = (f32)v->mMaxY - h;
             if ((f32)sy > 480.0f) {
                 sCursor.y = oy;
             }
@@ -317,9 +332,8 @@ u8 GodStateDetailView::Scroll(GodSystem* owner, PlayerPad* pad) {
         }
     } else if (mPicked != 0) {
         if (mPickedId == mPicked->GetId()) {
-            Vec2 d(mPicked->mDelta.x, mPicked->mDelta.y);
-            sCursor.x += d.x;
-            sCursor.y += d.y;
+            sCursor.x += DeltaOf(mPicked).x;
+            sCursor.y += DeltaOf(mPicked).y;
         } else {
             mPicked = 0;
         }
@@ -435,15 +449,16 @@ void GodStateDetailView::UpdateTexts() {
 }
 
 // The zone's creatures' slots, in table order.
-static inline void** FirstSlot(ZoneTable& t) {
-    void** p = t.mSlots;
-    while (*p == 0 && ++p < t.mSlots + 0x41) {
+static inline void** NextSlot(ZoneTable& t, void** p) {
+    while (*++p == 0 && p < t.mSlots + 0x41) {
     }
     return p;
 }
 
-static inline void** NextSlot(ZoneTable& t, void** p) {
-    while (*++p == 0 && p < t.mSlots + 0x41) {
+static inline void** FirstSlot(ZoneTable& t) {
+    void** p = t.mSlots;
+    if (*p == 0) {
+        p = NextSlot(t, p);
     }
     return p;
 }
@@ -534,15 +549,14 @@ void GodStateDetailView::SetTarget(ScreenPos* pos, int value) {
 }
 
 // Picks the next marked creature after the picked one and centers on it.
-#pragma push
-#pragma opt_common_subs off
 void GodStateDetailView::PickNext(u8 sound) {
     GodCreature* old = mPicked;
     GodZone* zone = fn_4_57FA4(mZone);
     if (zone == 0) {
         return;
     }
-    if (zone->mState == 3) {
+    switch (zone->mState) {
+    case 3: {
     u16 cur = 0xFFFF;
     if (mPicked != 0) {
         cur = mPicked->GetId();
@@ -551,13 +565,18 @@ void GodStateDetailView::PickNext(u8 sound) {
     u8 found = 0;
     u8 passed = 0;
     ZoneTable t = ((SZone*)zone)->Collect(0, 0);
-    for (void** p = FirstSlot(t); p < t.mSlots + 0x41; p = NextSlot(t, p)) {
+    void** p = t.mSlots;
+    void** end = p + 0x41;
+    if (*p == 0) {
+        while (*++p == 0 && p < end) {
+        }
+    }
+    while (p < end) {
         u8* c = (u8*)*p;
         if (*(void**)(c + 0x110) == 0) {
             HANG();
         }
-        s8 f = c[0x21];
-        if ((*(u16*)(c + 4) & 0x10) && !((f >> 4) & 1) && !(f & 0x20) && !(f & 0x40)) {
+        if ((*(u16*)(c + 4) & 0x10) && !((((s8*)c)[0x21] >> 4) & 1) && !(((s8*)c)[0x21] & 0x20) && !(((s8*)c)[0x21] & 0x40)) {
             if (first == 0) {
                 first = (u16*)c;
             }
@@ -575,12 +594,14 @@ void GodStateDetailView::PickNext(u8 sound) {
                 passed = 1;
             }
         }
+        while (*++p == 0 && p < end) {
+        }
     }
     if (!found && first != 0) {
         mPicked = FindCreaturePanel(*first);
     }
     if (mPicked != 0) {
-        Vec2 at(mPicked->mPos.x, mPicked->mPos.y);
+        const Vec2& at = PosOf(mPicked);
         ScreenPos p;
         p.x = at.x;
         p.y = at.y - 0.3;
@@ -589,14 +610,17 @@ void GodStateDetailView::PickNext(u8 sound) {
         sCursor = sTarget;
         FocusOn(mFocus);
         sHasTarget = 0;
-        ScrollToCursor(&lbl_4_bss_69588, &lbl_4_bss_695A4);
+        ScreenPos* sc = &lbl_4_bss_695A4;
+        GodView* v = &lbl_4_bss_69588;
+        ScrollToCursor(v, sc);
         if (sound && old != mPicked) {
             fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
         }
     }
+        break;
+    }
     }
 }
-#pragma pop
 
 void GodStateDetailView::GetCursor(ScreenPos* out) {
     out->x = sCursor.x;
