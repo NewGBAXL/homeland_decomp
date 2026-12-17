@@ -108,6 +108,20 @@ typedef struct Nce {
     /* 0x28 */ u8 mLink[0x20]; /* the link-layer address */
 } Nce;
 
+/* The neighbour entry for addr, or NULL. */
+static inline Nce *Nd6FindNce(u8 *tab, u8 *addr) {
+    s16 i;
+    Nce *m;
+
+    for (i = FIELD(tab, s16 *, 2), m = FIELD(tab, Nce **, 0xC); i > 0; i--, m++) {
+        if (m->mUsed == 1 && AT_memcmp(m->mAddr, addr, 0x10) == 0) {
+            return m;
+        }
+    }
+    return NULL;
+}
+
+
 /* A destination entry (0x24 bytes, tagged "DLE"). */
 typedef struct Dle {
     /* 0x00 */ u8 mTag[3];
@@ -352,19 +366,6 @@ s32 AT_NDP_RD(s32 arg0) {
 
 /* Ages the timed entries: the last one still counting and the last one
  * that ran out (whose matching entry loses bit 7) are reported. */
-/* The neighbour entry for addr, or NULL. */
-static inline Nce *Nd6FindNce(u8 *tab, u8 *addr) {
-    s16 i;
-    Nce *m;
-
-    for (i = FIELD(tab, s16 *, 2), m = FIELD(tab, Nce **, 0xC); i > 0; i--, m++) {
-        if (m->mUsed == 1 && AT_memcmp(m->mAddr, addr, 0x10) == 0) {
-            return m;
-        }
-    }
-    return NULL;
-}
-
 void AT_NDP_DefaultTimer(void) {
     u8 *tab = AT_NdpParam;
     Nce *m;
@@ -1039,7 +1040,6 @@ s16 AT_NDP_ProcRAOpt(s32 arg0, s32 len, u8 *src, s32 ifn) {
     s16 olen;
     u8 *o;
     u8 *lla;
-    s16 n;
     u8 *e;
 
     lla = 0;
@@ -1086,17 +1086,7 @@ s16 AT_NDP_ProcRAOpt(s32 arg0, s32 len, u8 *src, s32 ifn) {
         }
     }
     if (lla == 0) {
-        n = *(s16 *)(AT_NdpParam + 2);
-        e = *(u8 **)(AT_NdpParam + 0xC);
-        while (n > 0) {
-            if (e[3] == 1 && AT_memcmp(e + 0x16, src, 0x10) == 0) {
-                goto found;
-            }
-            n--;
-            e += 0x48;
-        }
-        e = 0;
-    found:
+        e = (u8 *)Nd6FindNce(AT_NdpParam, src);
         if (e != 0) {
             e[0xC] |= 0x80;
         }
