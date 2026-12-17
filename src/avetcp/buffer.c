@@ -183,24 +183,25 @@ void AT_GC_FreeBuffer(void* data) {
 
 
 void* AT_GC_AllocBuffer(u32 size) {
-    s32 l;
-    int level;
     Block* left;
-    Block* right;
-    Block* b;
-    Block* found = 0;
-    s32 i;
     FreeList* fl = sFree;
+    s32 i;
+    Block* right;
+    s32 l;
+    Block* found = 0;
+    Block* b;
+    int level;
 
     if (size > 0x600) {
         return 0;
     }
     level = OSDisableInterrupts();
-    for (l = 0; l < 6; l++) {
-        if (size <= (u32)((sBlockUnits[l] - 1) << 5)) {
+    for (i = 0; i < 6; i++) {
+        if (size <= (u32)((sBlockUnits[i] - 1) << 5)) {
             break;
         }
     }
+    l = i;
     if (fl[l].mHead) {
         found = fl[l].mHead;
     } else {
@@ -227,7 +228,11 @@ void* AT_GC_AllocBuffer(u32 size) {
                         found = left;
                         break;
                     }
-                    b = right->mLevel != 1 ? right : left;
+                    if (right->mLevel != 1) {
+                        b = right;
+                    } else {
+                        b = left;
+                    }
                 }
             }
         }
