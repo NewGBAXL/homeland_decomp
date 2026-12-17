@@ -114,9 +114,16 @@ typedef struct Tcb {
     /* 0x23C */ u8 unk23C[8];
     /* 0x244 */ s16 mIdle;            /* slow ticks since the last segment */
     /* 0x246 */ s16 mRttTicks;        /* slow ticks the timed segment took */
-    /* 0x248 */ u8 unk248[0x25C - 0x248];
+    /* 0x248 */ u8 unk248[0x254 - 0x248];
+    /* 0x254 */ u16 m254;           /* set to 12, kept within [2, 128] */
+    /* 0x256 */ u8 unk256[0x25C - 0x256];
     /* 0x25C */ s16 mTimers[4];       /* slow ticks left on each timer */
-    /* 0x264 */ u8 unk264[0x2A4 - 0x264];
+    /* 0x264 */ u16 mMaxSeg;         /* largest segment to send (option 0x2010) */
+    /* 0x266 */ s16 m266;
+    /* 0x268 */ u16 mLocalPort;
+    /* 0x26A */ u16 mRemotePort;
+    /* 0x26C */ u8 unk26C[0x290 - 0x26C];
+    /* 0x290 */ u8 mLocalAddr[0x14];
     /* 0x2A4 */ TcbWait mRecvWait;
     /* 0x2AC */ TcbWait mCloseWait;
     /* 0x2B4 */ TcbWait mSendWait;

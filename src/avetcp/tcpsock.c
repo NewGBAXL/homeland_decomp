@@ -619,200 +619,173 @@ s32 AT_TCP_Write(s16 arg0, u8 *arg1, u8 arg3) {
 
 
 
-s32 AT_TCP_SetOpt(s16 arg0, s16 arg1, u32 *arg2) {
-    s16 var_r0;
-    u32 temp_r0;
-    u32 temp_r0_2;
-    u32 temp_r4;
-    u32 temp_r4_2;
-    u8 *temp_r3;
+/* Sets socket option opt of socket s from *val. -4: no such socket,
+ * -2: unknown option or value out of range. */
+s32 AT_TCP_SetOpt(s16 s, s16 opt, u32 *val) {
+    s16 r;
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    temp_r3 = ((u8*)&gTcbTable[arg0]);
-    switch (arg1) {                                 /* irregular */
-    case 0x8:
-        FIELD(temp_r3, s16 *, 0x2D4) = (s16) (*arg2 * 2);
-        FIELD(temp_r3, s16 *, 0x260) = (s16) FIELD(temp_r3, s16 *, 0x2D4);
-        FIELD(temp_r3, s16 *, 0x244) = 0;
-        return 0;
+    t = gTcbTable;
+    t += s;
+    switch (opt) {
+    case 0x8: /* keep-alive time, in seconds: slow ticks are 0.5 s */
+        FIELD(t, s16 *, 0x2D4) = *val * 2;
+        t->mTimers[2] = FIELD(t, s16 *, 0x2D4);
+        t->mIdle = 0;
+        break;
     case 0x1001:
-        temp_r4 = *arg2;
-        if (temp_r4 > (u32) FIELD(&AT_TcpParam, u32 *, 8)) {
+        if (*val > FIELD(&AT_TcpParam, u32 *, 8)) {
             return -2;
         }
-        FIELD(temp_r3, u32 *, 0x530) = temp_r4;
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        t->mSendSize = *val;
+        break;
     case 0x1002:
-        temp_r4_2 = *arg2;
-        if (temp_r4_2 > (u32) FIELD(&AT_TcpParam, u32 *, 0xC)) {
+        if (*val > FIELD(&AT_TcpParam, u32 *, 0xC)) {
             return -2;
         }
-        FIELD(temp_r3, u32 *, 0x534) = temp_r4_2;
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        t->mRecvSize = *val;
+        break;
     case 0x2001:
-        if ((u32) *arg2 != 0) {
-            FIELD(temp_r3, s32 *, 0x53C) = 1;
+        if (*val != 0) {
+            t->m53C = 1;
         } else {
-            FIELD(temp_r3, s32 *, 0x53C) = 0;
+            t->m53C = 0;
         }
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        break;
     case 0x2002:
-        if ((u32) *arg2 != 0) {
-            FIELD(temp_r3, u8 *, 0x2E8) |= 1;
+        if (*val != 0) {
+            FIELD(t, u8 *, 0x2E8) |= 1;
         } else {
-            FIELD(temp_r3, u8 *, 0x2E8) &= 0xFFFFFFFE;
+            FIELD(t, u8 *, 0x2E8) &= ~1;
         }
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        break;
     case 0x2004:
-        temp_r0 = *arg2;
-        if (temp_r0 > 3U) {
+        if (*val > 3) {
             return -2;
         }
-        FIELD(temp_r3, u32 *, 0x540) = temp_r0;
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        FIELD(t, u32 *, 0x540) = *val;
+        break;
     case 0x2008:
-        if ((u32) *arg2 != 0) {
-            FIELD(temp_r3, u8 *, 0xB) |= 4;
+        if (*val != 0) {
+            t->mFlags |= 4;
         } else {
-            FIELD(temp_r3, u8 *, 0xB) &= 0xFFFFFFFB;
+            t->mFlags &= ~4;
         }
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
-    case 0x2010:
-        temp_r0_2 = *arg2;
-        if (((u16) temp_r0_2 < 0x28U) || ((u16) temp_r0_2 > (u16) FIELD(temp_r3, u16 *, 0x264))) {
+        break;
+    case 0x2010: /* the segment size: at least 40, at most the current one */
+        if ((u16)*val < 40 || (u16)*val > t->mMaxSeg) {
             return -2;
         }
-        FIELD(temp_r3, u16 *, 0x264) = (u16) temp_r0_2;
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        t->mMaxSeg = *val;
+        break;
     case 0x2020:
-        if ((u32) *arg2 != 0) {
-            FIELD(temp_r3, u8 *, 0xB) |= 0x40;
+        if (*val != 0) {
+            t->mFlags |= 0x40;
         } else {
-            FIELD(temp_r3, u8 *, 0xB) &= 0xFFFFFFBF;
+            t->mFlags &= ~0x40;
         }
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        break;
     case 0x2040:
-        FIELD(temp_r3, u32 *, 0x544) = (u32) *arg2;
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        t->mRecvTimeout = *val;
+        break;
     case 0x2080:
-        FIELD(temp_r3, u32 *, 0x548) = (u32) *arg2;
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        t->mSendTimeout = *val;
+        break;
     case 0x2100:
-        FIELD(temp_r3, u32 *, 0x54C) = (u32) *arg2;
-        /* Duplicate return node #62. Try simplifying control flow for better match */
-        return 0;
+        t->mAcceptTimeout = *val;
+        break;
     default:
         return -2;
     }
+    return 0;
 }
 
 
 
-s32 AT_TCP_GetOpt(s16 arg0, s16 arg1, s32 *arg2) {
-    s16 var_r0;
-    u8 *temp_r4;
+/* Reads socket option opt of socket s into *val (see AT_TCP_SetOpt). */
+s32 AT_TCP_GetOpt(s16 s, s16 opt, s32 *val) {
+    s16 r;
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    {
-        Tcb *t_ = gTcbTable;
-        t_ += arg0;
-        temp_r4 = (u8 *)t_;
-    }
-    switch (arg1) {                                 /* irregular */
+    t = gTcbTable;
+    t += s;
+    switch (opt) {
     case 0x8:
-        *arg2 = (s16) FIELD(temp_r4, s16 *, 0x2D4) >> 1;
-        return 0;
+        *val = FIELD(t, s16 *, 0x2D4) >> 1;
+        break;
     case 0x1001:
-        *arg2 = FIELD(temp_r4, s32 *, 0x530);
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        *val = t->mSendSize;
+        break;
     case 0x1002:
-        *arg2 = FIELD(temp_r4, s32 *, 0x534);
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        *val = t->mRecvSize;
+        break;
     case 0x2001:
-        if ((u32) FIELD(temp_r4, u32 *, 0x53C) != 0U) {
-            *arg2 = 1;
+        if (t->m53C != 0) {
+            *val = 1;
         } else {
-            *arg2 = 0;
+            *val = 0;
         }
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        break;
     case 0x2002:
-        if (FIELD(temp_r4, u8 *, 0x2E8) & 1) {
-            *arg2 = 1;
+        if (FIELD(t, u8 *, 0x2E8) & 1) {
+            *val = 1;
         } else {
-            *arg2 = 0;
+            *val = 0;
         }
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        break;
     case 0x2004:
-        *arg2 = FIELD(temp_r4, s32 *, 0x540);
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        *val = FIELD(t, s32 *, 0x540);
+        break;
     case 0x2008:
-        if (FIELD(temp_r4, u8 *, 0xB) & 4) {
-            *arg2 = 1;
+        if (t->mFlags & 4) {
+            *val = 1;
         } else {
-            *arg2 = 0;
+            *val = 0;
         }
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        break;
     case 0x2010:
-        *arg2 = (s32) FIELD(temp_r4, u16 *, 0x264);
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        *val = t->mMaxSeg;
+        break;
     case 0x2020:
-        if (FIELD(temp_r4, u8 *, 0xB) & 0x40) {
-            *arg2 = 1;
+        if (t->mFlags & 0x40) {
+            *val = 1;
         } else {
-            *arg2 = 0;
+            *val = 0;
         }
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        break;
     case 0x2040:
-        *arg2 = FIELD(temp_r4, s32 *, 0x544);
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        *val = t->mRecvTimeout;
+        break;
     case 0x2080:
-        *arg2 = FIELD(temp_r4, s32 *, 0x548);
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        *val = t->mSendTimeout;
+        break;
     case 0x2100:
-        *arg2 = FIELD(temp_r4, s32 *, 0x54C);
-        /* Duplicate return node #53. Try simplifying control flow for better match */
-        return 0;
+        *val = t->mAcceptTimeout;
+        break;
     default:
         return -2;
     }
+    return 0;
 }
 
 
@@ -1097,101 +1070,92 @@ s32 AT_TCP_AcceptNow(s16 arg0) {
 
 
 
-s32 AT_TCP_Accept(s16 arg0, s32 arg1, s32 arg2) {
-    s16 var_r0;
-    s16 var_r5;
-    u8 *temp_r8;
-    u8 *var_r30;
+/* Accepts on listening socket s (state 1). If a connection that came in
+ * on s is waiting, it is reported to the callback now; otherwise the
+ * callback (and its argument) are kept for when one arrives. */
+s32 AT_TCP_Accept(s16 s, s32 func, s32 arg) {
+    s16 r;
+    Tcb *t;
+    s16 i;
+    Tcb *c;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    {
-        Tcb *t_ = gTcbTable;
-        t_ += arg0;
-        temp_r8 = (u8 *)t_;
-    }
-    if ((s16) FIELD(temp_r8, s16 *, 6) != 1) {
+    t = gTcbTable;
+    t += s;
+    if (t->mState != 1) {
         return -4;
     }
-    var_r30 = ((u8*)gTcbTable);
-    var_r5 = 0;
-loop_15:
-    if (var_r5 >= (s16) FIELD(&AT_TcpParam, s16 *, 4)) {
-        FIELD(temp_r8, s32 *, 0x2C8) = arg1;
-        FIELD(temp_r8, s32 *, 0x2CC) = arg2;
-        return 0;
+    c = gTcbTable;
+    for (i = 0; i < (s16) FIELD(&AT_TcpParam, s16 *, 4); c++, i++) {
+        if (c->mUsed != 0 && FIELD(c, s16 *, 8) == (u16)s) {
+            AT_API_AcceptNotify((u8 *)c + 0x27C, c->mLocalPort, c->mRemotePort);
+            c->m2D0 = arg;
+            return 0;
+        }
     }
-    if (((u16) FIELD(var_r30, u16 *, 4) != 0) && ((s16) FIELD(var_r30, s16 *, 8) == (s32) (u16) arg0)) {
-        AT_API_AcceptNotify(var_r30 + 0x27C, FIELD(var_r30, u16 *, 0x268), FIELD(var_r30, u16 *, 0x26A));
-        FIELD(var_r30, s32 *, 0x2D0) = arg2;
-        return 0;
-    }
-    var_r30 += 0x55C;
-    var_r5 += 1;
-    goto loop_15;
+    t->m2C8 = func;
+    FIELD(t, s32 *, 0x2CC) = arg;
+    return 0;
 }
 
 
 
-s32 AT_TCP_Bind(s16 arg0, u8 *arg1, u16 arg2) {
-    s16 var_r0;
-    s16 var_r26;
-    u8 *temp_r30;
-    u8 *var_r25;
+/* Binds socket s to local address addr and port (0: pick a free one).
+ * A port another socket holds on an overlapping address is refused (-3)
+ * unless that socket is in state 10 with flag 0x80, which is deleted.
+ * -4: no such socket, -6: addr is not ours. */
+s32 AT_TCP_Bind(s16 s, u8 *addr, u16 port) {
+    s16 r;
+    Tcb *t;
+    s16 i;
+    Tcb *o;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    {
-        Tcb *t_ = gTcbTable;
-        t_ += arg0;
-        temp_r30 = (u8 *)t_;
-    }
-    if ((u16) FIELD(temp_r30, u16 *, 0x268) != 0) {
+    t = gTcbTable;
+    t += s;
+    if (t->mLocalPort != 0) {
         return -3;
     }
-    if (AT_IP_MatchMyIpaddr(arg1) < 0) {
+    if (AT_IP_MatchMyIpaddr(addr) < 0) {
         return -6;
     }
-    if (arg2 == 0) {
-        FIELD(temp_r30, u16 *, 0x268) = AT_TCP_GenerateMyPort();
-        goto block_28;
-    }
-    var_r25 = ((u8*)gTcbTable);
-    var_r26 = 0;
-loop_26:
-    if (var_r26 >= (s16) FIELD(&AT_TcpParam, s16 *, 4)) {
-        FIELD(temp_r30, u16 *, 0x268) = arg2;
-block_28:
-        AT_memcpy(temp_r30 + 0x290, arg1, 0x14);
-        return 0;
-    }
-    if (((u16) FIELD(var_r25, u16 *, 4) != 0) && (var_r25 != temp_r30) && ((u16) FIELD(var_r25, u16 *, 0x268) == arg2) && ((AT_IP_IsAnyAddress(arg1) != 0) || (AT_IP_IsAnyAddress(var_r25 + 0x290) != 0) || (AT_IP_AddrCmp(var_r25 + 0x290, arg1) == 0))) {
-        if (((s16) FIELD(var_r25, s16 *, 6) == 0xA) && (FIELD(var_r25, u8 *, 0xB) & 0x80)) {
-            AT_TCP_TcbDelete(var_r25);
-            goto block_25;
+    if (port == 0) {
+        t->mLocalPort = AT_TCP_GenerateMyPort();
+    } else {
+        o = gTcbTable;
+        for (i = 0; i < (s16) FIELD(&AT_TcpParam, s16 *, 4); o++, i++) {
+            if (o->mUsed != 0 && o != t && o->mLocalPort == port &&
+                (AT_IP_IsAnyAddress(addr) != 0 || AT_IP_IsAnyAddress(o->mLocalAddr) != 0 ||
+                 AT_IP_AddrCmp(o->mLocalAddr, addr) == 0)) {
+                if (o->mState == 10 && (o->mFlags & 0x80)) {
+                    AT_TCP_TcbDelete((u8 *)o);
+                } else {
+                    return -3;
+                }
+            }
         }
-        return -3;
+        t->mLocalPort = port;
     }
-block_25:
-    var_r25 += 0x55C;
-    var_r26 += 1;
-    goto loop_26;
+    AT_memcpy(t->mLocalAddr, addr, 0x14);
+    return 0;
 }
 
 
@@ -1244,58 +1208,59 @@ s16 AT_TCP_Socket(void) {
 
 
 
-void AT_TCP_TcbInit(s16 arg0) {
-    s16 var_r5;
-    u16 temp_r0;
-    u8 *temp_r31;
-    u8 *var_r4;
+/* Clamps a timer value into [lo, hi] (BSD's TCPT_RANGESET). */
+#define TCPT_RANGESET(tv, value, lo, hi)                                     \
+    do {                                                                     \
+        (tv) = (value);                                                      \
+        if ((tv) < (lo)) {                                                   \
+            (tv) = (lo);                                                     \
+        } else if ((tv) > (hi)) {                                            \
+            (tv) = (hi);                                                     \
+        }                                                                    \
+    } while (0)
 
-    temp_r31 = ((u8*)&gTcbTable[arg0]);
-    FIELD(temp_r31, s8 *, 0) = 0x54;
-    FIELD(temp_r31, s8 *, 1) = 0x43;
-    FIELD(temp_r31, s8 *, 2) = 0x42;
-    FIELD(temp_r31, s8 *, 3) = (s8) arg0;
-    FIELD(temp_r31, s16 *, 4) = 1;
-    FIELD(temp_r31, s16 *, 6) = 0;
-    FIELD(temp_r31, s16 *, 0x264) = 0x7FFF;
-    FIELD(temp_r31, s16 *, 0x266) = 0x218;
-    FIELD(temp_r31, s8 *, 0xB) = 0;
-    FIELD(temp_r31, s8 *, 0xA) = 0;
-    FIELD(temp_r31, s16 *, 0x24C) = 0;
-    FIELD(temp_r31, s16 *, 0x24E) = 0x18;
-    FIELD(temp_r31, u16 *, 0x254) = 0xCU;
-    temp_r0 = FIELD(temp_r31, u16 *, 0x254);
-    if (temp_r0 < 2U) {
-        FIELD(temp_r31, u16 *, 0x254) = 2U;
-    } else if (temp_r0 > 0x80U) {
-        FIELD(temp_r31, u16 *, 0x254) = 0x80U;
+/* Resets slot s of the Tcb table to a fresh, unconnected socket with the
+ * stack's default options. */
+void AT_TCP_TcbInit(s16 s) {
+    Tcb *t;
+    TcbRange *r;
+    s16 i;
+
+    t = gTcbTable;
+    t += s;
+    t->unk0[0] = 'T';
+    t->unk0[1] = 'C';
+    t->unk0[2] = 'B';
+    t->unk0[3] = s;
+    t->mUsed = 1;
+    t->mState = 0;
+    t->mMaxSeg = 0x7FFF;
+    t->m266 = 536;
+    t->mFlags = 0;
+    t->unk8[2] = 0;
+    FIELD(t, s16 *, 0x24C) = 0;
+    FIELD(t, s16 *, 0x24E) = 24;
+    TCPT_RANGESET(t->m254, 12, 2, 128);
+    FIELD(t, s32 *, 0x240) = 0xFFFF;
+    FIELD(t, s16 *, 8) = -1;
+    AT_TCP_CancelAllTimer((u8 *)t);
+    AT_memset((u8 *)t + 0x2D6, 0, 3);
+    AT_memset((u8 *)t + 0x2DC, 0, 0xC);
+    FIELD(t, u8 *, 0x2E8) = FIELD(&AT_TcpParam, u8 *, 0x50);
+    for (r = t->mSack, i = 0; i < 5; i++, r++) {
+        r->mEnd = 0;
+        r->mStart = 0;
     }
-    FIELD(temp_r31, s32 *, 0x240) = 0xFFFF;
-    FIELD(temp_r31, s16 *, 8) = -1;
-    AT_TCP_CancelAllTimer(temp_r31);
-    AT_memset(temp_r31 + 0x2D6, 0, 3);
-    AT_memset(temp_r31 + 0x2DC, 0, 0xC);
-    var_r4 = temp_r31 + 0x2F8;
-    var_r5 = 0;
-    FIELD(temp_r31, u8 *, 0x2E8) = (u8) FIELD(&AT_TcpParam, u8 *, 0x50);
-loop_6:
-    if (var_r5 < 5) {
-        FIELD(var_r4, s32 *, 4) = 0;
-        var_r5 += 1;
-        FIELD(var_r4, s32 *, 0) = 0;
-        var_r4 += 8;
-        goto loop_6;
-    }
-    FIELD(temp_r31, s16 *, 0x320) = -1;
-    FIELD(temp_r31, s32 *, 0x530) = (s32) FIELD(&AT_TcpParam, s32 *, 8);
-    FIELD(temp_r31, s32 *, 0x534) = (s32) FIELD(&AT_TcpParam, s32 *, 0xC);
-    FIELD(temp_r31, s32 *, 0x2D0) = 0;
-    FIELD(temp_r31, s32 *, 0x53C) = (s32) FIELD(&AT_TcpParam, s16 *, 0x26);
-    FIELD(temp_r31, s16 *, 0x538) = 0;
-    FIELD(temp_r31, s32 *, 0x540) = (s32) FIELD(&AT_TcpParam, u8 *, 0xA2);
-    FIELD(temp_r31, s32 *, 0x544) = 0;
-    FIELD(temp_r31, s32 *, 0x548) = 0;
-    FIELD(temp_r31, s32 *, 0x54C) = 0;
+    FIELD(t, s16 *, 0x320) = -1;
+    t->mSendSize = FIELD(&AT_TcpParam, u32 *, 8);
+    t->mRecvSize = FIELD(&AT_TcpParam, u32 *, 0xC);
+    t->m2D0 = 0;
+    t->m53C = FIELD(&AT_TcpParam, s16 *, 0x26);
+    FIELD(t, s16 *, 0x538) = 0;
+    FIELD(t, u32 *, 0x540) = FIELD(&AT_TcpParam, u8 *, 0xA2);
+    t->mRecvTimeout = 0;
+    t->mSendTimeout = 0;
+    t->mAcceptTimeout = 0;
 }
 
 
