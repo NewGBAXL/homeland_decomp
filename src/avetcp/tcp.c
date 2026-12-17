@@ -1109,7 +1109,7 @@ u8 *AT_TCP_ComeSynListen(u8 *lis, u16 *sport, u8 *src, u8 *dst) {
     t->m2D0 = l->m2D0;
     FIELD(t, s16 *, 8) = TCB_INDEX(l); /* the listener */
     l->mQueued++;
-    FIELD(t, u8 *, 0x2E8) = FIELD(l, u8 *, 0x2E8);
+    t->mSackFlags = l->mSackFlags;
     t->m53C = l->m53C;
     FIELD(t, s32 *, 0x540) = FIELD(l, s32 *, 0x540);
     t->mFlags = l->mFlags;

@@ -668,9 +668,9 @@ s32 AT_TCP_SetOpt(s16 s, s16 opt, u32 *val) {
         break;
     case 0x2002:
         if (*val != 0) {
-            FIELD(t, u8 *, 0x2E8) |= 1;
+            t->mSackFlags |= 1;
         } else {
-            FIELD(t, u8 *, 0x2E8) &= ~1;
+            t->mSackFlags &= ~1;
         }
         break;
     case 0x2004:
@@ -751,7 +751,7 @@ s32 AT_TCP_GetOpt(s16 s, s16 opt, s32 *val) {
         }
         break;
     case 0x2002:
-        if (FIELD(t, u8 *, 0x2E8) & 1) {
+        if (t->mSackFlags & 1) {
             *val = 1;
         } else {
             *val = 0;
@@ -1225,7 +1225,7 @@ void AT_TCP_TcbInit(s16 s) {
     t->mUsed = 1;
     t->mState = 0;
     t->mMaxSeg = 0x7FFF;
-    t->m266 = 536;
+    t->mPeerMss = 536;
     t->mFlags = 0;
     t->unk8[2] = 0;
     FIELD(t, s16 *, 0x24C) = 0;
@@ -1236,7 +1236,7 @@ void AT_TCP_TcbInit(s16 s) {
     AT_TCP_CancelAllTimer((u8 *)t);
     AT_memset((u8 *)t + 0x2D6, 0, 3);
     AT_memset((u8 *)t + 0x2DC, 0, 0xC);
-    FIELD(t, u8 *, 0x2E8) = FIELD(&AT_TcpParam, u8 *, 0x50);
+    t->mSackFlags = FIELD(&AT_TcpParam, u8 *, 0x50);
     for (r = t->mSack, i = 0; i < 5; i++, r++) {
         r->mEnd = 0;
         r->mStart = 0;

@@ -137,7 +137,7 @@ typedef struct Tcb {
     /* 0x258 */ u32 mRxtShift;        /* retransmits so far (backoff index) */
     /* 0x25C */ s16 mTimers[4];       /* slow ticks left: rexmt, persist, keep, 2msl */
     /* 0x264 */ u16 mMaxSeg;         /* largest segment to send (option 0x2010) */
-    /* 0x266 */ s16 m266;
+    /* 0x266 */ u16 mPeerMss;         /* the MSS the peer offered (536 if none) */
     /* 0x268 */ u16 mLocalPort;
     /* 0x26A */ u16 mRemotePort;
     /* 0x26C */ u8 unk26C[0x27C - 0x26C];
@@ -153,7 +153,9 @@ typedef struct Tcb {
     /* 0x2CC */ u8 unk2CC[4];
     /* 0x2D0 */ s32 m2D0;
     /* 0x2D4 */ s16 mKeepTime;        /* keep-alive time (option 8), slow ticks */
-    /* 0x2D6 */ u8 unk2D6[0x2EC - 0x2D6];
+    /* 0x2D6 */ u8 unk2D6[0x2E8 - 0x2D6];
+    /* 0x2E8 */ u8 mSackFlags;        /* 1: we offer SACK (option 0x2002), 2: the peer agreed */
+    /* 0x2E9 */ u8 unk2E9[3];
     /* 0x2EC */ s32 mSentBytes;       /* bytes sent and not yet timed */
     /* 0x2F0 */ u8 unk2F0[0x2F8 - 0x2F0];
     /* 0x2F8 */ TcbRange mSack[5];   /* the SACK blocks to report, newest first */

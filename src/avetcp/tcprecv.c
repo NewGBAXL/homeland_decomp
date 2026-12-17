@@ -1073,90 +1073,70 @@ drop:
 
 
 
-s32 AT_TCP_ParseOpt(u8 *arg0, u8 *arg1, s16 arg2, u8 *arg3) {
-    u16 sp1C;
-    u16 sp18;
-    s16 var_r27;
-    s16 var_r29;
-    s32 temp_r30;
-    s32 temp_r3_2;
-    s32 var_r26;
-    u16 var_r4;
-    u8 temp_r0;
-    u8 temp_r3;
-    u8 var_r28;
-    u8 *temp_r31;
-    u8 *var_r20;
-    u8 *var_r23;
-    u8 *var_r25;
+/* Reads the TCP options of segment hdr (BSD's tcp_dooptions): the MSS
+ * (on a SYN), SACK-permitted (when we offer SACK) and SACK blocks, which
+ * go to AT_TCP_SackdUpdate. Then takes the smaller of the peer's MSS
+ * and ours as the segment size.
+ * NONMATCHING (96%): register allocation only. */
+s32 AT_TCP_ParseOpt(u8 *tcb, u8 *opt, s16 len, u8 *hdr) {
+    TcbRange *blocks = (TcbRange *)((u8 *)&AT_TcpParam + 0x78); /* [4] */
+    s32 n;
+    s16 i;
+    u8 olen;
+    s16 k;
+    u32 maxEnd;
+    u8 *p;
+    u8 *cp;
+    TcbRange *b;
+    Tcb *t = (Tcb *)tcb;
+    u16 mss;
+    u32 v;
+    u8 kind;
 
-    temp_r31 = ((u8*)&AT_TcpParam) + 0x78;
-    var_r23 = arg1;
-    var_r29 = 0;
-loop_27:
-    if (var_r29 < arg2) {
-        temp_r0 = FIELD(var_r23, u8 *, 0);
-        if (temp_r0 != 0) {
-            if (temp_r0 == 1) {
-                var_r28 = 1;
-            } else {
-                var_r28 = FIELD(var_r23, u8 *, 1);
-                switch ((s32) temp_r0) {            /* irregular */
-                case 2:
-                    if ((var_r28 == 4) && (FIELD(arg3, u8 *, 0xD) & 2)) {
-                        AT_memcpy(&sp1C, var_r23 + 2, 2);
-                        FIELD(arg0, u16 *, 0x266) = sp1C;
+    for (cp = opt, i = 0; i < len; i += olen, cp += olen) {
+        kind = cp[0];
+        if (kind == 0) { /* end of options */
+            break;
+        }
+        if (kind == 1) { /* no-op */
+            olen = 1;
+            continue;
+        }
+        olen = cp[1];
+        switch (kind) {
+        case 2: /* MSS */
+            if (olen == 4 && (((TcpHdr *)hdr)->mFlags & 2)) {
+                AT_memcpy(&mss, cp + 2, 2);
+                t->mPeerMss = mss;
+            }
+            break;
+        case 4: /* SACK permitted */
+            if (olen == 2 && (t->mSackFlags & 1)) {
+                t->mSackFlags |= 2;
+            }
+            break;
+        case 5: /* SACK blocks */
+            maxEnd = t->mSndUna;
+            if ((olen - 2) % 8 == 0 && olen <= 34 && olen >= 10) {
+                n = (olen - 2) / 8;
+                for (b = blocks, p = cp + 2, k = 0; k < n; b++, k++) {
+                    AT_memcpy(&v, p, 4);
+                    b->mStart = v;
+                    AT_memcpy(&v, p + 4, 4);
+                    p += 8;
+                    b->mEnd = v;
+                    if ((s32)(b->mEnd - maxEnd) > 0) {
+                        maxEnd = b->mEnd;
                     }
-                    break;
-                case 4:
-                    if (var_r28 == 2) {
-                        temp_r3 = FIELD(arg0, u8 *, 0x2E8);
-                        if (temp_r3 & 1) {
-                            FIELD(arg0, u8 *, 0x2E8) = (u8) (temp_r3 | 2);
-                        }
-                    }
-                    break;
-                case 5:
-                    var_r26 = FIELD(arg0, s32 *, 0x208);
-                    if ((((var_r28 - 2) % 8) == 0) && (var_r28 <= 0x22U) && (var_r28 >= 0xAU)) {
-                        var_r20 = temp_r31;
-                        var_r25 = var_r23 + 2;
-                        temp_r30 = (s32) (var_r28 - 2) / 8;
-                        var_r27 = 0;
-loop_23:
-                        if (var_r27 < temp_r30) {
-                            AT_memcpy(&sp18, var_r25, 4);
-                            FIELD(var_r20, s32 *, 0) = (s32) sp18;
-                            AT_memcpy(&sp18, var_r25 + 4, 4);
-                            var_r25 += 8;
-                            FIELD(var_r20, s32 *, 4) = (s32) sp18;
-                            temp_r3_2 = FIELD(var_r20, s32 *, 4);
-                            if ((temp_r3_2 - var_r26) > 0) {
-                                var_r26 = temp_r3_2;
-                            }
-                            var_r20 += 8;
-                            var_r27 += 1;
-                            goto loop_23;
-                        }
-                        AT_TCP_SackdUpdate(arg0, arg3, temp_r31, (s16) temp_r30);
-                        if (AT_TCP_SackdCheckSndMax(arg0, var_r26) != 0) {
-                            FIELD(arg0, s32 *, 0x328) = (s32) FIELD(arg0, s32 *, 0x208);
-                        }
-                    }
-                    break;
+                }
+                AT_TCP_SackdUpdate(tcb, hdr, (u8 *)blocks, n);
+                if (AT_TCP_SackdCheckSndMax(tcb, maxEnd) != 0) {
+                    FIELD(t, u32 *, 0x328) = t->mSndUna;
                 }
             }
-            var_r29 += var_r28;
-            var_r23 += var_r28;
-            goto loop_27;
+            break;
         }
     }
-    var_r4 = FIELD(arg0, u16 *, 0x266);
-    if ((s32) var_r4 < AT_TCP_Mss(arg0)) {
-
-    } else {
-        var_r4 = (u16) AT_TCP_Mss(arg0);
-    }
-    FIELD(arg0, u16 *, 0x264) = var_r4;
+    t->mMaxSeg = t->mPeerMss < AT_TCP_Mss(tcb) ? t->mPeerMss : AT_TCP_Mss(tcb);
     return 0;
 }
