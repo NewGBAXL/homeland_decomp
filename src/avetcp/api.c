@@ -102,6 +102,7 @@ s16 AT_MP_Init(void);
 s16 AT_VP_Init(void);
 s16 AT_TCP_Init(void);
 s16 AT_REASM_Init(void);
+s16 AT_UDP_Init(void);
 s16 AT_IP4_Init(void);
 s16 AT_IP6_Init(void);
 s16 AT_IP4_RouteInit(void);
@@ -132,7 +133,10 @@ s32 avetcp_term(void) {
 
 
 /* Starts the stack, module by module (stopping the started ones when one
- * fails). */
+ * fails).
+ * NONMATCHING (99%): the original tests the build string's first byte with
+ * cmpwi (lbz, no extsb), and this gives cmplwi. '\n', [0] and a u8 pointer
+ * make no difference. */
 s16 avetcp_init(void) {
     s16 r;
 
@@ -144,7 +148,7 @@ s16 avetcp_init(void) {
     }
     r = AT_TASK_Init(call_count_461++);
     if (r < 0) {
-        return r;
+        goto out;
     }
     r = AT_MP_Init();
     if (r < 0) {
@@ -217,6 +221,7 @@ stop2:
     AT_MP_Term();
 stop1:
     AT_TASK_Term();
+out:
     return r;
 }
 
