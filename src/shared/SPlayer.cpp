@@ -50,6 +50,7 @@ static const u32 sZoneSizes[8] = {0x6000, 0x6000, 0xC000, 0x4000, 0x10000, 0x400
 #include "game/ManualMsgSender.h"
 #include "game/Phenomenon.h"
 #include "game/Random.h"
+#include "game/BitArray.h"
 #include "game/main/mpsStream.h"
 
 #ifdef MODULE_SERVER
@@ -410,11 +411,11 @@ void SPlayer::V90(int noWarp) {
     flags.Clear();
     flags.Push(p->m4EC == 0);
     flags.Push(p->mType == 0x8014);
-    flags.Push(p->mHandsReady != 0);
-    flags.Push(p->unk4A != 0);
-    flags.Push(p->m165 != 0);
+    flags.Push(p->mHandsReady);
+    flags.Push(p->unk4A);
+    flags.Push(p->m165);
     flags.Push(ActionId(p) == 3);
-    flags.Push(p->mActive49 != 0);
+    flags.Push(p->mActive49);
 #ifdef MODULE_SERVER
     Vec2 pos = p->mPos;
     SendPlayer(p->mId, &pos, &p->mFacing, p->unk2, look, p->m44, p->m161, p->m162, p->m58, p->m5C, noWarp,
@@ -1356,12 +1357,15 @@ SMonster* CreatureCallC7BAC(CCreature* c);
 
 // Every monster binding it lets go (0x209).
 void SPlayer::V11C(int cause) {
-    BindList* list = &mBinders;
     bool bound = V114() != 0;
+    BindList* list = &mBinders;
     for (int i = 0; i < list->mCount;) {
         BindEntry entry = (*list)[i];
         if (entry.mKind == 1) {
             BindEntry binder = (*list)[i];
+            if (i >= list->mCount) {
+                HANG();
+            }
             mBinders.Erase(i);
             list = &mBinders;
             SCreature* c = mZone->Find(binder.mId);
@@ -1849,7 +1853,8 @@ void SPlayer::FaceTarget() {
         SCreature* c = mZone->Find(m59E);
         if (!c || c->mHp <= 0 || !fn_2_B5118(this, c)) {
             m59E = 0xFFFF;
-            SCreatureList list = GetWatchers(1);
+            SCreatureList list(0);
+            list = GetWatchers(1);
             for (int i = 0; i < list.mCount; i++) {
                 if (list[i]->mHp > 0) {
                     m59E = list[i]->mId;
@@ -2910,9 +2915,13 @@ ScriptValue GetScriptSlot(ScriptObject* obj, int index);
 void ScriptCall11E770(ScriptObject* obj);
 extern "C" u8 fn_2_CA618(SActionQueue* queue, u16 id, int count, const u16* ids);
 
-// The group of hands-holding creatures (ChainGather0BDD60.cpp).
+// The group of hands-holding creatures (ChainGather0BDD60.cpp). The ring has
+// a constructor and the iterator part is a base: the original copies a
+// ChainRing member by member (the pair, the five slots, head and count),
+// not as one 36-byte block.
 struct ChainCreature;
 struct ChainRing5 {
+    ChainRing5() {}
     SCreature* At(int i) {
         if (i >= (int)mCount) {
             HANG();
@@ -2927,10 +2936,12 @@ struct ChainRing5 {
     u32 mHead;
     u32 mCount;
 };
-struct ChainRing {
-    void Gather(ChainCreature* c);
+struct ChainIter {
     ChainRing5* mIter;
     int mIterIndex;
+};
+struct ChainRing : ChainIter {
+    void Gather(ChainCreature* c);
     ChainRing5 mRing;
 };
 
@@ -3132,47 +3143,31 @@ extern "C" void fn_4_2BFD8(SPlayer* p) {
 #endif
 
 // Which of the seven jump points' maps it has visited (0x262).
-template <int N>
-struct MapBits {
-    u8 Test(u32 i) const {
-        if (i >= N) {
-            HANG();
-        }
-        return (mBits[i >> 3] & (1 << (i & 7))) != 0;
-    }
-    s8 mBits[(N + 7) / 8];
-};
 #define gVisitedMaps sMarked // SZoneManager.cpp
-extern MapBits<0x146> gVisitedMaps;
+extern BitArray<0x146> gVisitedMaps;
 extern const ZonePoint gJumpPoints[];
 
-struct Bits8 {
-    Bits8() { mBits[0] = 0; }
-    void Clear() { mBits[0] = 0; }
-    void Set(u32 i) {
-        if (i >= 7) {
-            HANG();
-        }
-        mBits[i >> 3] |= 1 << (i & 7);
-    }
-    u8 mBits[1];
+// (Cleared twice: the constructor and the caller both store the zero.)
+struct JumpBits : BitArray<7> {
+    JumpBits() { Clear(); }
 };
 
 void SPlayer::SendJumpPoints(s8 a) {
-    Bits8 bits;
+    JumpBits bits;
     bits.Clear();
     if (mZone) {
         for (u32 i = 0; i < 7; i++) {
-            if (gVisitedMaps.Test(gJumpPoints[i].mMap)) {
-                bits.Set(i);
+            if (gVisitedMaps.Get(gJumpPoints[i].mMap)) {
+                bits.Set(i, 1);
             }
         }
         HostSendEscaped(this);
         u16 id = mId;
+        s8* data = bits.mBits;
         if (BeginHostMsg(0x262)) {
             HostWriteU16(id);
             HostWriteS8(a);
-            HostWriteData(bits.mBits, 1);
+            HostWriteData(data, 1);
             EndHostMsg();
         }
     }
@@ -3750,14 +3745,14 @@ void HostAddressParty(SCreature* c);
 // Its equipment charge (0x219).
 extern "C" void fn_2_BC208(SPlayer* p) {
     if (p->V88()) {
-        s16 value;
+        u16 value;
         if (HostBD10((u8*)p->V88())) {
             value = HostBD80(p->V88());
         } else {
             value = HostBD40(p->V88());
         }
-        u16 id = p->mId;
         s8 set = HostBD10((u8*)p->V88());
+        u16 id = p->mId;
         if (BeginHostMsg(0x219)) {
             HostWriteId(id);
             HostWriteS8(set);
