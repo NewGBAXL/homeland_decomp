@@ -419,54 +419,60 @@ s32 AT_PPP_Stat(u8 *arg0) {
 
 
 
+/* Starts a connection with the settings in arg0, copied into the control
+ * block; -1 if PPP is not configured or already running.
+ * NONMATCHING (99.7%): the constants 1 and 0 for the status flags sit in
+ * r4/r3, where the original has r3/r4. */
 s16 AT_PPP_Start(u8 *arg0) {
-    s32 var_r30;
+    u8 *g;
+    s16 r;
 
     if (AT_GC_CheckPppCfgFlag() == 0) {
         return -1;
     }
+    g = pppcb;
     AT_GetCounter(arg0 + 0x38);
     AT_WaitSemaphore(AT_PppTaskParam.mLock);
     if ((s16) PPP_Executing == 0) {
-        FIELD(pppcb, u16 *, 0) = (u16) FIELD(arg0, u16 *, 0);
-        FIELD(pppcb, s16 *, 2) = (s16) FIELD(arg0, s16 *, 2);
+        *(u16 *)g = (u16) FIELD(arg0, u16 *, 0);
+        *(s16 *)(g + 2) = (s16) FIELD(arg0, s16 *, 2);
         PPP_iptype = FIELD(arg0, s16 *, 2);
-        FIELD(pppcb, s16 *, 4) = (s16) FIELD(arg0, s16 *, 4);
-        FIELD(pppcb, s32 *, 0xC) = (s32) FIELD(arg0, s32 *, 8);
-        FIELD(pppcb, s32 *, 0x10) = (s32) FIELD(arg0, s32 *, 0xC);
-        FIELD(pppcb, s32 *, 0x14) = (s32) FIELD(arg0, s32 *, 0x10);
-        FIELD(pppcb, s32 *, 0x18) = (s32) FIELD(arg0, s32 *, 0x14);
-        AT_memcpy(pppcb + 0x7C, arg0 + 0x18, 0xA);
-        AT_memcpy(pppcb + 0x88, arg0 + 0x24, 0x10);
-        AT_memcpy(pppcb + 0x98, arg0 + 0x34, 0x10);
-        if ((s16) FIELD(pppcb, s16 *, 0x9A) == 0) {
-            FIELD(pppcb, s16 *, 0x9A) = (s16) FIELD(AT_PppDlParam, s16 *, 0x14);
+        *(s16 *)(g + 4) = (s16) FIELD(arg0, s16 *, 4);
+        *(s32 *)(g + 0xC) = (s32) FIELD(arg0, s32 *, 8);
+        *(s32 *)(g + 0x10) = (s32) FIELD(arg0, s32 *, 0xC);
+        *(s32 *)(g + 0x14) = (s32) FIELD(arg0, s32 *, 0x10);
+        *(s32 *)(g + 0x18) = (s32) FIELD(arg0, s32 *, 0x14);
+        AT_memcpy(g + 0x7C, arg0 + 0x18, 0xA);
+        AT_memcpy(g + 0x88, arg0 + 0x24, 0x10);
+        AT_memcpy(g + 0x98, arg0 + 0x34, 0x10);
+        if ((s16) *(s16 *)(g + 0x9A) == 0) {
+            *(s16 *)(g + 0x9A) = (s16) FIELD(AT_PppDlParam, s16 *, 0x14);
         }
-        FIELD(pppcb, s32 *, 0xA8) = (s32) FIELD(arg0, s32 *, 0x44);
-        FIELD(pppcb, s32 *, 0xAC) = (s32) FIELD(arg0, s32 *, 0x48);
-        FIELD(pppcb, s32 *, 0xB0) = (s32) FIELD(arg0, s32 *, 0x4C);
-        FIELD(pppcb, s32 *, 0xB4) = (s32) FIELD(arg0, s32 *, 0x50);
-        FIELD(pppcb, s32 *, 0xB8) = (s32) FIELD(arg0, s32 *, 0x54);
-        FIELD(pppcb, s32 *, 0xBC) = (s32) FIELD(arg0, s32 *, 0x58);
-        AT_memcpy(pppcb + 0xC0, arg0 + 0x5C, 8);
-        AT_memcpy(pppcb + 0xC8, arg0 + 0x64, 8);
+        *(s32 *)(g + 0xA8) = (s32) FIELD(arg0, s32 *, 0x44);
+        *(s32 *)(g + 0xAC) = (s32) FIELD(arg0, s32 *, 0x48);
+        *(s32 *)(g + 0xB0) = (s32) FIELD(arg0, s32 *, 0x4C);
+        *(s32 *)(g + 0xB4) = (s32) FIELD(arg0, s32 *, 0x50);
+        *(s32 *)(g + 0xB8) = (s32) FIELD(arg0, s32 *, 0x54);
+        *(s32 *)(g + 0xBC) = (s32) FIELD(arg0, s32 *, 0x58);
+        AT_memcpy(g + 0xC0, arg0 + 0x5C, 8);
+        AT_memcpy(g + 0xC8, arg0 + 0x64, 8);
         PPP_ConnectionStatus = 1;
         PPP_LastError = 0;
         PPP_OpenRequest = 1;
-        ppp_open_mode = (s32) FIELD(pppcb, u16 *, 0);
-        PPPConnectNotifyCall = (s32 (*)(s32, s32))FIELD(pppcb, s32 *, 0x18);
-        if (FIELD(pppcb, u16 *, 0) & 4) {
+        ppp_open_mode = (s32) *(u16 *)g;
+        PPPConnectNotifyCall = (s32 (*)(s32, s32))*(s32 *)(g + 0x18);
+        if (*(u16 *)g & 4) {
             PPP_pppoeFlag = 1;
         } else {
             PPP_pppoeFlag = 0;
         }
         AT_PPP_AUTH_MessageInit();
-        var_r30 = 0;
+        r = 0;
     } else {
-        var_r30 = -1;
+        r = -1;
     }
     AT_SignalSemaphore(AT_PppTaskParam.mLock);
-    return var_r30;
+    return r;
 }
 
 
