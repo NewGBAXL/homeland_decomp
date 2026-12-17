@@ -1161,7 +1161,7 @@ s16 len;
 const void* data;
 {
     DhcpOption* o;
-    DhcpOption* e;
+    s16* kind;
     u8* end;
     s32 i;
     s32 r;
@@ -1170,21 +1170,19 @@ const void* data;
     r = -1;
     for (i = 0; i < 12; i++, o++) {
         if (id == o->mId) {
-            e = dhcp_inf_tbl;
-            e += i;
+            kind = &dhcp_inf_tbl[i].mKind;
             r = 0;
-            switch (e->mKind) {
+            switch (*kind) {
             case 0:
             case 1:
                 if (data != 0) {
                     dhcp_inf_tbl[i].mSet = 1;
                     AT_memcpy(dhcp_inf_tbl[i].mData, data, dhcp_inf_tbl[i].mSize);
-                    if (e->mKind == 0) {
+                    if (*kind == 0) {
+                        end = dhcp_inf_tbl[i].mData;
                         if (len < dhcp_inf_tbl[i].mSize) {
-                            end = dhcp_inf_tbl[i].mData;
                             end += len;
                         } else {
-                            end = dhcp_inf_tbl[i].mData;
                             end += dhcp_inf_tbl[i].mSize - 1;
                         }
                         *end = 0;

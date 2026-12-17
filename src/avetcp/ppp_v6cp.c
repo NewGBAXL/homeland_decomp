@@ -248,8 +248,7 @@ typedef struct Ip6cpFsmDef {
     s8 mB;
     s32 mTimeout;
     void *mFuncs[11];
-    Ip6cpOptSet mLocal;
-    Ip6cpOptSet mPeer;
+    Ip6cpOptSet mOpts[2]; /* ours, the peer's */
 } Ip6cpFsmDef;
 
 
@@ -257,6 +256,7 @@ void PP_ipv6cp_init(u8 *arg0) {
     u8 *gb = (u8 *)ipv6cp_default;
     Ip6cpFsmDef *d = (Ip6cpFsmDef *)ipv6cp_constants;
     u8 *fsm = arg0 + 0xD4;
+    Ip6cpOptSet *o;
 
     d->mName = (void *)"IPv6cp";
     d->mProto = 0x8057;
@@ -279,12 +279,13 @@ void PP_ipv6cp_init(u8 *arg0) {
     d->mFuncs[10] = (void *)ipv6cp_reject;
     FIELD(arg0, u8 **, 0xE0) = arg0;
     FIELD(fsm, void **, 0x2C) = d;
-    FIELD(fsm, void **, 0x30) = &d->mLocal;
-    d->mLocal.mWant = *(Ip6cpTmpl *)gb;
-    d->mLocal.mCount = ipv6cp_negotiate;
-    d->mPeer.mWant = *(Ip6cpTmpl *)gb;
-    d->mPeer.mAllow = *(Ip6cpTmpl *)gb;
-    d->mPeer.mCount = ipv6cp_negotiate;
+    o = d->mOpts;
+    FIELD(fsm, void **, 0x30) = o;
+    o->mWant = *(Ip6cpTmpl *)gb;
+    o->mCount = ipv6cp_negotiate;
+    o[1].mWant = *(Ip6cpTmpl *)gb;
+    o[1].mAllow = *(Ip6cpTmpl *)gb;
+    o[1].mCount = ipv6cp_negotiate;
     PP_fsm_init(fsm);
 }
 

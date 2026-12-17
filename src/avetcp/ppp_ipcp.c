@@ -184,8 +184,7 @@ typedef struct PppFsmDef {
     s8 mB;
     s32 mTimeout;
     void *mFuncs[11];
-    PppOptSet mLocal;
-    PppOptSet mPeer;
+    PppOptSet mOpts[2]; /* ours, the peer's */
 } PppFsmDef;
 s32 PP_doipcp_compress(s16 arg0, u8 *arg1);
 s32 PP_doipcp_remote_dns2_address(u8 *arg0, s32 arg1);
@@ -361,7 +360,10 @@ s32 PP_ipcp_monitor(PppFsmHead *fsm) {
 #define LCP_DEF (*(PppFsmDef *)ipcp_constants)
 
 void PP_ipcp_init(u8 *arg0) {
+    u8 *gb = (u8 *)ipcp_default;
     PppFsmDef *d = (PppFsmDef *)ipcp_constants;
+    u8 *fsm = arg0 + 0x6C;
+    PppOptSet *o;
 
     d->mName = (void *)"IPcp";
     d->mProto = 0x8021;
@@ -383,14 +385,15 @@ void PP_ipcp_init(u8 *arg0) {
     d->mFuncs[9] = (void *)ipcp_nak;
     d->mFuncs[10] = (void *)ipcp_reject;
     FIELD(arg0, u8 **, 0x78) = arg0;
-    FIELD(arg0, void **, 0x98) = d;
-    FIELD(arg0, void **, 0x9C) = &d->mLocal;
-    d->mLocal.mWant = *(PppOptTmpl *)ipcp_default;
-    d->mLocal.mCount = 6;
-    d->mPeer.mWant = *(PppOptTmpl *)ipcp_default;
-    d->mPeer.mAllow = *(PppOptTmpl *)ipcp_default;
-    d->mPeer.mCount = 6;
-    PP_fsm_init(arg0 + 0x6C);
+    o = d->mOpts;
+    FIELD(fsm, void **, 0x2C) = d;
+    FIELD(fsm, void **, 0x30) = o;
+    o[0].mWant = *(PppOptTmpl *)gb;
+    o[0].mCount = 6;
+    o[1].mWant = *(PppOptTmpl *)gb;
+    o[1].mAllow = *(PppOptTmpl *)gb;
+    o[1].mCount = 6;
+    PP_fsm_init(fsm);
 }
 
 

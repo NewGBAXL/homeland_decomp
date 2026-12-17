@@ -227,8 +227,7 @@ typedef struct LcpFsmDef {
     s8 mB;
     s32 mTimeout;
     void *mFuncs[11];
-    LcpOptSet mLocal;
-    LcpOptSet mPeer;
+    LcpOptSet mOpts[2]; /* ours, the peer's */
 } LcpFsmDef;
 
 
@@ -236,6 +235,7 @@ void PP_lcp_init(u8 *arg0) {
     u8 *gb = (u8 *)lcp_default;
     LcpFsmDef *d = (LcpFsmDef *)lcp_constants;
     u8 *fsm = arg0 + 4;
+    LcpOptSet *o;
 
     d->mName = (void *)"Lcp";
     d->mProto = 0xC021;
@@ -258,12 +258,13 @@ void PP_lcp_init(u8 *arg0) {
     d->mFuncs[10] = (void *)lcp_reject;
     FIELD(arg0, u8 **, 0x10) = arg0;
     FIELD(fsm, void **, 0x2C) = d;
-    FIELD(fsm, void **, 0x30) = &d->mLocal;
-    d->mLocal.mWant = *(LcpTmpl *)gb;
-    d->mLocal.mCount = 0x1AE;
-    d->mPeer.mWant = *(LcpTmpl *)gb;
-    d->mPeer.mAllow = *(LcpTmpl *)gb;
-    d->mPeer.mCount = 0x1AE;
+    o = d->mOpts;
+    FIELD(fsm, void **, 0x30) = o;
+    o->mWant = *(LcpTmpl *)gb;
+    o->mCount = 0x1AE;
+    o[1].mWant = *(LcpTmpl *)gb;
+    o[1].mAllow = *(LcpTmpl *)gb;
+    o[1].mCount = 0x1AE;
     PP_fsm_init(fsm);
 }
 

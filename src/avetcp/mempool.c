@@ -588,9 +588,9 @@ s32 AT_MP_Init(void) {
 
 /* Frees the packet piece ref names (or the AT_Malloc block, kind 4) and
  * merges the free slots around it.
- * NONMATCHING (89%): the original reaches the slot by lhau and walks two
- * slot pointers (prev/cur) down. Indexed b->mSlot[i] here gives other
- * registers. A two-pointer for loop scored 88.7. */
+ * NONMATCHING (92%): the original reaches the first slot by lhau (a pointer
+ * to its state, as a local, gives the same code as this) and walks two slot
+ * pointers down the loop; pointer locals scored 90, an s16 j lower. */
 s32 AT_MP_Free(u8 *ref) {
     PktRef *r = (PktRef *)ref;
     PktBlk *b;
@@ -626,19 +626,19 @@ s32 AT_MP_Free(u8 *ref) {
     } else {
         j = k + 1;
     }
-    for (i = j - 1; i >= 0; i--) {
+    for (i = j - 1; i >= 0; i--, j--) {
         if (b->mSlot[i].mState == 0) {
             b->mSlot[i].mState = -1;
-            b->mSlot[i + 1].mState = 0;
-            b->mSlot[i].mOff = b->mSlot[i + 1].mOff;
-            b->mSlot[i].mLen = b->mSlot[i + 1].mLen;
-            b->mSlot[i + 1].mOff += b->mSlot[i].mLen;
-            b->mSlot[i + 1].mLen = 0;
+            b->mSlot[j].mState = 0;
+            b->mSlot[i].mOff = b->mSlot[j].mOff;
+            b->mSlot[i].mLen = b->mSlot[j].mLen;
+            b->mSlot[j].mOff += b->mSlot[i].mLen;
+            b->mSlot[j].mLen = 0;
         } else if (b->mSlot[i].mState == -1) {
-            b->mSlot[i + 1].mState = 0;
-            b->mSlot[i].mLen += b->mSlot[i + 1].mLen;
-            b->mSlot[i + 1].mLen = 0;
-            b->mSlot[i + 1].mOff = b->mSlot[i].mOff + b->mSlot[i].mLen;
+            b->mSlot[j].mState = 0;
+            b->mSlot[i].mLen += b->mSlot[j].mLen;
+            b->mSlot[j].mLen = 0;
+            b->mSlot[j].mOff = b->mSlot[i].mOff + b->mSlot[i].mLen;
         } else {
             break;
         }
