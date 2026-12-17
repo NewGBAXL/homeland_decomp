@@ -81,7 +81,7 @@ s32 AT_IP6_Open(void);
 s16 AT_IP6_PktSend(s32 arg0, s32 arg1, s16 arg2);
 s16 AT_IP6_PktMultiSend(s32 arg0, s32 arg1, s16 arg2);
 void AT_IP6_Timer(void);
-s32 AT_IP6_RouteIer(s16 arg0, u32 arg1, u8 *arg2);
+s32 AT_IP6_RouteIer(s16 idx, u32 event, u8 *info);
 void AT_IP6_TimerPathMTU(void);
 s16 AT_IP6_GetPathMTU();
 s32 AT_IP6_SetPathMTU(u8 *addr, s16 mtu);
@@ -89,7 +89,8 @@ s16 AT_IP6_GetMTU(s16 arg0);
 s32 AT_IP6_SrcAddrSel(u8 *out, u8 *dst, s16 n);
 s32 AT_IP6_InfoList();
 s32 AT_IP6_IfDown(s16 arg0);
-s16 AT_IP6_AutoAlias();
+struct Nd6PrefixInfo;
+s16 AT_IP6_AutoAlias(struct Nd6PrefixInfo *pi, s16 idx);
 s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4);
 s32 AT_IP6_IsReachable(u8 *arg0, s32 arg1);
 u8 *AT_IP6_RouteSearch(u8 *arg0, s32 arg1);
@@ -462,300 +463,208 @@ __declspec(section ".data") static s32 sIp6Pad = 0; /* the zero word between two
 #pragma explicit_zero_data off
 
 
-s32 AT_IP6_RouteIer(s16 arg0, u32 arg1, u8 *arg2) {
-    s32 *temp_r28;
-    s32 sp24;
-    s32 sp44;
-    s32 sp34;
-    s32 sp5C;
-    s16 var_r0_10;
-    u8 *gb = (u8 *)AT_Ip6RouteParam;
-    u8 *var_r28;
-    u8 *var_r29;
-    s16 var_r30;
-    s32 *temp_r25_2;
-    s16 temp_r3;
-    s16 var_r0;
-    s32 sp14;
-    s16 var_r0_2;
-    s16 var_r0_3;
-    s16 var_r0_4;
-    s16 var_r0_5;
-    s16 var_r0_6;
-    s16 var_r0_7;
-    s16 var_r0_8;
-    s16 var_r0_9;
-    s16 var_r25;
-    s16 var_r27;
-    s16 var_r27_2;
-    s16 var_r27_3;
-    s32 *temp_r28_2;
-    s16 var_r3;
-    s32 temp_r3_10;
-    s32 temp_r3_11;
-    s32 temp_r3_2;
-    s32 temp_r3_3;
-    s32 temp_r3_4;
-    s32 temp_r3_5;
-    s32 temp_r3_6;
-    s32 temp_r3_7;
-    s32 temp_r3_8;
-    s32 temp_r3_9;
-    u8 *temp_r25;
-    u8 *var_r26;
-    u8 *var_r26_2;
-    u8 *var_r26_3;
-    s32 *temp_r26;
-    s16 temp_r28_3;
+/* An IPv6 interface (0x30 bytes). */
+typedef struct Nd6If {
+    /* 0x00 */ s16 mState;
+    /* 0x02 */ s16 mIf;
+    /* 0x04 */ u8 mAddr[0x10];   /* the link-local address */
+    /* 0x14 */ s16 m14;       /* the prefix length */
+    /* 0x16 */ s16 mDadState;  /* 1 tentative, 4 preferred */
+    /* 0x18 */ s16 m18;
+    /* 0x1A */ s16 m1A;
+    /* 0x1C */ s16 mScope;
+    /* 0x1E */ s16 mDadCount;
+    /* 0x20 */ s16 mDadTimer;
+    /* 0x22 */ s16 mRsCount;
+    /* 0x24 */ s16 mRsTimer;
+    /* 0x26 */ s16 m26;        /* the MTU */
+    /* 0x28 */ u32 m28;     /* nonzero: pass ND events to AT_API_IERCall */
+    /* 0x2C */ Nd6AddrEnt *mAddrs;
+} Nd6If;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD_B(gb, s16 *, 2))) {
+/* A route (0x2A bytes): destination, gateway, interface, prefix length. */
+typedef struct Nd6Route {
+    /* 0x00 */ s16 mState;
+    /* 0x02 */ s16 mType;   /* 0..3; RouteIer's event 0 sets 1 */
+    /* 0x04 */ s16 mOrigin; /* 1..4 */
+    /* 0x06 */ s16 mIf;
+    /* 0x08 */ u8 mDst[0x10];
+    /* 0x18 */ u8 mGate[0x10];
+    /* 0x28 */ s16 mPrefix;
+} Nd6Route;
+
+/* The IPv6 state (AT_Ip6RouteParam) as AT_IP6_IfDown sees it. */
+typedef struct Nd6State {
+    /* 0x00 */ s16 mRouteCount;
+    /* 0x02 */ s16 mIfCount;
+    /* 0x04 */ s16 mAddrMax;
+    /* 0x06 */ s16 mDadTimeout;
+    /* 0x08 */ s16 mDadTransmits;
+    /* 0x0A */ u8 unkA[2];
+    /* 0x0C */ s16 mRsTimeout;
+    /* 0x0E */ s16 mRsTransmits;
+    /* 0x10 */ u8 unk10[2];
+    /* 0x12 */ s16 mMinMtu;
+    /* 0x14 */ u8 unk14[4];
+    /* 0x18 */ Nd6Route *mRoutes;
+    /* 0x1C */ Nd6If *mIfs;
+    /* 0x20 */ Nd6AddrEnt *mAddrPool; /* mAddrMax entries */
+} Nd6State;
+
+/* memcmp's sign as -1, 0 or 1. */
+static inline s16 Ip6Cmp(const void *a, const void *b) {
+    s32 r = AT_memcmp(a, b, 16);
+
+    if (r < 0) {
+        return -1;
+    } else if (r > 0) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Interface 0's link-local address into gate, if it is up. */
+static inline s16 Nd6DefaultGate(Nd6State *st, u8 *gate) {
+    if (st->mIfCount <= 0) {
+        return 0;
+    }
+    if (st->mIfs[0].mState != 1) {
+        return 0;
+    }
+    AT_memcpy(gate, st->mIfs[0].mAddr, 0x10);
+    return 1;
+}
+
+/* Deletes the first route to addr's plen-bit network through gate. */
+static inline void Nd6DelRoute(Nd6State *st, u8 *addr, s16 plen, u8 *gate) {
+    u8 dst[0x10];
+    s16 n;
+    Nd6Route *r;
+
+    AT_IP6_MakeNetAddr(dst, plen, addr);
+    n = st->mRouteCount;
+    r = st->mRoutes;
+
+    while (n > 0) {
+        if (r->mState == 1 && r->mPrefix == plen && Ip6Cmp(r->mDst, dst) == 0 && Ip6Cmp(r->mGate, gate) == 0) {
+            r->mState = 0;
+            break;
+        }
+        n--;
+        r++;
+    }
+}
+
+
+/* A prefix from a Router Advertisement (as AT_IP6_RouteIer passes it). */
+typedef struct Nd6PrefixInfo {
+    /* 0x0 */ u8 *mAddr;
+    /* 0x4 */ s16 mLen;
+    /* 0x8 */ u32 mPreferred;
+    /* 0xC */ u32 mValid;
+} Nd6PrefixInfo;
+
+/* The other events' data: an address, then a prefix length or (event 7)
+ * the new router, then (event 10) the old and new first hops. */
+typedef struct Nd6Event {
+    /* 0x0 */ u8 *mAddr;
+    /* 0x4 */ union {
+        s16 mLen;   /* events 0, 10 */
+        u8 mHops;   /* event 3 */
+        u32 mMtu;   /* event 4 */
+        u8 *mGate;  /* event 7 */
+    } m4;
+    /* 0x8 */ u8 *mOldGate;
+    /* 0xC */ u8 *mNewGate;
+} Nd6Event;
+
+/* A neighbour-discovery event on interface idx. It goes to the user's
+ * hook (AT_API_IERCall) when one is set. The stack acts on it itself
+ * unless the hook returns other than 1.
+ * NONMATCHING (99%): the original keeps ok in r3 across the hook call
+ * (not r4 plus a mr) and its frame is 8 bytes bigger. An s32 ok is worse. */
+s32 AT_IP6_RouteIer(s16 idx, u32 event, u8 *info) {
+    Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
+    Nd6Event *ev = (Nd6Event *)info;
+    u8 zero[0x10];
+    Nd6If *ifp;
+    s16 i;
+    Nd6Route *r;
+    s16 ok;
+
+    if (idx < 0 || idx >= st->mIfCount) {
         return -0x10A;
     }
-    temp_r25 = (u8 *) (FIELD_B(gb, u8 **, 0x1C) + (arg0 * 0x30));
-    if ((s16) FIELD_B(temp_r25, s16 *, 0) != 1) {
+    ifp = &st->mIfs[idx];
+    if (ifp->mState != 1) {
         return -2;
     }
-    var_r3 = 1;
-    if ((u32) FIELD_B(temp_r25, u32 *, 0x28) != 0U) {
-        var_r3 = AT_API_IERCall(arg0, arg1, arg2);
+    ok = 1;
+    if (ifp->m28 != 0) {
+        ok = AT_API_IERCall(idx, event, info);
     }
-    switch (arg1) {
+    switch (event) {
     case 0:
-        var_r26 = FIELD_B(gb, u8 **, 0x18);
-        var_r25 = 0;
-loop_29:
-        if (var_r25 < (s16) FIELD_B(gb, s16 *, 0)) {
-            if (((s16) FIELD_B(var_r26, s16 *, 0) == 1) && ((s16) FIELD_B(var_r26, s16 *, 2) == 0)) {
-                temp_r3 = FIELD_B(var_r26, s16 *, 0x28);
-                if (temp_r3 == (s16) FIELD_B(arg2, s16 *, 4)) {
-                    temp_r3_2 = AT_memcmp(var_r26 + 0x18, FIELD_B(arg2, s32 **, 0), 0x10);
-                    if (temp_r3_2 < 0) {
-                        var_r0 = -1;
-                    } else if (temp_r3_2 > 0) {
-                        var_r0 = 1;
-                    } else {
-                        var_r0 = 0;
+        for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
+            if (r->mState == 1 && r->mType == 0) {
+                if (r->mPrefix == ev->m4.mLen) {
+                    if (Ip6Cmp(r->mGate, ev->mAddr) == 0) {
+                        r->mType = 1;
                     }
-                    if (var_r0 == 0) {
-                        FIELD_B(var_r26, s16 *, 2) = 1;
-                    }
-                } else if (temp_r3 == 0x80) {
-                    temp_r3_3 = AT_memcmp(var_r26 + 8, FIELD_B(arg2, s32 **, 0), 0x10);
-                    if (temp_r3_3 < 0) {
-                        var_r0_2 = -1;
-                    } else if (temp_r3_3 > 0) {
-                        var_r0_2 = 1;
-                    } else {
-                        var_r0_2 = 0;
-                    }
-                    if (var_r0_2 == 0) {
-                        FIELD_B(var_r26, s16 *, 2) = 1;
+                } else if (r->mPrefix == 0x80) {
+                    if (Ip6Cmp(r->mDst, ev->mAddr) == 0) {
+                        r->mType = 1;
                     }
                 }
             }
-            var_r25 += 1;
-            var_r26 += 0x2A;
-            goto loop_29;
         }
         break;
     case 1:
-        if ((s16) FIELD_B(temp_r25, s16 *, 0x20) > 0) {
-            FIELD_B(temp_r25, s16 *, 0x20) = 0;
+        if (ifp->mDadTimer > 0) {
+            ifp->mDadTimer = 0;
         }
         break;
     case 2:
-        if (var_r3 == 1) {
-            AT_IP6_AutoAlias(arg2, arg0);
+        if (ok == 1) {
+            AT_IP6_AutoAlias((Nd6PrefixInfo *)info, idx);
         }
         break;
     case 3:
-        FIELD_B(AT_Ip6Param, u8 *, 0x14) = (u8) FIELD_B(arg2, s16 *, 4);
+        /* AT_Ip6Param + 0x14: the hop limit */
+        FIELD_B(AT_Ip6Param, u8 *, 0x14) = ev->m4.mHops;
         break;
     case 4:
-        FIELD_B(temp_r25, s16 *, 0x26) = (s16) (s32) FIELD_B(arg2, s16 *, 4);
+        ifp->m26 = ev->m4.mMtu;
         break;
     case 5:
-        if (var_r3 == 1) {
-            AT_memset(&sp5C, 0, 0x10);
-            AT_IP6_RouteAdd((u8 *)&sp5C, (s16)(0), (u8 *)(FIELD_B(arg2, s32 **, 0)), (s16)(arg0), (s16)(2), (s16)(4));
+        if (ok == 1) {
+            AT_memset(zero, 0, 0x10);
+            AT_IP6_RouteAdd(zero, 0, ev->mAddr, idx, 2, 4);
         }
         break;
     case 6:
-        if (var_r3 == 1) {
-            AT_memset(&sp5C, 0, 0x10);
-            temp_r28 = FIELD_B(arg2, s32 **, 0);
-            AT_IP6_MakeNetAddr((u8 *)((u8*)&sp44), (s16)(0), (u8 *)((u8*)&sp5C));
-            var_r30 = FIELD_B(gb, s16 *, 0);
-            var_r29 = FIELD_B(gb, u8 **, 0x18);
-loop_57:
-            if (var_r30 <= 0) {
-
-            } else if (((s16) FIELD_B(var_r29, s16 *, 0) == 1) && ((s16) FIELD_B(var_r29, s16 *, 0x28) == 0)) {
-                temp_r3_4 = AT_memcmp(var_r29 + 8, &sp44, 0x10);
-                if (temp_r3_4 < 0) {
-                    var_r0_3 = -1;
-                } else if (temp_r3_4 > 0) {
-                    var_r0_3 = 1;
-                } else {
-                    var_r0_3 = 0;
-                }
-                if (var_r0_3 == 0) {
-                    temp_r3_5 = AT_memcmp(var_r29 + 0x18, temp_r28, 0x10);
-                    if (temp_r3_5 < 0) {
-                        var_r0_4 = -1;
-                    } else if (temp_r3_5 > 0) {
-                        var_r0_4 = 1;
-                    } else {
-                        var_r0_4 = 0;
-                    }
-                    if (var_r0_4 == 0) {
-                        FIELD_B(var_r29, s16 *, 0) = 0;
-                    } else {
-                        goto block_56;
-                    }
-                } else {
-                    goto block_56;
-                }
-            } else {
-block_56:
-                var_r30 -= 1;
-                var_r29 += 0x2A;
-                goto loop_57;
-            }
+        if (ok == 1) {
+            AT_memset(zero, 0, 0x10);
+            Nd6DelRoute(st, zero, 0, ev->mAddr);
         }
         break;
     case 7:
-        if (var_r3 == 1) {
-            AT_memset(&sp5C, 0, 0x10);
-            temp_r26 = FIELD_B(arg2, s32 **, 0);
-            AT_IP6_MakeNetAddr((u8 *)((u8*)&sp34), (s16)(0), (u8 *)((u8*)&sp5C));
-            var_r27 = FIELD_B(gb, s16 *, 0);
-            var_r28 = FIELD_B(gb, u8 **, 0x18);
-loop_77:
-            if (var_r27 > 0) {
-                if (((s16) FIELD_B(var_r28, s16 *, 0) == 1) && ((s16) FIELD_B(var_r28, s16 *, 0x28) == 0)) {
-                    temp_r3_6 = AT_memcmp(var_r28 + 8, &sp34, 0x10);
-                    if (temp_r3_6 < 0) {
-                        var_r0_5 = -1;
-                    } else if (temp_r3_6 > 0) {
-                        var_r0_5 = 1;
-                    } else {
-                        var_r0_5 = 0;
-                    }
-                    if (var_r0_5 == 0) {
-                        temp_r3_7 = AT_memcmp(var_r28 + 0x18, temp_r26, 0x10);
-                        if (temp_r3_7 < 0) {
-                            var_r0_6 = -1;
-                        } else if (temp_r3_7 > 0) {
-                            var_r0_6 = 1;
-                        } else {
-                            var_r0_6 = 0;
-                        }
-                        if (var_r0_6 == 0) {
-                            FIELD_B(var_r28, s16 *, 0) = 0;
-                        } else {
-                            goto block_76;
-                        }
-                    } else {
-                        goto block_76;
-                    }
-                } else {
-block_76:
-                    var_r27 -= 1;
-                    var_r28 += 0x2A;
-                    goto loop_77;
-                }
-            }
-            AT_IP6_RouteAdd((u8 *)&sp5C, (s16)(0), (u8 *)((s32 *) FIELD_B(arg2, s16 *, 4)), (s16)(arg0), (s16)(2), (s16)(4));
+        if (ok == 1) {
+            AT_memset(zero, 0, 0x10);
+            Nd6DelRoute(st, zero, 0, ev->mAddr);
+            AT_IP6_RouteAdd(zero, 0, ev->m4.mGate, idx, 2, 4);
         }
         break;
     case 9:
-        if (var_r3 == 1) {
-            AT_memset(&sp5C, 0, 0x10);
-            temp_r28_2 = FIELD_B(arg2, s32 **, 0);
-            AT_IP6_MakeNetAddr((u8 *)((u8*)&sp24), (s16)(0), (u8 *)((u8*)&sp5C));
-            var_r27_2 = FIELD_B(gb, s16 *, 0);
-            var_r26_2 = FIELD_B(gb, u8 **, 0x18);
-loop_97:
-            if (var_r27_2 <= 0) {
-
-            } else if (((s16) FIELD_B(var_r26_2, s16 *, 0) == 1) && ((s16) FIELD_B(var_r26_2, s16 *, 0x28) == 0)) {
-                temp_r3_8 = AT_memcmp(var_r26_2 + 8, &sp24, 0x10);
-                if (temp_r3_8 < 0) {
-                    var_r0_7 = -1;
-                } else if (temp_r3_8 > 0) {
-                    var_r0_7 = 1;
-                } else {
-                    var_r0_7 = 0;
-                }
-                if (var_r0_7 == 0) {
-                    temp_r3_9 = AT_memcmp(var_r26_2 + 0x18, temp_r28_2, 0x10);
-                    if (temp_r3_9 < 0) {
-                        var_r0_8 = -1;
-                    } else if (temp_r3_9 > 0) {
-                        var_r0_8 = 1;
-                    } else {
-                        var_r0_8 = 0;
-                    }
-                    if (var_r0_8 == 0) {
-                        FIELD_B(var_r26_2, s16 *, 0) = 0;
-                    } else {
-                        goto block_96;
-                    }
-                } else {
-                    goto block_96;
-                }
-            } else {
-block_96:
-                var_r27_2 -= 1;
-                var_r26_2 += 0x2A;
-                goto loop_97;
-            }
+        if (ok == 1) {
+            AT_memset(zero, 0, 0x10);
+            Nd6DelRoute(st, zero, 0, ev->mAddr);
         }
         break;
     case 10:
-        if (var_r3 == 1) {
-            temp_r28_3 = FIELD_B(arg2, s16 *, 4);
-            temp_r25_2 = FIELD_B(arg2, s32 **, 8);
-            AT_IP6_MakeNetAddr((u8 *)((u8*)&sp14), (s16)(temp_r28_3), (u8 *)(FIELD_B(arg2, s32 **, 0)));
-            var_r27_3 = FIELD_B(gb, s16 *, 0);
-            var_r26_3 = FIELD_B(gb, u8 **, 0x18);
-loop_117:
-            if (var_r27_3 > 0) {
-                if (((s16) FIELD_B(var_r26_3, s16 *, 0) == 1) && ((s16) FIELD_B(var_r26_3, s16 *, 0x28) == temp_r28_3)) {
-                    temp_r3_10 = AT_memcmp(var_r26_3 + 8, &sp14, 0x10);
-                    if (temp_r3_10 < 0) {
-                        var_r0_9 = -1;
-                    } else if (temp_r3_10 > 0) {
-                        var_r0_9 = 1;
-                    } else {
-                        var_r0_9 = 0;
-                    }
-                    if (var_r0_9 == 0) {
-                        temp_r3_11 = AT_memcmp(var_r26_3 + 0x18, temp_r25_2, 0x10);
-                        if (temp_r3_11 < 0) {
-                            var_r0_10 = -1;
-                        } else if (temp_r3_11 > 0) {
-                            var_r0_10 = 1;
-                        } else {
-                            var_r0_10 = 0;
-                        }
-                        if (var_r0_10 == 0) {
-                            FIELD_B(var_r26_3, s16 *, 0) = 0;
-                        } else {
-                            goto block_116;
-                        }
-                    } else {
-                        goto block_116;
-                    }
-                } else {
-block_116:
-                    var_r27_3 -= 1;
-                    var_r26_3 += 0x2A;
-                    goto loop_117;
-                }
-            }
-            AT_IP6_RouteAdd((u8 *)(FIELD_B(arg2, s32 **, 0)), (s16)(0x80), (u8 *)(FIELD_B(arg2, s32 **, 0xC)), (s16)(arg0), (s16)(3), (s16)(4));
+        if (ok == 1) {
+            Nd6DelRoute(st, ev->mAddr, ev->m4.mLen, ev->mOldGate);
+            AT_IP6_RouteAdd(ev->mAddr, 0x80, ev->mNewGate, idx, 3, 4);
         }
         break;
     case 12:
@@ -1090,96 +999,10 @@ s32 AT_IP6_InfoList(idx, cur, len, arg3)
 
 
 
-/* An IPv6 interface (0x30 bytes). */
-typedef struct Nd6If {
-    /* 0x00 */ s16 mState;
-    /* 0x02 */ s16 mIf;
-    /* 0x04 */ u8 mAddr[0x10];   /* the link-local address */
-    /* 0x14 */ s16 m14;       /* the prefix length */
-    /* 0x16 */ s16 mDadState;  /* 1 tentative, 4 preferred */
-    /* 0x18 */ s16 m18;
-    /* 0x1A */ s16 m1A;
-    /* 0x1C */ s16 mScope;
-    /* 0x1E */ s16 mDadCount;
-    /* 0x20 */ s16 mDadTimer;
-    /* 0x22 */ s16 mRsCount;
-    /* 0x24 */ s16 mRsTimer;
-    /* 0x26 */ s16 m26;        /* the MTU */
-    /* 0x28 */ s32 m28;
-    /* 0x2C */ Nd6AddrEnt *mAddrs;
-} Nd6If;
-
-/* A route (0x2A bytes): destination, gateway, interface, prefix length. */
-typedef struct Nd6Route {
-    /* 0x00 */ s16 mState;
-    /* 0x02 */ u8 unk2[4];
-    /* 0x06 */ s16 mIf;
-    /* 0x08 */ u8 mDst[0x10];
-    /* 0x18 */ u8 mGate[0x10];
-    /* 0x28 */ s16 mPrefix;
-} Nd6Route;
-
-/* The IPv6 state (AT_Ip6RouteParam) as AT_IP6_IfDown sees it. */
-typedef struct Nd6State {
-    /* 0x00 */ s16 mRouteCount;
-    /* 0x02 */ s16 mIfCount;
-    /* 0x04 */ s16 mAddrMax;
-    /* 0x06 */ s16 mDadTimeout;
-    /* 0x08 */ s16 mDadTransmits;
-    /* 0x0A */ u8 unkA[2];
-    /* 0x0C */ s16 mRsTimeout;
-    /* 0x0E */ s16 mRsTransmits;
-    /* 0x10 */ u8 unk10[2];
-    /* 0x12 */ s16 mMinMtu;
-    /* 0x14 */ u8 unk14[4];
-    /* 0x18 */ Nd6Route *mRoutes;
-    /* 0x1C */ Nd6If *mIfs;
-    /* 0x20 */ Nd6AddrEnt *mAddrPool; /* mAddrMax entries */
-} Nd6State;
-
-/* memcmp's sign as -1, 0 or 1. */
-static inline s16 Ip6Cmp(const void *a, const void *b) {
-    s32 r = AT_memcmp(a, b, 16);
-
-    if (r < 0) {
-        return -1;
-    } else if (r > 0) {
-        return 1;
-    }
-    return 0;
-}
-
-/* Interface 0's link-local address into gate, if it is up. */
-static inline s16 Nd6DefaultGate(Nd6State *st, u8 *gate) {
-    if (st->mIfCount <= 0) {
-        return 0;
-    }
-    if (st->mIfs[0].mState != 1) {
-        return 0;
-    }
-    AT_memcpy(gate, st->mIfs[0].mAddr, 0x10);
-    return 1;
-}
-
-/* Deletes the first route to dst/plen through gate. */
-static inline void Nd6DelRoute(Nd6State *st, u8 *dst, s16 plen, u8 *gate) {
-    s16 n = st->mRouteCount;
-    Nd6Route *r = st->mRoutes;
-
-    while (n > 0) {
-        if (r->mState == 1 && r->mPrefix == plen && Ip6Cmp(r->mDst, dst) == 0 && Ip6Cmp(r->mGate, gate) == 0) {
-            r->mState = 0;
-            break;
-        }
-        n--;
-        r++;
-    }
-}
 
 /* Removes interface idx's addresses, its routes and its multicast groups. */
 s32 AT_IP6_IfDown(s16 idx) {
     s16 k;
-    u8 dst2[0x10];
     Nd6Route *r;
     u8 gate[0x10];
     Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
@@ -1188,7 +1011,6 @@ s32 AT_IP6_IfDown(s16 idx) {
     Nd6AddrEnt *next;
     u8 grp[0x10];
     s16 n;
-    u8 dst[0x10];
     s16 ok;
 
     if (idx < 0 || idx >= st->mIfCount) {
@@ -1204,8 +1026,7 @@ s32 AT_IP6_IfDown(s16 idx) {
         if (AT_DL_IsLoopback(idx) == 0) {
             ok = Nd6DefaultGate(st, gate);
             if (ok != 0) {
-                AT_IP6_MakeNetAddr(dst, 0x80, a->mAddr);
-                Nd6DelRoute(st, dst, 0x80, gate);
+                Nd6DelRoute(st, a->mAddr, 0x80, gate);
             }
         }
         AT_DL_Ctl_UniCast(idx, ifp->mIf, 2, a->mAddr);
@@ -1222,8 +1043,7 @@ s32 AT_IP6_IfDown(s16 idx) {
     if (AT_DL_IsLoopback(idx) == 0) {
         ok = Nd6DefaultGate(st, gate);
         if (ok != 0) {
-            AT_IP6_MakeNetAddr(dst2, 0x80, ifp->mAddr);
-            Nd6DelRoute(st, dst2, 0x80, gate);
+            Nd6DelRoute(st, ifp->mAddr, 0x80, gate);
         }
     }
     n = st->mRouteCount;
@@ -1254,14 +1074,6 @@ s32 AT_IP6_IfDown(s16 idx) {
 
 
 
-/* A prefix from a Router Advertisement (as AT_IP6_RouteIer passes it). */
-typedef struct Nd6PrefixInfo {
-    /* 0x0 */ u8 *mAddr;
-    /* 0x4 */ s16 mLen;
-    /* 0x8 */ u32 mPreferred;
-    /* 0xC */ u32 mValid;
-} Nd6PrefixInfo;
-
 /* Autoconfigures an address on interface idx from the prefix pi and the
  * link's EUI-64 (RFC 4862 5.5.3): refreshes the lifetimes when the
  * address is already there, else adds it with its routes and its
@@ -1269,16 +1081,11 @@ typedef struct Nd6PrefixInfo {
  * NONMATCHING (97%): as AT_IP6_IfUp, the original keeps &st->mIfCount and
  * &st->mIfs in registers, and its frame is 16 bytes bigger. The second
  * "valid > a->mValid" test is in the original too. */
-s16 AT_IP6_AutoAlias(pi, idx)
-Nd6PrefixInfo *pi;
-s16 idx;
-{
+s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
     Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
     u8 addr[0x10];
     u8 gate[0x10];
     u8 grp[0x10];
-    u8 net[0x10];
-    u8 host[0x10];
     Nd6If *ifp;
     Nd6AddrEnt *a;
     Nd6AddrEnt *last;
@@ -1407,12 +1214,10 @@ s16 idx;
             return 0;
         }
         plen = pi->mLen;
-        AT_IP6_MakeNetAddr(net, plen, addr);
-        Nd6DelRoute(st, net, plen, addr);
+        Nd6DelRoute(st, addr, plen, addr);
     del_host:
         if (AT_DL_IsLoopback(idx) == 0) {
-            AT_IP6_MakeNetAddr(host, 0x80, addr);
-            Nd6DelRoute(st, host, 0x80, gate);
+            Nd6DelRoute(st, addr, 0x80, gate);
         }
     }
     AT_DL_Ctl_UniCast(idx, ifp->mIf, 2, addr);
@@ -1439,8 +1244,6 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
     u8 addr[0x10];
     u8 gate[0x10];
     u8 grp[0x10];
-    u8 net[0x10];
-    u8 host[0x10];
     Nd6If *ifp;
     s16 n;
     s16 bits;
@@ -1545,12 +1348,10 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
             }
         }
     }
-    AT_IP6_MakeNetAddr(net, plen, addr);
-    Nd6DelRoute(st, net, plen, addr);
+    Nd6DelRoute(st, addr, plen, addr);
 del_host:
     if (AT_DL_IsLoopback(idx) == 0) {
-        AT_IP6_MakeNetAddr(host, 0x80, addr);
-        Nd6DelRoute(st, host, 0x80, gate);
+        Nd6DelRoute(st, addr, 0x80, gate);
     }
 close:
     AT_DL_Close(idx, ifp->mIf);
