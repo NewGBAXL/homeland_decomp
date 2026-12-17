@@ -135,7 +135,7 @@ typedef struct AveTask {
 static u16 HbufNum;
 static u8 * Hbuf;
 static u16 TaskNum;
-static u8 * TaskInfo;
+static AveTask *TaskInfo;
 s32 gTaskPri = 0x10;
 
 /* Lays out the stack's buffers, task stacks and debug buffers from p
@@ -166,11 +166,11 @@ u8 *AT_SetRtosBuff(RtosCfg *cfg, u8 *p, u8 *end) {
             return NULL;
         }
     }
-    TaskInfo = p;
+    TaskInfo = (AveTask *)p;
     if ((p += TaskNum * sizeof(AveTask)) > end) {
         return NULL;
     }
-    for (task = (AveTask *)TaskInfo, i = 0; i < TaskNum; task++, i++) {
+    for (task = TaskInfo, i = 0; i < TaskNum; task++, i++) {
         task->mStackSize = cfg->mStackSize;
         task->mStack = (s32)p;
         if ((p += cfg->mStackSize) > end) {
@@ -363,8 +363,8 @@ s32 AT_InitializeRTOS(void) {
         return -1;
     }
     for (i = 0; i < TaskNum; i++) {
-        ((AveTask *)TaskInfo)[i].mUsed = 0;
-        ((AveTask *)TaskInfo)[i].mId = (s32)((AveTask *)TaskInfo)[i].mThread;
+        TaskInfo[i].mUsed = 0;
+        TaskInfo[i].mId = (s32)TaskInfo[i].mThread;
     }
     for (i = 0; i < 64; i++) {
         ((AveAlarm *)AlarmInfo)[i].m2C = 0;
@@ -667,7 +667,7 @@ void AT_DeleteTask(u32 arg0) {
 /* Start a task on a free thread slot; its id goes to *id. */
 s32 AT_CreateTask(s32 arg0, s32 *id) {
     s32 i;
-    AveTask *tasks = (AveTask *)TaskInfo;
+    AveTask *tasks = TaskInfo;
 
     for (i = 0; i < TaskNum; i++) {
         if (tasks[i].mUsed == 0) {
@@ -678,11 +678,11 @@ s32 AT_CreateTask(s32 arg0, s32 *id) {
         return -1;
     }
     tasks[i].mArg = arg0;
-    if (OSCreateThread(((AveTask *)TaskInfo)[i].mThread, entryPoint, 0,
-                       ((AveTask *)TaskInfo)[i].mStack + ((AveTask *)TaskInfo)[i].mStackSize,
-                       ((AveTask *)TaskInfo)[i].mStackSize, gTaskPri, 1) == 1) {
-        ((AveTask *)TaskInfo)[i].mUsed = 1;
-        *id = ((AveTask *)TaskInfo)[i].mId;
+    if (OSCreateThread(TaskInfo[i].mThread, entryPoint, 0,
+                       TaskInfo[i].mStack + TaskInfo[i].mStackSize,
+                       TaskInfo[i].mStackSize, gTaskPri, 1) == 1) {
+        TaskInfo[i].mUsed = 1;
+        *id = TaskInfo[i].mId;
         return 0;
     }
     return -1;
