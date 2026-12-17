@@ -951,67 +951,52 @@ send:
 
 
 
-s16 AT_TCP_SendDirect(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, s32 arg4, s32 arg5, s8 arg6) {
-    s32 unused0; /* frame filler */
-    s16 sp56;
-    s16 sp54;
-    s16 sp52;
-    s8 sp51;
-    s8 sp50;
-    s32 sp4C;
-    s32 sp48;
-    s16 sp46;
-    s16 sp44;
-    s32 sp42;
-    s32 sp40;
-    s32 sp3E;
-    s32 sp3D;
-    s32 sp3C;
-    s32 sp38;
-    s32 sp34;
-    s32 sp32;
-    s32 sp30;
-    s32 sp24;
-    s32 sp20;
-    u8 *temp_r3;
+/* Sends a bare TCP segment (no data, no Tcb) from from:sport to to:dport,
+ * for RSTs and keep-alives. -1: unreachable or not sent, -0x101: no
+ * buffer. */
+s16 AT_TCP_SendDirect(u8 *to, u8 *from, u16 sport, u16 dport, s32 seq, s32 ack, s8 flags) {
+    TcpHdr h;
+    u8 wire[0x14];
+    u8 opts[0x10];
+    u8 *io;
 
-    AT_memset(&sp20, 0, 0x10);
-    if (AT_IP_IsReachable(arg0, arg1) == 0) {
+    AT_memset(opts, 0, 0x10);
+    if (AT_IP_IsReachable(to, from) == 0) {
         return -1;
     }
-    sp44 = arg2;
-    sp46 = arg3;
-    sp48 = arg4;
-    sp4C = arg5;
-    sp50 = 0x50;
-    sp51 = arg6;
-    sp56 = 0;
-    sp54 = 0;
-    sp52 = 0;
-    temp_r3 = AT_VP_AllocBuffs(0x50);
-    if (temp_r3 == NULL) {
+    h.mSrcPort = sport;
+    h.mDstPort = dport;
+    h.mSeq = seq;
+    h.mAck = ack;
+    h.mOffset = 0x50;
+    h.mFlags = flags;
+    h.mUrgent = 0;
+    h.mSum = 0;
+    h.mWindow = 0;
+    io = AT_VP_AllocBuffs();
+    if (io == NULL) {
         return -0x101;
     }
-    FIELD(temp_r3, s32 *, 4) = 1;
-    FIELD(temp_r3, s32 *, 8) = 0x14;
-    FIELD(temp_r3, s16 *, 0xC) = 0x14;
-    AT_memcpy(&sp30, &sp44, 2);
-    AT_memcpy(&sp32, &sp46, 2);
-    AT_memcpy(&sp34, (s16 *) &sp48, 4);
-    AT_memcpy(&sp38, (s16 *) &sp4C, 4);
-    AT_memcpy(&sp3C, (s16 *) &sp50, 1);
-    AT_memcpy(&sp3D, (s16 *) &sp51, 1);
-    AT_memcpy(&sp3E, &sp52, 2);
-    AT_memcpy(&sp40, &sp54, 2);
-    AT_memcpy(&sp42, &sp56, 2);
-    AT_VP_SetVptrLocal(temp_r3 + 0x10, &sp30);
-    sp54 = AT_IP_Chksum(arg1, arg0, 6, temp_r3, 1);
-    AT_memcpy(&sp40, &sp54, 2);
-    if (AT_IP_Send(temp_r3, arg0, arg1, &sp24, &sp24, 6) < 0) {
-        AT_VP_FreeBuffs(temp_r3);
+    FIELD(io, s32 *, 4) = 1;
+    FIELD(io, s32 *, 8) = 0x14;
+    FIELD(io, s16 *, 0xC) = 0x14;
+    AT_memcpy(wire + 0x0, &h.mSrcPort, 2);
+    AT_memcpy(wire + 0x2, &h.mDstPort, 2);
+    AT_memcpy(wire + 0x4, &h.mSeq, 4);
+    AT_memcpy(wire + 0x8, &h.mAck, 4);
+    AT_memcpy(wire + 0xC, &h.mOffset, 1);
+    AT_memcpy(wire + 0xD, &h.mFlags, 1);
+    AT_memcpy(wire + 0xE, &h.mWindow, 2);
+    AT_memcpy(wire + 0x10, &h.mSum, 2);
+    AT_memcpy(wire + 0x12, &h.mUrgent, 2);
+    AT_VP_SetVptrLocal(io + 0x10, wire);
+    h.mSum = AT_IP_Chksum(from, to, 6, io, 1);
+    AT_memcpy(wire + 0x10, &h.mSum, 2);
+    if (AT_IP_Send(io, to, from, opts + 4, opts + 4, 6) < 0) {
+        AT_VP_FreeBuffs(io);
         return -1;
     }
-    AT_VP_FreeBuffs(temp_r3);
+    AT_VP_FreeBuffs(io);
     return 0;
 }
 
@@ -1070,69 +1055,67 @@ s16 AT_TCP_Mss(u8 *arg0) {
 
 
 
-u8 *AT_TCP_ComeSynListen(u8 *arg0, u16 *arg1, u8 *arg2, u8 *arg3) {
-    s32 unused0; /* frame filler */
-    s16 temp_r3;
-    s16 temp_r3_2;
-    u16 temp_r0;
-    u16 var_r0;
-    u8 *temp_r31;
+/* A SYN came in on listening connection lis from src:*sport to dst:
+ * makes a new connection for it that inherits lis's settings, or
+ * returns NULL (backlog full, no free slot, no route, no window).
+ * NONMATCHING (99.96%): the original's frame is 8 bytes bigger; the m2c
+ * draft padded it with an unused local, which is not kept. */
+u8 *AT_TCP_ComeSynListen(u8 *lis, u16 *sport, u8 *src, u8 *dst) {
+    Tcb *l = (Tcb *)lis;
+    Tcb *t;
+    s16 n;
+    s16 mss;
 
-    if ((s16) FIELD(arg0, s16 *, 0x2C4) <= (s16) FIELD(arg0, s16 *, 0x2C6)) {
+    if (l->mBacklog <= l->mQueued) {
         return NULL;
     }
-    temp_r3 = AT_TCP_Socket();
-    if (temp_r3 < 0) {
+    n = AT_TCP_Socket();
+    if (n < 0) {
         return NULL;
     }
-    temp_r31 = ((u8*)&gTcbTable[temp_r3]);
-    FIELD(temp_r31, u16 *, 0x268) = (u16) FIELD(arg0, u16 *, 0x268);
-    temp_r0 = FIELD(arg0, u16 *, 0x26A);
-    if (temp_r0 == 0) {
-        FIELD(temp_r31, u16 *, 0x26A) = (u16) *arg1;
+    t = gTcbTable;
+    t += n;
+    t->mLocalPort = l->mLocalPort;
+    if (l->mRemotePort == 0) {
+        t->mRemotePort = *sport;
     } else {
-        FIELD(temp_r31, u16 *, 0x26A) = temp_r0;
+        t->mRemotePort = l->mRemotePort;
     }
-    if (AT_IP_IsAnyAddress(arg0 + 0x27C) != 0) {
-        AT_memcpy(temp_r31 + 0x27C, arg2, 0x14);
+    if (AT_IP_IsAnyAddress(l->mRemoteAddr) != 0) {
+        AT_memcpy(t->mRemoteAddr, src, 0x14);
     } else {
-        AT_memcpy(temp_r31 + 0x27C, arg0 + 0x27C, 0x14);
+        AT_memcpy(t->mRemoteAddr, l->mRemoteAddr, 0x14);
     }
-    AT_memcpy(temp_r31 + 0x290, arg3, 0x14);
-    AT_memcpy(temp_r31 + 0x2D6, arg0 + 0x2D6, 3);
-    AT_memcpy(temp_r31 + 0x2DC, arg0 + 0x2DC, 0xC);
-    temp_r3_2 = AT_IP_GetMssFromDstSrc(temp_r31 + 0x27C, temp_r31 + 0x290);
-    var_r0 = FIELD(temp_r31, u16 *, 0x264);
-    if ((s32) var_r0 < temp_r3_2) {
-
-    } else {
-        var_r0 = (u16) temp_r3_2;
-    }
-    if ((s16) var_r0 < 0) {
-        FIELD(temp_r31, s16 *, 4) = 0;
+    AT_memcpy(t->mLocalAddr, dst, 0x14);
+    AT_memcpy((u8 *)t + 0x2D6, (u8 *)l + 0x2D6, 3);
+    AT_memcpy((u8 *)t + 0x2DC, (u8 *)l + 0x2DC, 0xC);
+    mss = AT_IP_GetMssFromDstSrc(t->mRemoteAddr, t->mLocalAddr);
+    mss = t->mMaxSeg < mss ? t->mMaxSeg : mss;
+    if (mss < 0) {
+        t->mUsed = 0;
         return NULL;
     }
-    FIELD(temp_r31, s32 *, 0x530) = (s32) FIELD(arg0, s32 *, 0x530);
-    FIELD(temp_r31, s32 *, 0x534) = (s32) FIELD(arg0, s32 *, 0x534);
-    if (AT_TCP_SendWindowAlloc(temp_r31) < 0) {
-        FIELD(temp_r31, s16 *, 4) = 0;
+    t->mSendSize = l->mSendSize;
+    t->mRecvSize = l->mRecvSize;
+    if (AT_TCP_SendWindowAlloc((u8 *)t) < 0) {
+        t->mUsed = 0;
         return NULL;
     }
-    if (AT_TCP_RecvWindowAlloc(temp_r31) < 0) {
-        AT_TCP_SendWindowFree(temp_r31);
-        FIELD(temp_r31, s16 *, 4) = 0;
+    if (AT_TCP_RecvWindowAlloc((u8 *)t) < 0) {
+        AT_TCP_SendWindowFree((u8 *)t);
+        t->mUsed = 0;
         return NULL;
     }
-    FIELD(temp_r31, s32 *, 0x2D0) = (s32) FIELD(arg0, s32 *, 0x2D0);
-    FIELD(temp_r31, s16 *, 8) = (s16) ((arg0 - ((u8*)gTcbTable)) / 1372);
-    FIELD(arg0, s16 *, 0x2C6) += 1;
-    FIELD(temp_r31, u8 *, 0x2E8) = (u8) FIELD(arg0, u8 *, 0x2E8);
-    FIELD(temp_r31, s32 *, 0x53C) = (s32) FIELD(arg0, s32 *, 0x53C);
-    FIELD(temp_r31, s32 *, 0x540) = (s32) FIELD(arg0, s32 *, 0x540);
-    FIELD(temp_r31, u8 *, 0xB) = (u8) FIELD(arg0, u8 *, 0xB);
-    FIELD(temp_r31, u16 *, 0x264) = (u16) FIELD(arg0, u16 *, 0x264);
-    FIELD(temp_r31, s32 *, 0x544) = (s32) FIELD(arg0, s32 *, 0x544);
-    FIELD(temp_r31, s32 *, 0x548) = (s32) FIELD(arg0, s32 *, 0x548);
-    FIELD(temp_r31, s32 *, 0x54C) = (s32) FIELD(arg0, s32 *, 0x54C);
-    return temp_r31;
+    t->m2D0 = l->m2D0;
+    FIELD(t, s16 *, 8) = TCB_INDEX(l); /* the listener */
+    l->mQueued++;
+    FIELD(t, u8 *, 0x2E8) = FIELD(l, u8 *, 0x2E8);
+    t->m53C = l->m53C;
+    FIELD(t, s32 *, 0x540) = FIELD(l, s32 *, 0x540);
+    t->mFlags = l->mFlags;
+    t->mMaxSeg = l->mMaxSeg;
+    t->mRecvTimeout = l->mRecvTimeout;
+    t->mSendTimeout = l->mSendTimeout;
+    t->mAcceptTimeout = l->mAcceptTimeout;
+    return (u8 *)t;
 }

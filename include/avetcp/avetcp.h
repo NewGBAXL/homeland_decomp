@@ -140,13 +140,15 @@ typedef struct Tcb {
     /* 0x266 */ s16 m266;
     /* 0x268 */ u16 mLocalPort;
     /* 0x26A */ u16 mRemotePort;
-    /* 0x26C */ u8 unk26C[0x290 - 0x26C];
+    /* 0x26C */ u8 unk26C[0x27C - 0x26C];
+    /* 0x27C */ u8 mRemoteAddr[0x14];
     /* 0x290 */ u8 mLocalAddr[0x14];
     /* 0x2A4 */ TcbWait mRecvWait;
     /* 0x2AC */ TcbWait mCloseWait;
     /* 0x2B4 */ TcbWait mSendWait;
     /* 0x2BC */ TcbWait mAcceptWait;
-    /* 0x2C4 */ u8 unk2C4[4];
+    /* 0x2C4 */ s16 mBacklog;         /* listening: most connections to queue */
+    /* 0x2C6 */ s16 mQueued;          /* listening: connections queued */
     /* 0x2C8 */ s32 m2C8;
     /* 0x2CC */ u8 unk2CC[4];
     /* 0x2D0 */ s32 m2D0;
