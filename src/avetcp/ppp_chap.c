@@ -42,7 +42,7 @@ s16 PP_lcp_monitor();
 s32 ppp_ready();
 s32 dolcp_acfc();
 s32 AT_PPP_MBUF_Init();
-s32 PP_dqdata();
+s16 PP_dqdata(void *bp, void *buf, u16 len);
 s32 PP_qdata(void *buf, u16 len);
 u8 ** PP_pushdown();
 s16 PP_pullup();
@@ -104,7 +104,7 @@ s32 PP_chap_monitor(struct PppFsmHead *fsm);
 void PP_chap_init(u8 *arg0);
 s32 PP_chap_remote(u8 *arg0);
 s32 PP_chap_local(u8 *arg0);
-void PP_chap_proc(u8 *arg0, s32 arg1);
+void PP_chap_proc(struct ChapFsm *fsm, struct ChapFrame *bp);
 s32 PP_dochap_user(u8 *arg0, u8 *arg1, u8 *arg2);
 void PP_chap_down(u8 *arg0);
 void chap_timeout(u8 *arg0);
@@ -269,6 +269,75 @@ static u8 AT_PppChapParam[0x40];
 static u8 PP_tpp_c;
 static u16 chap_value_len;
 
+/* A received frame (an mbuf: the data pointer and the bytes left). */
+typedef struct ChapFrame {
+    u8 *mData;
+    u16 mLen;
+} ChapFrame;
+
+/* The CHAP buffers (AT_PppChapParam); names are descriptive. */
+typedef struct ChapParam {
+    u8 *mPeerName;  /* 0x00: the name in the peer's challenge */
+    u8 *mRespName;  /* 0x04: the name in the peer's response */
+    u8 *mOurValue;  /* 0x08: our challenge (length byte, value) */
+    u8 *mValue;     /* 0x0C: the challenge value */
+    u8 *mRespValue; /* 0x10: the value in the peer's response */
+    u8 *mHashIn;    /* 0x14: id, secret and value, as MD5 hashes them */
+    u8 *mCheckIn;   /* 0x18: id and secret, to check a response */
+    u8 *mResponse;  /* 0x1C: the response being built */
+    u8 *mMsg;       /* 0x20: the hash, then the Success/Failure text */
+    u8 *mPeerMsg;   /* 0x24: the text of the peer's Success/Failure */
+    u8 unk28[0x12];
+    s16 mPeerMsgSize; /* 0x3A */
+    u8 unk3C[4];
+    s16 mResponseSize; /* 0x36 */
+    u8 unk38[2];
+} ChapParam;
+#define gChap ((ChapParam *)AT_PppChapParam)
+
+/* What the CHAP machine keeps (the fsm's protocol data): our name and
+ * secret, and the id and length of the response last sent. */
+typedef struct ChapPdv {
+    u8 *mName;
+    u8 *mSecret;
+    u8 unk08[6];
+    u8 mId;   /* 0x0E */
+    u8 unk0F;
+    u16 mLen; /* 0x10 */
+} ChapPdv;
+
+/* The CHAP state machine (as PP_fsm_* see it). */
+typedef struct ChapFsm {
+    u8 mState;
+    u8 mId;         /* 0x01: our last challenge's id */
+    u8 mFlags;      /* 0x02: 0x10 and 0x20 the two authentication directions */
+    u8 mTries;      /* 0x03 */
+    u8 unk4[2];
+    u8 mRetry;      /* 0x06 */
+    u8 unk7;
+    s16 mFailed;    /* 0x08 */
+    u8 unkA[2];
+    u8 *mPpp;       /* 0x0C: the LCP machine at 4, CHAP's at 0xA0 */
+    u8 mTimer[0x20]; /* 0x10 */
+    ChapPdv *mPdv;  /* 0x30 */
+} ChapFsm;
+
+/* RFC 1321's MD5_CTX. */
+typedef struct ChapMd5Ctx {
+    u32 mState[4];
+    u32 mCount[2];
+    u8 mBuffer[64];
+} ChapMd5Ctx;
+
+static inline s16 ChapPullChar(ChapFrame **bpp) {
+    return PP_pullup(bpp, &PP_tpp_c, 1) != 1 ? -1 : PP_tpp_c;
+}
+
+#define CHAP_PULLCHAR(bpp)                                                   \
+    ((bpp) != NULL && *(bpp) != NULL && (*(bpp))->mLen > 1                   \
+         ? ((*(bpp))->mLen--, *(*(bpp))->mData++)                            \
+         : ChapPullChar(bpp))
+
 void AT_PPP_CHAP_Term(void) {
     AT_PPP_CHAP_UnAssign(AT_PppChapParam);
 }
@@ -393,92 +462,73 @@ s32 PP_chap_local(u8 *arg0) {
 
 
 
-void PP_chap_proc(u8 *arg0, s32 arg1) {
-    s16 sp12;
-    u8 sp10;
-    s32 spC;
-    s16 var_r5;
-    s16 var_r5_2;
-    u8 temp_r0;
-    u8 temp_r0_2;
-    u8 temp_r0_3;
-    u8 *temp_r30;
-    u8 *temp_r30_2;
-    u8 *temp_r30_3;
-    u8 *temp_r30_4;
+/* A CHAP packet's header. */
+typedef struct ChapHdr {
+    u8 mCode;
+    u8 mId;
+    s16 mLen;
+} ChapHdr;
 
-    spC = arg1;
-    if (PP_ntohcnf((u8 *)((u8*)&sp10), (s32)((u8*)&spC)) != -1) {
-        sp12 -= 4;
-        PP_trim_mbuf(&spC, (u16) sp12);
-        switch ((s32) sp10) {                       /* irregular */
-        case 1:
-            chap_req_challenge((struct ChapFsm *)(arg0), (u8 *)((u8*)&sp10), (struct ChapFrame *)(spC));
-            return;
-        case 2:
-            if (chap_check((struct ChapFsm *)arg0, (u8 *)&sp10, (struct ChapFrame *)spC) == 0) {
-                if (ppp_open_mode & 2) {
-                    temp_r30 = FIELD(arg0, u8 **, 0xC);
-                    PP_stop_timer(arg0 + 0x10);
-                    temp_r0 = FIELD(arg0, u8 *, 2) & 0xFFFFFFEF;
-                    FIELD(arg0, u8 *, 2) = temp_r0;
-                    if (!(temp_r0 & 0x10)) {
-                        FIELD(arg0, s8 *, 0) = 5;
-                    }
-                    FIELD(temp_r30, u8 *, 2) &= 0xFFFFFFEF;
-                    FIELD(temp_r30, u8 *, 2) &= 0xFFFFFFDF;
-                    ppp_ready(temp_r30);
-                    return;
-                }
-                temp_r30_2 = FIELD(arg0, u8 **, 0xC);
-                PP_stop_timer(arg0 + 0x10);
-                temp_r0_2 = FIELD(arg0, u8 *, 2) & 0xFFFFFFDF;
-                FIELD(arg0, u8 *, 2) = temp_r0_2;
-                if (!(temp_r0_2 & 0x10)) {
-                    FIELD(arg0, s8 *, 0) = 5;
-                }
-                FIELD(temp_r30_2, u8 *, 2) &= 0xFFFFFFDF;
-                ppp_ready(temp_r30_2);
-                return;
-            }
-            break;
-        case 3:
-            if ((var_r5 = FIELD(chap_usrname_90, s16 *, 0x18A)) < sp12) {
+/* One side of the authentication is done: clear its flag and open CHAP
+ * (unless the other side, 0x10, is still pending). Returns the link. */
+static inline u8 *ChapOpening(ChapFsm *fsm, u8 flag) {
+    u8 *ppp = fsm->mPpp;
 
+    PP_stop_timer(fsm->mTimer);
+    if (!((fsm->mFlags &= ~flag) & 0x10)) {
+        fsm->mState = 5;
+    }
+    ppp[2] &= ~flag;
+    return ppp;
+}
+
+/* A CHAP packet: Challenge, Response, Success or Failure.
+ * NONMATCHING (96%): the original's frame is 8 bytes smaller (hdr at 0x10),
+ * it tests chap_check's result as an s16 (an s16 chap_check costs that
+ * function more), and it loads hdr.mLen before mPeerMsgSize for the min. */
+void PP_chap_proc(ChapFsm *fsm, ChapFrame *bp) {
+    ChapHdr hdr;
+    u8 *ppp;
+
+    if (PP_ntohcnf((u8 *)&hdr, (s32)&bp) == -1) {
+        return;
+    }
+    hdr.mLen -= 4;
+    PP_trim_mbuf(&bp, (u16)hdr.mLen);
+    switch (hdr.mCode) {
+    case 1:
+        chap_req_challenge(fsm, (u8 *)&hdr, bp);
+        break;
+    case 2:
+        if (chap_check(fsm, (u8 *)&hdr, bp) == 0) {
+            if (ppp_open_mode & 2) {
+                ppp = ChapOpening(fsm, 0x10);
+                ppp[2] &= ~0x20;
+                ppp_ready(ppp);
             } else {
-                var_r5 = sp12;
+                ppp = ChapOpening(fsm, 0x20);
+                ppp_ready(ppp);
             }
-            PP_dqdata(spC, FIELD(chap_usrname_90, s32 *, 0x174), var_r5);
-            AT_PPP_AUTH_SetMessageLen();
-            PP_stop_timer(arg0 + 0x10);
-            temp_r30_3 = FIELD(arg0, u8 **, 0xC);
-            PP_stop_timer(arg0 + 0x10);
-            temp_r0_3 = FIELD(arg0, u8 *, 2) & 0xFFFFFFEF;
-            FIELD(arg0, u8 *, 2) = temp_r0_3;
-            if (!(temp_r0_3 & 0x10)) {
-                FIELD(arg0, s8 *, 0) = 5;
-            }
-            FIELD(temp_r30_3, u8 *, 2) &= 0xFFFFFFEF;
-            FIELD(temp_r30_3, u8 *, 2) &= 0xFFFFFFDF;
-            ppp_ready(temp_r30_3);
-            return;
-        case 4:
-            var_r5_2 = FIELD(chap_usrname_90, s16 *, 0x18A);
-            if (var_r5_2 < sp12) {
-
-            } else {
-                var_r5_2 = sp12;
-            }
-            PP_dqdata(spC, FIELD(chap_usrname_90, s32 *, 0x174), var_r5_2);
-            AT_PPP_AUTH_SetMessageLen();
-            PP_stop_timer(arg0 + 0x10);
-            temp_r30_4 = FIELD(arg0, u8 **, 0xC);
-            PP_fsm_close(temp_r30_4 + 0xA0);
-            PP_fsm_close(temp_r30_4 + 4);
-            FIELD(arg0, s16 *, 8) = 1;
-            PPP_AuthErr = 1;
-            break;
         }
+        break;
+    case 3:
+        PP_dqdata(bp, gChap->mPeerMsg, hdr.mLen < gChap->mPeerMsgSize ? hdr.mLen : gChap->mPeerMsgSize);
+        AT_PPP_AUTH_SetMessageLen();
+        PP_stop_timer(fsm->mTimer);
+        ppp = ChapOpening(fsm, 0x10);
+        ppp[2] &= ~0x20;
+        ppp_ready(ppp);
+        break;
+    case 4:
+        PP_dqdata(bp, gChap->mPeerMsg, hdr.mLen < gChap->mPeerMsgSize ? hdr.mLen : gChap->mPeerMsgSize);
+        AT_PPP_AUTH_SetMessageLen();
+        PP_stop_timer(fsm->mTimer);
+        ppp = fsm->mPpp;
+        PP_fsm_close(ppp + 0xA0);
+        PP_fsm_close(ppp + 4);
+        fsm->mFailed = 1;
+        PPP_AuthErr = 1;
+        break;
     }
 }
 
@@ -550,69 +600,6 @@ void chap_timeout(u8 *arg0) {
 
 
 
-/* A received frame (an mbuf: the data pointer and the bytes left). */
-typedef struct ChapFrame {
-    u8 *mData;
-    u16 mLen;
-} ChapFrame;
-
-/* The CHAP buffers (AT_PppChapParam); names are descriptive. */
-typedef struct ChapParam {
-    u8 *mPeerName;  /* 0x00: the name in the peer's challenge */
-    u8 *mRespName;  /* 0x04: the name in the peer's response */
-    u8 *mOurValue;  /* 0x08: our challenge (length byte, value) */
-    u8 *mValue;     /* 0x0C: the challenge value */
-    u8 *mRespValue; /* 0x10: the value in the peer's response */
-    u8 *mHashIn;    /* 0x14: id, secret and value, as MD5 hashes them */
-    u8 *mCheckIn;   /* 0x18: id and secret, to check a response */
-    u8 *mResponse;  /* 0x1C: the response being built */
-    u8 *mMsg;       /* 0x20: the hash, then the Success/Failure text */
-    u8 unk24[0x12];
-    s16 mResponseSize; /* 0x36 */
-    u8 unk38[8];
-} ChapParam;
-#define gChap ((ChapParam *)AT_PppChapParam)
-
-/* What the CHAP machine keeps (the fsm's protocol data): our name and
- * secret, and the id and length of the response last sent. */
-typedef struct ChapPdv {
-    u8 *mName;
-    u8 *mSecret;
-    u8 unk08[6];
-    u8 mId;   /* 0x0E */
-    u8 unk0F;
-    u16 mLen; /* 0x10 */
-} ChapPdv;
-
-/* The CHAP state machine (as PP_fsm_* see it). */
-typedef struct ChapFsm {
-    u8 unk0;
-    u8 mId;         /* 0x01: our last challenge's id */
-    u8 unk2;
-    u8 mTries;      /* 0x03 */
-    u8 unk4[2];
-    u8 mRetry;      /* 0x06 */
-    u8 unk7[5];
-    u8 *mPpp;       /* 0x0C: the LCP machine at 4, CHAP's at 0xA0 */
-    u8 mTimer[0x20]; /* 0x10 */
-    ChapPdv *mPdv;  /* 0x30 */
-} ChapFsm;
-
-/* RFC 1321's MD5_CTX. */
-typedef struct ChapMd5Ctx {
-    u32 mState[4];
-    u32 mCount[2];
-    u8 mBuffer[64];
-} ChapMd5Ctx;
-
-static inline s16 ChapPullChar(ChapFrame **bpp) {
-    return PP_pullup(bpp, &PP_tpp_c, 1) != 1 ? -1 : PP_tpp_c;
-}
-
-#define CHAP_PULLCHAR(bpp)                                                   \
-    ((bpp) != NULL && *(bpp) != NULL && (*(bpp))->mLen > 1                   \
-         ? ((*(bpp))->mLen--, *(*(bpp))->mData++)                            \
-         : ChapPullChar(bpp))
 
 /* A Challenge from the peer: read the value and the peer's name, answer
  * with MD5(id, secret, value) and our name, and start the timer; when the
