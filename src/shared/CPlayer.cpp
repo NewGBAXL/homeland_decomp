@@ -856,7 +856,8 @@ extern "C" void fn_3_35C84(CControllablePlayer* player, const MsgTechnique* msg)
         } else {
             ok = player->mTechs.Add(1, &id);
         }
-        player->mTechsShown = player->mTechs;
+        TechniqueArray& shown = player->mTechsShown;
+        shown = player->mTechs;
         if (!ok) {
             while (true) {
             }
@@ -876,11 +877,10 @@ struct MsgTechniques {
 #pragma opt_dead_assignments off
 extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg) {
     if (msg->mAnnounce && !msg->mForget) {
-        FloatText* text = &player->mFloatText;
         for (int i = 0; i < msg->mCount; i++) {
             char buf[0x100];
             sprintf(buf, lbl_3_rodata_26C90, AbioName(msg->mIds[i]));
-            text->ShowColored(buf, gFloatTextColor);
+            player->mFloatText.ShowColored(buf, gFloatTextColor);
         }
     }
     bool local = IsMyPlayerType(player);
@@ -890,7 +890,8 @@ extern "C" void fn_3_35DCC(CControllablePlayer* player, const MsgTechniques* msg
         } else {
             player->mTechs.Add(msg->mCount, msg->mIds);
         }
-        player->mTechsShown = player->mTechs;
+        TechniqueArray& shown = player->mTechsShown;
+        shown = player->mTechs;
     }
 }
 #pragma pop
@@ -960,11 +961,12 @@ struct MsgPreBind {
     u8 mFlags;
 };
 extern "C" void fn_3_36278(CPlayer* player, const MsgPreBind* msg) {
-    CMonster* monster = (CMonster*)FindCreature(msg->mMonster);
-    if (!(monster->mType & 0x20)) {
+    CCreature* c = FindCreature(msg->mMonster);
+    if (!(c->mType & 0x20)) {
         while (true) {
         }
     }
+    CMonster* monster = (CMonster*)c;
     AddPreBinder(player, monster, &msg->mTo, &msg->mAngle, msg->mFlags & 1);
     monster->StartPreBind(player, &msg->mMonsterTo, &msg->mMonsterAngle, (msg->mFlags >> 1) & 1);
 }
@@ -993,21 +995,21 @@ extern "C" void fn_3_36300(CPlayer* player, mpsStream* stream) {
         stream->ReadAngle(&angles[count].mValue);
         ((CreatureRef*)&it)->Refresh();
     }
-    CMonster* monster = (CMonster*)FindCreature(id);
-    if (!(monster->mType & 0x20)) {
+    CCreature* found = FindCreature(id);
+    if (!(found->mType & 0x20)) {
         while (true) {
         }
     }
+    CMonster* monster = (CMonster*)found;
     AddPreBinder(player, monster, &points[0], &angles[0].mValue, flags & 1);
     monster->StartPreBind(player, &to, &angle, (flags >> 1) & 1);
     PointerSlot first;
     first.Set(player);
     it.mPtr = first.mPtr;
     ((CreatureRef*)&it)->Refresh();
-    for (u32 i = 1; i < count; i++) {
+    for (u32 i = 1; i < count; i++, ((CreatureRef*)&it)->Refresh()) {
         CCreature* c = (CCreature*)it.Get();
         c->mMover.Start(c, &points[i], &angles[i].mValue, 1, 0, 0, 2.0f);
-        ((CreatureRef*)&it)->Refresh();
     }
 }
 
@@ -1153,8 +1155,8 @@ extern "C" void fn_3_36C24(CCreature* player, const u8* msg) {
 
 // Status changes as action targets (message 0x216).
 extern "C" void fn_3_36C8C(CCreature* player, const u8* msg) {
-    ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
     ActionTarget target;
+    ActionTargetReader reader((void*)(msg + 8), *(const u32*)(msg + 4));
     reader.Next(&target);
     fn_3_1F9F8(player, *(int*)&target.mRaw[4], 30);
     fn_3_1F928(player, *(s16*)&target.mRaw[8], 30);
