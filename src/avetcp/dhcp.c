@@ -257,7 +257,6 @@ s32 dhcp_get_param(u8* msg) {
 s32 dhcp_compose_release(u8* m) {
     u8* p;
     u16 n;
-    s8 k;
 
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
@@ -269,38 +268,35 @@ s32 dhcp_compose_release(u8* m) {
     AT_memcpy(m + 4, &transaction_id, 4);
     *(u32*)(m + 0xC) = dhcp_getIpAddr;
     AT_memcpy(m + 0x1C, dhcp_mac_addr, 6);
-    *(s32*)(m + 0xEC) = magic_cookie;
-    p = m + 0xEC + 0xA;
-    m[0xF0] = 0x35;
-    m[0xF1] = 1;
-    m[0xF2] = 7;
-    m[0xF3] = 0x3D;
-    m[0xF4] = 7;
-    m[0xF5] = 1;
+    p = m + 0xEC;
+    *(s32*)p = magic_cookie;
+    p += 4;
+    *p++ = 0x35;
+    *p++ = 1;
+    *p++ = 7;
+    *p++ = 0x3D;
+    *p++ = 7;
+    *p++ = 1;
     AT_memcpy(p, dhcp_mac_addr, 6);
-    p[6] = 0x36;
-    p[7] = 4;
-    p += 8;
+    p += 6;
+    *p++ = 0x36;
+    *p++ = 4;
     AT_memcpy(p, &dhcp_getServer, 4);
     p += 4;
     n = AT_strlen(dhcp_hostname);
     if (n >= 0xFF) {
-        p[0] = 0xC;
-        p[1] = 0xFF;
-        p += 2;
+        *p++ = 0xC;
+        *p++ = 0xFF;
         AT_memcpy(p, dhcp_hostname, 0xFF);
         p += 0xFF;
     } else if (n != 0) {
-        p[0] = 0xC;
-        k = n;
-        k += 1;
-        p[1] = k;
-        p += 2;
-        AT_memcpy(p, dhcp_hostname, k);
-        p += k;
+        *p++ = 0xC;
+        *p++ = n + 1;
+        AT_memcpy(p, dhcp_hostname, n + 1);
+        p += n + 1;
     }
-    *p = 0xFF;
-    return (p + 1) - m;
+    *p++ = 0xFF;
+    return p - m;
 }
 
 
@@ -309,7 +305,6 @@ s32 dhcp_compose_release(u8* m) {
 s32 dhcp_compose_request(u8* m) {
     u32 lease;
     s16 i;
-    s8 k;
     u16 n;
     u8* p;
     u8* q;
@@ -326,70 +321,62 @@ s32 dhcp_compose_request(u8* m) {
         *(u32*)(m + 0xC) = dhcp_getIpAddr;
     }
     AT_memcpy(m + 0x1C, dhcp_mac_addr, 6);
-    *(s32*)(m + 0xEC) = magic_cookie;
-    m[0xF0] = 0x35;
-    m[0xF1] = 1;
     p = m + 0xEC;
-    p += 0xA;
-    m[0xF2] = 3;
-    m[0xF3] = 0x3D;
-    m[0xF4] = 7;
-    m[0xF5] = 1;
+    *(s32*)p = magic_cookie;
+    p += 4;
+    *p++ = 0x35;
+    *p++ = 1;
+    *p++ = 3;
+    *p++ = 0x3D;
+    *p++ = 7;
+    *p++ = 1;
     AT_memcpy(p, dhcp_mac_addr, 6);
     p += 6;
-    p[0] = 0x37;
+    *p++ = 0x37;
     q = dhcp_addpara_list;
-    p[1] = dhcp_addpara_num + 5;
+    *p++ = dhcp_addpara_num + 5;
     i = 0;
-    p[2] = 1;
-    p[3] = 3;
-    p[4] = 6;
-    p[5] = 0xF;
-    p[6] = 0x1C;
-    p += 7;
+    *p++ = 1;
+    *p++ = 3;
+    *p++ = 6;
+    *p++ = 0xF;
+    *p++ = 0x1C;
     for (; i < dhcp_addpara_num; i++) {
         *p++ = *q++;
     }
     if (dhcp_state != 4 && dhcp_state != 5) {
-        p[0] = 0x36;
-        p[1] = 4;
-        p += 2;
+        *p++ = 0x36;
+        *p++ = 4;
         AT_memcpy(p, &dhcp_getServer, 4);
         p += 4;
     }
     if (dhcp_reqLeaseTime != 0) {
-        p[0] = 0x33;
-        p[1] = 4;
-        p += 2;
+        *p++ = 0x33;
+        *p++ = 4;
         lease = dhcp_reqLeaseTime;
         AT_memcpy(p, &lease, 4);
         p += 4;
     }
     if (dhcp_state != 4 && dhcp_state != 5) {
-        p[0] = 0x32;
-        p[1] = 4;
-        p += 2;
+        *p++ = 0x32;
+        *p++ = 4;
         AT_memcpy(p, &dhcp_getIpAddr, 4);
         p += 4;
     }
     n = AT_strlen(dhcp_hostname);
     if (n >= 0xFF) {
-        p[0] = 0xC;
-        p[1] = 0xFF;
-        p += 2;
+        *p++ = 0xC;
+        *p++ = 0xFF;
         AT_memcpy(p, dhcp_hostname, 0xFF);
         p += 0xFF;
     } else if (n != 0) {
-        p[0] = 0xC;
-        k = n;
-        k += 1;
-        p[1] = k;
-        p += 2;
-        AT_memcpy(p, dhcp_hostname, k);
-        p += k;
+        *p++ = 0xC;
+        *p++ = n + 1;
+        AT_memcpy(p, dhcp_hostname, n + 1);
+        p += n + 1;
     }
-    *p = 0xFF;
-    return (p + 1) - m;
+    *p++ = 0xFF;
+    return p - m;
 }
 
 
@@ -398,7 +385,6 @@ s32 dhcp_compose_request(u8* m) {
 s32 dhcp_compose_discover(u8* m) {
     u32 lease;
     s16 i;
-    s8 k;
     u16 n;
     u8* p;
     u8* q;
@@ -415,8 +401,8 @@ s32 dhcp_compose_discover(u8* m) {
     AT_memcpy(m + 4, &transaction_id, 4);
     *(u16*)(m + 0xA) = 0;
     AT_memcpy(m + 0x1C, dhcp_mac_addr, 6);
-    *(s32*)(m + 0xEC) = magic_cookie;
     p = m + 0xEC;
+    *(s32*)p = magic_cookie;
     p += 4;
     *p++ = 0x35;
     *p++ = 1;
@@ -452,10 +438,9 @@ s32 dhcp_compose_discover(u8* m) {
         p += 0xFF;
     } else if (n != 0) {
         *p++ = 0xC;
-        k = n + 1;
-        *p++ = k;
-        AT_memcpy(p, dhcp_hostname, k);
-        p += k;
+        *p++ = n + 1;
+        AT_memcpy(p, dhcp_hostname, n + 1);
+        p += n + 1;
     }
     *p++ = 0xFF;
     return p - m;
