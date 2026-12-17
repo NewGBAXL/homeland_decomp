@@ -334,14 +334,13 @@ s16 go_send(void) {
 }
 
 
-/* The dial-string state (AT_PppDialParam): the values, the template, the output. */
-typedef struct CfgState {
-    char **mValues; /* 0x00: one per key in scr_macro */
-    u8 pad4[0xC];
-    char **mTmpl;   /* 0x10 */
-    u8 pad14[0x14];
-    char *mOut;     /* 0x28 */
-} CfgState;
+/* The dial-string state (AT_PppDialParam), read by offset: the values (one
+ * per key in scr_macro), the template, the output buffer. go_dial reads these
+ * as subscripts on the cast pointer, which lets MWCC keep each field's address
+ * in a register as the original does (g->member access does not). */
+#define CFG_VALUES(g) FIELD(g, char ***, 0x00)
+#define CFG_TMPL(g) FIELD(g, char ***, 0x10)
+#define CFG_OUT(g) FIELD(g, char **, 0x28)
 typedef struct CfgArg {
     s16 m0;
     s16 m2;
@@ -349,15 +348,17 @@ typedef struct CfgArg {
     u8 pad6[6];
     char *mC;
 } CfgArg;
-#define CFG (*(CfgState *)AT_PppDialParam)
 #define CFG_KEYS ((char **)scr_macro)
 
 
+/* Builds the dial command (the modem's prefix, the caller's number, then the
+ * template with each scr_macro key replaced by its value), sends it and waits
+ * for CONNECT.
+ * NONMATCHING (97%): the key search computes &keys[k] from k = 0 without
+ * folding it in the original; registers differ from there. */
 s32 go_dial(u8 *arg0) {
-    u16 spC;
-    s32 sp10;
     CfgArg *a;
-    CfgState *g;
+    u8 *g;
     u8 *ent;
     s32 k;
     char **key;
@@ -366,29 +367,29 @@ s32 go_dial(u8 *arg0) {
     u8 c;
 
     a = (CfgArg *)arg0;
-    g = (CfgState *)AT_PppDialParam;
+    g = AT_PppDialParam;
     ent = ppp_get_modem_property(arg0);
     if (ent == NULL) {
         return -3;
     }
-    *g->mOut = 0;
+    *CFG_OUT(g) = 0;
     if (a->m0 == 0) {
         if (*(char **)(ent + 0xC) != NULL) {
-            AT_strcpy(g->mOut, *(char **)(ent + 0xC));
+            AT_strcpy(CFG_OUT(g), *(char **)(ent + 0xC));
         }
     } else if (*(char **)(ent + 0x10) != NULL) {
-        AT_strcpy(g->mOut, *(char **)(ent + 0x10));
+        AT_strcpy(CFG_OUT(g), *(char **)(ent + 0x10));
     }
     if (a->m2 != 0) {
-        AT_strcat(g->mOut, a->mC);
+        AT_strcat(CFG_OUT(g), a->mC);
     }
-    len = AT_strlen(g->mOut);
+    len = AT_strlen(CFG_OUT(g));
     pos = 0;
-    while ((*CFG.mTmpl)[pos] != 0) {
+    while ((*CFG_TMPL(g))[pos] != 0) {
         k = 0;
         key = &CFG_KEYS[k];
         while (*key != NULL) {
-            if (AT_strncmp(*key, *CFG.mTmpl + pos, AT_strlen(*key)) == 0) {
+            if (AT_strncmp(*key, *CFG_TMPL(g) + pos, AT_strlen(*key)) == 0) {
                 break;
             }
             key++;
@@ -396,27 +397,24 @@ s32 go_dial(u8 *arg0) {
         }
         key = &CFG_KEYS[k];
         if (*key == NULL) {
-            g->mOut[len] = (*CFG.mTmpl)[pos++];
+            CFG_OUT(g)[len] = (*CFG_TMPL(g))[pos];
+            pos++;
             len++;
         } else {
-            AT_strcat(g->mOut + len, g->mValues[k]);
-            len += AT_strlen(g->mValues[k]);
+            AT_strcat(CFG_OUT(g) + len, CFG_VALUES(g)[k]);
+            len += AT_strlen(CFG_VALUES(g)[k]);
             pos += AT_strlen(*key);
         }
     }
     if (len > 0) {
         c = ent[0x38];
-        if (c != (u8)g->mOut[len - 1]) {
-            g->mOut[len++] = c;
+        if (c != (u8)CFG_OUT(g)[len - 1]) {
+            CFG_OUT(g)[len++] = c;
         }
     }
-    g->mOut[len] = 0;
-    while (PP_direct_pk_stat(&spC) == 0 && spC != 0) {
-        if (PP_direct_pk_recv(&sp10, 1) != 0) {
-            break;
-        }
-    }
-    if (PP_direct_pk_send(g->mOut, (u16)AT_strlen(g->mOut)) != 0) {
+    CFG_OUT(g)[len] = 0;
+    ScriptDrain();
+    if (PP_direct_pk_send(CFG_OUT(g), (u16)AT_strlen(CFG_OUT(g))) != 0) {
         return 4;
     }
     return WaitStringConnect(a->m4);
