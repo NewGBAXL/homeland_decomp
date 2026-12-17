@@ -2160,8 +2160,8 @@ void fn_8001FB54(void* ctx) {
     } while (i < 4);
 }
 void fn_8001FC88(void* ctx, s16* x, s16* y) {
-    s16 px = gKtieCol * 0x18 + lbl_804D58A8 + 7;
-    s16 py = gKtieRow * 0x18 + lbl_804D58AA + 7;
+    s16 px = gKtieCol * 0x18 + 7 + lbl_804D58A8;
+    s16 py = gKtieRow * 0x18 + 7 + lbl_804D58AA;
     s16 h = (fn_8001E634((KtieEditor*)ctx) - 1) * 0x18 + 0x20;
     if (py + h > 0x1B8) {
         py = 0x1B8 - h;
@@ -2170,10 +2170,11 @@ void fn_8001FC88(void* ctx, s16* x, s16* y) {
     *y = py;
 }
 void fn_8001FD24(void* ctx, s16* x, s16* y) {
-    s16 px = gKtieCol * 0x18 + lbl_804D58A8 + 7;
-    s16 py = gKtieRow * 0x18 + lbl_804D58AA + 7;
+    s16 px = gKtieCol * 0x18 + 7 + lbl_804D58A8;
+    s16 py = gKtieRow * 0x18 + 7 + lbl_804D58AA;
     int len = fn_8001E634((KtieEditor*)ctx);
-    s16 w = fn_8002D8B0(((KtieEditor*)ctx)->GetReelWidth()) + 8;
+    int width = fn_8002D8B0(((KtieEditor*)ctx)->GetReelWidth());
+    s16 w = width + 8;
     s16 h = (len - 1) * 0x18 + 0x20;
     if (px + w > 0x280) {
         px = 0x280 - w;
@@ -2226,11 +2227,11 @@ void fn_8001FFB8(void* ctx, s16 x, s16 y) {
     s16 cy;
     lbl_804D763E = 3;
     fn_8001F010(ctx, &cx, &cy);
-    s16 dy = y - cy;
     lbl_804D7640 = x - cx;
+    s16 dy = y - cy;
     lbl_804D7642 = dy;
     if (dy > 0x61 || dy < -0x61) {
-        f32 scale = 97.0f / (dy < 0 ? -dy : dy);
+        f32 scale = 97.0f / (dy >= 0 ? dy : -dy);
         lbl_804D7640 = lbl_804D7640 * scale;
         lbl_804D7642 = lbl_804D7642 * scale;
     }
@@ -2299,13 +2300,13 @@ u16 fn_800201F8(u16 c) {
     if (c >= 0x8281 && c <= 0x829B) {
         return c - 0x8220;
     }
-    HalfWidth table[36] = {
+    HalfWidth table[35] = {
         {0x8149, '!'}, {0x8168, '"'}, {0x8194, '#'}, {0x8190, '$'}, {0x8193, '%'}, {0x8195, '&'},
         {0x8166, '\''}, {0x8169, '('}, {0x816A, ')'}, {0x8196, '*'}, {0x817B, '+'}, {0x8143, ','},
         {0x817C, '-'}, {0x8144, '.'}, {0x815E, '/'}, {0x8146, ':'}, {0x8147, ';'}, {0x8183, '<'},
         {0x8181, '='}, {0x8184, '>'}, {0x8148, '?'}, {0x8197, '@'}, {0x816D, '['}, {0x818F, '\\'},
         {0x816E, ']'}, {0x814F, '^'}, {0x8151, '_'}, {0x8165, '`'}, {0x8140, ' '}, {0x8162, '|'},
-        {0x8160, '~'}, {0x816F, '{'}, {0x8170, '}'}, {0x816D, '['}, {0x816E, ']'}, {0, 0},
+        {0x8160, '~'}, {0x816F, '{'}, {0x8170, '}'}, {0x816D, '['}, {0x816E, ']'},
     };
     for (int i = 0; i < 0x23; i++) {
         if (c == table[i].mFull) {
