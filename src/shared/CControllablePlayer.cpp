@@ -18,6 +18,7 @@
 #include "game/StateCC.h"
 #include "game/RelMenu.h"
 #include "game/CreatureHeadTable.h"
+#include "game/Angle.h"
 
 // The menu stack read through a call (loaded before the points are built).
 class MenuStack;
@@ -114,7 +115,7 @@ void* fn_80013694(unsigned long size);        // Menu's operator new (main.dol)
 void fn_3_6B458(void* menu, CControllablePlayer* player, void* stack, const void* callback, const int* a, CControllablePlayer* user);
 void fn_3_6B01C(void* menu, CControllablePlayer* player, void* stack, const void* callback, CControllablePlayer* user);
 int fn_3_1CEE4(CControllablePlayer* player, int unused, void* target);
-int fn_3_1CF0C(CControllablePlayer* player, int unused, const f32* angle);
+int fn_3_1CF0C(CControllablePlayer* player, int unused, const Angle* angle);
 extern const char* const lbl_3_rodata_26E3C; // "escape" (placeholder)
 extern const char* const lbl_3_rodata_26E40; // "struggle" (placeholder)
 }
@@ -1286,12 +1287,12 @@ extern "C" int fn_3_1CEE4(CControllablePlayer* player, int unused, void* target)
 }
 
 // The escape menu chose a direction (message 0x148).
-extern "C" int fn_3_1CF0C(CControllablePlayer* player, int unused, const f32* angle) {
-    f32 a = *angle;
+extern "C" int fn_3_1CF0C(CControllablePlayer* player, int unused, const Angle* angle) {
+    Angle a = *angle;
     u16 id = player->mId;
     if (NetMsgBegin(0x148)) {
         NetMsgWriteU16(id);
-        NetMsgWriteFloatPtr(&a);
+        NetMsgWriteFloatPtr(&a.value);
         NetMsgEnd();
     }
     ChangeState(player, new (player) StateCCPWaitMessage);
@@ -1946,7 +1947,8 @@ extern "C" void fn_3_1EC18(CControllablePlayer* player, const u8* msg) {
 // The event is over.
 extern "C" void fn_3_1EC3C(CControllablePlayer* player, const u8* msg) {
     if (player->GetInputMode() == 7 && ((const s8*)msg)[2]) {
-        ((StateCCPEvent*)player->mStates.Get())->mKeepCamera = 1;
+        StateCCPEvent* event = (StateCCPEvent*)player->mStates.Get();
+        event->mKeepCamera = 1;
     }
     if (player->GetInputMode() == 7 && player->mTalkSaved) {
         ChangeState(player, new (player) StateCCPWaitTalk(0xFFFF, 2, 1));
