@@ -5,7 +5,15 @@
 // `words >= 1` gets closest (cmplwi 1 + blt); > 0, != 0, 0 <, (int) casts and
 // counted for-loops give beq or a different loop. Tricks and pragmas: no win.
 // Also tried: u8/u16 counts (much worse), int counts, while (n-- > 0),
-// rest >= 1, separate down-counting indices.
+// rest >= 1, separate down-counting indices. 2026-12-16: also tried > 0u,
+// !(x <= 0), if/break, `unsigned int`/u64 counts, up-counting loops (guard
+// is cmplwi 0 + ble but they add a cmplwi 8 unroll check), pointer-bound
+// loops, and every GC compiler version (all turn u32 > 0 into != 0). A
+// signed down-count (int i = words; i > 0) gives the target's loop shape
+// but srwi. + ble (a signed test). CheckEcho reads the checksum right after
+// the n < 2 test in the original (lhz before n - 2 < 2); doing that gives
+// the target's structure but costs registers (97.5 -> 93.9) while the loop
+// still differs, so it is left out for now.
 #define MPSCOMM_STATES_DECL_ONLY
 #include "types.h"
 #include "game/mtStream.h"
@@ -47,15 +55,11 @@ static inline u16 PacketChecksum(const u8* p, u32 n) {
         sum.b[0] ^= *p;
         p++;
     }
-    union {
-        u16 h;
-        u8 b[2];
-    } c;
-    c.h = (sum.w >> 16) ^ (u16)sum.w;
-    u8 t = c.b[0];
-    c.b[0] = c.b[1];
-    c.b[1] = t;
-    return c.h;
+    u16 c = (sum.w >> 16) ^ (u16)sum.w;
+    u8 t = ((u8*)&c)[0];
+    ((u8*)&c)[0] = ((u8*)&c)[1];
+    ((u8*)&c)[1] = t;
+    return c;
 }
 
 static inline u32 Round8(u32 n) {
@@ -123,30 +127,26 @@ u8 mpsCipherManager::Setup(mtCipherModule* key, mtCipherModule* sendKey, mtCiphe
     return 1;
 }
 
-#pragma push
-#pragma opt_common_subs off
 u8 mpsCipherManager::MakeHello(u8* out, u32* outSize) {
     u16 keyLength = mKeyBufferSize;
     mSendKey->GetKey(mKeyBuffer, &keyLength);
     if (keyLength == 0) {
         return 0;
     }
-    u8* p = mBuffer;
+    u8* q = mBuffer;
     u32 total = keyLength + 8;
-    *(u16*)(p + 2) = keyLength;
-    u8* q = p + 4;
+    *(u16*)(q + 2) = keyLength;
+    q += 4;
     memcpy(q, mKeyBuffer, keyLength);
+    q += keyLength;
     if (mSendSeq == 0) {
         mSendSeq = 1;
     }
-    *(u32*)(q + keyLength) = mSendSeq;
+    *(u32*)q = mSendSeq;
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, total - 2);
     return mKey->Encrypt(mBuffer, total, out, outSize);
 }
-#pragma pop
 
-#pragma push
-#pragma opt_common_subs off
 u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 n = mBufferSize;
     if (!mKey->Decrypt(in, size, mBuffer, &n)) {
@@ -156,6 +156,7 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     if (n < 2) {
         return 0;
     }
+    u16 checksum = *(u16*)p;
     if (n - 2 < 2) {
         return 0;
     }
@@ -165,40 +166,42 @@ u8 mpsCipherManager::Accept(const u8* in, u32 size, u8* out, u32* outSize) {
     if (rest < length) {
         return 0;
     }
-    if (*(u16*)p != PacketChecksum(p + 2, length + 6)) {
+    if (checksum != PacketChecksum(p + 2, length + 6)) {
         return 0;
     }
     if (mKeyBufferSize < length) {
         return 0;
     }
     memcpy(mKeyBuffer, q, length);
-    if (!mRecvKey->SetKey(mKeyBuffer, length) || rest - length < 4) {
+    rest -= length;
+    if (!mRecvKey->SetKey(mKeyBuffer, length)) {
+        return 0;
+    }
+    if (rest < 4) {
         return 0;
     }
     mRecvSeq = *(u32*)(q + length);
     mRecvSeq--;
     u16 keyLength = mKeyBufferSize;
     mSendKey->GetKey(mKeyBuffer2, &keyLength);
-    p = mBuffer;
-    *(u16*)(p + 2) = length;
-    q = p + 4;
-    u32 total = length + keyLength + 0xA;
+    q = mBuffer;
+    u32 total = length + 0xA + keyLength;
+    *(u16*)(q + 2) = length;
+    q += 4;
     memcpy(q, mKeyBuffer, length);
     q += length;
     *(u16*)q = keyLength;
     q += 2;
     memcpy(q, mKeyBuffer2, keyLength);
+    q += keyLength;
     if (mSendSeq == 0) {
         mSendSeq = 1;
     }
-    *(u32*)(q + keyLength) = mSendSeq;
+    *(u32*)q = mSendSeq;
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, total - 2);
     return mKey->Encrypt(mBuffer, total, out, outSize);
 }
-#pragma pop
 
-#pragma push
-#pragma opt_common_subs off
 u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 n = mBufferSize;
     if (!mKey->Decrypt(in, size, mBuffer, &n)) {
@@ -214,12 +217,12 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     }
     u16 length = *(u16*)(p + 2);
     u32 rest = n - 4;
-    u8* q = p + 4;
+    p += 4;
     if (rest < length) {
         return 0;
     }
-    u8* echo = q;
-    q += length;
+    u8* echo = p;
+    p += length;
     rest -= length;
     u16 keyLength = mKeyBufferSize;
     mSendKey->GetKey(mKeyBuffer, &keyLength);
@@ -235,9 +238,9 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     if (rest < 2) {
         return 0;
     }
-    u16 length2 = *(u16*)q;
+    u16 length2 = *(u16*)p;
     rest -= 2;
-    q += 2;
+    p += 2;
     if (rest < length2) {
         return 0;
     }
@@ -247,12 +250,17 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     if (mKeyBufferSize < length2) {
         return 0;
     }
-    memcpy(mKeyBuffer, q, length2);
-    if (!mRecvKey->SetKey(mKeyBuffer, length2) || rest - length2 < 2) {
+    memcpy(mKeyBuffer, p, length2);
+    rest -= length2;
+    if (!mRecvKey->SetKey(mKeyBuffer, length2)) {
+        return 0;
+    }
+    if (rest < 2) {
         return 0;
     }
     u32 total = length2 + 4;
-    mRecvSeq = *(u32*)(q + length2);
+    p += length2;
+    mRecvSeq = *(u32*)p;
     mRecvSeq--;
     p = mBuffer;
     *(u16*)(p + 2) = length2;
@@ -260,7 +268,6 @@ u8 mpsCipherManager::Respond(const u8* in, u32 size, u8* out, u32* outSize) {
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, total - 2);
     return mKey->Encrypt(mBuffer, total, out, outSize);
 }
-#pragma pop
 
 u8 mpsCipherManager::CheckEcho(const u8* in, u32 size) {
     u32 n = mBufferSize;
@@ -296,8 +303,6 @@ u8 mpsCipherManager::CheckEcho(const u8* in, u32 size) {
     return 1;
 }
 
-#pragma push
-#pragma opt_common_subs off
 u8 mpsCipherManager::Encrypt(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 total = size + 8;
     u8* p = mBuffer;
@@ -313,7 +318,6 @@ u8 mpsCipherManager::Encrypt(const u8* in, u32 size, u8* out, u32* outSize) {
     *(u16*)mBuffer = PacketChecksum(mBuffer + 2, size + 6);
     return mSendKey->Encrypt(mBuffer, total, out, outSize);
 }
-#pragma pop
 
 u8 mpsCipherManager::Decrypt(const u8* in, u32 size, u8* out, u32* outSize) {
     u32 n = mBufferSize;
