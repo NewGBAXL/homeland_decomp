@@ -185,12 +185,11 @@ extern "C" int fn_3_85644(CCreature* c) {
 #pragma push
 #pragma optimization_level 1
 int AddHp(SCreature* creature, s16 amount) {
-    CCreature* c = (CCreature*)creature;
-    s16 hp = c->mHp + amount;
-    s16 max = c->GetMaxHp();
+    s16 hp = creature->mHp + amount;
+    s16 max = creature->Base()->GetMaxHp();
     s16 clamped = hp < max ? hp : max;
-    c->SetHp(clamped > 0 ? clamped : 0);
-    return c->mHp;
+    creature->SetHp(clamped > 0 ? clamped : 0);
+    return creature->mHp;
 }
 #pragma pop
 #endif
@@ -978,7 +977,10 @@ struct SpotState {
     /* 0x15 */ s8 mOtherSide;
 };
 
-extern const u32 sCellSearched;
+// The mark FindSpot leaves on a searched cell. A real .rodata object: the
+// original loads it (lwz) through FindSpot's constant-pool base, from the
+// word after the int-to-float double (alone .rodata 0x31B20).
+static const u32 sCellSearched = 0x10;
 
 // The zone's map cell (checked).
 #ifdef MODULE_SERVER
@@ -1058,12 +1060,12 @@ u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
                     RestoreCell(search->mZone, search->m2A);
                 }
                 switch (r) {
+                case 2:
+                    st->mOutside = 1;
+                    break;
                 case 0:
                     found = 1;
                     st->mPos = p;
-                    break;
-                case 2:
-                    st->mOutside = 1;
                     break;
                 }
             }
@@ -1164,9 +1166,6 @@ u8 WalkTo(SCreature* creature, int area, Vec2* from, Vec2* to, int mode) {
     return 1;
 }
 #endif
-
-// The mark FindSpot leaves on a searched cell (alone).
-extern const u32 sCellSearched = 0x10;
 
 extern "C" {
 u8 fn_3_16A18(CameraField* field, u16 cell, const Vec2* to); // (placeholder)
