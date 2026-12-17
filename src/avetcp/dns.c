@@ -1257,7 +1257,6 @@ void AT_DNS_FreeAddrCache(DnsName* e, s32 irq) {
     DnsRecord* t;
     s16 i;
     DnsRecord* r;
-    s16 j;
     DnsQuery* q;
 
     i = 0;
@@ -1273,9 +1272,9 @@ void AT_DNS_FreeAddrCache(DnsName* e, s32 irq) {
         t->mNext = 0;
     }
     e->mRecords = 0;
-    j = 0;
+    i = 0;
     q = gDns.mQueries;
-    for (; j < gDns.mQueryCount; j++, q++) {
+    for (; i < gDns.mQueryCount; i++, q++) {
         if (q->u.r.mEntry == e) {
             q->mTried = -0x42;
             q->mSent = 0;

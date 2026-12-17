@@ -962,10 +962,10 @@ s32 DHCP_request_nb(s32 unused, s32 a, u32 lease, s32 b, u32* addr, u32* mask, u
     dhcp_pIpAddr = addr;
     dhcp_pNetMask = mask;
     dhcp_pBcAddr = bcast;
-    dhcp_timeout = timeout * 1000;
-    dhcp_state = 1;
     dhcp_reqIpAddr = a;
     dhcp_reqLeaseTime = lease;
+    dhcp_timeout = timeout * 1000;
+    dhcp_state = 1;
     dhcp_sub_state = 0;
     return 0;
 }
@@ -1047,8 +1047,9 @@ s32 DHCP_init(s16 n) {
 
 /* Opens the client's socket for renew, rebind and inform. */
 s32 dhcp_open_for_request(void) {
+    s32 unused0; /* sizes the original frame */
     AveAddr any;
-    s32 unused0; /* frame filler */
+    s32 unused1; /* sizes the original frame */
 
     if (dhcp_state == 4 || dhcp_state == 5 || dhcp_state == 6) {
         if (dhcp_nh > -1) {
@@ -1077,11 +1078,11 @@ s32 set_if_state(s32 up) {
     u8 mac[8];
     u8 buf[0x1C];
     DhcpIfAddr cfg;
+    s32 unused0; /* sizes the original frame */
     DhcpIfAddr cfg2;
     s32 cur;
     s32 r;
-    s32 unused0; /* frame filler */
-    s32 unused1; /* frame filler */
+    s32 unused1; /* sizes the original frame */
 
     if (if_get(dhcp_ifnum, buf, 0x1C, mac) < 0) {
         cur = 0;
@@ -1100,8 +1101,8 @@ s32 set_if_state(s32 up) {
                 if_down(dhcp_ifnum, 4);
                 cfg2.mFamily = 4;
                 cfg2.mAddr = 0;
-                cfg2.mGateway = -1;
                 cfg2.mMask = -1;
+                cfg2.mGateway = -1;
                 if (if_config(dhcp_ifnum, &cfg2) != 0) {
                     dhcp_errno = 3;
                     dhcp_sub_state = -1;
@@ -1129,7 +1130,7 @@ s32 DHCP_get_inf(s16 id, void* out) {
 
     o = dhcp_inf_tbl;
     r = -1;
-    for (i = 0; i < 12; i++, o++) {
+    for (i = 0; i < 12; o++, i++) {
         if (id == o->mId) {
             if (dhcp_inf_tbl[i].mSet != 0) {
                 r = 0;

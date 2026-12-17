@@ -1032,6 +1032,7 @@ s32 AT_TCP_Bind(s32 n, AveAddr* addr, s32 a);
 
 s32 tcp_bind(s32 h, AveAddr* addr, s32 a) {
     AveAddr none;
+    s32 r;
 
     if (h & 0xC00) {
         return -4;
@@ -1050,9 +1051,9 @@ s32 tcp_bind(s32 h, AveAddr* addr, s32 a) {
         UNLOCK();
         return -9;
     }
-    h = AT_TCP_Bind(h, addr, a);
+    r = AT_TCP_Bind(h, addr, a);
     UNLOCK();
-    return h;
+    return r;
 }
 
 

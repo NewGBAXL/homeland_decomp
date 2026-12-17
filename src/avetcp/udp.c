@@ -24,7 +24,7 @@ s16 AT_IP_SetSrcFromDst(AveAddr* a, AveAddr* b);
 s16 AT_IP_Send(IoList* list, AveAddr* to, AveAddr* from, s32 a, s32 b, s32 proto);
 s16 AT_IP_MatchMyIpaddr(AveAddr* a);
 s16 AT_DL_Set_MTU(s16 n, s16 mtu);
-s16 AT_API_UdpRecv();
+s16 AT_API_UdpRecv(IoList* list, AveAddr* from, AveAddr* to, u16 port, RecvCallback cb, s16 n);
 void AT_API_rcv_call(RecvCallback cb, void* info, IoList* list);
 s32 AT_TASK_ResetTimer(void (*task)(void));
 s32 AT_TASK_SetTimer(s32 ms, s32 a, void (*task)(void));

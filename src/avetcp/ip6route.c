@@ -1960,12 +1960,12 @@ s16 AT_IP6_GetScope(u8 *arg0) {
     if (var_r0_4 != 0) {
         temp_r0 = FIELD(arg0, u8 *, 1) & 0xF;
         switch (temp_r0) {                          /* irregular */
+        case 1:
+            return 1;
         case 2:
             return 2;
         case 5:
             return 3;
-        case 1:
-            return 1;
         default:
             return 4;
         }

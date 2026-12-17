@@ -145,8 +145,9 @@ s32 avetcp_term(void) {
  * make no difference. */
 s16 avetcp_init(void) {
     s16 r;
+    s32 build = *AveTcpGcBuild;
 
-    if (*AveTcpGcBuild != 0xA) {
+    if (build != 0xA) {
         return -1;
     }
     if (call_count_461 == 0) {

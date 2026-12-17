@@ -639,7 +639,8 @@ s32 AT_DIX_Close(s16 arg0) {
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
-    p = &st->mProtos[arg0];
+    p = st->mProtos;
+    p += arg0;
     if (p->mUsed == 0) {
         return -2;
     }
