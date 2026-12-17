@@ -976,10 +976,10 @@ s32 DHCP_request_nb(s32 unused, s32 a, u32 lease, s32 b, u32* addr, u32* mask, u
  * checks the interface, and starts the timer task. */
 s32 DHCP_init(s16 n) {
     DhcpIfAddr cfg;
-    DhcpOption* o;
     s16 i;
     u32 j;
     s32 r;
+    DhcpOption* o;
 
     if (dhcp_ifnum >= 0) {
         return -1;

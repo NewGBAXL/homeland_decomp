@@ -194,8 +194,8 @@ s16 createPADR(PppoeSession* s) {
     u16 end0;
     u16 end1;
     u8* p;
-    s16 len;
     s16 total;
+    s16 len;
     s16 cookie;
     s16 relay;
 

@@ -73,9 +73,9 @@ s16 PP_GoScript(u8 *arg0, u8 *arg1) {
     s16 nstr;
     s16 nnum;
     u8 *p;
-    s16 i;
     s16 ret;
     s16 cmd;
+    s16 i;
     s16 w;
     s16 more;
     u8 *line;
@@ -554,10 +554,10 @@ typedef struct ModemProp {
  * mResp + (mRespSize - 1) with the subtraction first. */
 s32 WaitStringConnect(s16 tmo) {
     ModemProp *m;
-    u8 *p;
     s32 n;
     s32 i;
     s16 k;
+    u8 *p;
     s32 c;
 
     m = ppp_get_modem_property();
