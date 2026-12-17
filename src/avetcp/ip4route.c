@@ -33,17 +33,18 @@ u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1);
 s32 AT_IP4_RecvRD(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4);
 static u8 AT_Ip4RouteParam[0x18];
 
-static inline s16 IfFindByAddr(u8 *t, u8 *e, u32 a) {
+/* The interface (of n, each with up to max aliases) with address a; -1: none. */
+static inline s16 IfFindByAddr(u8 *e, s16 n, s16 max, u32 a) {
     s16 j;
     u8 *al;
     s16 i;
 
-    for (i = 0; i < *(s16 *)(t + 2); i++, e += 0x1C) {
+    for (i = 0; i < n; i++, e += 0x1C) {
         if (*(s16 *)e == 1) {
             if (*(u32 *)(e + 8) == a) {
                 return i;
             }
-            for (al = *(u8 **)(e + 0x18), j = 0; al != NULL && j < *(s16 *)(t + 4); al = *(u8 **)(al + 0x14), j++) {
+            for (al = *(u8 **)(e + 0x18), j = 0; al != NULL && j < max; al = *(u8 **)(al + 0x14), j++) {
                 if (*(u32 *)(al + 4) == a) {
                     return i;
                 }
@@ -53,17 +54,18 @@ static inline s16 IfFindByAddr(u8 *t, u8 *e, u32 a) {
     return -1;
 }
 
-static inline s16 IfFindByNet(u8 *t, u8 *e, u32 a) {
+/* The interface whose network (or an alias's) holds a; -1: none. */
+static inline s16 IfFindByNet(u8 *e, s16 n, s16 max, u32 a) {
     s16 j;
     u8 *al;
     s16 i;
 
-    for (i = 0; i < *(s16 *)(t + 2); i++, e += 0x1C) {
+    for (i = 0; i < n; i++, e += 0x1C) {
         if (*(s16 *)e == 1) {
             if (*(u32 *)(e + 0x10) == (*(u32 *)(e + 0x14) & a)) {
                 return i;
             }
-            for (al = *(u8 **)(e + 0x18), j = 0; al != NULL && j < *(s16 *)(t + 4); al = *(u8 **)(al + 0x14), j++) {
+            for (al = *(u8 **)(e + 0x18), j = 0; al != NULL && j < max; al = *(u8 **)(al + 0x14), j++) {
                 if (*(u32 *)(al + 0xC) == (*(u32 *)(al + 0x10) & a)) {
                     return i;
                 }
@@ -596,19 +598,26 @@ s32 AT_IP4_RecvRD(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
 
 
 
+/* Adds a route to arg0/arg1 through gateway arg2 on the interface whose
+ * address or network holds arg2.
+ * NONMATCHING (93%): the original loads the interface table into a scratch
+ * register and copies it for the first lookup; ours reads it per lookup, so
+ * registers differ throughout. A named table local costs a saved register. */
 s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
     u8 *t;
     u8 *e;
     u8 *slot;
     s16 i;
     s16 idx;
-    u8 *ifs;
+    s16 max;
+    s16 n;
 
     t = AT_Ip4RouteParam;
-    ifs = *(u8 **)(t + 0xC);
-    idx = IfFindByAddr(t, ifs, arg2);
+    max = *(s16 *)(t + 4);
+    n = *(s16 *)(t + 2);
+    idx = IfFindByAddr(*(u8 **)(t + 0xC), n, max, arg2);
     if (idx < 0) {
-        idx = IfFindByNet(t, ifs, arg2);
+        idx = IfFindByNet(*(u8 **)(t + 0xC), n, max, arg2);
         if (idx < 0) {
             return -2;
         }
@@ -616,12 +625,13 @@ s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
     e = *(u8 **)(t + 8);
     slot = NULL;
     for (i = 0; i < *(s16 *)t; i++, e += 0x14) {
-        if (!(*(u16 *)e & 1)) {
+        if (*(u16 *)e & 1) {
+            if (*(u32 *)(e + 4) == arg0 && (arg0 != 0 || arg1 != 0 || arg2 != 0 || arg4 != 1)) {
+                return -2;
+            }
+        } else {
             slot = e;
             break;
-        }
-        if (*(u32 *)(e + 4) == arg0 && (arg0 != 0 || arg1 != 0 || arg2 != 0 || arg4 != 1)) {
-            return -2;
         }
     }
     if (slot == NULL) {
