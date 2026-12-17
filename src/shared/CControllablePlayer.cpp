@@ -1088,23 +1088,25 @@ bool CControllablePlayer::BindMenuItemDefense::IsUsable(void* user) {
 }
 
 int CControllablePlayer::BindMenuItemEscape::Run(void* user) {
+    u16 id;
     CControllablePlayer* player = (CControllablePlayer*)user;
     if (((u8*)&player->mCondition)[2] == 3) {
-        u16 id = player->mId;
+        id = player->mId;
         if (NetMsgBegin(0x147)) {
             NetMsgWriteU16(id);
             NetMsgWriteU8(1);
             NetMsgEnd();
         }
         ChangeState(player, new (player) StateCCPWaitMessage);
-        return 1;
+    } else {
+        MenuCallback callback = {(int (*)(void*))fn_3_1CF0C, 0};
+        void* menu = fn_80013694(0x34);
+        if (menu) {
+            fn_3_6B01C(menu, player, player->mMenu, &callback, player);
+        }
+        return 0;
     }
-    MenuCallback callback = {(int (*)(void*))fn_3_1CF0C, 0};
-    void* menu = fn_80013694(0x34);
-    if (menu) {
-        fn_3_6B01C(menu, player, player->mMenu, &callback, player);
-    }
-    return 0;
+    return 1;
 }
 
 bool CControllablePlayer::BindMenuItemEscape::IsUsable(void* user) {
@@ -1247,23 +1249,25 @@ int CControllablePlayer::BmiRingEscape::IsEnabled(void* user) {
 }
 
 int CControllablePlayer::BmiRingEscape::Run(void* user, Menu* menu) {
+    u16 id;
     CControllablePlayer* player = (CControllablePlayer*)user;
     if (((u8*)&player->mCondition)[2] == 3) {
-        u16 id = player->mId;
+        id = player->mId;
         if (NetMsgBegin(0x147)) {
             NetMsgWriteU16(id);
             NetMsgWriteU8(1);
             NetMsgEnd();
         }
         ChangeState(player, new (player) StateCCPWaitMessage);
-        return 1;
+    } else {
+        MenuCallback callback = {(int (*)(void*))fn_3_1CF0C, 0};
+        void* m = fn_80013694(0x34);
+        if (m) {
+            fn_3_6B01C(m, player, ((void**)menu)[1], &callback, player);
+        }
+        return 0;
     }
-    MenuCallback callback = {(int (*)(void*))fn_3_1CF0C, 0};
-    void* m = fn_80013694(0x34);
-    if (m) {
-        fn_3_6B01C(m, player, ((void**)menu)[1], &callback, player);
-    }
-    return 0;
+    return 1;
 }
 
 // The shortcut menus' cancel handlers.
