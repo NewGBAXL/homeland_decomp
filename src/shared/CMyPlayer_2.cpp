@@ -2758,6 +2758,12 @@ public:
 static MenuLayout sTextRingLayout = {{0, 0, 0, 0, 0, 0, 0, 0}, (void*)fn_3_2FA68, 96.0f};
 
 // Opens a ring menu of the host's lines.
+// The ring's radius is a MAX of an expression: it is evaluated twice, which
+// gives the original's branch shape.
+#ifndef MAX
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+
 extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
     u16 id;
     u32 x;
@@ -2797,8 +2803,7 @@ extern "C" void fn_3_30AF4(CMyPlayer* p, mpsStream* s) {
         strcpy(item->mText, line);
         line += n + 1;
     }
-    f32 radius = 16.0f + (f32)(widest * 10);
-    sTextRingLayout.mRadius = radius > 96.0f ? radius : 96.0f;
+    sTextRingLayout.mRadius = MAX(16.0f + (f32)(widest * 10), 96.0f);
     MenuRing* m = new MenuRing(MenuPoint(x, y), p, PlayerRemoteMenu(p), &sTextRingLayout, dir, 1, MenuPoint(ox, oy), caption);
     if (lbl_804D6DA4) {
         m->SetTimeout(300, 0);
