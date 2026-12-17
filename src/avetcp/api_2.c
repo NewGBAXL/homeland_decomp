@@ -385,23 +385,21 @@ void AT_API_rcv_call(RecvCallback cb, RecvInfo* info, IoList* list) {
         info->mLen = len;
     }
     len = info->mLen;
-    if (len == 0) {
+    if (len == 0 || info->m4 == 0) {
         return;
     }
-    if (info->m4 != 0) {
-        AT_VP_SetVptrExternal(&c, info->m4);
-        for (v = &list->mVecs[0]; len > 0; v++) {
-            if (len > v[1].mLen) {
-                n = v[1].mLen;
-            } else {
-                n = len;
-            }
-            AT_VP_Vmemcpy(&c, &v[1].mCur, n);
-            AT_VP_IncVptr(&c, n);
-            len -= n;
+    AT_VP_SetVptrExternal(&c, info->m4);
+    for (v = &list->mVecs[0]; len > 0; v++) {
+        if (len > v[1].mLen) {
+            n = v[1].mLen;
+        } else {
+            n = len;
         }
-        cb(1, info);
+        AT_VP_Vmemcpy(&c, &v[1].mCur, n);
+        AT_VP_IncVptr(&c, n);
+        len -= n;
     }
+    cb(1, info);
 }
 
 

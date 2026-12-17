@@ -35,7 +35,7 @@ s32 AT_ARP_ProbeCancel(s16 arg0);
 s32 arp_del_addr(s16 h, s32 addr);
 s32 arp_add_addr(s16 h, s32 addr);
 s32 arp_close();
-s32 arp_resolve();
+s16 arp_resolve();
 s16 arp_open();
 s32 dl_receiver();
 s16 getrevbufflen();
@@ -402,17 +402,20 @@ s16 AT_DIX_Send(s16 arg0, u8 *arg1, u8 *arg2) {
     if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_DixParam, s16 *, 4))) {
         return -0x111;
     }
-    temp_r6 = (u8 *) (FIELD(AT_DixParam, s32 *, 0x10) + (arg0 * 0x10));
+    temp_r6 = FIELD(AT_DixParam, u8 **, 0x10);
+    temp_r6 += arg0 * 0x10;
     if ((s16) FIELD(temp_r6, s16 *, 0) == 0) {
         return -2;
     }
-    if ((s32) FIELD(temp_r6, u16 *, 6) != 0x800) {
+    switch (FIELD(temp_r6, u16 *, 6)) {
+    case 0x800:
+        if ((h = FIELD(temp_r6, s16 *, 8)) >= 0) {
+            return arp_resolve(h, arg1, arg2);
+        }
+        return -2;
+    default:
         return -2;
     }
-    if ((h = FIELD(temp_r6, s16 *, 8)) >= 0) {
-        return arp_resolve(h, arg1, arg2);
-    }
-    return -2;
 }
 
 
