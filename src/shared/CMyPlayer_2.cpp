@@ -858,6 +858,11 @@ static inline CEquipment* ToEquipment(Item* item) {
     return (CEquipment*)item;
 }
 
+// An item's kind id, read through a const accessor.
+static inline u16 ItemIdOf(const Item* item) {
+    return item->mId;
+}
+
 // The equipment slot an item goes in.
 static inline int EquipSlot(CEquipment* e) {
     return ItemSubtype(e->mId);
@@ -890,7 +895,7 @@ extern "C" void fn_3_2CF58(CMyPlayer* p, Item* item, s16 frames) {
 // Toggles an item; returns the item taken off, if any.
 extern "C" Item* fn_3_2CFE4(CMyPlayer* p, CEquipment* item) {
     Item* off = 0;
-    int slot = ItemSubtype(item->mId);
+    int slot = ItemSubtype(ItemIdOf(item));
     if (item->mState & 1) {
         item->Equip(p, 0);
         off = item;
