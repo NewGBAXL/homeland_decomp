@@ -126,7 +126,7 @@ void fn_8001E118(void);
 void fn_8001E144(void);
 u16* fn_8001E178(void* ctx);
 void fn_8001E218(void* ctx, u16* s);
-u8 fn_8001E3A0(void* ctx, u16* out);
+int fn_8001E3A0(void* ctx, u16* out);
 void fn_8001E4C0(void* ctx);
 void fn_8001E4FC(void* ctx);
 void fn_8001E550(void* ctx);
@@ -1634,7 +1634,7 @@ void fn_8001E218(void* ctx, u16* text) {
     }
 }
 #pragma pop
-u8 fn_8001E3A0(void* ctx, u16* out) {
+int fn_8001E3A0(void* ctx, u16* out) {
     u16 counts[4];
     u16 chars[4];
     for (int i = 0; i < 4; i++) {
@@ -1642,8 +1642,8 @@ u8 fn_8001E3A0(void* ctx, u16* out) {
         counts[i] = 0;
     }
     for (int i = 0; i < 0x96; i++) {
-        u16* e = &lbl_80309B70[i * 2];
-        u16 n = e[1];
+        KScore* e = &((KScore*)lbl_80309B70)[i];
+        u16 n = e->score;
         for (int j = 0; j < 4; j++) {
             if (n > counts[j]) {
                 for (int k = 3; k > j; k--) {
@@ -1651,12 +1651,12 @@ u8 fn_8001E3A0(void* ctx, u16* out) {
                     chars[k] = chars[k - 1];
                 }
                 counts[j] = n;
-                chars[j] = e[0];
+                chars[j] = e->c;
                 break;
             }
         }
     }
-    u8 found = 0;
+    int found = 0;
     for (int j = 0; j < 4; j++) {
         *out++ = chars[j];
         if (chars[j] != 0) {
@@ -1679,7 +1679,7 @@ void fn_8001E4FC(void* ctx) {
 #pragma push
 #pragma opt_common_subs off
 void fn_8001E550(void* ctx) {
-    u16 buf[0x108];
+    u16 buf[0x100];
     fn_8001E118();
     if (lbl_804D7660) {
         u16* word = fn_8001E178(ctx);
@@ -1689,7 +1689,7 @@ void fn_8001E550(void* ctx) {
             strcpy((u8*)buf, (u8*)word);
         }
         buf[n + 1] = 0;
-        u16 c = lbl_804D7650[gKtieRow & -(gKtieCol == 4)];
+        u16 c = lbl_804D7650[gKtieCol == 4 ? gKtieRow : 0];
         if (c) {
             buf[n] = c;
             fn_8001E218(ctx, buf);
@@ -2118,7 +2118,8 @@ void fn_8001FA4C(void* ctx) {
     x += 4;
     y += 4;
     for (int i = 0; i < n; i++) {
-        fn_8002D9D8(x, y, 0, ((KtieEditor*)ctx)->GetString(gKtieCol, gKtieRow, i));
+        const char* s = ((KtieEditor*)ctx)->GetString(gKtieCol, gKtieRow, i);
+        fn_8002D9D8(x, y, 0, s);
         y += 0x18;
     }
 }
