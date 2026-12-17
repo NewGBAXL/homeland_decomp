@@ -1404,10 +1404,10 @@ void SCreature::SpreadRank(int cause) {
 }
 
 u8 SCreature::IsFriendOf(Creature* other_) {
+    SCreature* other = (SCreature*)other_;
     if (other_ == this) {
         return 1;
     }
-    SCreature* other = (SCreature*)other_;
     if (mType & 0x10) {
         SFellow* fellow = FellowOf(other);
         if (fellow) {
@@ -2325,15 +2325,13 @@ void SCreature::VF0(u32 kind) {
     }
 }
 
-#pragma push
-#pragma peephole off
 void SCreature::OnTechniqueTarget(SCreature* target) {
     if (!target) {
         HANG();
     }
-    u16 id = target->mId;
+    s16 id = target->mId;
     if (mTargeted.Find(id) < 0 && mTargeted.mCount < 30) {
-        mTargeted.mIds[mTargeted.mCount++] = id;
+        mTargeted.mIds[mTargeted.mCount++] = target->mId;
     }
     ActionStateSCreature* state = mActionStates.Cur();
     if (state && state->V18()) {
@@ -2343,7 +2341,6 @@ void SCreature::OnTechniqueTarget(SCreature* target) {
         }
     }
 }
-#pragma pop
 
 // Within reach of another creature (placeholder).
 u8 SCreature::InReach(SCreature* other) {
@@ -3089,13 +3086,20 @@ void SCreature::TurnToRegion(u16 region) {
 }
 #pragma pop
 
+// FindSpot's search state (as in Creature_2.cpp).
+struct SpotState {
+    /* 0x00 */ Vec2 mPos;
+    /* 0x08 */ u8 mOutside;
+    /* 0x0C */ u32 mRing;
+    /* 0x10 */ u32 mStep;
+    /* 0x14 */ s8 mRestart;
+    /* 0x15 */ s8 mOtherSide;
+};
+
 // Steps aside to a free spot near it (a region it may not stand in).
-#pragma push
-#pragma optimization_level 0
 void SCreature::TurnTo(u16 region) {
     SpotSearch search;
-    SpotFlag flag;
-    Vec2 spot;
+    SpotState st;
     search.mZone = mZone;
     search.mPos = mPos;
     search.mDistance = 4.0f;
@@ -3107,11 +3111,11 @@ void SCreature::TurnTo(u16 region) {
     search.m24 = 3;
     search.m28 = 0xFFFF;
     search.m2A = region;
-    flag.mFresh = 1;
-    if (FindSpot(this, &search, &spot)) {
+    st.mRestart = 1;
+    if (FindSpot(this, &search, &st.mPos)) {
         Halt(1, 0);
-        FacePoint(this, &spot);
-        mPos = spot;
+        FacePoint(this, &st.mPos);
+        mPos = st.mPos;
         mZone->Touch();
 #ifdef MODULE_SERVER
         u16 id = mId;
@@ -3136,7 +3140,6 @@ void SCreature::TurnTo(u16 region) {
         SlideMoved(this);
     }
 }
-#pragma pop
 
 void SCreature::SetHeadingTo(int a) {
     SetHeading(EntryPos(a), (int)&mFacing);
