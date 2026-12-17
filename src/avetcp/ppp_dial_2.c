@@ -361,8 +361,8 @@ s32 go_dial(u8 *arg0) {
     u8 *g;
     u8 *ent;
     s32 k;
-    s32 pos;
     s32 len;
+    s32 pos;
     u8 c;
 
     a = (CfgArg *)arg0;
