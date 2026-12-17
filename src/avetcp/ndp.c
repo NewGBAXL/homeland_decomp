@@ -352,15 +352,28 @@ s32 AT_NDP_RD(s32 arg0) {
 
 /* Ages the timed entries: the last one still counting and the last one
  * that ran out (whose matching entry loses bit 7) are reported. */
+/* The neighbour entry for addr, or NULL. */
+static inline Nce *Nd6FindNce(u8 *tab, u8 *addr) {
+    s16 i;
+    Nce *m;
+
+    for (i = FIELD(tab, s16 *, 2), m = FIELD(tab, Nce **, 0xC); i > 0; i--, m++) {
+        if (m->mUsed == 1 && AT_memcmp(m->mAddr, addr, 0x10) == 0) {
+            return m;
+        }
+    }
+    return NULL;
+}
+
 void AT_NDP_DefaultTimer(void) {
-    u8 *one[1];
-    u8 *both[2];
+    u8 *tab = AT_NdpParam;
+    Nce *m;
     s16 i;
     Dle *e;
     Dle *live = NULL;
+    u8 *one[1];
+    u8 *both[2];
     Dle *expired = NULL;
-    Nce *m;
-    u8 *tab = AT_NdpParam;
 
     for (i = FIELD(tab, s16 *, 4), e = FIELD(tab, Dle **, 0x10); i > 0; i--, e++) {
         if (e->mUsed == 1) {
@@ -375,13 +388,7 @@ void AT_NDP_DefaultTimer(void) {
         }
     }
     if (expired != NULL) {
-        for (i = FIELD(tab, s16 *, 2), m = FIELD(tab, Nce **, 0xC); i > 0; i--, m++) {
-            if (m->mUsed == 1 && AT_memcmp(m->mAddr, expired->mAddr, 0x10) == 0) {
-                goto found;
-            }
-        }
-        m = NULL;
-found:
+        m = Nd6FindNce(tab, expired->mAddr);
         if (m != NULL) {
             m->mFlags &= ~0x80;
         }
