@@ -771,7 +771,7 @@ void CControllablePlayer::SeekBinder() {
         }
     }
     if (V78()) {
-        SetControl(m386 != 0, 0, 0, 0);
+        SetControl((bool)m386, 0, 0, 0);
     }
     Vec2 pos = mPos;
     u16 monsterId = best->mId;
