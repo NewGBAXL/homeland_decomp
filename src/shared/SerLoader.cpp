@@ -412,15 +412,16 @@ static inline f32 DirComp(int d) {
 
 // A direction's (0..31) unit offsets.
 void FieldDirOffset(s16 dir, f32* x, f32* z) {
-    if (dir > 0x20) {
+    int dx = dir;
+    if (dx > 0x20) {
         HANG();
     }
-    *x = DirComp(dir);
-    int d = dir + 0x18;
-    if (d >= 0x20) {
-        d -= 0x20;
+    *x = DirComp(dx);
+    int dz = dx + 0x18;
+    if (dz >= 0x20) {
+        dz -= 0x20;
     }
-    *z = DirComp(d);
+    *z = DirComp(dz);
 }
 
 // sqrtf's constants (unreferenced here).
@@ -754,7 +755,14 @@ void CameraField::LoadFile3(SerLoader* loader, int heap) {
         HANG();
     }
     for (u16 i = 0; i < mHead.mObjectCount; i++) {
-        u32& flags = GetObject(i)->mFlags;
+        FieldObject* objs = mObjects;
+        if (objs == 0) {
+            HANG_CF();
+        }
+        if (i >= mHead.mObjectCount) {
+            HANG_CF();
+        }
+        u32& flags = objs[i].mFlags;
         if (flags & 4) {
             flags |= sObjNoWalls[0];
         } else {
@@ -1970,10 +1978,13 @@ void RouteAreaRandomPoint(RouteArea* a, Vec2* out) {
 
 // A random point in a spot's circle.
 void RouteSpotRandomPoint(Vec3* spot, Vec2* out) {
-    f32 r = spot->z * fn_8001ABE4(&lbl_801ACAA4);
-    f32 a = fn_8001AA98(&lbl_801ACAA4, 0.0f, 6.2831855f);
-    out->x = spot->x + r * (f32)sin(a);
-    out->y = spot->y + r * (f32)cos(a);
+    f32 a, r, s, c;
+    r = spot->z * fn_8001ABE4(&lbl_801ACAA4);
+    a = fn_8001AA98(&lbl_801ACAA4, 0.0f, 6.2831855f);
+    s = sin(a);
+    out->x = spot->x + r * s;
+    c = cos(a);
+    out->y = spot->y + r * c;
 }
 
 // A random point of a node.
