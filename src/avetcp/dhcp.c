@@ -10,11 +10,11 @@ u16 AT_strlen(const u8* s);                             /* a string's length */
 void AT_strcpy(u8* dst, const u8* src);                 /* copies a string */
 void AT_GetCurrentMiliSec(s32* now);  /* the time, in ms */
 void AT_GetCurrentSec(s32* now);  /* the time, in seconds */
-void AT_GetCounter(s32* r);    /* a random number */
+void AT_GetCounter(u32* r);    /* a random number */
 s32 udp_close(s32 h);      /* closes a UDP socket */
 s32 AT_TASK_SetTimer(s32 ms, s32 a, void (*task)(void)); /* starts a timer task */
 s32 AT_TASK_ResetTimer(void (*task)(void));                /* stops it */
-s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces);
+s16 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces);
 s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback cb);
 s16 if_config(s16 n, void* cfg);
 s16 if_get(s16 n, void* buf, s32 size, void* mac);
@@ -103,7 +103,7 @@ static s32 startTime_268;
 static u32 retransInterval_269;
 static s32 lastTime_288;
 static u32 retransCount_289;
-static s32 retransTime_290;
+static u32 retransTime_290;
 static s32 startTime_291;
 static u32 retransInterval_292;
 static s32 lastTime_344;
@@ -452,26 +452,61 @@ s32 dhcp_compose_request(u8* m);
 s32 dhcp_compose_discover(u8* m);
 s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info);
 
+/* Brings the interface up with address 0 (to send from before there is
+ * one). */
+static inline s16 DhcpIfZero(void) {
+    DhcpIfAddr cfg;
+
+    cfg.mFamily = 4;
+    cfg.mAddr = 0;
+    cfg.mMask = -1;
+    cfg.mGateway = -1;
+    return if_config(dhcp_ifnum, &cfg);
+}
+
+/* The wait before retry count (in ms): the backoff for the count, plus
+ * or minus a random second (RFC 2131 4.1). */
+static inline u32 DhcpRetryWait(u32 count) {
+    u32 r;
+    s32 wait;
+
+    if (count >= 5) {
+        wait = backoff_511[4];
+    } else {
+        wait = backoff_511[count];
+    }
+    AT_GetCounter(&r);
+    return r % 2000 + wait * 1000 - 1000;
+}
+
+/* Sends the len-byte message in gMsg (at least 300 bytes) to server
+ * port 67 from address 0. */
+static inline s16 DhcpSend(s16 h, s32 len, s32 server) {
+    AveAddr from;
+    AveAddr to;
+    UserPiece piece;
+
+    from.mFamily = 4;
+    to.mFamily = 4;
+    *(s32*)from.mAddr = 0;
+    *(s32*)to.mAddr = server;
+    piece.mLen = len > 300 ? len : 300;
+    piece.mAddr = (u32)gMsg;
+    return udp_send(h, &from, &to, 0x43, 0, 1, &piece);
+}
+
 
 /* Inform (state 6): configures the address, then sends DHCPINFORM until
  * the retries run out. */
 s32 dhcp_release(void) {
     s32 now;
-    DhcpIfAddr cfg;
-    UserPiece piece;
-    AveAddr to;
-    AveAddr from;
-    s16 n;
+    s32 n;
 
     AT_GetCurrentMiliSec(&now);
     switch (dhcp_sub_state) {
     case 0:
         CLOSE_SOCK();
-        cfg.mFamily = 4;
-        cfg.mAddr = 0;
-        cfg.mMask = -1;
-        cfg.mGateway = -1;
-        if (if_config(dhcp_ifnum, &cfg) != 0) {
+        if (DhcpIfZero() != 0) {
             dhcp_errno = 3;
             dhcp_sub_state = -1;
             dhcp_state = -2;
@@ -489,16 +524,7 @@ s32 dhcp_release(void) {
             break;
         }
         n = dhcp_compose_release(gMsg);
-        from.mFamily = 4;
-        to.mFamily = 4;
-        *(s32*)from.mAddr = 0;
-        *(s32*)to.mAddr = -1;
-        if (n <= 300) {
-            n = 300;
-        }
-        piece.mLen = n;
-        piece.mAddr = (u32)gMsg;
-        if (udp_send(dhcp_nh, &from, &to, 0x43, 0, 1, &piece) < 0) {
+        if (DhcpSend(dhcp_nh, n, -1) < 0) {
             CLOSE_SOCK();
             dhcp_errno = 5;
             dhcp_sub_state = -1;
@@ -522,17 +548,14 @@ s32 dhcp_release(void) {
 
 
 /* Request, renew and rebind (states 2, 4 and 5): sends DHCPREQUEST and
- * waits for the ACK, retrying. */
+ * waits for the ACK, retrying.
+ * NONMATCHING (96%): the frame is 16 bytes bigger in the original, and a
+ * few stores are scheduled differently. */
 s32 dhcp_request(void) {
     s32 now;
-    UserPiece piece;
-    AveAddr from;
-    AveAddr to;
-    s32 r;
-    s16 n;
+    s32 n;
     s32 server;
     u32 left;
-    u8 wait;
 
     AT_GetCurrentMiliSec(&now);
     switch (dhcp_sub_state) {
@@ -554,16 +577,7 @@ s32 dhcp_request(void) {
         } else {
             server = -1;
         }
-        to.mFamily = 4;
-        from.mFamily = 4;
-        *(s32*)from.mAddr = 0;
-        *(s32*)to.mAddr = server;
-        if (n <= 300) {
-            n = 300;
-        }
-        piece.mLen = n;
-        piece.mAddr = (u32)gMsg;
-        if (udp_send(dhcp_nh, &from, &to, 0x43, 0, 1, &piece) < 0) {
+        if (DhcpSend(dhcp_nh, n, server) < 0) {
             CLOSE_SOCK();
             dhcp_errno = 5;
             dhcp_sub_state = -1;
@@ -571,13 +585,7 @@ s32 dhcp_request(void) {
         } else {
             lastTime_288 = now;
             if (dhcp_state == 2) {
-                if (retransCount_289 >= 5) {
-                    wait = backoff_511[4];
-                } else {
-                    wait = backoff_511[retransCount_289];
-                }
-                AT_GetCounter(&r);
-                retransInterval_292 = r % 2000 + wait * 1000 - 1000;
+                retransInterval_292 = DhcpRetryWait(retransCount_289);
             }
             if (dhcp_state == 4) {
                 left = dhcp_t2Time - dhcp_leaseTimer;
@@ -638,34 +646,21 @@ s32 dhcp_request(void) {
 
 
 /* Discover (state 1): brings the interface up with no address, opens the
- * socket and sends DHCPDISCOVER until an offer comes. */
+ * socket and sends DHCPDISCOVER until an offer comes.
+ * NONMATCHING (93%): the original frame is 24 bytes bigger (its locals sit
+ * higher), which shifts every stack offset; the code is otherwise close. */
 s32 dhcp_discover(void) {
     s32 now;
-    s32 r;
-    DhcpIfAddr cfg;
     AveAddr any;
-    UserPiece piece;
-    AveAddr to;
-    AveAddr from;
-    DhcpIfAddr cfg2;
-    s16 n;
-    u8 wait;
+    s32 n;
 
     AT_GetCurrentMiliSec(&now);
     switch (dhcp_sub_state) {
     case 0:
         CLOSE_SOCK();
-        cfg.mFamily = 4;
-        cfg.mAddr = 0;
-        cfg.mMask = -1;
-        cfg.mGateway = -1;
-        if (if_config(dhcp_ifnum, &cfg) != 0) {
+        if (DhcpIfZero() != 0) {
             if_down(dhcp_ifnum, 4);
-            cfg2.mFamily = 4;
-            cfg2.mAddr = 0;
-            cfg2.mMask = -1;
-            cfg2.mGateway = -1;
-            if (if_config(dhcp_ifnum, &cfg2) != 0) {
+            if (DhcpIfZero() != 0) {
                 dhcp_sub_state = -1;
                 dhcp_state = -2;
                 dhcp_errno = 3;
@@ -688,31 +683,15 @@ s32 dhcp_discover(void) {
         dhcp_sub_state = 1;
     case 1:
         n = dhcp_compose_discover(gMsg);
-        from.mFamily = 4;
-        to.mFamily = 4;
         dhcp_rcvFlag = 0;
-        *(s32*)from.mAddr = 0;
-        *(s32*)to.mAddr = -1;
-        if (n <= 300) {
-            n = 300;
-        }
-        piece.mLen = n;
-        piece.mAddr = (u32)gMsg;
-        if (udp_send(dhcp_nh, &from, &to, 0x43, 0, 1, &piece) < 0) {
+        if (DhcpSend(dhcp_nh, n, -1) < 0) {
             CLOSE_SOCK();
             dhcp_errno = 5;
             dhcp_sub_state = -1;
             dhcp_state = -2;
         } else {
             lastTime_266 = now;
-            if (retransCount_267 >= 5) {
-                wait = backoff_511[4];
-            } else {
-                wait = backoff_511[retransCount_267];
-            }
-            AT_GetCounter(&r);
-            retransInterval_269 = r % 2000;
-            retransInterval_269 += wait * 1000 - 1000;
+            retransInterval_269 = DhcpRetryWait(retransCount_267);
             dhcp_sub_state = 2;
         }
         break;

@@ -224,20 +224,21 @@ s32 udp_close(s32 h) {
 
 
 
-s32 AT_UDP_Send(s32 h, IoList* list, AveAddr* from, AveAddr* to, s32 port, AveAddr* via);
+s16 AT_UDP_Send(s16 n, IoList* list, AveAddr* from, AveAddr* to, u16 port, AveAddr* via);
 
 
-s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces) {
+s16 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces) {
     AveAddr none;
     u8 noVia[0x10];
     UserPiece* p;
     s8 i;
     IoList* list;
-    s32 r;
+    s16 r;
 
     if ((h & 0xC00) != 0x400) {
         return -4;
     }
+    h &= ~0xC00;
     AT_memset(&none, 0, 0x14);
     if (to != 0) {
         if (to->mFamily == 0) {
@@ -291,7 +292,7 @@ s32 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count
         UNLOCK();
         return 0;
     }
-    r = AT_UDP_Send(h & ~0xC00, list, from, to, port, via);
+    r = AT_UDP_Send(h, list, from, to, port, via);
     AT_VP_FreeBuffs(list);
     UNLOCK();
     return r;
