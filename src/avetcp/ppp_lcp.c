@@ -116,7 +116,8 @@ void ipcp_makeoptions(u8 *arg0, s32 arg1, s16 arg2);
 void ipcp_option(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4);
 s32 PP_lcp_monitor(struct PppFsmHead *fsm);
 void PP_lcp_init(u8 *arg0);
-s32 PP_dolcp_open(u8 *arg0, u8 *arg1);
+struct LcpOpenCfg;
+s32 PP_dolcp_open(u8 *fsm, struct LcpOpenCfg *cfg);
 void lcp_free(void);
 void lcp_opening(u8 *arg0);
 void ppp_ready(u8 *arg0);
@@ -268,78 +269,105 @@ void PP_lcp_init(u8 *arg0) {
 
 
 
-s32 PP_dolcp_open(u8 *arg0, u8 *arg1) {
-    u16 temp_r4;
-    u16 temp_r4_2;
-    u32 temp_r3_2;
-    u32 temp_r4_3;
-    u8 *temp_r3;
-    u8 *temp_r3_3;
+/* One side's LCP option values (KA9Q's lcp_value_s shape). */
+typedef struct LcpValue {
+    /* 0x00 */ s16 mNeg;   /* options to negotiate: 2 MRU, 4 ACCM, 8 auth, 0x20 magic */
+    /* 0x02 */ u16 mMru;
+    /* 0x04 */ u32 mAccm;
+    /* 0x08 */ u16 mAuth;  /* the protocol */
+    /* 0x0A */ u8 unkA[2];
+    /* 0x0C */ u32 mMagic;
+    /* 0x10 */ u8 unk10[8];
+} LcpValue;
+
+/* One side of LCP's options (0x34 bytes): what it will negotiate, what
+ * it wants and what was agreed. */
+typedef struct LcpSide {
+    /* 0x00 */ s16 mWill;  /* also 0x80 PFC, 0x100 ACFC */
+    /* 0x02 */ u8 unk2[2];
+    /* 0x04 */ LcpValue mWant;
+    /* 0x1C */ LcpValue mWork;
+} LcpSide;
+
+/* The options PP_dolcp_open takes. */
+typedef struct LcpOpenCfg {
+    /* 0x0 */ u32 mAccm;
+    /* 0x4 */ s16 mAcfc;  /* 0: compress the address/control fields */
+    /* 0x6 */ u16 mAuth;  /* 0x80 set (or 4): only we authenticate */
+    /* 0x8 */ u32 mMagic;
+    /* 0xC */ u16 mMru;
+    /* 0xE */ s16 mPfc;   /* 0: compress the protocol field */
+} LcpOpenCfg;
+
+/* Per-option setters for one side (KA9Q's dolcp_* commands). */
+static inline void LcpSetMagic(LcpSide *s, u32 magic) {
+    if (magic != 0) {
+        s->mWant.mNeg |= 0x20;
+    } else {
+        s->mWant.mNeg &= ~0x20;
+    }
+    s->mWant.mMagic = magic;
+}
+
+static inline void LcpSetPfc(LcpSide *s, s16 off) {
+    if (off == 0) {
+        s->mWill |= 0x80;
+    } else {
+        s->mWill &= ~0x80;
+    }
+}
+
+static inline void LcpSetAcfc(LcpSide *s, s16 off) {
+    if (off == 0) {
+        s->mWill |= 0x100;
+    } else {
+        s->mWill &= ~0x100;
+    }
+}
+
+/* Opens LCP on fsm with the options in cfg.
+ * NONMATCHING (92%): the original recomputes local + 1 (addi) for each
+ * setter on the peer's side instead of folding the offset, and its frame
+ * is 8 bytes bigger. Its second else-branch dolcp_auth call loads mAuth
+ * with lha; a (s16) cast gives that (+0.4) but was not kept. */
+s32 PP_dolcp_open(u8 *fsm, LcpOpenCfg *cfg) {
+    LcpSide *local;
+    u16 auth;
 
     PP_fsm_reset();
-    PP_doppp_active(arg0);
-    *FIELD(arg0, u8 **, 0xC) = 1;
-    if ((u8) *FIELD(arg0, u8 **, 0xC) >= 1U) {
-        temp_r4 = FIELD(arg1, u16 *, 0xC);
-        temp_r3 = FIELD(arg0, u8 **, 0x30);
-        if (((s16) temp_r4 >= 0x80) && ((s16) temp_r4 <= 0x1000)) {
-            FIELD(temp_r3, s16 *, 4) |= 2;
-            FIELD(temp_r3, u16 *, 6) = temp_r4;
+    PP_doppp_active(fsm);
+    **(u8 **)(fsm + 0xC) = 1;
+    if (**(u8 **)(fsm + 0xC) >= 1) {
+        local = *(LcpSide **)(fsm + 0x30);
+        if ((s16)cfg->mMru >= 0x80 && (s16)cfg->mMru <= 0x1000) {
+            local->mWant.mNeg |= 2;
+            local->mWant.mMru = cfg->mMru;
         }
-        FIELD(temp_r3, s32 *, 8) = (s32) FIELD(arg1, s32 *, 0);
-        if ((u32) (FIELD(temp_r3, s32 *, 8)) != 0xFFFFFFFF) {
-            FIELD(temp_r3, s16 *, 4) |= 4;
-            FIELD(temp_r3, s16 *, 0) |= 4;
+        local->mWant.mAccm = cfg->mAccm;
+        if (local->mWant.mAccm != 0xFFFFFFFF) {
+            local->mWant.mNeg |= 4;
+            local->mWill |= 4;
         } else {
-            FIELD(temp_r3, s16 *, 4) &= 0xFFFFFFFB;
-            FIELD(temp_r3, s16 *, 0) &= 0xFFFFFFFB;
+            local->mWant.mNeg &= ~4;
+            local->mWill &= ~4;
         }
-        temp_r4_2 = FIELD(arg1, u16 *, 6);
-        if ((temp_r4_2 & 0x80) || (temp_r4_2 == 4)) {
-            dolcp_auth(temp_r3 + 0x34, temp_r4_2 & 0x7F);
+        auth = cfg->mAuth;
+        if ((auth & 0x80) || auth == 4) {
+            dolcp_auth(local + 1, auth & 0x7F);
             if (ppp_open_mode & 2) {
-                dolcp_auth(temp_r3, FIELD(arg1, u16 *, 6) & 0x7F);
+                dolcp_auth(local, cfg->mAuth & 0x7F);
             }
         } else {
-            dolcp_auth(temp_r3 + 0x34);
-            dolcp_auth(temp_r3, (s16) FIELD(arg1, u16 *, 6));
+            dolcp_auth(local + 1, auth);
+            dolcp_auth(local, cfg->mAuth);
         }
-        temp_r3_2 = FIELD(arg1, u32 *, 8);
-        if (temp_r3_2 != 0U) {
-            FIELD(temp_r3, s16 *, 4) |= 0x20;
-        } else {
-            FIELD(temp_r3, s16 *, 4) = (s16) (FIELD(temp_r3, s16 *, 4) & 0xFFFFFFDF);
-        }
-        FIELD(temp_r3, u32 *, 0x10) = temp_r3_2;
-        if ((s16) FIELD(arg1, s16 *, 0xE) == 0) {
-            FIELD(temp_r3, s16 *, 0) |= 0x80;
-        } else {
-            FIELD(temp_r3, s16 *, 0) &= 0xFFFFFF7F;
-        }
-        if ((s16) FIELD(arg1, s16 *, 4) == 0) {
-            FIELD(temp_r3, s16 *, 0) |= 0x100;
-        } else {
-            FIELD(temp_r3, s16 *, 0) &= 0xFFFFFEFF;
-        }
-        temp_r4_3 = FIELD(arg1, u32 *, 8);
-        temp_r3_3 = temp_r3 + 0x34;
-        if (temp_r4_3 != 0U) {
-            FIELD(temp_r3_3, s16 *, 4) |= 0x20;
-        } else {
-            FIELD(temp_r3_3, s16 *, 4) &= 0xFFFFFFDF;
-        }
-        FIELD(temp_r3_3, u32 *, 0x10) = temp_r4_3;
-        if ((s16) FIELD(arg1, s16 *, 0xE) == 0) {
-            FIELD(temp_r3, s16 *, 0x34) |= 0x80;
-        } else {
-            FIELD(temp_r3, s16 *, 0x34) &= 0xFFFFFF7F;
-        }
-        if ((s16) FIELD(arg1, s16 *, 4) == 0) {
-            FIELD(temp_r3, s16 *, 0x34) |= 0x100;
-        } else {
-            FIELD(temp_r3, s16 *, 0x34) &= 0xFFFFFEFF;
-        }
-        PP_fsm_start(arg0);
+        LcpSetMagic(local, cfg->mMagic);
+        LcpSetPfc(local, cfg->mPfc);
+        LcpSetAcfc(local, cfg->mAcfc);
+        LcpSetMagic(local + 1, cfg->mMagic);
+        LcpSetPfc(local + 1, cfg->mPfc);
+        LcpSetAcfc(local + 1, cfg->mAcfc);
+        PP_fsm_start(fsm);
     }
     return 0;
 }
