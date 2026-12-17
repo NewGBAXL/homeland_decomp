@@ -1243,12 +1243,12 @@ s32 if_config(s16 n, IfConfig* cfg) {
 
 
 
-s32 AT_API_IERCall(s32 a, s32 b, s32 c, s32 (*cb)(void)) {
+s32 AT_API_IERCall(s32 a, s32 b, s32 c, s32 (*cb)(s32, s32, s32)) {
     s32 r;
 
     r = 0;
     if (cb != 0) {
-        r = cb();
+        r = cb(a, b, c);
     }
     return r;
 }
