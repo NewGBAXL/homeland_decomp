@@ -696,7 +696,6 @@ extern Mtx gTFHViewMtx;
 extern u8 lbl_80460C28[]; // the module cells
 extern u8 lbl_80170420[]; // a 32x32 RGBA8 texture
 extern u32 lbl_801703D0[3]; // the work buffers' word counts
-extern char lbl_80170380[]; // "ModuleInfo"?
 extern GXColor lbl_804D8210;
 extern GXColor lbl_804D820C;
 extern void* gTFHCamera;
@@ -819,7 +818,6 @@ extern f32 lbl_804D824C;
 extern s32 lbl_804DA778;
 extern s32 lbl_804DA77C;
 extern Vec lbl_801703DC; // the shadow light's position
-extern Vec lbl_801703AC[3]; // the shadow camera: eye, up, target
 extern s32 lbl_80170400[]; // a 0x20-byte display list
 extern s32 lbl_80171470;
 extern s32 lbl_801714F0;
@@ -874,7 +872,7 @@ void fn_800398CC(f32 farg0);
 // Sets the renderer up: the module table, the lists, the work buffers, the
 // view matrix, the colours and the two textures.
 void fn_80036870() {
-    lbl_80461DC8.Init(lbl_80460C28, 8, 500, (int)lbl_80170380);
+    lbl_80461DC8.Init(lbl_80460C28, 8, 500, (int)"ModuleInfo");
     lbl_80461DEC.Clear();
     lbl_80464CDC.Clear();
     lbl_80467BCC.Clear();
@@ -1703,12 +1701,15 @@ void fn_800390B0() {
     if (gTFHCamera == 0) {
         return;
     }
+    static Vec eye = {180.0f, 180.0f, -100.0f};
+    static Vec up = {0.0f, -1.0f, 0.0f};
+    static Vec target = {180.0f, 180.0f, 0.0f};
     Mtx44 proj;
     Mtx view;
     GXSetScissor(0, 0, 360, 360);
     GXSetViewport(0.0f, 0.0f, 360.0f, 360.0f, 0.0f, 1.0f);
     C_MTXOrtho(proj, 180.0f, -180.0f, -180.0f, 180.0f, 10.0f, 1000.0f);
-    C_MTXLookAt(view, &lbl_801703AC[0], &lbl_801703AC[1], &lbl_801703AC[2]);
+    C_MTXLookAt(view, &eye, &up, &target);
     GXSetProjection(proj, 1);
     GXLoadPosMtxImm(view, 0);
     GXSetCurrentMtx(0);
