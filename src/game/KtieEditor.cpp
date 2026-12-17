@@ -2,10 +2,11 @@
 // (static), the input of text a reel at a time, its drawing, and the
 // quick-chat words. See include/game/main/KtieEditor.h. The editor object
 // lives in a 4-byte static slot (operator new). Placeholder names.
-// NONMATCHING (.text 96%): mostly register allocation. ComposeChar,
-// fn_8001C5B0 and fn_8001DA78 test three SJIS marks in a chain the original
-// doesn't merge into a range (ours does); the data sections are still
-// extern by their lbl_ names.
+// NONMATCHING (.text 96%): mostly register allocation; the data sections
+// are still extern by their lbl_ names. MWCC merges a chain like
+// c == 0x8149 || c == 0x8148 into a range check when c is a u16 read
+// straight from memory; the original doesn't: its checks take a u32 and are
+// passed a named u16 local (IsSentenceEnd in fn_8001C5B0 and fn_8001E178).
 #include "types.h"
 #include "game/common.h"
 #include "game/main/KtieEditor.h"
@@ -833,7 +834,7 @@ loop_2:
     }
     return 1U;
 }
-static inline u8 IsSentenceEnd(u16 c) {
+static inline u8 IsSentenceEnd(u32 c) {
     u8 end = 0;
     if (c == 0x8149 || c == 0x8148 || c == 0x8142) {
         end = 1;
@@ -851,29 +852,34 @@ void fn_8001C5B0(u16* s) {
         }
     }
     u16* out = sentence;
+    u16* p = s;
     u16 c;
     while (true) {
-        c = *s++;
-        if ((c & 0xFF) && !IsSentenceEnd(c)) {
-            *out++ = c;
-            continue;
-        }
-        if (IsSentenceEnd(c)) {
-            *out++ = c;
-            while (IsSentenceEnd(c = *s++)) {
+        c = *p++;
+        if (!(c & 0xFF) || IsSentenceEnd(c)) {
+            if (IsSentenceEnd(c)) {
+                *out++ = c;
+                do {
+                    c = *p++;
+                } while (IsSentenceEnd(c));
+                p--;
             }
-            s--;
-        }
-        if (out != sentence) {
-            *out = 0;
-            if (strlen((u8*)sentence) > 2 && !IsSentenceEnd(sentence[1])) {
-                fn_8001C8E0(sentence);
+            if (out != sentence) {
+                *out = 0;
+                if (strlen((u8*)sentence) > 2) {
+                    u16 second = sentence[1];
+                    if (!IsSentenceEnd(second)) {
+                        fn_8001C8E0(sentence);
+                    }
+                }
             }
+            if (!(c & 0xFF)) {
+                break;
+            }
+            out = sentence;
+        } else {
+            *out++ = c;
         }
-        if (!(c & 0xFF)) {
-            break;
-        }
-        out = sentence;
     }
 }
 void fn_8001C70C(mpsStream *arg0) {
@@ -997,25 +1003,39 @@ void fn_8001CAD8(void) {
         fn_8001C8E0(lbl_800F7D98[i]);
     }
 }
-#pragma push
-#pragma optimize_for_size off
+// Whether a screen layer type is in 4..5 (and so on: each level adds one
+// type; the original nests them like this).
+static inline u8 KLayerType4to5(int state) {
+    u8 r = 1;
+    if (!((u32)(state - 4) <= 1)) {
+        r = 0;
+    }
+    return r;
+}
+static inline u8 KLayerType4to6(int state) {
+    u8 r = 1;
+    if (!KLayerType4to5(state) && state != 6) {
+        r = 0;
+    }
+    return r;
+}
+static inline u8 KLayerType4to7(int state) {
+    u8 r = 1;
+    if (!KLayerType4to6(state) && state != 7) {
+        r = 0;
+    }
+    return r;
+}
+static inline u8 KLayerType4to8(int state) {
+    u8 r = 1;
+    if (!KLayerType4to7(state) && state != 8) {
+        r = 0;
+    }
+    return r;
+}
 void fn_8001CB2C(void* ctx) {
     if (fn_80022DE0(lbl_804D58B4)) {
-        int state = lbl_804605AC[0].mType;
-        u8 a = 1, b = 1, c = 1, d = 1;
-        if (!((u32)(state - 4) <= 1)) {
-            d = 0;
-        }
-        if (!d && state != 6) {
-            c = 0;
-        }
-        if (!c && state != 7) {
-            b = 0;
-        }
-        if (!b && state != 8) {
-            a = 0;
-        }
-        if (!a) {
+        if (!KLayerType4to8(lbl_804605AC[0].mType)) {
             fn_80021EEC(2, lbl_804D58B4);
             if (lbl_804D7638) {
                 fn_8001D470(ctx);
@@ -1034,7 +1054,6 @@ void fn_8001CB2C(void* ctx) {
         }
     }
 }
-#pragma pop
 void fn_8001CC48(void* ctx) {
     fn_8001E628(ctx);
     if (fn_8001C54C()) {
@@ -1372,7 +1391,8 @@ u8 fn_8001DA78(void* ctx, u16 c) {
         if (lbl_804D7636 >= lbl_804D7630) {
             return 0;
         }
-        lbl_80304B4C[lbl_804D7636++] = c;
+        lbl_80304B4C[lbl_804D7636] = c;
+        lbl_804D7636++;
     }
     return 1;
 }
@@ -1552,11 +1572,7 @@ u16* fn_8001E178(void* ctx) {
     for (int k = 0; k < 5; k++) {
         i--;
         u16 c = lbl_80304B4C[i];
-        u8 mark = 0;
-        if (c == 0x8149 || c == 0x8148 || c == 0x8142) {
-            mark = 1;
-        }
-        if (mark) {
+        if (IsSentenceEnd(c)) {
             if (!any) {
                 return 0;
             }
