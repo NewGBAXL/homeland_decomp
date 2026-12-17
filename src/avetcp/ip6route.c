@@ -523,15 +523,18 @@ static inline s16 Ip6Cmp(const void *a, const void *b) {
     return 0;
 }
 
-/* Interface 0's link-local address into gate, if it is up. */
+/* Interface 0's link-local address into gate, if it is up.
+ * IfUp, IfDown and AutoAlias read mIfCount/mIfs by offset (FIELD): the
+ * original keeps both fields' addresses in registers, which MWCC does for a
+ * subscript on a cast pointer but not for st->member. */
 static inline s16 Nd6DefaultGate(Nd6State *st, u8 *gate) {
-    if (st->mIfCount <= 0) {
+    if (FIELD(st, s16 *, 0x02) <= 0) {
         return 0;
     }
-    if (st->mIfs[0].mState != 1) {
+    if (FIELD(st, Nd6If **, 0x1C)[0].mState != 1) {
         return 0;
     }
-    AT_memcpy(gate, st->mIfs[0].mAddr, 0x10);
+    AT_memcpy(gate, FIELD(st, Nd6If **, 0x1C)[0].mAddr, 0x10);
     return 1;
 }
 
@@ -1013,10 +1016,10 @@ s32 AT_IP6_IfDown(s16 idx) {
     s16 n;
     s16 ok;
 
-    if (idx < 0 || idx >= st->mIfCount) {
+    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x10A;
     }
-    ifp = &st->mIfs[idx];
+    ifp = &FIELD(st, Nd6If **, 0x1C)[idx];
     if (ifp->mState != 1) {
         return 0;
     }
@@ -1078,8 +1081,7 @@ s32 AT_IP6_IfDown(s16 idx) {
  * link's EUI-64 (RFC 4862 5.5.3): refreshes the lifetimes when the
  * address is already there, else adds it with its routes and its
  * solicited-node group.
- * NONMATCHING (97%): as AT_IP6_IfUp, the original keeps &st->mIfCount and
- * &st->mIfs in registers, and its frame is 16 bytes bigger. The second
+ * NONMATCHING (98%): the frame is 16 bytes bigger in the original. The second
  * "valid > a->mValid" test is in the original too. */
 s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
     Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
@@ -1101,10 +1103,10 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
     s16 r;
     u32 valid;
 
-    if (idx <= 0 || idx >= st->mIfCount) {
+    if (idx <= 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x10A;
     }
-    ifp = &st->mIfs[idx];
+    ifp = &FIELD(st, Nd6If **, 0x1C)[idx];
     if (ifp->mState != 1) {
         return -2;
     }
@@ -1235,9 +1237,8 @@ s16 AT_IP6_AutoAlias(Nd6PrefixInfo *pi, s16 idx) {
  * id is zero it is made from the link's EUI-64. Adds the host route
  * through interface 0 and the on-link route, and joins the all-nodes,
  * all-routers and solicited-node groups.
- * NONMATCHING (96%): the original keeps &st->mIfCount and &st->mIfs in
- * registers (as in AT_IP4_IfUp), its locals sit 16 bytes lower, and it
- * tests AT_DL_IsLoopback as an s16. Declaring that s16 here costs the
+ * NONMATCHING (97%): the original's locals sit 16 bytes lower, idx is
+ * re-extended at each use instead of kept extended, and it tests AT_DL_IsLoopback as an s16. Declaring that s16 here costs the
  * exact AT_IP6_NeedND, so it stays s32. */
 s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
     Nd6State *st = (Nd6State *)AT_Ip6RouteParam;
@@ -1253,10 +1254,10 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
     s16 ok;
     s16 r;
 
-    if (idx < 0 || idx >= st->mIfCount) {
+    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x10A;
     }
-    ifp = &st->mIfs[idx];
+    ifp = &FIELD(st, Nd6If **, 0x1C)[idx];
     if (ifp->mState == 1) {
         return -2;
     }

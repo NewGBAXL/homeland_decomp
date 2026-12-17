@@ -290,13 +290,13 @@ s32 AT_IP4_InfoList(s16 idx, s32 out, s16 room, s32 arg) {
 
 /* Interface 0's address, if it is up: the gateway for host routes. */
 static inline s16 In4DefaultGate(In4State *st, u32 *gate) {
-    if (st->mIfCount <= 0) {
+    if (FIELD(st, s16 *, 0x02) <= 0) {
         return 0;
     }
-    if (st->mIfs[0].mState != 1) {
+    if (FIELD(st, In4If **, 0x0C)[0].mState != 1) {
         return 0;
     }
-    *gate = st->mIfs[0].mAddr;
+    *gate = FIELD(st, In4If **, 0x0C)[0].mAddr;
     return 1;
 }
 
@@ -316,10 +316,10 @@ s32 AT_IP4_IfDown(s16 idx) {
     s16 k;
     s16 ok;
 
-    if (idx < 0 || idx >= st->mIfCount) {
+    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x109;
     }
-    ifp = &st->mIfs[idx];
+    ifp = &FIELD(st, In4If **, 0x0C)[idx];
     if (ifp->mState != 1) {
         return 0;
     }
@@ -399,9 +399,11 @@ static inline void In4IfClose(In4If *ifp, s16 idx) {
 /* Brings interface idx up with address addr, netmask mask and broadcast
  * address bcast (0: derived from the mask). It adds the host route
  * through interface 0 and the route to the interface's network.
- * NONMATCHING (97%): the original keeps &st->mIfCount and &st->mIfs in
- * registers (as FIELD casts do) and has a 16-byte bigger frame. Member
- * access through st, or through the global directly, doesn't hoist them. */
+ * IfUp, IfDown and In4DefaultGate read mIfCount/mIfs by offset (FIELD):
+ * the original keeps both fields' addresses in registers, which MWCC does for
+ * a subscript on a cast pointer but not for st->member.
+ * NONMATCHING (97%): the frame is 16 bytes bigger in the original, and idx
+ * is re-extended at each use. */
 s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx) {
     In4State *st = (In4State *)AT_Ip4RouteParam;
     In4If *ifp;
@@ -413,10 +415,10 @@ s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx) {
     s16 i;
     In4Route *rt;
 
-    if (idx < 0 || idx >= st->mIfCount) {
+    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
         return -0x109;
     }
-    ifp = &st->mIfs[idx];
+    ifp = &FIELD(st, In4If **, 0x0C)[idx];
     if (ifp->mState == 1) {
         return -2;
     }
