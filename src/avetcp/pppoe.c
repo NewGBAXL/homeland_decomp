@@ -111,27 +111,35 @@ static inline s16 PutEndTag(u8* p) {
     u16 t;
     u16 n;
 
+    s16 len = 0;
+
     t = 0;
     AT_memcpy(p, &t, 2);
+    p += 2;
+    len += 2;
     n = 0;
-    AT_memcpy(p + 2, &n, 2);
-    return 4;
+    AT_memcpy(p, &n, 2);
+    len += 2;
+    return len;
 }
 
 
-/* Builds the session's next discovery frame for its state. */
+/* Builds the session's next discovery frame for its state.
+ * NONMATCHING (98.5%): for the PADT the original materializes len (4) again
+ * after the check, freeing r3 for the 0x8863 constant. */
 s16 createPacket(PppoeSession* s) {
     s16 len;
     u8* peer;
     u16 type;
     u8 code;
+    u8* p;
 
     switch (s->mState) {
     case 0:
     case 1:
         len = createPADI(s);
         if (len < 0) {
-            return len;
+            goto out;
         }
         peer = s->m1A;
         type = 0x8863;
@@ -141,7 +149,7 @@ s16 createPacket(PppoeSession* s) {
     case 3:
         len = createPADR(s);
         if (len < 0) {
-            return len;
+            goto out;
         }
         peer = s->mPeerMac;
         type = 0x8863;
@@ -151,8 +159,9 @@ s16 createPacket(PppoeSession* s) {
         if (s->mId == 0) {
             return -1;
         }
-        if ((len = PutEndTag(s->mFrame + 0x14)) < 0) {
-            return len;
+        p = s->mFrame + 0x14;
+        if ((len = PutEndTag(p)) < 0) {
+            goto out;
         }
         peer = s->mPeerMac;
         type = 0x8863;
@@ -163,6 +172,7 @@ s16 createPacket(PppoeSession* s) {
     }
     len = createHeader(s->mFrame, peer, s->mMac, type, code, s->mId, len);
     s->mFrameLen = len;
+out:
     return len;
 }
 
