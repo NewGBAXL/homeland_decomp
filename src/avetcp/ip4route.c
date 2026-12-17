@@ -27,7 +27,7 @@ s16 AT_IP4_GetPathMTU(s16 arg0);
 s32 AT_IP4_SrcAddrSel(u8 *arg0, s32 arg1, s16 arg2);
 s32 AT_IP4_InfoList(s16 arg0, s32 arg1, s16 arg2, s32 arg3);
 s32 AT_IP4_IfDown(s16 arg0);
-s16 AT_IP4_IfUp(u32 arg0, s32 arg1, u32 arg2, s16 arg3);
+s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx);
 s32 AT_IP4_IsReachable(u32 arg0, u32 arg1);
 u8 *AT_IP4_RouteSearch(u32 arg0, u32 arg1);
 s32 AT_IP4_RecvRD(u32 arg0, u32 arg1, s32 arg2, u16 arg3, u32 arg4);
@@ -190,7 +190,7 @@ typedef struct In4State {
     /* 0x00 */ s16 mRouteCount;
     /* 0x02 */ s16 mIfCount;
     /* 0x04 */ s16 mAddrMax;
-    /* 0x06 */ u8 unk6[2];
+    /* 0x06 */ s16 mMinMtu;
     /* 0x08 */ In4Route *mRoutes;
     /* 0x0C */ In4If *mIfs;
 } In4State;
@@ -288,6 +288,18 @@ s32 AT_IP4_InfoList(s16 idx, s32 out, s16 room, s32 arg) {
 
 
 
+/* Interface 0's address, if it is up: the gateway for host routes. */
+static inline s16 In4DefaultGate(In4State *st, u32 *gate) {
+    if (st->mIfCount <= 0) {
+        return 0;
+    }
+    if (st->mIfs[0].mState != 1) {
+        return 0;
+    }
+    *gate = st->mIfs[0].mAddr;
+    return 1;
+}
+
 /* Removes interface idx's addresses and its routes. */
 s32 AT_IP4_IfDown(s16 idx) {
     s32 unused0; /* frame filler */
@@ -315,14 +327,7 @@ s32 AT_IP4_IfDown(s16 idx) {
     k = 0;
     while (a != 0 && k < st->mAddrMax) {
         if (AT_DL_IsLoopback(idx) == 0) {
-            if (st->mIfCount <= 0) {
-                ok = 0;
-            } else if (st->mIfs[0].mState != 1) {
-                ok = 0;
-            } else {
-                gate = st->mIfs[0].mAddr;
-                ok = 1;
-            }
+            ok = In4DefaultGate(st, &gate);
             if (ok != 0) {
                 dst = a->mAddr;
                 for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
@@ -345,14 +350,7 @@ s32 AT_IP4_IfDown(s16 idx) {
         a = next;
     }
     if (AT_DL_IsLoopback(idx) == 0) {
-        if (st->mIfCount <= 0) {
-            ok = 0;
-        } else if (st->mIfs[0].mState != 1) {
-            ok = 0;
-        } else {
-            gate = st->mIfs[0].mAddr;
-            ok = 1;
-        }
+        ok = In4DefaultGate(st, &gate);
         if (ok != 0) {
             dst = ifp->mAddr;
             for (i = 0, r = st->mRoutes; i < st->mRouteCount; i++, r++) {
@@ -386,105 +384,92 @@ s32 AT_IP4_IfDown(s16 idx) {
 
 
 
-s16 AT_IP4_IfUp(u32 arg0, s32 arg1, u32 arg2, s16 arg3) {
-    u32 sp8;
-    s16 temp_r3;
-    s16 temp_r3_2;
-    s16 temp_r3_3;
-    s16 var_r23;
-    s16 var_r28;
-    s16 var_r4;
-    u32 var_r26;
-    u8 *temp_r27;
-    u8 *var_r3;
+/* Closes interface idx's link and clears it. */
+static inline void In4IfClose(In4If *ifp, s16 idx) {
+    AT_DL_Close(idx, ifp->mIf);
+    ifp->mState = 0;
+    ifp->mIf = 0;
+    ifp->m4 = 0;
+    ifp->mAddr = 0;
+    ifp->m10 = 0;
+    ifp->mC = 0;
+    ifp->m14 = 0;
+}
 
-    sp8 = arg0;
-    if ((arg3 < 0) || (arg3 >= (s16) FIELD(AT_Ip4RouteParam, s16 *, 2))) {
+/* Brings interface idx up with address addr, netmask mask and broadcast
+ * address bcast (0: derived from the mask). It adds the host route
+ * through interface 0 and the route to the interface's network.
+ * NONMATCHING (97%): the original keeps &st->mIfCount and &st->mIfs in
+ * registers (as FIELD casts do) and has a 16-byte bigger frame. Member
+ * access through st, or through the global directly, doesn't hoist them. */
+s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx) {
+    In4State *st = (In4State *)AT_Ip4RouteParam;
+    In4If *ifp;
+    s16 any;
+    s16 mtu;
+    s16 r;
+    s16 ok;
+    u32 gate;
+    s16 i;
+    In4Route *rt;
+
+    if (idx < 0 || idx >= st->mIfCount) {
         return -0x109;
     }
-    temp_r27 = FIELD(AT_Ip4RouteParam, u8 **, 0xC) + (arg3 * 0x1C);
-    if ((s16) FIELD(temp_r27, s16 *, 0) == 1) {
+    ifp = &st->mIfs[idx];
+    if (ifp->mState == 1) {
         return -2;
     }
-    FIELD(temp_r27, s16 *, 0) = 1;
-    FIELD(temp_r27, s16 *, 2) = AT_DL_Open(arg3, 0x800, 4, &sp8);
-    if ((s16) FIELD(temp_r27, s16 *, 2) < 0) {
-        FIELD(temp_r27, s16 *, 0) = 0;
-        return FIELD(temp_r27, s16 *, 2);
+    ifp->mState = 1;
+    ifp->mIf = AT_DL_Open(idx, 0x800, 4, &addr);
+    if (ifp->mIf < 0) {
+        ifp->mState = 0;
+        return ifp->mIf;
     }
-    if ((sp8 == 0) && ((u32) (arg1) == 0xFFFFFFFF)) {
-        var_r28 = 1;
+    if (addr == 0 && mask == 0xFFFFFFFF) {
+        any = 1;
     } else {
-        var_r28 = 0;
+        any = 0;
     }
-    FIELD(temp_r27, u32 *, 8) = sp8;
-    FIELD(temp_r27, s32 *, 0x10) = (s32) (sp8 & arg1);
-    if (arg2 != 0) {
-        FIELD(temp_r27, u32 *, 0xC) = arg2;
+    ifp->mAddr = addr;
+    ifp->m10 = addr & mask;
+    if (bcast != 0) {
+        ifp->mC = bcast;
     } else {
-        FIELD(temp_r27, u32 *, 0xC) = (u32) (FIELD(temp_r27, s32 *, 0x10) | ~arg1);
+        ifp->mC = ifp->m10 | ~mask;
     }
-    FIELD(temp_r27, s32 *, 0x14) = arg1;
-    temp_r3_3 = AT_DL_Get_MTU(arg3, FIELD(temp_r27, s16 *, 2));
-    if (temp_r3_3 < (s16) FIELD(AT_Ip4RouteParam, s16 *, 6)) {
-        FIELD(temp_r27, s16 *, 0) = 0;
+    ifp->m14 = mask;
+    mtu = AT_DL_Get_MTU(idx, ifp->mIf);
+    if (mtu < st->mMinMtu) {
+        ifp->mState = 0;
         return -6;
     }
-    FIELD(temp_r27, s16 *, 4) = temp_r3_3;
-    var_r23 = 0;
-    FIELD(temp_r27, s32 *, 0x18) = 0;
-    var_r26 = -1U;
-    if ((AT_DL_IsLoopback(arg3) == 0) && (var_r28 == 0)) {
-        if ((s16) FIELD(AT_Ip4RouteParam, s16 *, 2) <= 0) {
-
-        } else if ((s16) FIELD(FIELD(AT_Ip4RouteParam, u8 **, 0xC), s16 *, 0) != 1) {
-
-        } else {
-            var_r26 = FIELD(FIELD(AT_Ip4RouteParam, u8 **, 0xC), u32 *, 8);
-            var_r23 = 1;
-        }
-        if (var_r23 != 0) {
-            temp_r3_2 = AT_IP4_RouteAdd(sp8, -1, var_r26, 0, 1, 0);
-            if (temp_r3_2 < 0) {
-                AT_DL_Close(arg3, FIELD(temp_r27, s16 *, 2));
-                FIELD(temp_r27, s16 *, 0) = 0;
-                FIELD(temp_r27, s16 *, 2) = 0;
-                FIELD(temp_r27, s16 *, 4) = 0;
-                FIELD(temp_r27, u32 *, 8) = 0U;
-                FIELD(temp_r27, s32 *, 0x10) = 0;
-                FIELD(temp_r27, u32 *, 0xC) = 0U;
-                FIELD(temp_r27, s32 *, 0x14) = 0;
-                return temp_r3_2;
+    ifp->m4 = mtu;
+    ok = 0;
+    ifp->mAddrs = 0;
+    gate = 0xFFFFFFFF;
+    if (AT_DL_IsLoopback(idx) == 0 && any == 0) {
+        ok = In4DefaultGate(st, &gate);
+        if (ok != 0) {
+            r = AT_IP4_RouteAdd(addr, 0xFFFFFFFF, gate, 0, 1, 0);
+            if (r < 0) {
+                In4IfClose(ifp, idx);
+                return r;
             }
         }
-        goto block_26;
     }
-block_26:
-    temp_r3 = AT_IP4_RouteAdd(sp8 & arg1, arg1, sp8, 0, 1, 0);
-    if (temp_r3 < 0) {
-        if ((AT_DL_IsLoopback(arg3) == 0) && ((u32) (var_r26) != 0xFFFFFFFF) && (var_r28 == 0)) {
-            var_r4 = 0;
-            var_r3 = FIELD(AT_Ip4RouteParam, u8 **, 8);
-loop_37:
-            if (var_r4 < (s16) FIELD(AT_Ip4RouteParam, s16 *, 0)) {
-                if ((FIELD(var_r3, u16 *, 0) & 1) && ((u32) FIELD(var_r3, u32 *, 4) == sp8) && ((u32) FIELD(var_r3, u32 *, 0xC) == var_r26) && ((s32) (FIELD(var_r3, s16 *, 0x12) & 1) == 1)) {
-                    FIELD(var_r3, u16 *, 0) = 0U;
-                } else {
-                    var_r4 += 1;
-                    var_r3 += 0x14;
-                    goto loop_37;
+    r = AT_IP4_RouteAdd(addr & mask, mask, addr, 0, 1, 0);
+    if (r < 0) {
+        if (AT_DL_IsLoopback(idx) == 0 && gate != 0xFFFFFFFF && any == 0) {
+            for (i = 0, rt = st->mRoutes; i < st->mRouteCount; i++, rt++) {
+                if ((rt->mFlags & 1) && rt->mDst == addr && rt->mGate == gate && (rt->mFlags2 & 1) == 1) {
+                    rt->mFlags = 0;
+                    break;
                 }
             }
         }
-        AT_DL_Close(arg3, FIELD(temp_r27, s16 *, 2));
-        FIELD(temp_r27, s16 *, 0) = 0;
-        FIELD(temp_r27, s16 *, 2) = 0;
-        FIELD(temp_r27, s16 *, 4) = 0;
-        FIELD(temp_r27, u32 *, 8) = 0U;
-        FIELD(temp_r27, s32 *, 0x10) = 0;
-        FIELD(temp_r27, u32 *, 0xC) = 0U;
-        FIELD(temp_r27, s32 *, 0x14) = 0;
-        return temp_r3;
+        In4IfClose(ifp, idx);
+        return r;
     }
     return 0;
 }
