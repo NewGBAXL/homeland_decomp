@@ -156,9 +156,9 @@ static inline u8 *LcpBuildOpts(u8 *o) {
 s32 lcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
     u8 *mine;
     s16 diff;
-    s16 a;
     s16 b;
     u8 *st;
+    s16 a;
 
     diff = 0;
     if (arg1[1] != arg0[1]) {
@@ -376,8 +376,8 @@ s16 lcp_check(s32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s16 arg4) {
 u32 lcp_makereq(u8 *arg0) {
     u8 *opts;
     s16 mask;
-    s16 i;
     u8 *ids;
+    s16 i;
     u8 *st;
 
     st = *(u8 **)(arg0 + 0x30);

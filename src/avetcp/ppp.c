@@ -396,12 +396,12 @@ typedef struct PppRxSide {
 /* Passes a received frame up to the protocol bound for it: copies it
  * into a free receive buffer (cut to the buffer's size). */
 s32 AT_PPP_DlRecv(u8 *data, s16 len, u16 proto) {
-    s16 *busy;
     u8 *buf;
     s16 i;
     s16 k;
     s16 n;
     s16 *size;
+    s16 *busy;
 
     for (i = 0; i < 2; i++) {
         if (PPP_RX.mBinds[i].mUsed != 0 && PPP_RX.mBinds[i].mProto == proto) {

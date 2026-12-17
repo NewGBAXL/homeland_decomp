@@ -189,14 +189,15 @@ s32 dns_close(s16 n) {
 /* Collects a forward lookup's result: the addresses (count in and out) and
  * the canonical name; with no callback the caller waits for it. */
 s32 dns_get_addr(s16 n, AveAddr* addrs, s16* count, u8* name, s16* namelen, DnsCallback cb) {
+    DnsState* g = &gDns;
     DnsQuery* q;
     DnsResult* r;
     s16 e;
 
-    if (n < 0 || n >= gDns.mQueryCount) {
+    if (n < 0 || n >= g->mQueryCount) {
         return -2;
     }
-    q = &gDns.mQueries[n];
+    q = &g->mQueries[n];
     if (q->mUsed == 0) {
         return -2;
     }
@@ -1253,11 +1254,11 @@ DnsName* AT_DNS_GetAddrCache(void) {
 
 /* Frees a name entry and its records; its queries end. */
 void AT_DNS_FreeAddrCache(DnsName* e, s32 irq) {
-    DnsRecord* r;
     DnsRecord* t;
-    DnsQuery* q;
     s16 i;
+    DnsRecord* r;
     s16 j;
+    DnsQuery* q;
 
     i = 0;
     e->mUsed = 0;
@@ -1329,8 +1330,8 @@ DnsRecord* AT_DNS_GetAddr(DnsName* owner) {
 
 /* Takes record rec (by its address) out of name e's list. */
 s16 AT_DNS_DelAddr(DnsName* e, DnsRecord* rec) {
-    DnsRecord* r;
     DnsRecord* prev;
+    DnsRecord* r;
     s16 i;
 
     if (rec == 0) {
