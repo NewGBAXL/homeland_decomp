@@ -38,8 +38,6 @@ typedef struct DhcpOption {
     /* 0x8 */ u8* mData;
 } DhcpOption;
 
-/* the API getters write it as a volatile (their store comes before the state load) */
-#define DHCP_ERR_V (*(volatile s32 *) &dhcp_errno)
 
 #define gMsg dhcp_sendBuf
 
@@ -66,8 +64,8 @@ static u8 dhcp_tmpRecvBuf[0x5dc];
 static u8 dhcp_getDomain[0x100];
 static u8 dhcp_hostname[0x100];
 static u8 dhcp_addpara_list[0xfc];
-static s32 dhcp_sub_state; /* the step within the state */
-static s32 dhcp_rcvFlag; /* an answer came */
+static volatile s32 dhcp_sub_state; /* the step within the state */
+static volatile s32 dhcp_rcvFlag; /* an answer came */
 static s32 dhcp_if_up; /* the interface is up */
 static s16 dhcp_nh; /* the socket */
 static u8 dhcp_mac_addr[8]; /* the MAC address */
@@ -85,7 +83,7 @@ static s32 magic_cookie; /* the magic cookie */
 static s32 transaction_id; /* the transaction ID */
 static s32 dhcp_reqIpAddr;
 static u32 dhcp_reqLeaseTime; /* the lease asked for */
-static s32 dhcp_msTimer;
+static u32 dhcp_msTimer;
 static s32 dhcp_lastTime;
 static u32 dhcp_leaseTime; /* the lease, in seconds */
 static u32 dhcp_t1Time; /* T1 */
@@ -108,7 +106,8 @@ static s32 startTime_291;
 static u32 retransInterval_292;
 static s32 lastTime_344;
 static s32 retransCount_345;
-static s32 dhcp_errno; /* the last error */
+static volatile s32 dhcp_errno; /* the last error; volatile, as the
+                                   * original keeps its stores in order */
 s16 dhcp_ifnum = -1; /* the interface (-1: not started) */
 volatile s32 dhcp_state = -2; /* the state */
 static u8 backoff_511[5] = {4, 8, 0x10, 0x20, 0x40}; /* the retry waits, in seconds */
@@ -127,9 +126,13 @@ static DhcpOption dhcp_inf_tbl[12] = {
     {16, 0, 0, 256, (u8*)&dhcp_hostname},
 };
 
-/* The timer task: steps the state, and counts down the lease. */
+/* The timer task: steps the state, and counts down the lease.
+ * NONMATCHING (99%): the original branches over a jump for the
+ * infinite-lease return (bne; b), where this gives one beq. Wrapping the
+ * rest in != -1 changes nothing. */
 void dhcp_timer(void) {
     s32 now;
+    s32 unused0; /* sizes the original frame */
 
     dhcp_errno = 0;
     if (dhcp_state == 1) {
@@ -816,13 +819,13 @@ s32 SearchOption(u8* opts, u8 code, u8** out) {
 
 /* The router learned (as option 6 of the table). */
 s32 DHCP_get_gateway(s32 unused, void* addr) {
-    DHCP_ERR_V = 0;
+    dhcp_errno = 0;
     if (dhcp_state != 3 && dhcp_state != 4 && dhcp_state != 5) {
-        DHCP_ERR_V = 2;
+        dhcp_errno = 2;
         return -1;
     }
     if (DHCP_get_inf(6, addr) != 0) {
-        DHCP_ERR_V = 0x10;
+        dhcp_errno = 0x10;
     }
     return 0;
 }
@@ -831,19 +834,19 @@ s32 DHCP_get_gateway(s32 unused, void* addr) {
 
 /* The domain name and the two name servers learned. */
 s32 DHCP_get_dns(s32 unused, void* domain, void* dns1, void* dns2) {
-    DHCP_ERR_V = 0;
+    dhcp_errno = 0;
     if (dhcp_state != 3 && dhcp_state != 4 && dhcp_state != 5) {
-        DHCP_ERR_V = 2;
+        dhcp_errno = 2;
         return -1;
     }
     if (DHCP_get_inf(4, dns1) != 0) {
-        DHCP_ERR_V = 0xE;
+        dhcp_errno = 0xE;
     }
-    if (DHCP_get_inf(5, dns2) != 0 && DHCP_ERR_V == 0) {
-        DHCP_ERR_V = 0xF;
+    if (DHCP_get_inf(5, dns2) != 0 && dhcp_errno == 0) {
+        dhcp_errno = 0xF;
     }
-    if (DHCP_get_inf(3, domain) != 0 && DHCP_ERR_V == 0) {
-        DHCP_ERR_V = 0xD;
+    if (DHCP_get_inf(3, domain) != 0 && dhcp_errno == 0) {
+        dhcp_errno = 0xD;
     }
     return 0;
 }
@@ -960,10 +963,10 @@ s32 DHCP_request_nb(s32 unused, s32 a, u32 lease, s32 b, u32* addr, u32* mask, u
     dhcp_pIpAddr = addr;
     dhcp_pNetMask = mask;
     dhcp_pBcAddr = bcast;
+    dhcp_timeout = timeout * 1000;
     dhcp_state = 1;
     dhcp_reqIpAddr = a;
     dhcp_reqLeaseTime = lease;
-    dhcp_timeout = timeout * 1000;
     dhcp_sub_state = 0;
     return 0;
 }
