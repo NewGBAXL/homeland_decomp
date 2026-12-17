@@ -78,12 +78,16 @@ extern "C" void* memset(void* dst, int c, u32 n);
 #define PLAYER_MAX 0x23
 #define ZONE_MAP 0x104   // SZone: its map id
 #define ZONE_STATE 0x524 // SZone: 1 while it unloads
+#define ZONE_LOAD 0x510  // SZone: its load state (2-3: loaded)
+#define ZONE_NEXT 0x54C  // SZone: the point it sends its players to next
 extern u8 sBitsAC[];
 #define ZONE_FLAGS sBitsAC // zones' flags (0x146 bits; SZoneManager.cpp)
 #else
 #define PLAYER_MAX 0x12
 #define ZONE_MAP 0xC0
 #define ZONE_STATE 0x4E4
+#define ZONE_LOAD 0x4D0
+#define ZONE_NEXT 0x50C
 extern u8 sBitsAC[];
 #define ZONE_FLAGS sBitsAC
 #endif
@@ -693,12 +697,12 @@ void MoveZone(int map, int a, int b, int kind) {
             }
         }
         u16 g = 0xFFFF;
-        u16 next = *(u16*)((u8*)zone + 0x50C);
+        u16 next = *(u16*)((u8*)zone + ZONE_NEXT);
         if (next != 0xFFFF) {
             kind = 2;
             g = next;
         }
-        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
         // (no null check: the original constructs it unconditionally)
         new (move) SZoneCollectInfo(map, a, 0, b, zone->Update1017BC(), kind, g, 0.0f, VEC2_ZERO.x,
                                     VEC2_ZERO.y, GetDirAngle(0), SBC_10A43C());
@@ -747,7 +751,7 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
             }
             maps->Check(i);
         }
-        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
         new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
                                     GetDirAngle(0), SBC_10A43C());
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
@@ -815,7 +819,7 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
             SBC_10A474(zone);
             target = zone->Update1017BC();
         }
-        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+        SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
         if (move != 0) {
             new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
                                         GetDirAngle(0), SBC_10A43C());
@@ -859,7 +863,7 @@ void MoveAll(int map, int a, int b, u16 g) {
     for (ZoneIter12 z = ZoneIter12(&sZones); !z.IsEnd(); z.Next()) {
         SBC_10A474(z.Get());
     }
-    SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
+    SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)sizeof(SZoneCollectInfo));
     new (move) SZoneCollectInfo(map, a, 1, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
                                 GetDirAngle(0), SBC_10A43C());
     CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
@@ -880,7 +884,7 @@ struct ZoneEntry {
 
     s16 mMap;
     u16 mPoint;
-    char mName[0x50];
+    char mName[0x41];
 };
 extern "C" void fn_4_5866C(ZoneEntry* exit);
 
@@ -1030,7 +1034,7 @@ void CommitMove(SZoneCollectInfo* move) {
             break;
         }
         SZone* zone = (SZone*)it.Get();
-        int state = *(int*)((u8*)zone + 0x4D0);
+        int state = *(int*)((u8*)zone + ZONE_LOAD);
         u8 loaded = 0;
         if (state >= 2 && state <= 3) {
             loaded = 1;
@@ -1063,7 +1067,8 @@ void CommitMove(SZoneCollectInfo* move) {
                         if (follow) {
                             who = WorldKeyB((void*)SBC_206C0((int)who));
                         }
-                        AddToListAt(c, (f32*)((u8*)who + 0x4F0), (f32*)((u8*)who + 0x4F8));
+                        f32* at = (f32*)((u8*)who + 0x4F0); // its position, then its angle
+                        AddToListAt(c, at, at + 2);
                         break;
                     }
                     case 4:
@@ -1163,12 +1168,13 @@ static inline u8 IsPlayerWithScript(SCreature* c) {
     return TypeOf(c) == 0x8011 && *(void**)((u8*)c + 0x4EC) != 0;
 }
 
-// State 3: waits until the target zone is loaded (loading it if needed)
-// and every player of the list has arrived, then locks the zone.
+// State 3: waits while the target zone still has the index the list
+// recorded (m30, when set), until it is loaded (loading it if needed)
+// and until every player of the list has arrived, then locks the zone.
 void ListState3(List10C* list) {
     SZone* zone = (SZone*)list->UseB();
     u16 want = list->m30;
-    if (want != 0xFFFF && zone != 0 && want != (u16)zone->Update1017BC()) {
+    if (want != 0xFFFF && zone != 0 && zone->Update1017BC() == want) {
         return;
     }
     if (zone == 0) {
@@ -1179,7 +1185,7 @@ void ListState3(List10C* list) {
         z->Load();
         return;
     }
-    int state = *(int*)((u8*)zone + 0x4D0);
+    int state = *(int*)((u8*)zone + ZONE_LOAD);
     u8 loaded = 0;
     if (state >= 2 && state <= 3) {
         loaded = 1;
@@ -1698,7 +1704,7 @@ int PlayersSettled() {
             if (zone == 0) {
                 return 0;
             }
-            int state = *(int*)(zone + 0x4D0);
+            int state = *(int*)(zone + ZONE_LOAD);
             u8 loaded = 0;
             if (state >= 2 && state <= 3) {
                 loaded = 1;
