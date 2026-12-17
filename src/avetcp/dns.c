@@ -1557,17 +1557,17 @@ s16 AT_DNS_CopyName(u8* dst, s8* src, s16 len) {
             *dst = 0;
             return n;
         }
-        if (len >= n + (c + 1)) {
+        if (len >= n + c + 1) {
             AT_memcpy(dst, src, c);
             dst += c;
-            *dst = '.';
+            *dst++ = '.';
             src += c;
-            dst++;
         } else {
             AT_memcpy(dst, src, len - n);
             return len;
         }
-        n += c + 1;
+        n += c;
+        n++;
     }
     return n;
 }

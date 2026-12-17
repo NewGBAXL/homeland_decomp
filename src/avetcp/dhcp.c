@@ -180,7 +180,6 @@ void dhcp_timer(void) {
 /* Takes the options of an ACK: the address, mask, broadcast address, the
  * lease, the domain name, the name servers and the router. */
 s32 dhcp_get_param(u8* msg) {
-    u8 *gb = (u8 *)dhcp_broadcast_v;
     u8* opts;
     u8* v;
     s32 mask;
@@ -190,10 +189,10 @@ s32 dhcp_get_param(u8* msg) {
 
     opts = msg + 0xEC;
     DHCP_set_inf(0xF, 4, msg + 0x10);
-    gb = 0;
+    dhcp_broadcast_v = 0;
     if (SearchOption(opts, 1, &v) == 4) {
+        dhcp_broadcast_v++;
         DHCP_set_inf(1, 4, v);
-        gb++;
     } else {
         if (!(dhcp_getIpAddr & 0x80000000)) {
             mask = 0xFF000000;
@@ -208,11 +207,11 @@ s32 dhcp_get_param(u8* msg) {
         dhcp_getNetMask = mask;
     }
     if (SearchOption(opts, 0x1C, &v) == 4) {
+        dhcp_broadcast_v++;
         DHCP_set_inf(2, 4, v);
-        gb++;
     } else {
         DHCP_set_inf(2, 0, 0);
-        dhcp_getBcAddr = (dhcp_getIpAddr & dhcp_getNetMask) | ~dhcp_getNetMask;
+        dhcp_getBcAddr = (dhcp_getIpAddr & dhcp_getNetMask) | (dhcp_getNetMask ^ 0xFFFFFFFF);
     }
     if (dhcp_pIpAddr != 0) {
         *dhcp_pIpAddr = dhcp_getIpAddr;

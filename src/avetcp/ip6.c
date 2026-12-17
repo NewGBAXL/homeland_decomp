@@ -793,13 +793,14 @@ s16 AT_IP6_RawSendFrag(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u32 arg4) {
         src = (IoVec *)((u8 *)pkt + i * 12);
         while (i >= 0) {
             t = fl.mTotal + src[1].mLen;
-            if (t >= room) {
+            if (t < room) {
+                fl.mTotal = t;
+                fl.mCount++;
+            } else {
                 fl.mTotal = room;
                 fl.mCount++;
                 break;
             }
-            fl.mTotal = t;
-            fl.mCount++;
             src--;
             i--;
         }
