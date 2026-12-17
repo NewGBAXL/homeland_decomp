@@ -749,11 +749,42 @@ def t_merge_temp(b):
     return out
 
 
+def t_split_index(b):
+    # p = &arr[i];  <->  p = arr; p += i;   (MWCC computes the address in another order)
+    v = sub_each(b, r'^([ \t]+)((?:%s[ *]+)?)(%s) = &([\w.>-]+)\[([^\[\]\n]+)\];' % (ID, ID),
+                 lambda m: None if re.search(r'\b%s\b' % m.group(3), m.group(4) + ' ' + m.group(5)) else
+                 '%s%s%s = %s;\n%s%s += %s;' % (m.group(1), m.group(2), m.group(3), m.group(4), m.group(1), m.group(3), m.group(5)), re.M)
+    v += sub_each(b, r'^([ \t]+)(%s) = ([\w.>-]+);\n[ \t]+\2 \+= ([^;\n]+);' % ID,
+                  lambda m: None if re.search(r'\b%s\b' % m.group(2), m.group(3) + ' ' + m.group(4)) else
+                  '%s%s = &%s[%s];' % m.groups(), re.M)
+    return v
+
+
+def t_incr_order(b):
+    # for (...; i++, p++)  ->  for (...; p++, i++)   only when neither step uses the other's variable
+    step = r'(%s)(\+\+|--| [-+]= [\w.]+)' % ID
+
+    def swap(m):
+        x, sx, y, sy = m.groups()
+        if x == y or re.search(r'\b%s\b' % x, sy) or re.search(r'\b%s\b' % y, sx):
+            return None
+        return '; %s%s, %s%s)' % (y, sy, x, sx)
+    return sub_each(b, r'; %s, %s\)(?= \{|$)' % (step, step), swap, re.M)
+
+
+def t_minus_one(b):
+    # x == -1  <->  x == 0xFFFFFFFF   (addis/cmplwi instead of cmpwi; the same test up to 32 bits)
+    v = sub_each(b, r'([!=]=) -1\b(?!\.)', r'\1 0xFFFFFFFF')
+    v += sub_each(b, r'([!=]=) 0x[Ff]{8}\b', r'\1 -1')
+    return v
+
+
 TRICKS = [('ret_ternary', t_ret_ternary), ('not_eq0', t_not_eq0), ('half', t_half), ('swap_cmp', t_swap_cmp),
           ('compound', t_compound), ('widen_local', t_widen_local), ('const_local', t_const_local),
           ('for_decl', t_for_decl), ('swap_decl', t_swap_decl), ('split_and', t_split_and), ('name_arg', t_name_arg),
           ('wrap_call', t_wrap_call), ('wrap_ccall', t_wrap_ccall), ('ternary_if', t_ternary_if),
-          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order), ('decl_assign', t_decl_assign), ('hoist_const', t_hoist_const), ('merge_temp', t_merge_temp)]
+          ('wrap_member_rd', t_wrap_member_rd), ('wrap_member_id', t_wrap_member_id), ('wrap_arg', t_wrap_arg), ('name_member', t_name_member), ('swap_stmt', t_swap_stmt), ('case_order', t_case_order), ('decl_assign', t_decl_assign), ('hoist_const', t_hoist_const), ('merge_temp', t_merge_temp),
+          ('split_index', t_split_index), ('incr_order', t_incr_order), ('minus_one', t_minus_one)]
 
 
 MIN_PCT = 0.0
