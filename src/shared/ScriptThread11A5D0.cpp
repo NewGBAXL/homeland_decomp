@@ -2,22 +2,27 @@
 // interpreter. A thread has a value stack, a frame, a program counter and
 // a run state; Step decodes one opcode's arguments by its type string and
 // calls its handler through a member-function table. gScriptManager is the
-// running thread; beside it are a running flag and the jump buffer that
-// script errors longjmp to. Names are placeholders.
-// NONMATCHING: all functions are written. The handler table is a
-// member-pointer array with an initializer, which MWCC fills in __sinit;
-// that also makes it address this file's statics from one base, as the
-// original does. Left (both copies):
-// - OpStoreArg, OpStoreLocal: the original keeps the default -1 store of v
-//   and pops straight into the v it passes to Set, as when v's address is
-//   taken; ours pops into a temporary. Tried: Pop returning a reference,
-//   an out-parameter Pop, PopValue in each form, copy-initialising v.
-// - OpStoreGlobal: the popped temporary is stored before the check.
-// - OpEnd: the original reloads mTop after the pop and computes top - top;
-//   ours folds it to 0. Tried = 0, a local, a stack pointer.
-// - PopArgCount: the copy loop addresses both slots as base + 0xC(reg);
-//   ours folds 0xC into an indexed load/store.
-// - ScriptCallAll, Unwind, FillArray: register or stack-slot order only.
+// running thread; beside it sit a running flag and the jump buffer that
+// script errors longjmp to. Those two are statics: Run and ScriptObjValue
+// address all three from the .bss base, which MWCC does only when the
+// function touches file statics. Names are placeholders.
+// NONMATCHING: all functions are written. Left:
+// - OpStoreLocal/OpStoreArg: the original keeps one default-constructed
+//   value (li -1 at entry), stores the pop into it before the void check
+//   and passes it straight to Set; ours copies it to a second slot. Tried:
+//   PopValue() as the argument (NRVO doesn't happen), copy-init, a
+//   pointer/reference check helper, an index local.
+// - OpStoreGlobal: the original stores the popped value to a slot before
+//   the check and again after; PopValue gets all but the first store.
+// - PopArgCount: one cmplwi scheduled a line late (CopyUp helper).
+// - Unwind: cmplw operands swapped. Unwind's helpers are really
+//   StateSCreatureEvent::GetScriptId and Next(ScriptObj*, u8); calling
+//   them adds a clrlwi on the flag, so Unwind's own flag is probably a
+//   u8 too (its symbol name Unwind__9ScriptObjFi is ours).
+// - FillArray: the two Make temporaries' stack slots are swapped.
+// The handler table is a member-pointer
+// array with an initializer, which MWCC fills in __sinit; that also makes
+// it address this file's statics from one base, as the original does.
 #include "types.h"
 
 extern "C" {
@@ -66,8 +71,8 @@ ScriptObject* GetScriptObject(void* id);
 ScriptObject* CheckScriptZero(ScriptValue* v);
 void* WorldLookup(void* id);
 void* HostWorld149FEC(void* self); // alone 0x149FEC
-int ScriptGlobalSet(int a, int b, ScriptValue* v);        // alone 0x1472D8
-ScriptValue ScriptGlobalGet(int a, int b);                // alone 0x1474AC
+void ScriptVarSet(u32 kind, u32 index, ScriptValue* value); // alone 0x1472D8 (Host147250)
+ScriptValue ScriptVarGet(u32 kind, u32 index);             // alone 0x1474AC (Host147250)
 
 // The zone, as the clock (the server's fields sit 0x40 later).
 struct ThreadClock {
@@ -177,6 +182,7 @@ public:
         }
         mStack[mTop++] = v;
     }
+    void Drop(u32 n) { mTop -= n; }
     ScriptValue Pop() {
         if (mTop <= 0) {
             while (true) {
@@ -326,10 +332,8 @@ public:
     /* 0x374 */ const char* mName;
 };
 
-// The running thread, a running flag and the jump buffer script errors
-// return to: three objects, not one struct, since the functions using
-// several of them address them from this file's .bss base. Other units read
-// the running thread through gScriptManager.
+// The running thread (global: other units read it), a running flag and
+// the jump buffer script errors return to.
 ScriptObj* gScriptManager;
 static u8 sScriptRunning;
 static jmp_buf sScriptJump;
@@ -822,12 +826,12 @@ int ScriptObj::OpPushSelf(int* args) {
 
 int ScriptObj::OpStoreGlobal(int* args) {
     ScriptValue v = PopValue();
-    ScriptGlobalSet(args[0], args[1], &v);
+    ScriptVarSet(args[0], args[1], &v);
     return 0;
 }
 
 int ScriptObj::OpLoadGlobal(int* args) {
-    mStack.Push(ScriptGlobalGet(args[0], args[1]));
+    mStack.Push(ScriptVarGet(args[0], args[1]));
     return 0;
 }
 
@@ -990,8 +994,8 @@ int ScriptObj::OpCallBuiltin(int* args) {
     for (int i = n - 1; i >= 0; i--) {
         argv[i] = mStack.Pop();
     }
-    ScriptValue r = e->mFunc(n, argv);
-    mStack.Push(r);
+    ScriptValue result = e->mFunc(n, argv);
+    mStack.Push(result);
     return mState;
 }
 
@@ -1011,7 +1015,7 @@ static inline void RestoreFrame(ScriptObj* t) {
 }
 int ScriptObj::OpReturn(int* args) {
     ScriptValue result = mStack.Pop();
-    mStack.mTop -= mStack.mTop - mFrame;
+    mStack.Drop(mStack.mTop - mFrame);
     mStack.Push(result);
     if (mDepth > 0) {
         RestoreFrame(this);
@@ -1036,7 +1040,7 @@ int ScriptObj::OpReturnEmpty(int* args) {
 
 int ScriptObj::OpEnd(int* args) {
     ScriptValue result = mStack.Pop();
-    mStack.mTop -= mStack.mTop;
+    mStack.Drop(mStack.mTop);
     mStack.Push(result);
     return 3;
 }
@@ -1044,15 +1048,6 @@ int ScriptObj::OpEnd(int* args) {
 int ScriptObj::OpEndEmpty(int* args) {
     mStack.Push(gScriptEmpty);
     return OpEnd(args);
-}
-
-static inline ScriptValue PopTag(ScriptStack& stack, int tag) {
-    ScriptValue v = stack.Pop();
-    if (v.Tag() != tag) {
-        while (true) {
-        }
-    }
-    return v;
 }
 
 // The message ops pop and check their arguments; the display itself is
@@ -1251,30 +1246,30 @@ void ScriptCallAll(AmeThreadArray* threads, void* selfp, int argc, ScriptValue* 
         while (true) {
         }
     }
-    int n = argc - 1;
-    for (int i = 0; i < n; i++) {
+    argc--;
+    for (int i = 0; i < argc; i++) {
         t->mStack.Push(argv[i + 1]);
     }
     t->mSelf = self;
-    t->mFrame = t->mStack.mTop - n;
-    t->mArgCount = n;
+    t->mFrame = t->mStack.mTop - argc;
+    t->mArgCount = argc;
     t->mPc = ref.mCode;
 }
 
-int ScriptObj::PopArgCount() {
-    int n = mArgCount;
-    int top = mStack.mTop;
-    int depth = top - mFrame - n + 1;
-    if ((u32)(top + n) >= ScriptStack::SIZE) {
+// Pushes copies of the n values that start depth + n - 1 below the top.
+static inline void CopyUp(ScriptStack* s, int depth, int n) {
+    if ((u32)(s->mTop + n) >= ScriptStack::SIZE) {
         while (true) {
         }
     }
-    // from is mFrame, reached through the depth below the top as the original computes it.
-    int from = top - depth - n + 1;
+    int from = s->mTop - depth - n + 1;
     for (int i = 0; i < n; i++) {
-        ScriptValue v = mStack.mStack[from++];
-        mStack.mStack[mStack.mTop++] = v;
+        s->mStack[s->mTop++] = s->mStack[from++];
     }
+}
+int ScriptObj::PopArgCount() {
+    int n = mArgCount;
+    CopyUp(&mStack, mStack.mTop - mFrame - n + 1, n);
     return n;
 }
 
@@ -1411,7 +1406,7 @@ void ScriptObj::Print(int n) {
     for (int i = 0; i < n; i++) {
         values[i] = mStack.Peek(n - i - 1);
     }
-    mStack.mTop -= n;
+    mStack.Drop(n);
     char text[0x100];
     ScriptFormatAll(mStrings, n, values, text, sizeof(text));
 }
