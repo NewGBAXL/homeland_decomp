@@ -3,13 +3,21 @@
 // the request replies from the clients. Placeholder names.
 // NONMATCHING: a few functions are not exact yet. The layout is in
 // game/SCreature.h (class SAccountPlayer). Leads, tried but not used:
-// - SendAppear: passing the fields straight to HostSendAppear (no locals)
-//   helps the server copy (it reads them after GetMask) but costs alone 8%.
+// - SendAppear: alone reads id, pos, facing, kind, hp, power, level, exp and
+//   resist before GetCharge, the server after GetMask. Reading them in the
+//   call through getters gives server 96.9 but alone 93.3; as plain fields,
+//   alone loses more. The bag count is masked to a byte once, before the
+//   three arrays are written; not reproduced.
 // - Recv10F: fetching the player's item through an inline (a wrapper around
 //   fn_8001983C) removes the last extra copy (97.9 -> 98.5); the rest is
 //   the registers of this, msg and itemId.
 // - CollectParty, PartyReady: PartyIter's copy-initialised form (WarpTo)
 //   makes the FollowerIter loops worse.
+// - PayRequest, V15C, Recv11B: one pair of registers swapped; VAC: a compare
+//   and a store in the other order. Local, operand and declaration order
+//   changes do not help.
+// - SetHandsLeader: the original sign-extends the team byte; an int local or
+//   an int-returning getter does not reproduce it.
 // - Recv132: reading the id after data and size makes the server copy exact
 //   but costs alone its match (100 -> 99.7).
 #include "game/StateS.h"
