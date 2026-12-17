@@ -1564,62 +1564,60 @@ void fn_800389A0(s32 arg0, s8 arg1, u8 arg2) {
     var_r31 = arg1;
     if ((arg2 != 0) || ((s32) lbl_804D8228 != arg0)) {
         lbl_804D8228 = arg0;
-        if ((u32) arg0 <= 7U) {
-            switch (arg0) {
-            case 0:
-                GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-                GXSetZCompLoc(1U);
-                GXSetZMode(1U, GX_LEQUAL, 1U);
-                GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-                break;
-            case 1:
-                GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-                GXSetZCompLoc(1U);
-                GXSetZMode(1U, GX_LEQUAL, 0U);
-                GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-                break;
-            case 2:
-                GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-                GXSetZCompLoc(1U);
-                GXSetZMode(1U, GX_LEQUAL, 0U);
-                GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-                var_r31 = 0;
-                break;
-            case 3:
-                GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-                GXSetZCompLoc(1U);
-                GXSetZMode(1U, GX_LEQUAL, 0U);
-                GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-                var_r31 = 0;
-                break;
-            case 4:
-                GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-                GXSetZCompLoc(0U);
-                GXSetZMode(1U, GX_LEQUAL, 1U);
-                GXSetAlphaCompare(GX_GEQUAL, 0x80U, GX_AOP_AND, GX_ALWAYS, 0U);
-                break;
-            case 5:
-                GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
-                GXSetZCompLoc(1U);
-                GXSetZMode(1U, GX_ALWAYS, 1U);
-                GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-                var_r31 = 0;
-                break;
-            case 6:
-                GXSetBlendMode(GX_BM_BLEND, GX_BL_INVDSTCLR, GX_BL_INVDSTCLR, GX_LO_CLEAR);
-                GXSetZCompLoc(1U);
-                GXSetZMode(1U, GX_LEQUAL, 0U);
-                GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-                var_r31 = 0;
-                break;
-            case 7:
-                GXSetBlendMode(GX_BM_LOGIC, GX_BL_ZERO, GX_BL_ZERO, lbl_804D822C);
-                GXSetZCompLoc(1U);
-                GXSetZMode(1U, GX_LEQUAL, 0U);
-                GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
-                var_r31 = 0;
-                break;
-            }
+        switch (arg0) {
+        case 0:
+            GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+            GXSetZCompLoc(1U);
+            GXSetZMode(1U, GX_LEQUAL, 1U);
+            GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+            break;
+        case 1:
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+            GXSetZCompLoc(1U);
+            GXSetZMode(1U, GX_LEQUAL, 0U);
+            GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+            break;
+        case 2:
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+            GXSetZCompLoc(1U);
+            GXSetZMode(1U, GX_LEQUAL, 0U);
+            GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+            var_r31 = 0;
+            break;
+        case 3:
+            GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+            GXSetZCompLoc(1U);
+            GXSetZMode(1U, GX_LEQUAL, 0U);
+            GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+            var_r31 = 0;
+            break;
+        case 4:
+            GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+            GXSetZCompLoc(0U);
+            GXSetZMode(1U, GX_LEQUAL, 1U);
+            GXSetAlphaCompare(GX_GEQUAL, 0x80U, GX_AOP_AND, GX_ALWAYS, 0U);
+            break;
+        case 5:
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+            GXSetZCompLoc(1U);
+            GXSetZMode(1U, GX_ALWAYS, 1U);
+            GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+            var_r31 = 0;
+            break;
+        case 6:
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_INVDSTCLR, GX_BL_INVDSTCLR, GX_LO_CLEAR);
+            GXSetZCompLoc(1U);
+            GXSetZMode(1U, GX_LEQUAL, 0U);
+            GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+            var_r31 = 0;
+            break;
+        case 7:
+            GXSetBlendMode(GX_BM_LOGIC, GX_BL_ZERO, GX_BL_ZERO, lbl_804D822C);
+            GXSetZCompLoc(1U);
+            GXSetZMode(1U, GX_LEQUAL, 0U);
+            GXSetAlphaCompare(GX_ALWAYS, 0U, GX_AOP_AND, GX_ALWAYS, 0U);
+            var_r31 = 0;
+            break;
         }
         fn_80039820(var_r31);
     }
@@ -1650,10 +1648,9 @@ void fn_80038E44(int file, int b, u32* pack, int heap, u8 must) {
     u32 count = pack[0];
     u32* offsets = pack + 1;
     for (u32 i = 0; i < count; i++) {
-        u32 off = offsets[i];
-        u8* p = (u8*)pack + off;
+        u8* p = (u8*)pack + offsets[i];
         u32 id = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
-        SerLoaderLinear loader(p, offsets[i + 1] - off);
+        SerLoaderLinear loader(p, offsets[i + 1] - offsets[i]);
         fn_80036B6C(id, (DataStream*)&loader, 0, 0, heap, must);
     }
     fn_80018378(pack);
