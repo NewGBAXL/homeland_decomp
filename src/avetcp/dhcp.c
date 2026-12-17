@@ -183,7 +183,7 @@ s32 dhcp_get_param(u8* msg) {
     u8* opts;
     u8* v;
     s32 mask;
-    u8 n;
+    u32 n;
     s32 unused0; /* frame filler */
     s32 unused1; /* frame filler */
 

@@ -770,6 +770,7 @@ s16 AT_IP6_RawSendFrag(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u32 arg4) {
     s16 i;
     Frag6Hdr fh;
     IoList *pkt = (IoList *)arg0;
+    u8 *vecs;
     s16 left;
     IoVec *dst;
     u32 room;
@@ -783,6 +784,7 @@ s16 AT_IP6_RawSendFrag(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u32 arg4) {
     fh.mRes = 0;
     room = (arg4 - 8) & 0xFFF8;
     fh.mOff = 0;
+    vecs = (u8 *)&fl;
     off = 0;
     fh.mId = ((u32 *)AT_Ip6Param)[2];
     arg1[6] = 0x2C;
@@ -808,7 +810,7 @@ s16 AT_IP6_RawSendFrag(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u32 arg4) {
         k = pkt->mCount - 1;
         left = fl.mTotal;
         src = (IoVec *)((u8 *)pkt + k * 12);
-        dst = (IoVec *)((u8 *)&fl + j * 12);
+        dst = (IoVec *)(vecs + j * 12);
         while (j >= 0 && left > 0) {
             AT_memcpy(&dst[1].mCur, &src[1].mCur, 8);
             if (left < src[1].mLen) {
