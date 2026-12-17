@@ -587,7 +587,10 @@ s32 AT_MP_Init(void) {
 
 
 /* Frees the packet piece ref names (or the AT_Malloc block, kind 4) and
- * merges the free slots around it. */
+ * merges the free slots around it.
+ * NONMATCHING (89%): the original reaches the slot by lhau and walks two
+ * slot pointers (prev/cur) down. Indexed b->mSlot[i] here gives other
+ * registers. A two-pointer for loop scored 88.7. */
 s32 AT_MP_Free(u8 *ref) {
     PktRef *r = (PktRef *)ref;
     PktBlk *b;
