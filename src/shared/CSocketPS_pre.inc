@@ -54,7 +54,13 @@ inline int IsDirectIPMode() {
     return lbl_804D6DCC;
 }
 
-static NetMessage* sCurMsg; // the message being dispatched
+// The message being dispatched: a global, as CManualMsgRecver reads it too.
+#ifdef MODULE_ALONE
+#define sCurMsg lbl_2_bss_47CCC
+#else
+#define sCurMsg lbl_3_bss_58044
+#endif
+NetMessage* sCurMsg;
 
 // Read n consecutive values into dst (the readers' counted loops).
 static inline void ReadArrayU8(u8* dst, u32 n) {

@@ -37,7 +37,13 @@ static inline u8 IsMenuMode(CControllablePlayer* p) {
 }
 
 static u8 sShown = 1;
-static u8 sFirst = 1;
+// Switch even if nothing changed: a global, as CModeGame sets it on entry.
+#ifdef MODULE_ALONE
+#define sFirst lbl_2_data_D7E1
+#else
+#define sFirst lbl_3_data_1F6C9
+#endif
+u8 sFirst = 1;
 
 void UpdateFieldShown() {
     CControllablePlayer* p = (CControllablePlayer*)gLocalPlayer;

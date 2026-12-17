@@ -180,15 +180,17 @@ void NetDrawStatus();
 #define HANG() while (true) {}
 
 static s8 sStarted;
-CSocketPS gSocketPS;
+// The sockets and the mps configurations are globals: the login, world and
+// zone states, NetMsg, ManualMsgSender, CMyPlayer_2 and CSocket use them too.
+CSocketPS lbl_3_bss_54BE0; // the game socket
 static NetConfig sNetConfig;
 static CNetStartupTask sNetStartupTask;
 static NetLinkTask sNetLinkTask;
 static NetCallback sCallback;
-CSocketMS gSocketMS;
+CSocketMS lbl_3_bss_55E28; // the master-server socket
 static MpsConfig sMpsConfig;
-static MpsBufferConfig sBufferConfig;
-static MpsCipherConfig sCipherConfig;
+MpsBufferConfig lbl_3_bss_57F40; // buffer sizes
+MpsCipherConfig lbl_3_bss_57F58; // cipher setup
 static void* sHeap;
 
 static u8 NetSetup();
@@ -202,8 +204,8 @@ static void OnLinkDone(void* ctx, bool ok);
 void NetInit() {
     sStarted = NetSetup();
     if (sStarted) {
-        gSocketPS.Init();
-        gSocketMS.Init();
+        lbl_3_bss_54BE0.Init();
+        lbl_3_bss_55E28.Init();
     }
 }
 
@@ -221,36 +223,36 @@ static u8 NetSetup() {
     fn_3_A05A0(&sMpsConfig);
     sMpsConfig.mode = fn_80021388(&lbl_8017C848);
     sMpsConfig.unk4 = lbl_804D9558;
-    sMpsConfig.buffers = &sBufferConfig;
-    sMpsConfig.cipher = &sCipherConfig;
+    sMpsConfig.buffers = &lbl_3_bss_57F40;
+    sMpsConfig.cipher = &lbl_3_bss_57F58;
     sMpsConfig.unk14 = 2;
     sMpsConfig.unk8 = lbl_804D9586;
-    memset(&sBufferConfig, 0, sizeof(sBufferConfig));
-    memset(&sCipherConfig, 0, sizeof(sCipherConfig));
-    sBufferConfig.unk0 = lbl_804D9550;
-    sBufferConfig.unk4 = lbl_804D9554;
-    sBufferConfig.unk8 = 0x200;
-    sCipherConfig.unk0 = lbl_804D9564;
-    sCipherConfig.key = lbl_800E2E10;
-    sCipherConfig.keyLength = strlen(lbl_800E2E10);
-    sCipherConfig.clientKeyLength = 0x10;
-    sCipherConfig.sessionKeyLength = 0x10;
-    sCipherConfig.unkE = 0x200;
-    sCipherConfig.unk10 = 2;
-    sCipherConfig.msgIds = lbl_3_rodata_4A7A0;
-    sCipherConfig.msgIdCount = 0x1E6;
-    sBufferConfig.unkC = lbl_804D955C;
-    sBufferConfig.unk10 = lbl_804D9560;
-    sBufferConfig.unk14 = 0x400;
-    sCipherConfig.unk1C = lbl_804D956C;
-    sCipherConfig.key2 = lbl_800E2E1C;
-    sCipherConfig.key2Length = strlen(lbl_800E2E1C);
-    sCipherConfig.unk26 = 0x10;
-    sCipherConfig.unk28 = 0x10;
-    sCipherConfig.unk2A = 0x400;
-    sCipherConfig.unk2C = 0;
-    sCipherConfig.unk30 = 0;
-    sCipherConfig.unk34 = 0;
+    memset(&lbl_3_bss_57F40, 0, sizeof(lbl_3_bss_57F40));
+    memset(&lbl_3_bss_57F58, 0, sizeof(lbl_3_bss_57F58));
+    lbl_3_bss_57F40.unk0 = lbl_804D9550;
+    lbl_3_bss_57F40.unk4 = lbl_804D9554;
+    lbl_3_bss_57F40.unk8 = 0x200;
+    lbl_3_bss_57F58.unk0 = lbl_804D9564;
+    lbl_3_bss_57F58.key = lbl_800E2E10;
+    lbl_3_bss_57F58.keyLength = strlen(lbl_800E2E10);
+    lbl_3_bss_57F58.clientKeyLength = 0x10;
+    lbl_3_bss_57F58.sessionKeyLength = 0x10;
+    lbl_3_bss_57F58.unkE = 0x200;
+    lbl_3_bss_57F58.unk10 = 2;
+    lbl_3_bss_57F58.msgIds = lbl_3_rodata_4A7A0;
+    lbl_3_bss_57F58.msgIdCount = 0x1E6;
+    lbl_3_bss_57F40.unkC = lbl_804D955C;
+    lbl_3_bss_57F40.unk10 = lbl_804D9560;
+    lbl_3_bss_57F40.unk14 = 0x400;
+    lbl_3_bss_57F58.unk1C = lbl_804D956C;
+    lbl_3_bss_57F58.key2 = lbl_800E2E1C;
+    lbl_3_bss_57F58.key2Length = strlen(lbl_800E2E1C);
+    lbl_3_bss_57F58.unk26 = 0x10;
+    lbl_3_bss_57F58.unk28 = 0x10;
+    lbl_3_bss_57F58.unk2A = 0x400;
+    lbl_3_bss_57F58.unk2C = 0;
+    lbl_3_bss_57F58.unk30 = 0;
+    lbl_3_bss_57F58.unk34 = 0;
     if (!fn_3_A036C(&sMpsConfig)) {
         return 0;
     }
@@ -368,8 +370,8 @@ void NetLinkStop() {
 
 static void OnLinkDone(void* ctx, bool ok) {
     if (ok) {
-        gSocketPS.OnError(0);
-        gSocketMS.OnError(0);
+        lbl_3_bss_54BE0.OnError(0);
+        lbl_3_bss_55E28.OnError(0);
         sNetStartupTask.Stop();
     }
     sCallback.fn(sCallback.ctx, ok);
@@ -378,15 +380,15 @@ static void OnLinkDone(void* ctx, bool ok) {
 void NetUpdate() {
     sNetLinkTask.Update();
     sNetStartupTask.Update();
-    gSocketPS.Update();
-    gSocketMS.Update();
+    lbl_3_bss_54BE0.Update();
+    lbl_3_bss_55E28.Update();
 }
 
-// NONMATCHING: one load (gSocketPS.mState) is scheduled before the color copy
+// NONMATCHING: one load (lbl_3_bss_54BE0.mState) is scheduled before the color copy
 // in ours, after its first byte in the original.
 void NetDrawStatus() {
     Color color = lbl_804D994C;
-    if (gSocketPS.mState == 5 && fn_3_8BCD0((u32)gSocketPS.mRtt)) {
+    if (lbl_3_bss_54BE0.mState == 5 && fn_3_8BCD0((u32)lbl_3_bss_54BE0.mRtt)) {
         color = lbl_804D9948;
     }
     fn_8002F108();
