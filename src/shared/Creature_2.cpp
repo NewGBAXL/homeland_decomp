@@ -713,11 +713,12 @@ extern "C" u8 fn_3_86658(CCreature* c, Camera* area, const f32* angle, int mode,
     *outDist = dist;
     f32 a;
     fn_800087E0(&a, &c->mPos, &hit->mPos);
+    f32 hr;
     f32 rel = NormalizeAngle(a - *angle);
     if (rel > 3.1415927f) {
         rel -= 6.2831855f;
     }
-    f32 hr = hit->mRadius;
+    hr = hit->mRadius;
     f32 ratio = (c->mRadius + hr) / fn_8000874C(&c->mPos, &hit->mPos);
     if (ratio > 1.0f || dist < 0.0f) {
         *outDist = 0.0f;
@@ -1055,7 +1056,8 @@ u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out) {
                 if (search->m2A >= 0) {
                     CellFlags(search->mZone, search->m2A) &= ~0x10;
                 }
-                int r = fn_3_87014((CCreature*)creature, (Camera*)search->mZone, &p, search->m24, search->m28);
+                u16 within = search->m28;
+                int r = fn_3_87014((CCreature*)creature, (Camera*)search->mZone, &p, search->m24, within);
                 if (search->m2A >= 0) {
                     RestoreCell(search->mZone, search->m2A);
                 }
