@@ -46,7 +46,7 @@ typedef void (*DnsRevCallback)(s16 n, u8* name, s16 len);
 
 /* A forward lookup's result (0x1C bytes). */
 typedef struct DnsResult {
-    /* 0x00 */ s32 mFamily; /* 0: any */
+    /* 0x00 */ u32 mFamily; /* 0: any */
     /* 0x04 */ AveAddr* mAddrs;
     /* 0x08 */ s16 mCount;
     /* 0x0C */ u8* mName;

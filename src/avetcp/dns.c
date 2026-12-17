@@ -285,7 +285,31 @@ static inline AveAddr* DnsNextServer(DnsQuery* q) {
 }
 
 
-s32 dns_open_addr(const u8* name, s16 len, s32 family) {
+/* The cached name entry for name (len bytes); 0: none. */
+static inline DnsName* DnsFindName(DnsState* d, const u8* name, s16 len) {
+    DnsName* e;
+    s16 i;
+
+    e = d->mNames;
+    for (i = 0; i < d->mNameCount; i++, e++) {
+        if (e->mUsed == 1 && e->mLen == len && AT_memcmp(e->mName, name, len) == 0) {
+            return e;
+        }
+    }
+    return 0;
+}
+
+/* Starts a forward lookup of name (len bytes) for family 0 (any), 4 or 6:
+ * answers from the cache when it can, else sends the query. Returns the
+ * query handle or a negative error. s16 as the game declares it
+ * (mpsNetwork.cpp).
+ * NONMATCHING (98%): name, len and family take r30, r31 and r26, where the
+ * original has r29, r30 and r31. Also, the trailing-dot test is signed in
+ * the original (cmpwi). An (s8) cast would match it, but avetcp builds
+ * with -char unsigned, so that cast would only steer the compiler.
+ * Declaration order and using gDns directly don't fix the registers. */
+s16 dns_open_addr(const u8* name, s16 len, s32 family) {
+    DnsState* d = &gDns;
     DnsQuery* q;
     DnsName* e;
     DnsRecord* rec;
@@ -297,6 +321,7 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     s16 err;
     UserPiece p0;
     UserPiece p1;
+    u8 unused0[12]; /* sizes the original frame */
 
     if (AT_GC_CheckCfgFlag(8) == 0) {
         return -9;
@@ -321,15 +346,15 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
         len--;
     }
     DISABLE();
-    q = gDns.mQueries;
-    for (i = 0; i < gDns.mQueryCount; i++, q++) {
+    q = d->mQueries;
+    for (i = 0; i < d->mQueryCount; i++, q++) {
         if (q->mUsed == 0) {
             q->mUsed = 1;
             break;
         }
     }
     ENABLE();
-    if (i == gDns.mQueryCount) {
+    if (i == d->mQueryCount) {
         q = 0;
     }
     if (q == 0) {
@@ -339,65 +364,42 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
     i = 0;
     q->u.r.mFamily = family;
     r = &q->u.r;
-    e = gDns.mNames;
-    for (;;) {
-        if (i >= gDns.mNameCount) {
-            e = 0;
-            break;
-        }
-        if (e->mUsed == 1 && e->mLen == len && AT_memcmp(e->mName, name, len) == 0) {
-            break;
-        }
-        i++;
-        e++;
-    }
+    e = DnsFindName(d, name, len);
     if (e != 0) {
         q->mTried = 0;
         r->mEntry = e;
-        if (q->u.r.mFamily == 0) {
+        if (r->mFamily == 0) {
             if (e->mCount > 0) {
                 return q->mIndex;
             }
         } else {
             for (rec = e->mRecords; rec != 0; rec = rec->mNext) {
-                if (rec->mAddr.mFamily == q->u.r.mFamily) {
+                if (rec->mAddr.mFamily == r->mFamily) {
                     return q->mIndex;
                 }
             }
         }
     }
-    b = gDns.mBufs;
-    for (i = 0;; i++, b++) {
-        if (i >= gDns.mBufCount) {
-            b = 0;
-            break;
-        }
-        if (b->mUsed == 0) {
-            b->mUsed = 1;
-            break;
-        }
-    }
+    b = AllocBuf();
     q->mBuf = b;
     if (b == 0) {
         AT_DNS_FreeControlBlock(q);
         return -0x43;
     }
-    q->mId = gDns.mNextId++;
-    q->mTimer = *gDns.mTimes;
-    q->mFirst = gDns.mServer;
+    q->mId = d->mNextId++;
+    q->mTimer = *d->mTimes;
+    q->mFirst = d->mServer;
     q->mTried = 0;
-    s = DnsNextServer(q);
-    if (s == 0) {
+    if ((s = DnsNextServer(q)) == 0) {
         AT_DNS_FreeControlBlock(q);
         return -0x44;
     }
     q->mSock = udp_open(0, 0, 0, 0x35, (s32)AT_DNS_UdpAsr, (RecvCallback)AT_DNS_UdpReceiver);
-    err = q->mSock;
-    if (err < 0) {
+    if ((err = q->mSock) < 0) {
         AT_DNS_FreeControlBlock(q);
         return err;
     }
-    switch (q->u.r.mFamily) {
+    switch (r->mFamily) {
     case 6:
     case 0:
         err = AT_DNS_MakeAAAAQuery(q, name, len);
@@ -423,7 +425,7 @@ s32 dns_open_addr(const u8* name, s16 len, s32 family) {
         AT_memcpy(ne->mName, name, len);
         r->mEntry = ne;
     }
-    switch (q->u.r.mFamily) {
+    switch (r->mFamily) {
     case 0:
         p0.mLen = q->mBuf->mLen;
         p0.mAddr = (u32)q->mBuf->mData;
@@ -583,8 +585,7 @@ void AT_DNS_TimerUdpSend(DnsQuery* q) {
     s16 err;
     UserPiece p;
 
-    s = DnsNextServer(q);
-    if (s == 0) {
+    if ((s = DnsNextServer(q)) == 0) {
         AT_DNS_ErrorControlBlock(q, -0x44, 1);
         return;
     }
