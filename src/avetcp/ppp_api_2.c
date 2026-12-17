@@ -372,10 +372,16 @@ s32 ppp_start(u8 *arg0) {
 
 
 
+/* Fills the PPP status block arg0.
+ * NONMATCHING (99.9%): &PP_ppp_str[0xD4] goes in r5 in the original, r4
+ * here. Declaration orders, assignment orders and an LCP pointer local
+ * don't move it. */
 s32 AT_PPP_Stat(u8 *arg0) {
     s32 sp10;
     s32 spC;
     u8 *temp_r31;
+    u8 *st;
+    u8 *ipcp;
 
     if (AT_GC_CheckPppCfgFlag() == 0) {
         return 0;
@@ -384,19 +390,21 @@ s32 AT_PPP_Stat(u8 *arg0) {
         return 0;
     }
     AT_WaitSemaphore(AT_PppTaskParam.mLock);
+    ipcp = PP_ppp_str + 0xD4;
     temp_r31 = FIELD(PP_ppp_str, u8 **, 0x104);
+    st = FIELD(PP_ppp_str, u8 **, 0x9C);
     if ((u8) FIELD(PP_ppp_str, u8 *, 0x6C) == 5) {
         FIELD(arg0, s16 *, 0) = 1;
     } else {
         FIELD(arg0, s16 *, 0) = 0;
     }
-    FIELD(arg0, s32 *, 0x10) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 8);
-    FIELD(arg0, s32 *, 0x14) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0xC);
-    FIELD(arg0, s32 *, 0x18) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x18);
-    FIELD(arg0, s32 *, 0x1C) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x1C);
-    FIELD(arg0, s32 *, 0x20) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x64);
-    FIELD(arg0, s32 *, 0x24) = (s32) FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x68);
-    if ((u8) FIELD(PP_ppp_str, u8 *, 0xD4) == 5) {
+    FIELD(arg0, s32 *, 0x10) = (s32) FIELD(st, s32 *, 8);
+    FIELD(arg0, s32 *, 0x14) = (s32) FIELD(st, s32 *, 0xC);
+    FIELD(arg0, s32 *, 0x18) = (s32) FIELD(st, s32 *, 0x18);
+    FIELD(arg0, s32 *, 0x1C) = (s32) FIELD(st, s32 *, 0x1C);
+    FIELD(arg0, s32 *, 0x20) = (s32) FIELD(st, s32 *, 0x64);
+    FIELD(arg0, s32 *, 0x24) = (s32) FIELD(st, s32 *, 0x68);
+    if (*ipcp == 5) {
         FIELD(arg0, s16 *, 2) = 1;
     } else {
         FIELD(arg0, s16 *, 2) = 0;
