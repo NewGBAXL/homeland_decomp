@@ -609,8 +609,11 @@ s32 dixif_receive_type(s16 unit, u16 type) {
 
 /* The driver's receive-done callback. */
 void eth_receiver1(u8* frame, s32 len) {
+    EtherIf *e;
+
     if (frame != 0) {
-        check_dix_header(&gEth, frame, len);
+        e = &gEth;
+        check_dix_header(e, frame, len);
     }
 }
 
