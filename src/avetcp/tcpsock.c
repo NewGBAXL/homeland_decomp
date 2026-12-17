@@ -67,9 +67,10 @@ s32 AT_TCP_PutRecvWindowDisorder();
 s32 AT_TCP_FreeSendWindow();
 s32 AT_TCP_GetSendWindow();
 s32 AT_TCP_PutSendWindow();
-s32 AT_API_RecvNotify();
-s32 AT_API_SendNotify();
-s32 AT_API_AcceptNotify();
+/* api_2.c; the callbacks are kept in the Tcb as s32. */
+s32 AT_API_RecvNotify(s16 n, s32 cb, s16 result);
+s32 AT_API_SendNotify(s16 n, s32 cb, s16 result);
+s32 AT_API_AcceptNotify(s16 n, s32 cb, s16 result, s32 a, s32 b, s32 c);
 s32 AT_API_ASRCall();
 
 s32 AT_REASM_Term(void);
@@ -169,7 +170,7 @@ void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 arg3);
 s16 AT_TCP_GetStatus(s16 arg0);
 s32 AT_TCP_Cancel(s16 arg0, u16 arg1);
 s32 AT_TCP_Read(s16 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 AT_TCP_Write(s16 arg0, u8 *arg1, u8 arg3);
+s16 AT_TCP_Write(s16 s, u8 *list, s32 cb, u8 push);
 s32 AT_TCP_SetOpt(s16 arg0, s16 arg1, u32 *arg2);
 s32 AT_TCP_GetOpt(s16 arg0, s16 arg1, s32 *arg2);
 s32 AT_TCP_Stat(s16 arg0, s16 *arg1, s16 *arg2, s32 *arg3, s32 *arg4);
@@ -179,7 +180,7 @@ s16 AT_TCP_CloseSub(s16 arg0);
 s16 AT_TCP_Close(s16 arg0);
 void AT_TCP_SetTcpOpt(s16 arg0, u8 *arg1, u8 *arg2);
 s32 AT_TCP_Listen(s16 arg0, u8 *arg1, s16 arg2, s16 arg3);
-s16 AT_TCP_Connect(s16 arg0, s32 arg1, s16 arg2);
+s16 AT_TCP_Connect(s16 s, u8 *addr, s16 port);
 s32 AT_TCP_AcceptNow(s16 arg0);
 s32 AT_TCP_Accept(s16 arg0, s32 arg1, s32 arg2);
 s32 AT_TCP_Bind(s16 arg0, u8 *arg1, u16 arg2);
@@ -192,7 +193,7 @@ s32 AT_TCP_SendWindowFree(u8 *arg0);
 s16 AT_TCP_RecvWindowAlloc(u8 *arg0);
 s16 AT_TCP_SendWindowAlloc(u8 *arg0);
 s32 AT_TCP_RecvWindowSize(u8 *arg0);
-s32 AT_TCP_RecvWindowCc(u8 *arg0);
+u32 AT_TCP_RecvWindowCc(u8 *arg0);
 s32 AT_TCP_SendWindowCc(u8 *arg0);
 s32 AT_TCP_RecvWindowSpace(u8 *arg0);
 s32 AT_TCP_SendWindowSpace(u8 *arg0);
@@ -469,7 +470,7 @@ static inline void TcpTimeWait(TcpInCb *t) {
     if ((u32)AT_TCP_SendWindowCc((u8 *)t) == 0) {
         AT_TCP_SendWindowFree((u8 *)t);
     }
-    if ((u32)AT_TCP_RecvWindowCc((u8 *)t) == 0) {
+    if (AT_TCP_RecvWindowCc((u8 *)t) == 0) {
         AT_TCP_RecvWindowFree((u8 *)t);
     }
     AT_TCP_CancelAllTimer((u8 *)t);
@@ -502,42 +503,41 @@ s16 AT_TCP_GetStatus(s16 arg0) {
 
 
 
-s32 AT_TCP_Cancel(s16 arg0, u16 arg1) {
-    s32 spC;
-    s16 var_r0;
-    u8 *temp_r29;
+/* Cancels socket s's pending calls: bit 0 the send, bit 1 the receive,
+ * bit 2 (listening sockets) the accept. Each is completed with -10. */
+s32 AT_TCP_Cancel(s16 s, u16 what) {
+    u8 addr[0x14];
+    s16 r;
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    {
-        Tcb *t_ = gTcbTable;
-        t_ += arg0;
-        temp_r29 = (u8 *)t_;
-    }
-    if (arg1 & 0xFFF8) {
+    t = gTcbTable;
+    t += s;
+    if (what & ~7) {
         return -2;
     }
-    if ((s16) FIELD(temp_r29, s16 *, 6) == 1) {
-        if (arg1 & 4) {
-            AT_memset(&spC, 0, 0x14);
-            AT_API_AcceptNotify(arg0, FIELD(temp_r29, s32 *, 0x2C8), -0xA, &spC, 0, 0);
+    if (t->mState == 1) {
+        if (what & 4) {
+            AT_memset(addr, 0, 0x14);
+            AT_API_AcceptNotify(s, t->m2C8, -10, (s32)addr, 0, 0);
         }
     } else {
-        if (arg1 & 1) {
-            AT_memset(temp_r29 + 0x2C, 0, 0x9C);
-            AT_API_SendNotify(arg0, FIELD(temp_r29, s32 *, 0x1FC), -0xA);
+        if (what & 1) {
+            AT_memset((u8 *)t + 0x2C, 0, 0x9C);
+            AT_API_SendNotify(s, FIELD(t, s32 *, 0x1FC), -10);
         }
-        if (arg1 & 2) {
-            AT_memset(temp_r29 + 0xE4, 0, 8);
-            AT_API_RecvNotify(arg0, FIELD(temp_r29, s32 *, 0x200), -0xA);
+        if (what & 2) {
+            AT_memset((u8 *)t + 0xE4, 0, 8);
+            AT_API_RecvNotify(s, t->mUserArg, -10);
         }
     }
     return 0;
@@ -545,76 +545,80 @@ s32 AT_TCP_Cancel(s16 arg0, u16 arg1) {
 
 
 
-s32 AT_TCP_Read(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s16 temp_r0;
-    s16 var_r0;
-    u8 *temp_r28;
+/* Queues a receive request on socket s. Once the peer has closed (flag
+ * 4), it is refused (-4) unless received data is still waiting, except
+ * in states 1 to 3. */
+s32 AT_TCP_Read(s16 s, s32 buf, s32 len, s32 cb) {
+    s16 r;
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    temp_r28 = ((u8*)&gTcbTable[arg0]);
-    temp_r0 = FIELD(temp_r28, s16 *, 6);
-    if (temp_r0 < 4) {
-        if (temp_r0 != 0) {
-            goto block_16;
-        }
-        goto block_12;
-    }
-    if (temp_r0 < 0xB) {
-block_12:
-        if ((FIELD(temp_r28, u8 *, 0xA) & 4) && (((u8) FIELD(temp_r28, u8 *, 0xCC) == 0) || (AT_TCP_RecvWindowCc(temp_r28) == 0U))) {
+    t = gTcbTable;
+    t += s;
+    switch (t->mState) {
+    case 0:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+        if ((t->unk8[2] & 4) && (FIELD(t, u8 *, 0xCC) == 0 || AT_TCP_RecvWindowCc((u8 *)t) == 0)) {
             return -4;
         }
-        goto block_16;
+        break;
     }
-block_16:
-    return AT_TCP_SetRecvReq(temp_r28, arg1, arg2, arg3);
+    return AT_TCP_SetRecvReq((u8 *)t, buf, len, cb);
 }
 
 
 
-s32 AT_TCP_Write(s16 arg0, u8 *arg1, u8 arg3) {
-    s16 temp_r0;
-    s16 var_r0;
-    s32 temp_r30;
-    u8 *temp_r29;
+/* Queues the buffer list on socket s and sends what the window allows.
+ * With push set, the push point moves to the end of the data. Refused
+ * (-4) before the connection is up and after we have closed (flag 8).
+ * cb is not used here (api_2.c keeps it). */
+s16 AT_TCP_Write(s16 s, u8 *list, s32 cb, u8 push) {
+    s16 r;
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    temp_r29 = ((u8*)&gTcbTable[arg0]);
-    temp_r0 = FIELD(temp_r29, s16 *, 6);
-    if (temp_r0 <= 1) {
+    t = gTcbTable;
+    t += s;
+    if (t->mState <= 1) {
         return -4;
     }
-    if (temp_r0 < 4) {
+    if (t->mState < 4) {
         return -4;
     }
-    if ((temp_r0 > 5) && (FIELD(temp_r29, u8 *, 0xA) & 8)) {
+    if (t->mState > 5 && (t->unk8[2] & 8)) {
         return -4;
     }
-    AT_TCP_PutSendWindow(arg1, temp_r29);
-    if (arg3 != 0) {
-        FIELD(temp_r29, s32 *, 0x210) = (s32) (FIELD(temp_r29, s32 *, 0x20C) + FIELD(arg1, s32 *, 8));
+    AT_TCP_PutSendWindow(list, (u8 *)t);
+    if (push != 0) {
+        FIELD(t, s32 *, 0x210) = FIELD(t, s32 *, 0x20C) + FIELD(list, s32 *, 8);
     }
-    temp_r30 = AT_TCP_Rawsend(temp_r29);
-    AT_TCP_FreeSendWindow(0, temp_r29);
-    return temp_r30;
+    r = AT_TCP_Rawsend((u8 *)t);
+    AT_TCP_FreeSendWindow(0, (u8 *)t);
+    return r;
 }
 
 
@@ -990,62 +994,59 @@ s32 AT_TCP_Listen(s16 arg0, u8 *arg1, s16 arg2, s16 arg3) {
 
 
 
-s16 AT_TCP_Connect(s16 arg0, s32 arg1, s16 arg2) {
-    s16 temp_r3;
-    s16 temp_r3_2;
-    s16 var_r0;
-    s32 temp_r4;
-    u8 *temp_r31;
+/* Opens a connection from socket s to addr:port: picks the source
+ * address and port if unbound, sets up the windows and sends the SYN.
+ * -6 when addr can't be reached (also reported to the socket's event
+ * callback as event 12). */
+s16 AT_TCP_Connect(s16 s, u8 *addr, s16 port) {
+    s16 r;
+    Tcb *t;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
-        var_r0 = -4;
-    } else if (gTcbTable[arg0].mUsed != 1) {
-        var_r0 = -4;
+    if ((s < 0) || (s >= (s16) FIELD(&AT_TcpParam, s16 *, 4))) {
+        r = -4;
+    } else if (gTcbTable[s].mUsed != 1) {
+        r = -4;
     } else {
-        var_r0 = 0;
+        r = 0;
     }
-    if (var_r0 < 0) {
+    if (r < 0) {
         return -4;
     }
-    temp_r31 = ((u8*)&gTcbTable[arg0]);
-    if (AT_IP_IsReachable(arg1, temp_r31 + 0x290) == 0) {
-        AT_API_ASRCall((s16) ((temp_r31 - ((u8*)gTcbTable)) / 1372), FIELD(temp_r31, s32 *, 0x2D0), 3, 0xC);
+    t = gTcbTable;
+    t += s;
+    if (AT_IP_IsReachable(addr, t->mLocalAddr) == 0) {
+        TNOTIFY(t, 12);
         return -6;
     }
-    if ((AT_IP_IsAnyAddress(temp_r31 + 0x290) != 0) && (AT_IP_SetSrcFromDst(temp_r31 + 0x290, arg1) < 0)) {
-        AT_API_ASRCall((s16) ((temp_r31 - ((u8*)gTcbTable)) / 1372), FIELD(temp_r31, s32 *, 0x2D0), 3, 0xC);
+    if (AT_IP_IsAnyAddress(t->mLocalAddr) != 0 && AT_IP_SetSrcFromDst(t->mLocalAddr, addr) < 0) {
+        TNOTIFY(t, 12);
         return -6;
     }
-    if ((u16) FIELD(temp_r31, u16 *, 0x268) == 0) {
-        FIELD(temp_r31, u16 *, 0x268) = AT_TCP_GenerateMyPort();
+    if (t->mLocalPort == 0) {
+        t->mLocalPort = AT_TCP_GenerateMyPort();
     }
-    AT_memcpy(temp_r31 + 0x27C, arg1, 0x14);
-    FIELD(temp_r31, s16 *, 0x26A) = arg2;
-    if (AT_TCP_Mss(temp_r31) < 0) {
+    AT_memcpy((u8 *)t + 0x27C, addr, 0x14);
+    t->mRemotePort = port;
+    if (AT_TCP_Mss((u8 *)t) < 0) {
         return -6;
     }
-    temp_r3_2 = AT_TCP_SendWindowAlloc(temp_r31);
-    if (temp_r3_2 < 0) {
-        return temp_r3_2;
+    r = AT_TCP_SendWindowAlloc((u8 *)t);
+    if (r < 0) {
+        return r;
     }
-    temp_r3 = AT_TCP_RecvWindowAlloc(temp_r31);
-    if (temp_r3 < 0) {
-        AT_TCP_SendWindowFree(temp_r31);
-        return temp_r3;
+    r = AT_TCP_RecvWindowAlloc((u8 *)t);
+    if (r < 0) {
+        AT_TCP_SendWindowFree((u8 *)t);
+        return r;
     }
-    FIELD(temp_r31, s32 *, 0x23C) = (s32) AT_TCP_SendWindowSpace(temp_r31);
-    FIELD(temp_r31, s16 *, 6) = 2;
-    FIELD(temp_r31, s16 *, 0x260) = 0x96;
-    FIELD(temp_r31, s32 *, 0x21C) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x324) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x2F4) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x210) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x238) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x20C) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
-    FIELD(temp_r31, s32 *, 0x208) = (s32) FIELD(&AT_TcpParam, s32 *, 0x18);
-    temp_r4 = FIELD(&AT_TcpParam, s32 *, 0x18) + 0x10000;
-    FIELD(&AT_TcpParam, s32 *, 0x18) += 0xFA00;
-    return AT_TCP_Rawsend(temp_r31);
+    FIELD(t, u32 *, 0x23C) = (u16)AT_TCP_SendWindowSpace((u8 *)t);
+    t->mState = 2; /* SYN sent */
+    t->mTimers[2] = 150;
+    /* BSD's tcp_sendseqinit, then tcp_iss += TCP_ISSINCR / 2 */
+    FIELD(t, s32 *, 0x208) = FIELD(t, s32 *, 0x20C) = FIELD(t, s32 *, 0x238) = FIELD(t, s32 *, 0x210) =
+        FIELD(t, s32 *, 0x2F4) = FIELD(t, s32 *, 0x324) = FIELD(t, s32 *, 0x21C) = AT_TcpParam.mIss;
+    AT_TcpParam.mIss += 0xFA00;
+    return AT_TCP_Rawsend((u8 *)t);
 }
 
 
@@ -1097,7 +1098,7 @@ s32 AT_TCP_Accept(s16 s, s32 func, s32 arg) {
     c = gTcbTable;
     for (i = 0; i < (s16) FIELD(&AT_TcpParam, s16 *, 4); c++, i++) {
         if (c->mUsed != 0 && FIELD(c, s16 *, 8) == (u16)s) {
-            AT_API_AcceptNotify((u8 *)c + 0x27C, c->mLocalPort, c->mRemotePort);
+            AT_API_AcceptNotify(s, func, i, (s32)((u8 *)c + 0x27C), c->mLocalPort, c->mRemotePort);
             c->m2D0 = arg;
             return 0;
         }

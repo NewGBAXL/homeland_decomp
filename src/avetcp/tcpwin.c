@@ -169,7 +169,7 @@ void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 arg3);
 s16 AT_TCP_GetStatus(s16 arg0);
 s32 AT_TCP_Cancel(s16 arg0, u16 arg1);
 s32 AT_TCP_Read(s16 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 AT_TCP_Write(s16 arg0, u8 *arg1, u8 arg3);
+s16 AT_TCP_Write(s16 s, u8 *list, s32 cb, u8 push);
 s32 AT_TCP_SetOpt(s16 arg0, s16 arg1, u32 *arg2);
 s32 AT_TCP_GetOpt(s16 arg0, s16 arg1, s32 *arg2);
 s32 AT_TCP_Stat(s16 arg0, s16 *arg1, s16 *arg2, s32 *arg3, s32 *arg4);
@@ -192,7 +192,7 @@ s32 AT_TCP_SendWindowFree(u8 *arg0);
 s16 AT_TCP_RecvWindowAlloc(u8 *arg0);
 s16 AT_TCP_SendWindowAlloc(u8 *arg0);
 s32 AT_TCP_RecvWindowSize(u8 *arg0);
-s32 AT_TCP_RecvWindowCc(u8 *arg0);
+u32 AT_TCP_RecvWindowCc(u8 *arg0);
 s32 AT_TCP_SendWindowCc(u8 *arg0);
 s32 AT_TCP_RecvWindowSpace(u8 *arg0);
 s32 AT_TCP_SendWindowSpace(u8 *arg0);
@@ -469,7 +469,7 @@ static inline void TcpTimeWait(TcpInCb *t) {
     if ((u32)AT_TCP_SendWindowCc((u8 *)t) == 0) {
         AT_TCP_SendWindowFree((u8 *)t);
     }
-    if ((u32)AT_TCP_RecvWindowCc((u8 *)t) == 0) {
+    if (AT_TCP_RecvWindowCc((u8 *)t) == 0) {
         AT_TCP_RecvWindowFree((u8 *)t);
     }
     AT_TCP_CancelAllTimer((u8 *)t);
@@ -582,7 +582,7 @@ s32 AT_TCP_RecvWindowSize(u8 *arg0) {
 
 
 
-s32 AT_TCP_RecvWindowCc(u8 *arg0) {
+u32 AT_TCP_RecvWindowCc(u8 *arg0) {
     return FIELD(arg0, s32 *, 0xD8);
 }
 
