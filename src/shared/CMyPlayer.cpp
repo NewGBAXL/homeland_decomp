@@ -225,16 +225,22 @@ struct ReflectSlot {
     /* 0x04 */ u8 mActive;
     /* 0x05 */ u8 unk5[0x27];
 };
-struct ReflectSet {
-    static void* operator new(unsigned long size, void* buf, unsigned long cap) { return fn_80017DDC(size, buf, cap); }
-    ReflectSet(CCreature* owner) : mOwner(owner) {
-        m4 = 0;
+// The slots, after a word cleared with them (0x164 bytes).
+struct ReflectSlots {
+    ReflectSlots() {
+        m0 = 0;
         memset(mSlots, 0, sizeof(mSlots));
     }
 
+    /* 0x00 */ int m0;
+    /* 0x04 */ ReflectSlot mSlots[8];
+};
+struct ReflectSet {
+    static void* operator new(unsigned long size, void* buf, unsigned long cap) { return fn_80017DDC(size, buf, cap); }
+    ReflectSet(CCreature* owner) : mOwner(owner) {}
+
     /* 0x00 */ CCreature* mOwner;
-    /* 0x04 */ int m4;
-    /* 0x08 */ ReflectSlot mSlots[8];
+    /* 0x04 */ ReflectSlots mSlots;
 };
 
 void InitCreatures() {
@@ -400,17 +406,13 @@ static u8 sReflectBuffers[CAMERA_SLOTS][0x168];
 static u8 sStateBuffers[CAMERA_SLOTS][0x20];
 
 // Gives a creature its motion state buffers.
-#pragma push
-#pragma optimization_level 2
 extern "C" void fn_3_29058(CCreature* c) {
-    int i = gObjectTable.IndexOf(c);
+    u8* buf = sMotionBuffers[gObjectTable.IndexOf(c)];
     c->mMotions.mOwner = c;
     c->mMotions.mCurrent = 0;
-    u8* buf = sMotionBuffers[i];
     *(u8**)&c->mMotions.unk8[0] = buf;
     *(u8**)&c->mMotions.unk8[4] = buf + 0x488;
 }
-#pragma pop
 
 extern "C" void fn_3_290B8(CCreature* c) {
     if (c->mMotions.mCurrent) {
@@ -425,28 +427,23 @@ extern "C" void fn_3_29108(CCreature* c) {
     c->m3AC = new (sReflectBuffers[i], 0x168) ReflectSet(c);
 }
 
-// NONMATCHING (94.4%): the original also null-checks m3AC + 4 (addic.)
-// before destroying the slots, as if through a base at 0x4. Splitting
-// ReflectSet into owner and slot bases gives both checks, but in another
-// form (addi + cmplwi), and costs the constructor.
+// Destroys a creature's reflect slots (the member's destructor tests its
+// own address, m3AC + 4, as the original does).
 extern "C" void fn_3_29200(CCreature* c) {
-    if (c->m3AC) {
-        ((ReflectSet*)c->m3AC)->~ReflectSet();
+    ReflectSet* set = (ReflectSet*)c->m3AC;
+    if (set) {
+        set->mSlots.~ReflectSlots();
     }
 }
 
 // Gives a player its action state buffers.
-#pragma push
-#pragma optimization_level 1
 extern "C" void fn_3_29248(CControllablePlayer* p) {
-    int i = gObjectTable.IndexOf(p);
+    u8* buf = sStateBuffers[gObjectTable.IndexOf(p)];
     p->mStates.mOwner = p;
     p->mStates.mState = 0;
-    u8* buf = sStateBuffers[i];
     p->mStates.mBufA = buf;
     *(u8**)p->mStates.mBufB0 = buf + 0x10;
 }
-#pragma pop
 
 extern "C" void fn_3_292A8(CControllablePlayer* p) {
     if (p->mStates.mState) {
