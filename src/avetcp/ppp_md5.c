@@ -1,5 +1,5 @@
-/* AVE-TCP: ppp_md5 (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: ppp_md5 (see docs/avetcp.md). MD5 in the shape of the RFC 1321
+ * reference code, Encode and Decode as inline loops. */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
@@ -30,7 +30,7 @@ s16 PP_pullup(u8 **arg0, u8 *arg1, u16 arg2);
 void PP_trim_mbuf(u8 **arg0, u16 arg1);
 u16 PP_len_p(u8 *arg0);
 u8 *PP_alloc_mbuf_work(u16 arg0);
-void MD5Final(u8 *arg0, u8 *arg1);
+
 void MD5Update(u8 *ctx, u8 *input, u32 len);
 void MD5Init(u8 *arg0);
 void MD5Transform(u8 *arg0, s32 arg1);
@@ -54,40 +54,35 @@ static const u8 PADDING[64] = {0x80};
 
 /* MD5: pads to 56 bytes mod 64, adds the bit count, and writes the
  * 16-byte digest (little-endian words), then clears the context. */
-void MD5Final(u8 *digest, u8 *ctx) {
+typedef struct MD5_CTX {
+    u32 state[4];
+    u32 count[2];
+    u8 buffer[64];
+} MD5_CTX;
+
+static inline void Encode(u8 *output, u32 *input, u32 len) {
+    u32 i, j;
+
+    for (i = 0, j = 0; j < len; i++, j += 4) {
+        output[j] = (u8)(input[i] & 0xff);
+        output[j + 1] = (u8)((input[i] >> 8) & 0xff);
+        output[j + 2] = (u8)((input[i] >> 16) & 0xff);
+        output[j + 3] = (u8)((input[i] >> 24) & 0xff);
+    }
+}
+
+void MD5Final(u8 *digest, MD5_CTX *ctx) {
     u8 bits[8];
     u32 index;
     u32 pad;
 
-    bits[0] = FIELD(ctx, u32 *, 0x10);
-    bits[1] = FIELD(ctx, u32 *, 0x10) >> 8;
-    bits[2] = FIELD(ctx, u32 *, 0x10) >> 16;
-    bits[3] = FIELD(ctx, u32 *, 0x10) >> 24;
-    bits[4] = FIELD(ctx, u32 *, 0x14);
-    bits[5] = FIELD(ctx, u32 *, 0x14) >> 8;
-    bits[6] = FIELD(ctx, u32 *, 0x14) >> 16;
-    bits[7] = FIELD(ctx, u32 *, 0x14) >> 24;
-    index = (FIELD(ctx, u32 *, 0x10) >> 3) & 0x3F;
+    Encode(bits, ctx->count, 8);
+    index = (ctx->count[0] >> 3) & 0x3F;
     pad = index < 0x38 ? 0x38 - index : 0x78 - index;
-    MD5Update(ctx, (u8 *)PADDING, pad);
-    MD5Update(ctx, bits, 8);
-    digest[0] = FIELD(ctx, u32 *, 0);
-    digest[1] = FIELD(ctx, u32 *, 0) >> 8;
-    digest[2] = FIELD(ctx, u32 *, 0) >> 16;
-    digest[3] = FIELD(ctx, u32 *, 0) >> 24;
-    digest[4] = FIELD(ctx, u32 *, 4);
-    digest[5] = FIELD(ctx, u32 *, 4) >> 8;
-    digest[6] = FIELD(ctx, u32 *, 4) >> 16;
-    digest[7] = FIELD(ctx, u32 *, 4) >> 24;
-    digest[8] = FIELD(ctx, u32 *, 8);
-    digest[9] = FIELD(ctx, u32 *, 8) >> 8;
-    digest[10] = FIELD(ctx, u32 *, 8) >> 16;
-    digest[11] = FIELD(ctx, u32 *, 8) >> 24;
-    digest[12] = FIELD(ctx, u32 *, 0xC);
-    digest[13] = FIELD(ctx, u32 *, 0xC) >> 8;
-    digest[14] = FIELD(ctx, u32 *, 0xC) >> 16;
-    digest[15] = FIELD(ctx, u32 *, 0xC) >> 24;
-    AT_memset(ctx, 0, 0x58);
+    MD5Update((u8 *)ctx, (u8 *)PADDING, pad);
+    MD5Update((u8 *)ctx, bits, 8);
+    Encode(digest, ctx->state, 16);
+    AT_memset(ctx, 0, sizeof(MD5_CTX));
 }
 
 
@@ -143,15 +138,20 @@ void MD5Init(u8 *arg0) {
 
 
 /* MD5Transform: one 64-byte block into the state. */
+static inline void Decode(u32 *output, u8 *input, u32 len) {
+    u32 i, j;
+
+    for (i = 0, j = 0; j < len; i++, j += 4) {
+        output[i] = ((u32)input[j]) | (((u32)input[j + 1]) << 8) | (((u32)input[j + 2]) << 16) | (((u32)input[j + 3]) << 24);
+    }
+}
+
 void MD5Transform(u8 *arg0, s32 arg1) {
     u32 *state = (u32 *)arg0;
     u8 *block = (u8 *)arg1;
     u32 a = state[0], b = state[1], c = state[2], d = state[3], x[16];
-    u32 i, j;
 
-    for (i = 0, j = 0; j < 64; i++, j += 4) {
-        x[i] = ((u32)block[j]) | (((u32)block[j + 1]) << 8) | (((u32)block[j + 2]) << 16) | (((u32)block[j + 3]) << 24);
-    }
+    Decode(x, block, 64);
 
     MD5_FF(a, b, c, d, x[0], 7, 0xd76aa478);
     MD5_FF(d, a, b, c, x[1], 12, 0xe8c7b756);
