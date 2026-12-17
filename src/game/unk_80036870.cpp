@@ -600,7 +600,10 @@ struct TFHList {
         mHead = 0;
         memset(mNodes, 0, sizeof(mNodes));
     }
-    bool PushBack(T item) { return Insert(End(), item) != 0; }
+    bool PushBack(T item) {
+        It e = End();
+        return Insert(e, item) != 0;
+    }
 
     /* 0x0 */ Node* mHead;
     /* 0x4 */ Node mNodes[N];
@@ -1627,9 +1630,7 @@ void fn_80038C58() {
         u32 id = 0x70000005 + i;
         SerLoader* s = fn_80038F68(&lbl_8016D418[i], id);
         fn_80036B6C(id, (DataStream*)s, 0, 0, 2, 1);
-        if (s != 0) {
-            delete s;
-        }
+        delete s;
     }
 }
 // Loads a module from a file read into memory (frees the file's block).
