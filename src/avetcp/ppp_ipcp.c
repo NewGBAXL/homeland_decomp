@@ -159,7 +159,8 @@ u16 PP_cksum(u8 *p, u8 *pkt, u16 len);
 s32 PP_ChksumMbuf(s32 arg0, u8 *arg1, u16 arg2);
 u32 PP_ntohip(u8 *arg0, u8 **arg1);
 u8 **PP_htonip(u8 *arg0, s32 arg1, u16 arg2);
-s32 PP_ipcp_monitor(u8 *arg0);
+struct PppFsmHead;
+s32 PP_ipcp_monitor(struct PppFsmHead *fsm);
 void PP_ipcp_init(u8 *arg0);
 
 typedef struct PppOptTmpl {
@@ -291,70 +292,66 @@ typedef struct PppFsmStat {
     s16 mSent; /* 0x118: packets sent with one code (indexed by code * 2) */
 } PppFsmStat;
 
-s32 PP_ipcp_monitor(u8 *arg0) {
-    s16 var_r27;
-    u8 *temp_r28;
-    u8 *temp_r4;
+/* Waits until IPCP is open (or ipcp_configup_flag reaches 2), then, when
+ * IPv6 is wanted too (PPP_iptype 0 or 6), until IPV6CP has finished. 0: up,
+ * -1: failed or aborted (IPCP closed). */
+s32 PP_ipcp_monitor(PppFsmHead *fsm) {
+    u8 *peer = fsm->mPeer;
+    s16 r = 1;
+    PppFsmHead *v6;
 
-    var_r27 = 1;
-    temp_r28 = FIELD(arg0, u8 **, 0xC);
-    FIELD(arg0, s16 *, 8) = 0;
-    temp_r4 = PP_ppp_str + 0xD4;
-    FIELD(temp_r4, s16 *, 8) = 0;
-loop_6:
-    if (((u8) FIELD(arg0, u8 *, 0) == 5) || ((s32) ipcp_configup_flag >= 2)) {
-        goto block_8;
-    }
-    if ((ppp_is_abort() != 0) || ((u8) *temp_r28 == 4)) {
-        PP_fsm_close(arg0);
-        FIELD(arg0, s16 *, 8) = 0;
-        FIELD(temp_r4, s16 *, 8) = 0;
-        return -1;
-    }
-    if ((s16) FIELD(arg0, s16 *, 8) == 0) {
-        var_r27 = PP_ipv6cp_monitor(temp_r4);
-        AT_SignalSemaphore(AT_PppTaskParam.mLock);
-        AT_WaitTaskWithMiliSec(0x64);
-        PP_timerproc();
-        AT_WaitSemaphore(AT_PppTaskParam.mLock);
-        goto loop_6;
-    }
-block_8:
-    if (((s16) PPP_iptype != 6) && ((s16) PPP_iptype != 0)) {
-        if ((s16) FIELD(arg0, s16 *, 8) != 0) {
-            FIELD(temp_r4, s16 *, 8) = 0;
-            FIELD(arg0, s16 *, 8) = 0;
+    fsm->mFailed = 0;
+    v6 = (PppFsmHead *)(PP_ppp_str + 0xD4);
+    v6->mFailed = 0;
+    while (fsm->mState != 5 && ipcp_configup_flag < 2) {
+        if (ppp_is_abort() != 0 || *peer == 4) {
+            PP_fsm_close((u8 *)fsm);
+            fsm->mFailed = 0;
+            v6->mFailed = 0;
             return -1;
         }
-        FIELD(temp_r4, s16 *, 8) = 0;
-        FIELD(arg0, s16 *, 8) = 0;
-        return 0;
-    }
-loop_15:
-    if (var_r27 > 0) {
-        var_r27 = PP_ipv6cp_monitor(temp_r4);
+        if (fsm->mFailed != 0) {
+            break;
+        }
+        r = PP_ipv6cp_monitor(v6);
         AT_SignalSemaphore(AT_PppTaskParam.mLock);
         AT_WaitTaskWithMiliSec(0x64);
         PP_timerproc();
         AT_WaitSemaphore(AT_PppTaskParam.mLock);
-        goto loop_15;
     }
-    switch (var_r27) {                              /* irregular */
+    if (PPP_iptype != 6 && PPP_iptype != 0) {
+        if (fsm->mFailed != 0) {
+            v6->mFailed = 0;
+            fsm->mFailed = 0;
+            return -1;
+        }
+        v6->mFailed = 0;
+        fsm->mFailed = 0;
+        return 0;
+    }
+    while (r > 0) {
+        r = PP_ipv6cp_monitor(v6);
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
+        AT_WaitTaskWithMiliSec(0x64);
+        PP_timerproc();
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
+    }
+    switch (r) {
     case 0:
-        FIELD(arg0, s16 *, 8) = 0;
-        FIELD(temp_r4, s16 *, 8) = 0;
+        fsm->mFailed = 0;
+        v6->mFailed = 0;
         return 0;
     case -2:
-        if ((s16) FIELD(arg0, s16 *, 8) == 0) {
-            FIELD(arg0, s16 *, 8) = 0;
-            FIELD(temp_r4, s16 *, 8) = 0;
+        if (fsm->mFailed == 0) {
+            fsm->mFailed = 0;
+            v6->mFailed = 0;
             return 0;
         }
-    default:
     case -1:
-        PP_fsm_close(arg0);
-        FIELD(temp_r4, s16 *, 8) = 0;
-        FIELD(arg0, s16 *, 8) = 0;
+    default:
+        PP_fsm_close((u8 *)fsm);
+        v6->mFailed = 0;
+        fsm->mFailed = 0;
         return -1;
     }
 }
