@@ -215,6 +215,22 @@ struct ArenaA {
         mCount = 0;
         mNext = 0xA04000;
     }
+    bool Find(u32 key, u32& addr, u32& size) {
+        u32 i;
+        for (i = 0; i < mCount; i++) {
+            if (key == mEntries[i].mKey) {
+                break;
+            }
+        }
+        if (i >= mCount) {
+            addr = 0;
+            size = 0;
+            return false;
+        }
+        addr = mEntries[i].mAddr;
+        size = mEntries[i].mSize;
+        return true;
+    }
     ArenaEntry mEntries[256];
     u32 mCount;
     u32 mNext;
@@ -223,6 +239,22 @@ struct ArenaB {
     ArenaB() {
         mCount = 0;
         mNext = 0xD14000;
+    }
+    bool Find(u32 key, u32& addr, u32& size) {
+        u32 i;
+        for (i = 0; i < mCount; i++) {
+            if (key == mEntries[i].mKey) {
+                break;
+            }
+        }
+        if (i >= mCount) {
+            addr = 0;
+            size = 0;
+            return false;
+        }
+        addr = mEntries[i].mAddr;
+        size = mEntries[i].mSize;
+        return true;
     }
     ArenaEntry mEntries[192];
     u32 mCount;
@@ -803,34 +835,9 @@ void AppearanceCCreature::StartAnim(int anim, int force, int randomize) {
         u32 addr;
         u32 size;
         bool found;
-        u32 i;
-        for (i = 0; i < gArenaA.mCount; i++) {
-            if (id == gArenaA.mEntries[i].mKey) {
-                break;
-            }
-        }
-        if (i >= gArenaA.mCount) {
-            addr = 0;
-            size = addr;
-            found = addr;
-        } else {
-            found = true;
-            addr = gArenaA.mEntries[i].mAddr;
-            size = gArenaA.mEntries[i].mSize;
-        }
+        found = gArenaA.Find(id, addr, size);
         if (!found) {
-            for (i = 0; i < gArenaB.mCount; i++) {
-                if (id == gArenaB.mEntries[i].mKey) {
-                    break;
-                }
-            }
-            if (i >= gArenaB.mCount) {
-                addr = 0;
-                size = addr;
-            } else {
-                addr = gArenaB.mEntries[i].mAddr;
-                size = gArenaB.mEntries[i].mSize;
-            }
+            gArenaB.Find(id, addr, size);
         }
         if (size == 0) {
             while (true) {
@@ -1358,8 +1365,7 @@ void AppearanceCCreature::V18() {
         mSkeleton->mShadow = (30.0f - height) / 20.0f;
 
         if (!fn_80005C64()) {
-            CCreature* o = mOwner;
-            if (lbl_3_bss_5B78C && o->unk48 == 0 && !(o->mFlags21 & 0x80) && (o->mFlags22 & 0x40)) {
+            if (lbl_3_bss_5B78C && mOwner->unk48 == 0 && !((mOwner->mFlags21 >> 7) & 1) && (mOwner->mFlags22 & 0x40)) {
                 if (!mMarker) {
                     mMarker = new JointMarker;
                 }
@@ -1715,14 +1721,14 @@ u8 AppearanceCCreature::GetJoint(Vec3* out, int joint) {
             offset = &hand;
             break;
         }
+        default:
+            while (true) {
+            }
         case 0: {
             JointOffset root = {0, 0, {0.0f, 0.0f, 0.0f}};
             offset = &root;
             break;
         }
-        default:
-            while (true) {
-            }
         }
         JointPosition(out, offset);
     } else if ((u8)joint < 10) {
