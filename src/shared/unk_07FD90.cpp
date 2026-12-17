@@ -57,6 +57,9 @@ struct FadeSlot {
 };
 
 struct TexPoint {
+    TexPoint() {}
+    TexPoint(s16 x, s16 y) : x(x), y(y) {}
+
     s16 x;
     s16 y;
 };
@@ -110,7 +113,7 @@ void fn_80030A38(int a, s16 b);
 void fn_80030E50(int a, int b, s16 c);
 void fn_80030F70(int a, int b, s16 c);
 void fn_80031090(int a, const Color* c, s16 b);
-void fn_800313DC(int a, int b, s16 c, u8 d, TexPoint at, f32 e); // the point by value (main.dol ScreenSize)
+void fn_800313DC(int i, s8 reverse, s16 duration, int texture, TexPoint size, f32 scale); // (fades.cpp)
 void fn_800318A8();
 void fn_800318E0(void* p);
 void fn_8001878C(mpsStream* s, void* out, u32 size);
@@ -201,8 +204,9 @@ extern "C" u8 fn_3_7FDF0(const Vec2* from, const f32* angle, f32 length) {
         cells[i] = -1;
     }
     int misses = 2;
-    for (f32 d = 1.0f; d < length; d += 1.0f) {
-        fn_800088D0(&p, angle, 1.0f);
+    const f32 step = 1.0f;
+    for (f32 d = 1.0f; d < length; d += step) {
+        fn_800088D0(&p, angle, step);
         if (fn_3_13FC4(gCamera.GetField(), &p, cells) != 0x10 && --misses < 0) {
             return 0;
         }
@@ -227,27 +231,20 @@ extern "C" void fn_3_7FF10() {
     lbl_3_data_1452C = 0;
 }
 
+// Whether the screen layer is fading to black (4) or white (5), not back from it
+// (fades.cpp: the layer's type, and its reversed flag at 0x28).
+static inline bool FadedTo(int mode) {
+    return lbl_804605AC.mMode == mode && !lbl_804605AC.mBusy;
+}
+
 // An event ends (keeping the camera where it is, or giving it back).
 extern "C" void fn_3_7FFC0(u8 keep, int mode) {
-    GameState* g = &lbl_804605AC;
-    if (g->mMode == 8) {
+    if (lbl_804605AC.mMode == 8) {
         fn_80031268();
-    } else {
-        u8 a = 0;
-        if (g->mMode == 4 && !g->mBusy) {
-            a = 1;
-        }
-        if (a) {
-            fn_80030964(0);
-        } else {
-            u8 b = 0;
-            if (g->mMode == 5 && !lbl_804605AC.mBusy) {
-                b = 1;
-            }
-            if (b) {
-                fn_800309AC(0);
-            }
-        }
+    } else if (FadedTo(4)) {
+        fn_80030964(0);
+    } else if (FadedTo(5)) {
+        fn_800309AC(0);
     }
     lbl_3_bss_5B748 = 0;
     if (!keep) {
@@ -258,11 +255,7 @@ extern "C" void fn_3_7FFC0(u8 keep, int mode) {
         fn_3_800E4(gLocalPlayer->GetBalloon());
     }
     if (mode != 2) {
-        u8 on = 0;
-        if (mode == 1 && !lbl_3_bss_5B78A) {
-            on = 1;
-        }
-        lbl_3_data_1452C = on;
+        lbl_3_data_1452C = mode == 1 && !lbl_3_bss_5B78A;
     }
 }
 
@@ -535,12 +528,15 @@ extern "C" void fn_3_80C54(const void* msg) {
 }
 
 // The camera back on the local player, as it was.
+// NONMATCHING (96.9%): one addi (Position's return slot) is scheduled three instructions early.
+// Not it: the target in one expression or by members, a shared inline, f first.
 extern "C" void fn_3_80CF4(const void* msg) {
     if (gCamera.GetField()) {
-        CCreature* me = gLocalPlayer;
+        CCreature* const me = gLocalPlayer;
         CameraFollow* f = FOLLOW;
+        f32 z;
         f32 h = f->mHeight;
-        f32 z = me->mPos.y;
+        z = me->mPos.y;
         const Vec3& pos = me->mModel->Position();
         Vec3 at(me->mPos.x, pos.y + h, z);
         f->SetPitch(f->mSaved.mPitch, M(int, 0), M(int, 4));
@@ -604,15 +600,17 @@ extern "C" void fn_3_80F9C() {
     fn_800318A8();
 }
 
-extern "C" void fn_3_80FBC(const void* msg) {
-    int a = M(int, 0);
-    u16 b = M(int, 4);
+static inline void SetTextWait(u16 a, u16 b) {
     lbl_804D7DA4 = a;
-    if ((u16)a == 0) {
+    if (a == 0) {
         lbl_804D7DA6 = b;
         return;
     }
-    lbl_804D7DA6 = b == 0 ? 0 : (u16)a;
+    lbl_804D7DA6 = b == 0 ? 0 : a;
+}
+
+extern "C" void fn_3_80FBC(const void* msg) {
+    SetTextWait(M(int, 0), M(int, 4));
 }
 
 extern "C" void fn_3_80FFC(const void* msg) {
@@ -661,45 +659,14 @@ extern "C" void fn_3_8117C(const void* msg) {
     fn_80030E50(0, 1, M(int, 0));
 }
 
-// Whether music may change now (not while the game is busy).
-static inline bool MusicLocked() {
-    GameState* g = &lbl_804605AC;
-    int mode = g->mMode;
-    if ((u32)(mode - 1) <= 1) {
-        return 1;
-    }
-    u8 a = 0;
-    if (mode == 4 && !g->mBusy) {
-        a = 1;
-    }
-    if (a) {
-        return 1;
-    }
-    u8 b = 0;
-    if (mode == 5 && !lbl_804605AC.mBusy) {
-        b = 1;
-    }
-    return b;
-}
-
 extern "C" void fn_3_811B0(const void* msg) {
-    GameState* g = &lbl_804605AC;
-    int mode = g->mMode;
-    if ((u32)(mode - 1) <= 1) {
+    if ((u32)(lbl_804605AC.mMode - 1) <= 1) {
         return;
     }
-    u8 a = 0;
-    if (mode == 4 && g->mBusy == 0) {
-        a = 1;
-    }
-    if (a) {
+    if (FadedTo(4)) {
         return;
     }
-    u8 b = 0;
-    if (mode == 5 && !lbl_804605AC.mBusy) {
-        b = 1;
-    }
-    if (b) {
+    if (FadedTo(5)) {
         return;
     }
     fn_80030E50(0, 0, M(int, 0));
@@ -710,23 +677,13 @@ extern "C" void fn_3_81248(const void* msg) {
 }
 
 extern "C" void fn_3_8127C(const void* msg) {
-    GameState* g = &lbl_804605AC;
-    int mode = g->mMode;
-    if ((u32)(mode - 1) <= 1) {
+    if ((u32)(lbl_804605AC.mMode - 1) <= 1) {
         return;
     }
-    u8 a = 0;
-    if (mode == 4 && g->mBusy == 0) {
-        a = 1;
-    }
-    if (a) {
+    if (FadedTo(4)) {
         return;
     }
-    u8 b = 0;
-    if (mode == 5 && !lbl_804605AC.mBusy) {
-        b = 1;
-    }
-    if (b) {
+    if (FadedTo(5)) {
         return;
     }
     fn_80030F70(0, 0, M(int, 0));
@@ -741,16 +698,6 @@ extern "C" void fn_3_81314(const void* msg) {
     lbl_804605AC.m30 = layer;
     // The colour is a temporary passed by reference (the constructor's this).
     ((void (*)(int, const Color&, s16))fn_80031090)(1, Color(M(u8, 2), M(u8, 3), M(u8, 4), M(u8, 5)), M(s16, 0));
-}
-
-static inline void ShowAtPoint(const void* msg, int on, TexPoint at) {
-    fn_800313DC(0, on, M(int, 0), M(u8, 8), at, M(f32, 4));
-}
-static inline void ShowAt(const void* msg, int on, s16 x, s16 y) {
-    TexPoint p;
-    p.x = x;
-    p.y = y;
-    ShowAtPoint(msg, on, p);
 }
 
 extern "C" void fn_3_81380(const void* msg) {
@@ -769,6 +716,9 @@ extern "C" void fn_3_813D8(const void* msg) {
     fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
+// NONMATCHING (fn_3_81430, fn_3_814D4 95.1%; fn_3_81578, fn_3_81640 96.0%): one swap, the
+// original loads the scale before it sign-extends the duration. Not it: locals for the
+// duration, texture or scale, the point from an inline, an inline taking them in message order.
 extern "C" void fn_3_81430(const void* msg) {
     CCreature* c = FindCreature(M(u16, 0xA));
     AppearanceCCreature* model = c->mModel;
@@ -779,7 +729,8 @@ extern "C" void fn_3_81430(const void* msg) {
     Vec3 joint;
     model->GetJoint(&joint, M(u8, 0xC));
     fn_80039B68(&joint);
-    ShowAt(msg, 1, (int)joint.x, (int)joint.y);
+    TexPoint at((int)joint.x, (int)joint.y);
+    fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void fn_3_814D4(const void* msg) {
@@ -792,31 +743,26 @@ extern "C" void fn_3_814D4(const void* msg) {
     Vec3 joint;
     model->GetJoint(&joint, M(u8, 0xC));
     fn_80039B68(&joint);
-    ShowAt(msg, 0, (int)joint.x, (int)joint.y);
+    TexPoint at((int)joint.x, (int)joint.y);
+    fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void fn_3_81578(const void* msg) {
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
-    struct {
-        f32 x, y, z;
-    } w = {0.0f, 0.0f, 0.0f};
-    w.x = p.x;
-    w.z = p.y;
+    EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
     fn_80039B68((Vec3*)&w);
-    ShowAt(msg, 1, (int)w.x, (int)w.y);
+    TexPoint at((int)w.x, (int)w.y);
+    fn_800313DC(0, 1, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void fn_3_81640(const void* msg) {
     Vec2 p;
     RoutePoint__FP11CameraFieldUsP4Vec2(gCamera.GetField(), M(u16, 0xA), &p);
-    struct {
-        f32 x, y, z;
-    } w = {0.0f, 0.0f, 0.0f};
-    w.x = p.x;
-    w.z = p.y;
+    EffectScale w = {p.x, 0.0f, p.y}; // (plain data: its template is in .rodata)
     fn_80039B68((Vec3*)&w);
-    ShowAt(msg, 0, (int)w.x, (int)w.y);
+    TexPoint at((int)w.x, (int)w.y);
+    fn_800313DC(0, 0, M(int, 0), M(u8, 8), at, M(f32, 4));
 }
 
 extern "C" void fn_3_81708(const void* msg) {
@@ -852,42 +798,26 @@ extern "C" void fn_3_817C4(const void* msg) {
     fn_3_8029C(M(s8, 0) != 0);
 }
 
-// A colour's initial value, copied as one word.
-struct FadeWord {
-    u32 v;
-};
-
 // Fades a pair of the screen colours (at once when frames is 0).
 #define FADE_PAIR(first, CUR_A, CUR_B, SET_A, SET_B)                                                          \
-    s16 frames = M(s16, 6);                                                                                   \
-    static const FadeWord sA = {0xFF};                                                                        \
-    static const FadeWord sB = {0xFF};                                                                        \
-    Color a;                                                                                                  \
-    Color b;                                                                                                  \
-    *(FadeWord*)&a = sA;                                                                                      \
-    *(FadeWord*)&b = sB;                                                                                      \
-    a.r = M(u8, 0);                                                                                           \
-    a.g = M(u8, 1);                                                                                           \
-    a.b = M(u8, 2);                                                                                           \
-    b.r = M(u8, 3);                                                                                           \
-    b.g = M(u8, 4);                                                                                           \
-    b.b = M(u8, 5);                                                                                           \
-    if (frames > 0) {                                                                                         \
+    FadeColor a = {M(u8, 0), M(u8, 1), M(u8, 2), 0xFF};                                                       \
+    FadeColor b = {M(u8, 3), M(u8, 4), M(u8, 5), 0xFF};                                                       \
+    if (M(s16, 6) > 0) {                                                                                      \
         void* map = MAP;                                                                                      \
-        *(Color*)&lbl_3_bss_5B754[first].mFrom = *CUR_A(map);                                                \
-        *(Color*)&lbl_3_bss_5B754[first].mTo = a;                                                            \
+        *(Color*)&lbl_3_bss_5B754[first].mFrom = *CUR_A(map);                                                 \
+        *(Color*)&lbl_3_bss_5B754[first].mTo = *(Color*)&a;                                                   \
         lbl_3_bss_5B754[first].mFrames = M(s16, 6);                                                           \
         lbl_3_bss_5B754[first].mFrame = 0;                                                                    \
-        *(Color*)&lbl_3_bss_5B754[first + 1].mFrom = *CUR_B(map);                                            \
-        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = b;                                                        \
+        *(Color*)&lbl_3_bss_5B754[first + 1].mFrom = *CUR_B(map);                                             \
+        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = *(Color*)&b;                                               \
         lbl_3_bss_5B754[first + 1].mFrames = M(s16, 6);                                                       \
         lbl_3_bss_5B754[first + 1].mFrame = 0;                                                                \
     } else {                                                                                                  \
         void* map = MAP;                                                                                      \
-        SET_A(map, &a);                                                                                       \
-        SET_B(map, &b);                                                                                       \
-        *(Color*)&lbl_3_bss_5B754[first].mTo = a;                                                            \
-        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = b;                                                        \
+        SET_A(map, (Color*)&a);                                                                               \
+        SET_B(map, (Color*)&b);                                                                               \
+        *(Color*)&lbl_3_bss_5B754[first].mTo = *(Color*)&a;                                                   \
+        *(Color*)&lbl_3_bss_5B754[first + 1].mTo = *(Color*)&b;                                               \
         lbl_3_bss_5B754[first].mFrames = 0;                                                                   \
         lbl_3_bss_5B754[first + 1].mFrames = 0;                                                               \
     }
@@ -900,9 +830,6 @@ extern "C" void fn_3_819C8(const void* msg) {
     FADE_PAIR(2, fn_3_1702C, fn_3_17050, fn_3_16F64, fn_3_16FA4)
 }
 
-static const EffectStdSpec sSpecAt = {0};
-static const EffectStdSpec sSpecOnCell = {0};
-
 static inline void StartEffect(const EffectStdSpec* spec) {
     EffectPtr<EffectStd> e;
     e.Set(new (4) EffectStd(spec));
@@ -912,8 +839,11 @@ static inline void StartEffect(const EffectStdSpec* spec) {
 }
 
 // An effect at a point.
+// NONMATCHING (99.1%; fn_3_81CAC below 99.5%): only registers differ, the original has
+// the flag in r0. Not it: brace-initialised specs, a setter or spawn inline, s8/bool/int/const.
 extern "C" void fn_3_81B98(const void* msg) {
-    EffectStdSpec spec = sSpecAt;
+    EffectStdSpec spec = {0};
+    u8 flag = M(u8, 0x19); // (read first in the original)
     spec.mId = M(int, 0);
     spec.unk4 = M(s16, 4);
     spec.unk6 = M(s16, 6);
@@ -922,7 +852,7 @@ extern "C" void fn_3_81B98(const void* msg) {
     spec.mPos.z = M(f32, 0x10);
     spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x14);
     spec.mVariant = M(u8, 0x18);
-    spec.unk21 = M(u8, 0x19);
+    spec.unk21 = flag;
     StartEffect(&spec);
 }
 
@@ -941,7 +871,8 @@ extern "C" void fn_3_81CAC(const void* msg) {
     CameraField* field = FieldOf(&gCamera);
     Vec3 w;
     f32 y = field->GroundY(fn_80008E84(&w, &p), 0.0f);
-    EffectStdSpec spec = sSpecOnCell;
+    EffectStdSpec spec = {0};
+    u8 flag = M(u8, 0x15); // (read first in the original)
     spec.mId = M(int, 0);
     spec.unk4 = M(s16, 4);
     spec.unk6 = M(s16, 6);
@@ -950,7 +881,7 @@ extern "C" void fn_3_81CAC(const void* msg) {
     spec.mPos.z = p.y;
     spec.mScale.z = spec.mScale.y = spec.mScale.x = M(f32, 0x10);
     spec.mVariant = M(u8, 0x14);
-    spec.unk21 = M(u8, 0x15);
+    spec.unk21 = flag;
     StartEffect(&spec);
 }
 
