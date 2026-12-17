@@ -398,7 +398,6 @@ u8 **PP_htonip(u8 *arg0, s32 arg1, u16 arg2) {
     u8 *hp;
     u8 *data;
     u16 off;
-    u32 n;
     u32 sum;
 
     hp = (u8 *)&h;
@@ -432,10 +431,8 @@ u8 **PP_htonip(u8 *arg0, s32 arg1, u16 arg2) {
     }
     h.mSrc = *(u32 *)arg0;
     h.mDst = *(u32 *)(arg0 + 4);
-    n = arg0[0x17];
-    if (n != 0) {
-        n = (n < 0x2C) ? n : 0x2C;
-        AT_memcpy(hp + 0x14, arg0 + 0x18, n);
+    if (arg0[0x17] != 0) {
+        AT_memcpy(hp + 0x14, arg0 + 0x18, (arg0[0x17] < 0x2C) ? arg0[0x17] : 0x2C);
     }
     AT_memcpy(data, hp, hlen);
     if (arg2 == 0) {
