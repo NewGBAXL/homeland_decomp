@@ -60,8 +60,8 @@ void AT_PPP_Proc(PppRxFrame *bp);
 s32 AT_PPP_DlRecv(u8 *data, s16 len, u16 proto);
 s32 pp_init(void);
 s32 ppp_iostatus(s16 arg0);
-s16 ppp_send(s32 arg0, s16 arg1);
-s16 ppp_output(s32 arg2, s32 arg3);
+s16 ppp_send(PppRxFrame *bp, s16 type);
+s16 ppp_output(s32 iface, s32 dest, u16 proto, PppRxFrame *bp);
 s16 ppp_raw(PppRxFrame *frame);
 
 static u8 recvBuf[0x200];
@@ -182,7 +182,11 @@ s32 AT_PPP_Recv(void) {
 typedef struct PppIpcpPdv {
     u8 pad0[0x28];
     s16 mFlags; /* 0x28: bit 2 = VJ compression agreed */
-    u8 pad2A[0x98 - 0x2A];
+    u8 pad2A[0x74 - 0x2A];
+    s16 mFlags74; /* 0x74: bit 2 likewise, read when ppp_open_mode bit 1 is clear */
+    u8 pad76[0x84 - 0x76];
+    u8 mSlot;   /* 0x84: VJ slot-id compression */
+    u8 pad85[0x98 - 0x85];
     s32 mSlhc; /* 0x98 */
 } PppIpcpPdv;
 typedef struct PppStr {
@@ -193,7 +197,11 @@ typedef struct PppStr {
     u8 mIpcp[0x30];  /* 0x6C: the state byte first */
     PppIpcpPdv *mIpcpPdv; /* 0x9C */
     u8 mChap[0x34];  /* 0xA0 */
-    u8 mIpv6cp[0x5C]; /* 0xD4 */
+    u8 mIpv6cp[0x34]; /* 0xD4 */
+    u8 pad108[0x122 - 0x108];
+    s16 mOutErr;     /* 0x122: frames not sent */
+    s16 mOutNoMem;   /* 0x124: no buffer for the header */
+    u8 pad126[0x130 - 0x126];
     s16 mLcpIn;      /* 0x130 */
     s16 mPapIn;      /* 0x132 */
     s16 mIpcpIn;     /* 0x134 */
@@ -469,135 +477,85 @@ s32 ppp_iostatus(s16 ev) {
 
 
 
-s16 ppp_send(s32 arg0, s16 arg1) {
-    s32 sp40;
-    s32 var_r6;
-    s16 temp_r3_6;
-    s16 temp_r3_7;
-    u8 **temp_r3;
-    u8 **temp_r3_2;
-    u8 **temp_r3_3;
-    u8 *temp_r3_4;
-    u8 *temp_r3_5;
-    u8 *temp_r3_8;
-
-    var_r6 = 0x21;
-    sp40 = arg0;
-    if (arg1 == -0x7923) {
-        if ((u8) FIELD(PP_ppp_str, u8 *, 0xD4) != 5) {
-            FIELD(PP_ppp_str, s16 *, 0x122) += 1;
-            return -1;
-        }
-        if ((u8) FIELD(PP_ppp_str, u8 *, 0) == 0) {
-            FIELD(PP_ppp_str, s16 *, 0x122) += 1;
-            return -1;
-        }
-        temp_r3_3 = PP_pushdown(4);
-        temp_r3_4 = *temp_r3_3;
-        FIELD(temp_r3_4, u8 *, 0) = 0xFF;
-        FIELD(temp_r3_4, s8 *, 1) = 3;
-        PP_put16(temp_r3_4 + 2, 0x57);
-        if (temp_r3_3 == NULL) {
-            FIELD(PP_ppp_str, s16 *, 0x124) += 1;
-            return -1;
-        }
-        return ppp_raw((PppRxFrame *)(temp_r3_3));
-    }
-    if ((u8) FIELD(PP_ppp_str, u8 *, 0x6C) != 5) {
-        FIELD(PP_ppp_str, s16 *, 0x122) += 1;
+/* Sends bp with the PPP header for proto, if the link is up. */
+static inline s16 PppSendProto(PppRxFrame *bp, u16 proto) {
+    if (PPP->mPhase == 0) {
+        PPP->mOutErr++;
         return -1;
     }
-    if ((u32) arg1 == -0x7923U) {
-        if ((u8) FIELD(PP_ppp_str, u8 *, 0) == 0) {
-            FIELD(PP_ppp_str, s16 *, 0x122) += 1;
+    bp = PppPutHdr(bp, proto);
+    if (bp == NULL) {
+        PPP->mOutNoMem++;
+        return -1;
+    }
+    return ppp_raw(bp);
+}
+
+/* Sends the datagram bp of ethernet type type (0x800 IPv4, 0x86DD IPv6)
+ * over PPP, VJ-compressing TCP/IP when IPCP agreed to it.
+ * NONMATCHING (92%): the original's frame is 0x20 bytes bigger (bp sits
+ * at 0x40, not 8) and PP_ppp_str and the proto get other registers.
+ * Moving the IPv4 part into an inline taking bp by value scored 90. */
+s16 ppp_send(PppRxFrame *bp, s16 type) {
+    u16 proto = 0x21;
+
+    if (type == (s16)0x86DD) {
+        if (PPP->mIpv6cp[0] != 5) {
+            PPP->mOutErr++;
             return -1;
         }
-        temp_r3_2 = PP_pushdown(4);
-        temp_r3_5 = *temp_r3_2;
-        FIELD(temp_r3_5, u8 *, 0) = 0xFF;
-        FIELD(temp_r3_5, s8 *, 1) = 3;
-        PP_put16(temp_r3_5 + 2, 0x57);
-        if (temp_r3_2 == NULL) {
-            FIELD(PP_ppp_str, s16 *, 0x124) += 1;
-            return -1;
-        }
-        return ppp_raw((PppRxFrame *)(temp_r3_2));
+        return PppSendProto(bp, 0x57);
+    }
+    if (PPP->mIpcp[0] != 5) {
+        PPP->mOutErr++;
+        return -1;
+    }
+    if (type == (s16)0x86DD) {
+        return PppSendProto(bp, 0x57);
     }
     if (ppp_open_mode & 2) {
-        if (FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s16 *, 0x28) & 4) {
-            temp_r3_6 = PP_slhc_compress(FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x98), &sp40, FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), u8 *, 0x84));
-            switch (temp_r3_6) {                    /* switch 1; irregular */
-            case 0x40:                              /* switch 1 */
-                var_r6 = 0x21;
-                goto block_39;
-            case 0x80:                              /* switch 1 */
-                var_r6 = 0x2D;
-                goto block_39;
-            case 0x70:                              /* switch 1 */
-                var_r6 = 0x2F;
-                goto block_39;
-            default:                                /* switch 1 */
-                FIELD(PP_ppp_str, s16 *, 0x122) += 1;
+        if (PPP->mIpcpPdv->mFlags & 4) {
+            switch (PP_slhc_compress(PPP->mIpcpPdv->mSlhc, &bp, PPP->mIpcpPdv->mSlot)) {
+            case 0x40:
+                proto = 0x21;
+                break;
+            case 0x80:
+                proto = 0x2D;
+                break;
+            case 0x70:
+                proto = 0x2F;
+                break;
+            default:
+                PPP->mOutErr++;
                 return -1;
             }
-        } else {
-            goto block_39;
         }
-    } else if (FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s16 *, 0x74) & 4) {
-        temp_r3_7 = PP_slhc_compress(FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), s32 *, 0x98), &sp40, FIELD(FIELD(PP_ppp_str, u8 **, 0x9C), u8 *, 0x84));
-        switch (temp_r3_7) {                        /* switch 2; irregular */
-        case 0x40:                                  /* switch 2 */
-            var_r6 = 0x21;
-            goto block_39;
-        case 0x80:                                  /* switch 2 */
-            var_r6 = 0x2D;
-            goto block_39;
-        case 0x70:                                  /* switch 2 */
-            var_r6 = 0x2F;
-            goto block_39;
-        default:                                    /* switch 2 */
-            FIELD(PP_ppp_str, s16 *, 0x122) += 1;
+    } else if (PPP->mIpcpPdv->mFlags74 & 4) {
+        switch (PP_slhc_compress(PPP->mIpcpPdv->mSlhc, &bp, PPP->mIpcpPdv->mSlot)) {
+        case 0x40:
+            proto = 0x21;
+            break;
+        case 0x80:
+            proto = 0x2D;
+            break;
+        case 0x70:
+            proto = 0x2F;
+            break;
+        default:
+            PPP->mOutErr++;
             return -1;
         }
-    } else {
-block_39:
-        if ((u8) FIELD(PP_ppp_str, u8 *, 0) == 0) {
-            FIELD(PP_ppp_str, s16 *, 0x122) += 1;
-            return -1;
-        }
-        temp_r3 = PP_pushdown(sp40, 4);
-        temp_r3_8 = *temp_r3;
-        FIELD(temp_r3_8, u8 *, 0) = 0xFF;
-        FIELD(temp_r3_8, s8 *, 1) = 3;
-        PP_put16(temp_r3_8 + 2, var_r6);
-        if (temp_r3 == NULL) {
-            FIELD(PP_ppp_str, s16 *, 0x124) += 1;
-            return -1;
-        }
-        return ppp_raw((PppRxFrame *)(temp_r3));
     }
+    return PppSendProto(bp, proto);
 }
 
 
 
-s16 ppp_output(s32 arg2, s32 arg3) {
-    u8 **temp_r3;
-    u8 *temp_r3_2;
-
-    if ((u8) FIELD(PP_ppp_str, u8 *, 0) == 0) {
-        FIELD(PP_ppp_str, s16 *, 0x122) += 1;
-        return -1;
-    }
-    temp_r3 = PP_pushdown(arg3, 4);
-    temp_r3_2 = *temp_r3;
-    FIELD(temp_r3_2, u8 *, 0) = 0xFF;
-    FIELD(temp_r3_2, s8 *, 1) = 3;
-    PP_put16(temp_r3_2 + 2, arg2);
-    if (temp_r3 == NULL) {
-        FIELD(PP_ppp_str, s16 *, 0x124) += 1;
-        return -1;
-    }
-    return ppp_raw((PppRxFrame *)(temp_r3));
+/* Sends bp with the PPP header for proto. iface and dest are unused.
+ * NONMATCHING (88%): the frame is 8 bytes smaller and proto is copied
+ * at entry with a clrlwi. s32 or s16 proto made it worse. */
+s16 ppp_output(s32 iface, s32 dest, u16 proto, PppRxFrame *bp) {
+    return PppSendProto(bp, proto);
 }
 
 
