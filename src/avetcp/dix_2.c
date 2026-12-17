@@ -32,8 +32,8 @@ s32 AT_GC_SetCfgFlag();
 s16 AT_GC_CheckCfgFlag();
 s32 AT_memset();
 s32 AT_ARP_ProbeCancel(s16 arg0);
-s32 arp_del_addr();
-s32 arp_add_addr();
+s32 arp_del_addr(s16 h, s32 addr);
+s32 arp_add_addr(s16 h, s32 addr);
 s32 arp_close();
 s32 arp_resolve();
 s16 arp_open();
@@ -490,36 +490,36 @@ s32 AT_DIX_CtlMulti(s16 arg0, s16 arg1, u8 *arg2) {
 
 
 
+/* Adds (arg1 1) or removes (2) address arg2 on IPv4 protocol entry
+ * arg0's ARP side; IPv6 needs nothing. */
 s32 AT_DIX_CtlUni(s16 arg0, s16 arg1, s32 arg2) {
-    u16 temp_r6;
-    u8 *temp_r7;
+    u8 *p;
+    s16 h;
 
-    if ((arg0 < 0) || (arg0 >= (s16) FIELD(AT_DixParam, s16 *, 4))) {
+    if (arg0 < 0 || arg0 >= FIELD(AT_DixParam, s16 *, 4)) {
         return -0x111;
     }
-    temp_r7 = (u8 *) (FIELD(AT_DixParam, s32 *, 0x10) + (arg0 * 0x10));
-    if ((s16) FIELD(temp_r7, s16 *, 0) == 0) {
+    p = FIELD(AT_DixParam, u8 **, 0x10);
+    p += arg0 * 0x10;
+    if (*(s16 *)p == 0) {
         return -2;
     }
-    temp_r6 = FIELD(temp_r7, u16 *, 6);
-    switch ((s32) temp_r6) {                        /* switch 1; irregular */
-    case 0x800:                                     /* switch 1 */
-        if ((s16) FIELD(temp_r7, s16 *, 8) < 0) {
+    switch (*(u16 *)(p + 6)) {
+    case 0x800:
+        h = *(s16 *)(p + 8);
+        if (h < 0) {
             return -2;
         }
-        switch (arg1) {                             /* switch 2; irregular */
-        case 1:                                     /* switch 2 */
-            return arp_add_addr(arg2);
-        case 2:                                     /* switch 2 */
-            return arp_del_addr(arg2);
-        default:                                    /* switch 2 */
-            return -2;
+        if (arg1 == 1) {
+            return arp_add_addr(h, arg2);
+        } else if (arg1 == 2) {
+            return arp_del_addr(h, arg2);
         }
-        break;
-    case 0x86DD:                                    /* switch 1 */
-        return 0;
-    default:                                        /* switch 1 */
         return -2;
+    default:
+        return -2;
+    case 0x86DD:
+        return 0;
     }
 }
 
