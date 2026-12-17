@@ -1006,6 +1006,10 @@ void SCreature::ConnectHands(SCreature* other, f32 a, int b, int c) {
 void SCreature::VB0(int side, SCreature* other) {
 }
 
+// NONMATCHING (97.3%): the original passes a and b on to Leave (u8
+// parameters) without a clrlwi, so they are probably u8 here too. Halt(u8, u8)
+// gives 98.5% in both modules and drops nothing, but needs the header, the
+// symbol (Halt__9SCreatureFUcUc) and ScriptBuiltinCallees.h renamed.
 void SCreature::Halt(int a, int b) {
     SCreature* c = this;
     u8 linked = 0;
@@ -1405,6 +1409,10 @@ void SCreature::SpreadRank(int cause) {
     }
 }
 
+// NONMATCHING (96.8%): the original has no clrlwi after `mLeader != 0`.
+// Returning bool removes it but every caller (CCreature, FriendCb,
+// PhenomenonTransform) then drops, so the virtual is u8; a bool inline on
+// SPlayer did not help.
 u8 SCreature::IsFriendOf(Creature* other_) {
     SCreature* other = (SCreature*)other_;
     if (other_ == this) {
@@ -1618,6 +1626,9 @@ public:
 
 // Uses a technique: the basic actions (0xF5-0xFA) directly, any other one
 // through StateSCreatureUseTechnique. Self-targeted kinds aim at itself.
+// NONMATCHING (99.0%): the original never truncates a to u16 (ours: a clrlwi
+// at entry). A u16 parameter matches the entry but UseTechniqueById then
+// truncates before the call, which its original does not.
 void SCreature::UseTechniqueAs(int id, int kind, int a, int arg) {
     u16 target = a;
     if (kind == 2 || kind == 1) {
