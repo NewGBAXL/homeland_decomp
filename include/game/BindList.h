@@ -102,7 +102,7 @@ static inline BindIter FindIter(BindList* list, BindEntry key) {
 
 // A walk over a binder list that keeps the count it started with.
 struct BindCursor {
-    BindCursor(BindList* list) : mList(list), mIndex(0), mCount(list->mCount) {}
+    BindCursor(const BindList* list) : mList(list), mIndex(0), mCount(list->mCount) {}
     bool IsEnd() const { return mIndex >= mCount; }
     const BindEntry& operator*() const {
         if (mIndex < 0 || mIndex >= mCount) {
@@ -119,7 +119,7 @@ struct BindCursor {
         mIndex++;
     }
 
-    BindList* mList;
+    const BindList* mList;
     int mIndex;
     int mCount;
 };

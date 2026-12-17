@@ -7,11 +7,10 @@
 // among the players near it (message 0x26E) and may drop a box holding
 // what it stole. Placeholder names.
 // NONMATCHING: draft. Notes for the rest:
-// - V10C, V114, V120, V128, CanGuard, V70 and GetWatchers match exactly once
-//   they are const methods (SCreature.h; the original hoists the first load
-//   from this above the prologue stores, which MWCC only does for a const
-//   this), and RelationC6550 once its parameters are const pointers. Their
-//   mangled names are placeholders, so that is a header and symbols change.
+// - V10C, V114, V120, V128, CanGuard, V70 and GetWatchers are const methods
+//   (the original hoists the first load from this above the prologue stores,
+//   which MWCC only does for a const this). RelationC6550 may match with const
+//   pointer parameters, but its script callers would need retyping too.
 // - FaceTarget: the original keeps the watcher list in memory (store of 0,
 //   copy, reload); SCreatureList::operator[] returning a reference plus
 //   "SCreatureList list(0); list = GetWatchers(3);" gives ~98.5%. The
@@ -99,7 +98,7 @@ CCreature* fn_8001983C(void* objects, u16 id);
 u8 SameTeam(SCreature* a, SCreature* b);
 f32 CreatureSpeed(SCreature* c);
 IdPair* fn_2_CA55C(SActionQueue* queue, u16 id); // the pair queued for a creature
-u8 fn_2_B5118(SCreature* player, SCreature* monster);  // the player fights it (SPlayer.cpp)
+u8 fn_2_B5118(const SCreature* player, const SCreature* monster);  // the player fights it (SPlayer.cpp)
 void fn_2_B53A8(SCreature* player, SCreature* monster, int cause, int b); // the player stops fighting it
 u8 fn_2_B7DA8(SCreature* player, SCreature* monster);  // the player may fight it
 void fn_2_B7EDC(SCreature* player, SCreature* monster, int cause); // the player leaves it
@@ -175,7 +174,7 @@ static inline const MonsterStats& StatsDirect(int kind) {
     return (gMonsterStats - 0x27)[kind];
 }
 
-static inline int ActionId(SCreature* c) {
+static inline int ActionId(const SCreature* c) {
     return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 
@@ -564,11 +563,11 @@ void SMonster::EnterZone(SZone* zone, const Vec2& pos) {
 }
 
 // It can be acted on (placeholder).
-bool SMonster::V10C() {
-    if (mFlags48 == 0 && mHp > 0 && m3C == 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
-        return 1;
+bool SMonster::V10C() const {
+    if (mFlags48 != 0 || mHp <= 0 || m3C != 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+        return 0;
     }
-    return 0;
+    return 1;
 }
 
 u8 SMonster::V110(SCreature* other) {
@@ -579,7 +578,7 @@ u8 SMonster::V110(SCreature* other) {
 }
 
 // The players fighting it.
-u8 SMonster::V114() {
+u8 SMonster::V114() const {
     u8 count = 0;
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
     while (range.mCur < range.mEnd) {
@@ -591,7 +590,7 @@ u8 SMonster::V114() {
     return count;
 }
 
-u8 SMonster::CanGuard() {
+u8 SMonster::CanGuard() const {
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
     while (range.mCur < range.mEnd) {
         if (fn_2_B5118(*range.mCur, this)) {
@@ -602,7 +601,7 @@ u8 SMonster::CanGuard() {
     return 0;
 }
 
-u8 SMonster::Fights(SCreature* player) {
+u8 SMonster::Fights(const SCreature* player) const {
     if (player->mType & 0x10) {
         return fn_2_B5118(player, this);
     }
@@ -737,7 +736,7 @@ void SMonster::ChooseTarget(u16 a, u16 b) {
 }
 #pragma pop
 
-SCreature* SMonster::V120() {
+SCreature* SMonster::V120() const {
     SCreature* c = mZone->Find(mTarget);
     if (c && c->mHp > 0 && (Fights(c) || V130(c))) {
         return c;
@@ -780,7 +779,7 @@ f32 SMonster::EscapeChance(SCreature* player) {
 }
 
 // The players fighting it (flag 1) and near it (flag 2).
-SCreatureList SMonster::GetWatchers(int flags) {
+SCreatureList SMonster::GetWatchers(int flags) const {
     SCreatureList list;
     list.mCount = 0;
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
@@ -804,11 +803,11 @@ SCreatureList SMonster::GetWatchers(int flags) {
     return list;
 }
 
-int SMonster::V128() {
-    if (mFlags48 == 0 && mHp > 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
-        return 1;
+int SMonster::V128() const {
+    if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+        return 0;
     }
-    return 0;
+    return 1;
 }
 
 u8 SMonster::V12C(SCreature* other) {
@@ -818,7 +817,7 @@ u8 SMonster::V12C(SCreature* other) {
     return 0;
 }
 
-u8 SMonster::V70() {
+u8 SMonster::V70() const {
     ObjectRange range = ObjectRange(mZone, 0, MARK_PLAYERS);
     while (range.mCur < range.mEnd) {
         if ((*range.mCur)->V130(this)) {
@@ -829,7 +828,7 @@ u8 SMonster::V70() {
     return 0;
 }
 
-bool SMonster::V130(SCreature* other) {
+bool SMonster::V130(const SCreature* other) const {
     if (other->mType & 0x10) {
         return other->V130(this);
     }

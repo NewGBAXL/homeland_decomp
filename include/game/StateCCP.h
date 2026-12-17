@@ -132,8 +132,8 @@ public:
     // CCreature overrides (CPlayer.cpp).
     virtual u8 V58(void* camera, const Vec2* to); // fn_3_33DF0
     virtual u8 V64(Creature* other);         // fn_3_340E8 (IsAlly)
-    virtual u8 CanGuard();                   // fn_3_3411C
-    virtual u8 V70();                        // fn_3_3524C
+    virtual u8 CanGuard() const;                   // fn_3_3411C
+    virtual u8 V70() const;                        // fn_3_3524C
     virtual u8 VA0();                        // fn_3_341DC
     virtual void VA8();                      // fn_3_35120
     virtual struct BinderList VA4(int flags); // fn_3_34524

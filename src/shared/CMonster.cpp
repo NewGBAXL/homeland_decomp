@@ -22,11 +22,11 @@ void fn_800087E0(f32* angle, const Vec2* from, const Vec2* to);
 }
 extern const char* gMsgMonsterEscaped; // shown when it escapes
 // The players' binding of a monster (CPlayer.cpp). Placeholder names.
-u8 BindsMonster(CCreature* obj, CMonster* monster);
-u8 PreBindsMonster(CCreature* obj, CMonster* monster);
+u8 BindsMonster(CCreature* obj, const CMonster* monster);
+u8 PreBindsMonster(CCreature* obj, const CMonster* monster);
 void UpdatePreBind(CCreature* obj, CMonster* monster);
 void UpdateBind(CCreature* obj, CMonster* monster);
-u8 HoldsMonster(CCreature* obj, CMonster* monster);
+u8 HoldsMonster(CCreature* obj, const CMonster* monster);
 extern const char* gCitizenNames[0x26C];
 CCreature* FindCreature(u16 id);
 CControllablePlayer* ControllerOf(CCreature* creature);
@@ -255,7 +255,7 @@ void CMonster::EndBind() {
     }
 }
 
-u8 CMonster::CanGuard() {
+u8 CMonster::CanGuard() const {
     for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
         if (BindsMonster(*range.mCur, this)) {
             return 1;
@@ -308,7 +308,7 @@ void CMonster::VB0(const Vec2* to) {
     { FloatText* ft = &mFloatText; ft->ShowColored(gMsgMonsterEscaped, gFloatTextColor); }
 }
 
-u8 CMonster::V70() {
+u8 CMonster::V70() const {
     for (ObjectRange range = ObjectRange(&gCamera, 0, kObjectSlots); range.mCur < range.mEnd; range.Next()) {
         if (HoldsMonster(*range.mCur, this)) {
             return 1;

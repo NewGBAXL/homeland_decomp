@@ -378,11 +378,11 @@ u8 CCreature::VC0() {
 }
 
 #ifndef MODULE_ALONE // these are in another unit in alone
-bool CCreature::V74() {
+bool CCreature::V74() const {
     return mHeldBy != 0xFFFF;
 }
 
-bool CCreature::V78() {
+bool CCreature::V78() const {
     return mHolding != 0xFFFF;
 }
 
@@ -479,11 +479,11 @@ bool Creature::V60() {
 #pragma pop
 #pragma pop
 
-u8 Creature::CanGuard() {
+u8 Creature::CanGuard() const {
     return 0;
 }
 
-u8 Creature::V70() {
+u8 Creature::V70() const {
     return 0;
 }
 

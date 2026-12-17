@@ -246,7 +246,7 @@ struct PackedFlags7 {
     s8 mCount;
 };
 
-static inline int ActionId(SCreature* c) {
+static inline int ActionId(const SCreature* c) {
     return c->mActionStates.Cur() ? c->mActionStates.Cur()->GetId() : 0;
 }
 
@@ -1127,14 +1127,14 @@ void SPlayer::V154(u8* out) {
 void SPlayer::V158(const u8* look) {
 }
 
-bool SPlayer::V10C() {
+bool SPlayer::V10C() const {
     if (mFlags48 != 0 || mHp <= 0 || V74() || m3C != 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
     return V114() != 8;
 }
 
-extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster);
+extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster);
 
 // Whether it can bind the monster.
 u8 SPlayer::V110(SCreature* other) {
@@ -1151,7 +1151,7 @@ u8 SPlayer::V110(SCreature* other) {
 }
 
 // The monsters binding it from near.
-u8 SPlayer::V114() {
+u8 SPlayer::V114() const {
     u8 count = 0;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
         BindEntry entry = *it;
@@ -1162,13 +1162,13 @@ u8 SPlayer::V114() {
     return count;
 }
 
-static u8 HasBinderKind(SPlayer* player, int mask);
+static u8 HasBinderKind(const SPlayer* player, int mask);
 
-u8 SPlayer::CanGuard() {
+u8 SPlayer::CanGuard() const {
     return HasBinderKind(this, 1);
 }
 
-static u8 HasBinderKind(SPlayer* player, int mask) {
+static u8 HasBinderKind(const SPlayer* player, int mask) {
     for (BindCursor it(&player->mBinders); !it.IsEnd(); ++it) {
         BindEntry entry = *it;
         if (mask & entry.mKind) {
@@ -1181,7 +1181,7 @@ static u8 HasBinderKind(SPlayer* player, int mask) {
 // The monsters binding it by any of the kinds in flags.
 #pragma push
 #pragma opt_common_subs off
-SCreatureList SPlayer::GetWatchers(int flags) {
+SCreatureList SPlayer::GetWatchers(int flags) const {
     SCreatureList list;
     list.mCount = 0;
     for (BindCursor it(&mBinders); !it.IsEnd(); ++it) {
@@ -1202,7 +1202,7 @@ SCreatureList SPlayer::GetWatchers(int flags) {
 }
 #pragma pop
 
-extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster) {
+extern "C" u8 fn_2_B5118(const SCreature* player, const SCreature* monster) {
     BindEntry key = {0, 1};
     key.mId = monster->mId;
     return FindBinder(((SPlayer*)player)->mBinders, key) >= 0;
@@ -1441,7 +1441,7 @@ void SPlayer::EndBattle(int cause) {
     }
 }
 
-SCreature* SPlayer::V120() {
+SCreature* SPlayer::V120() const {
     SCreature* c = mZone->Find(m59E);
     if (c && c->mHp > 0 && fn_2_B5118(this, c)) {
         return c;
@@ -1825,7 +1825,7 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
 }
 #pragma pop
 
-int SPlayer::V128() {
+int SPlayer::V128() const {
     if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
         return 0;
     }
@@ -1846,7 +1846,7 @@ u8 SPlayer::V12C(SCreature* other) {
     return !SameTeam(this, other);
 }
 
-u8 SPlayer::V70() {
+u8 SPlayer::V70() const {
     return HasBinderKind(this, 2);
 }
 
@@ -1936,7 +1936,7 @@ void SPlayer::FindEncounter() {
     }
 }
 
-bool SPlayer::V130(SCreature* other) {
+bool SPlayer::V130(const SCreature* other) const {
     BindEntry key = {0, 2};
     key.mId = other->mId;
     return FindBinder(mBinders, key) >= 0;

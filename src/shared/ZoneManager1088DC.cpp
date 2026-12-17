@@ -290,8 +290,8 @@ public:
     SLOT(C) SLOT(10) SLOT(14) SLOT(18) SLOT(1C) SLOT(20) SLOT(24) SLOT(28) SLOT(2C) SLOT(30)
     SLOT(34) SLOT(38) SLOT(3C) SLOT(40) SLOT(44) SLOT(48) SLOT(4C) SLOT(50) SLOT(54) SLOT(58)
     SLOT(5C) SLOT(60) SLOT(64) SLOT(68) SLOT(6C) SLOT(70)
-    virtual bool V74(); // slot 0x74
-    virtual bool V78(); // slot 0x78
+    virtual bool V74() const; // slot 0x74
+    virtual bool V78() const; // slot 0x78
     SLOT(7C) SLOT(80)
     SLOT(84) SLOT(88) SLOT(8C)
     virtual void V90(int a); // slot 0x90

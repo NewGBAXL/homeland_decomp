@@ -1448,11 +1448,11 @@ u8 Creature::V68(int) {
 
 #ifdef CREATURE_HOST
 #ifndef MODULE_SERVER // (not in the server's copy)
-u8 Creature::CanGuard() {
+u8 Creature::CanGuard() const {
     return 0;
 }
 
-u8 Creature::V70() {
+u8 Creature::V70() const {
     return 0;
 }
 #endif

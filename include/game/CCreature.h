@@ -667,10 +667,10 @@ public:
     virtual bool V60();                                  // whether it can be acted on
     virtual u8 V64(Creature* other) { return 0; }        // slot 0x64: an ally (client IsAlly)
     virtual u8 V68(int condition);                       // whether it has the condition
-    CREATURE_SLOT(u8 CanGuard(), { return 0; })          // slot 0x6C
-    CREATURE_SLOT(u8 V70(), { return 0; })
-    virtual bool V74() = 0;
-    virtual bool V78() = 0;
+    CREATURE_SLOT(u8 CanGuard() const, { return 0; })          // slot 0x6C
+    CREATURE_SLOT(u8 V70() const, { return 0; })
+    virtual bool V74() const = 0;
+    virtual bool V78() const = 0;
     virtual Creature* V7C(int side) = 0;                 // slot 0x7C (client Resolve)
     virtual u8 V80() { return 0; }                       // slot 0x80 (client CanConnect)
     virtual int V84() = 0;                               // slot 0x84 (client GetCamera)
@@ -757,8 +757,8 @@ public:
     virtual struct SCondition* V4C();        // slot 0x4C (its condition)
     virtual struct SCreatureStatus* GetStatus(); // slot 0x50
     virtual u8 V68(int condition);           // whether it has the condition (placeholder)
-    virtual bool V74();
-    virtual bool V78();
+    virtual bool V74() const;
+    virtual bool V78() const;
     virtual CCreature* V7C(int a);           // slot 0x7C (placeholder)
     virtual int V84();                       // slot 0x84: its camera (placeholder)
     // Typed views of Creature's slots.

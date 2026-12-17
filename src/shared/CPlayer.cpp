@@ -208,9 +208,9 @@ BindIter RemovePreBinder(CCreature* player, const BindIter& it); // fn_3_34894 (
 BindIter RemoveNearBinder(CCreature* player, const BindIter& it); // fn_3_34C40 (placeholder)
 extern "C" void fn_3_83E94(); // (unk_083xxx)
 extern "C" void fn_3_34F54(CPlayer* player);         // (placeholder)
-u8 HasBinderKind(CPlayer* player, int mask);          // fn_3_3464C (placeholder)
+u8 HasBinderKind(const CPlayer* player, int mask);          // fn_3_3464C (placeholder)
 void ReleasePreBinders(CPlayer* player);              // fn_3_34E90 (placeholder)
-bool BindsMonster(CCreature* obj, CMonster* monster);
+bool BindsMonster(CCreature* obj, const CMonster* monster);
 
 // The citizen name of a kind (as the server's inline Creature::GetName).
 static inline const char* PlayerKindName(int kind) {
@@ -293,7 +293,7 @@ u8 CControllablePlayer::IsBusy() {
     return HasBinderKind(this, 4);
 }
 
-bool PreBindsMonster(CCreature* obj, CMonster* monster) {
+bool PreBindsMonster(CCreature* obj, const CMonster* monster) {
     BindEntry key = {0, 4};
     key.mId = monster->mBeamNode;
     return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;
@@ -320,16 +320,16 @@ void UpdatePreBind(CCreature* obj, CMonster* monster) {
 u8 CPlayer::V64(Creature* other_) {
     CCreature* other = (CCreature*)other_;
     if (other->mType & 0x20) {
-        return ((u8 (*)(CCreature*, CMonster*))BindsMonster)(this, (CMonster*)other); // (read as a u8)
+        return ((u8 (*)(CCreature*, const CMonster*))BindsMonster)(this, (CMonster*)other); // (read as a u8)
     }
     return 0;
 }
 
-u8 CPlayer::CanGuard() {
+u8 CPlayer::CanGuard() const {
     return HasBinderKind(this, 1);
 }
 
-bool BindsMonster(CCreature* obj, CMonster* monster) {
+bool BindsMonster(CCreature* obj, const CMonster* monster) {
     BindEntry key = {0, 1};
     key.mId = monster->mBeamNode;
     return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;
@@ -402,7 +402,7 @@ BinderList CPlayer::VA4(int flags) {
     return list;
 }
 
-u8 HasBinderKind(CPlayer* player, int mask) {
+u8 HasBinderKind(const CPlayer* player, int mask) {
     for (BindCursor it(&player->mBinders); !it.IsEnd(); ++it) {
         BindEntry entry = *it;
         if (mask & entry.mKind) {
@@ -603,11 +603,11 @@ void CPlayer::VB0(const Vec2* to) {
     { FloatText* ft = &mFloatText; ft->ShowColored(gMsgMonsterEscaped, gFloatTextColor); }
 }
 
-u8 CPlayer::V70() {
+u8 CPlayer::V70() const {
     return HasBinderKind(this, 2);
 }
 
-bool HoldsMonster(CCreature* obj, CMonster* monster) {
+bool HoldsMonster(CCreature* obj, const CMonster* monster) {
     BindEntry key = {0, 2};
     key.mId = monster->mBeamNode;
     return FindBinder(((CPlayer*)obj)->mBinders, key) >= 0;

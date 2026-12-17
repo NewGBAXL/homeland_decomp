@@ -1076,8 +1076,8 @@ public:
     bool NotFlag21(u8 f) const { return !Flag21(f); }
     bool HpIsZero() const { return mHp == 0; }
     virtual u8 V68(int a); // slot 0x68 (placeholder)
-    virtual bool V74() { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
-    virtual bool V78() { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
+    virtual bool V74() const { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
+    virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
     virtual SCreature* V7C(int side) { return GetLinked(side); } // slot 0x7C (inline)
 #ifdef MODULE_SERVER
     virtual int V84(); // slot 0x84: its zone (placeholder; passed to FindFreePos)
@@ -1089,7 +1089,7 @@ public:
     virtual void V98();
     virtual void SetPowerTo(int power); // slot 0x9C
     virtual void VA0() {} // slot 0xA0 (inline)
-    virtual u16 LinkId(int a) { return m158[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
+    virtual u16 LinkId(int a) const { return m158[(u8)a]; } // slot 0xA4 (inline): the ID of a linked creature
     virtual void SetLink(int side, u16 id) { m158[(u8)side] = id; } // slot 0xA8 (inline): 0xFFFF unlinks
     virtual u8 VAC(int* reason) { // slot 0xAC (placeholder)
         *reason = 0;
@@ -1126,17 +1126,17 @@ public:
     virtual struct SBag* GetBag() { return 0; } // slot 0x100 (inline; placeholder)
     virtual struct SEquipSlots* GetEquipSlots() { return 0; } // slot 0x104 (inline; placeholder)
     virtual void* V108() { return 0; } // slot 0x108 (inline): the equipped items (placeholder)
-    virtual bool V10C() { return 0; } // slot 0x10C (inline)
+    virtual bool V10C() const { return 0; } // slot 0x10C (inline)
     virtual u8 V110(SCreature* other) { return 0; } // slot 0x110 (inline)
-    virtual u8 V114() { return 0; } // slot 0x114 (inline; placeholder; a size class?)
+    virtual u8 V114() const { return 0; } // slot 0x114 (inline; placeholder; a size class?)
     virtual void OnEscaped() {} // slot 0x118 (inline; placeholder)
     virtual void V11C(int a) {} // slot 0x11C (inline)
-    virtual SCreature* V120() { return 0; } // slot 0x120 (inline)
+    virtual SCreature* V120() const { return 0; } // slot 0x120 (inline)
     // The creatures watching this one (placeholder).
-    virtual SCreatureList GetWatchers(int a) { return SCreatureList(0); } // slot 0x124 (inline: none)
-    virtual int V128() { return 0; } // slot 0x128 (inline)
+    virtual SCreatureList GetWatchers(int a) const { return SCreatureList(0); } // slot 0x124 (inline: none)
+    virtual int V128() const { return 0; } // slot 0x128 (inline)
     virtual u8 V12C(SCreature* other) { return 0; } // slot 0x12C (inline)
-    virtual bool V130(SCreature* other) { return 0; } // slot 0x130 (inline; placeholder)
+    virtual bool V130(const SCreature* other) const { return 0; } // slot 0x130 (inline; placeholder)
     virtual void V134(SCreature* helper) {} // slot 0x134 (inline): an ally helps (placeholder)
     // Before a technique of this creature is applied to target (placeholder).
     virtual void OnTechniqueTarget(SCreature* target); // slot 0x138
@@ -1427,8 +1427,8 @@ public:
     virtual int V30();
     virtual int V34();
     virtual u8 V64(Creature* other);
-    virtual u8 CanGuard(); // a player is fighting it (placeholder name)
-    virtual u8 V70();      // a player is near it in battle (placeholder)
+    virtual u8 CanGuard() const; // a player is fighting it (placeholder name)
+    virtual u8 V70() const;      // a player is near it in battle (placeholder)
     virtual void V90(int noWarp);
     virtual void V94();
     virtual void Act(u16 target, int* kind);
@@ -1442,16 +1442,16 @@ public:
     virtual void UpdateMove();
     virtual void VF8();
     virtual void Escape();
-    virtual bool V10C();
+    virtual bool V10C() const;
     virtual u8 V110(SCreature* other);
-    virtual u8 V114();
+    virtual u8 V114() const;
     virtual void OnEscaped();
     virtual void V11C(int cause);
-    virtual SCreature* V120();
-    virtual SCreatureList GetWatchers(int a);
-    virtual int V128();
+    virtual SCreature* V120() const;
+    virtual SCreatureList GetWatchers(int a) const;
+    virtual int V128() const;
     virtual u8 V12C(SCreature* other);
-    virtual bool V130(SCreature* other);
+    virtual bool V130(const SCreature* other) const;
     virtual void V134(SCreature* helper);
     virtual void OnTechniqueTarget(SCreature* target);
     virtual void EnterZone(SZone* zone, const Vec2& pos);
@@ -1472,7 +1472,7 @@ public:
     void MissSwing(SCreature* target);
     void NopC7B58();
     void NopC7B5C();
-    u8 Fights(SCreature* player); // the player fights it
+    u8 Fights(const SCreature* player) const; // the player fights it
 
     // A 2-bit mark per player (MonsterList480.cpp; units that define
     // MonsterList480 first may define SMONSTER_MARKS to see it as one).
@@ -1554,18 +1554,18 @@ public:
     virtual void UpdateMove();
     virtual void VF8();
     virtual void Escape();
-    virtual bool V10C();
+    virtual bool V10C() const;
     virtual u8 V110(SCreature* other);
-    virtual u8 V114();
-    virtual u8 CanGuard();
+    virtual u8 V114() const;
+    virtual u8 CanGuard() const;
     virtual void OnEscaped();
     virtual void V11C(int cause);
-    virtual SCreature* V120();
-    virtual SCreatureList GetWatchers(int flags);
-    virtual int V128();
+    virtual SCreature* V120() const;
+    virtual SCreatureList GetWatchers(int flags) const;
+    virtual int V128() const;
     virtual u8 V12C(SCreature* other);
-    virtual u8 V70();
-    virtual bool V130(SCreature* other);
+    virtual u8 V70() const;
+    virtual bool V130(const SCreature* other) const;
     virtual void V134(SCreature* helper);
     virtual void Act(u16 target, int* kind);
     virtual bool VB8();
@@ -1723,7 +1723,7 @@ public:
     virtual void OnHpZero();
     virtual void OnDying();
     virtual void UpdateMove();
-    virtual bool V10C();
+    virtual bool V10C() const;
     virtual void V164(class List10C* list);
     virtual void V174(class mpsStream* stream);
     virtual void V178(class mpsStream* stream);
