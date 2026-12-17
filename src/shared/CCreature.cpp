@@ -1949,12 +1949,9 @@ void CCreature::SetFlagPair(int index, int on) {
 
 // Whether the creature can be led (a free-standing monster).
 extern "C" u8 fn_3_2324C(CCreature* c) {
-    u8 led = 0;
-    u8 boss;
-    u8 notMonster = 1;
-    boss = 0;
-    u8 still = 0;
-    u8 ok = 1;
+    u8 led, boss, still, notMonster, ok;
+    still = boss = led = 0;
+    ok = notMonster = 1;
     if (((u8*)c->V4C())[2] != 3 && ((u8*)c->V4C())[0xB] != 0x10) {
         ok = 0;
     }
