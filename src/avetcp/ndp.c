@@ -55,7 +55,7 @@ s16 AT_NDP_ProcNSOpt(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 AT_NDP_ProcNS(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 AT_NDP_RecvRA(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 AT_NDP_ProcRAOpt(s32 arg0, s32 len, u8 *src, s32 ifn);
-s16 AT_NDP_ProcRA(); /* K&R */
+s16 AT_NDP_ProcRA(); /* unprototyped at the call, as in the original */
 s16 AT_NDP_RecvRS(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 AT_NDP_ProcRSOpt(u8 *p, s32 len, u8 *addr, s32 arg3);
 s16 AT_NDP_SendNA(u8 *arg0, u8 *target, s32 flags, u8 *hdr, s32 ifno);
@@ -66,7 +66,7 @@ s32 AT_NDP_SendRS(u8 *arg0, u8 *arg1, s32 arg2);
 u8 *AT_NDP_NeighAdd(); /* K&R: callers pass the interface unconverted */
 u8 *AT_NDP_NeighGet(s32 arg0, s32 arg1, s16 arg2);
 u8 *AT_NDP_DefaultChange(s32 arg0);
-s32 AT_NDP_DefaultAdd(s32 arg0, u8 *arg1, s16 arg2);
+s32 AT_NDP_DefaultAdd();
 u8 *AT_NDP_PendingGet(void);
 void AT_NDP_ParamInit(u8 *arg0);
 
@@ -668,9 +668,9 @@ typedef struct NaMsg {
 typedef struct Nd6Router {
     /* 0x00 */ u8 unk0[3];
     /* 0x03 */ u8 mUsed;
-    /* 0x04 */ s16 mLife;
+    /* 0x04 */ s16 mIf;
     /* 0x06 */ s16 m06;
-    /* 0x08 */ s16 mPref;
+    /* 0x08 */ s16 mLifetime; /* seconds left */
     /* 0x0A */ u8 unkA[2];
     /* 0x0C */ s32 mReachable;
     /* 0x10 */ s32 mRetrans;
@@ -1101,100 +1101,100 @@ s16 AT_NDP_ProcRAOpt(s32 arg0, s32 len, u8 *src, s32 ifn) {
 
 
 
-/* A router advertisement from src (K&R: the caller passes the address as
- * an int): updates or drops the default router entry and reports it. */
-s16 AT_NDP_ProcRA(arg0, arg1, arg2)
+/* The parts of a router advertisement used here. */
+typedef struct Nd6Ra {
+    /* 0x0 */ u8 unk0[4];
+    /* 0x4 */ u8 mHops;     /* Cur Hop Limit (RFC 4861 4.2) */
+    /* 0x5 */ u8 mFlags;
+    /* 0x6 */ u16 mLifetime; /* Router Lifetime */
+    /* 0x8 */ u32 mReachable;
+    /* 0xC */ u32 mRetrans;
+} Nd6Ra;
+
+/* The default router entry for addr (0: none). */
+static inline Nd6Router *Nd6FindRouter(Nd6Glob *g, u8 *addr) {
+    s16 k;
+    Nd6Router *r;
+
+    for (k = g->mRouterMax, r = g->mRouters; k > 0; k--, r++) {
+        if (r->mUsed == 1 && AT_memcmp(r->mAddr, addr, 0x10) == 0) {
+            return r;
+        }
+    }
+    return 0;
+}
+
+/* (K&R, as the caller passes it unprototyped.) A router advertisement ra
+ * from src (an address passed as an int) on
+ * interface ifn: adds, refreshes or drops the default router, reports it
+ * (events 5, 6, 7) and the hop limit (event 3).
+ * NONMATCHING (94%): the original keeps &g->mRouterMax and &g->mRouters
+ * in registers for the whole function; neither pointer locals in the
+ * lookup nor writing the lookup out reproduce that. */
+s16 AT_NDP_ProcRA(arg0, src, ifn)
     u8 *arg0;
-    s32 arg1;
-    s32 arg2;
+    s32 src;
+    s32 ifn;
 {
+    Nd6Glob *g = (Nd6Glob *)AT_NdpParam;
+    Nd6Ra *ra = (Nd6Ra *)arg0;
     u8 *one[1];
     u8 *both[2];
     struct {
         u8 *mAddr;
         u8 mValue;
     } note;
-    s16 i;
-    Dle *d;
-    Dle *other;
+    Nd6Router *r;
+    Nd6Router *other;
     Nce *n;
-    u8 *tab = AT_NdpParam;
 
-    for (i = FIELD(tab, s16 *, 4), d = FIELD(tab, Dle **, 0x10); i > 0; i--, d++) {
-        if (d->mUsed == 1 && AT_memcmp(d->mAddr, arg1, 0x10) == 0) {
-            goto have;
-        }
-    }
-    d = NULL;
-have:
-    if (d == NULL) {
-        if (FIELD(arg0, u16 *, 6) != 0) {
-            AT_NDP_DefaultAdd(arg1, arg0, arg2);
-            one[0] = (u8 *)arg1;
-            AT_IP6_RouteIer(arg2, 5, one);
+    r = Nd6FindRouter(g, (u8 *)src);
+    if (r == NULL) {
+        if (ra->mLifetime != 0) {
+            AT_NDP_DefaultAdd(src, arg0, ifn);
+            one[0] = (u8 *)src;
+            AT_IP6_RouteIer(ifn, 5, one);
         } else {
-            for (i = FIELD(tab, s16 *, 2), n = FIELD(tab, Nce **, 0xC); i > 0; i--, n++) {
-                if (n->mUsed == 1 && AT_memcmp(n->mAddr, arg1, 0x10) == 0) {
-                    goto have_n;
-                }
-            }
-            n = NULL;
-        have_n:
+            n = (Nce *)Nd6FindByAddr((u8 *)src);
             if (n != NULL) {
                 n->mFlags &= ~0x80;
             }
-            one[0] = (u8 *)arg1;
-            AT_IP6_RouteIer(arg2, 6, one);
+            one[0] = (u8 *)src;
+            AT_IP6_RouteIer(ifn, 6, one);
         }
-    } else if (FIELD(arg0, u16 *, 6) != 0) {
-        one[0] = (u8 *)arg1;
-        AT_IP6_RouteIer(arg2, 5, one);
-        d->mIf = arg2;
-        d->mTimer = FIELD(arg0, u16 *, 6);
-        if (FIELD(arg0, u32 *, 8) != 0) {
-            d->mReachable = FIELD(arg0, u32 *, 8);
-            FIELD(tab, s16 *, 0x26) = d->mReachable / 1000;
+    } else if (ra->mLifetime != 0) {
+        one[0] = (u8 *)src;
+        AT_IP6_RouteIer(ifn, 5, one);
+        r->mIf = ifn;
+        r->mLifetime = ra->mLifetime;
+        if (ra->mReachable != 0) {
+            r->mReachable = ra->mReachable;
+            g->mReachableSec = r->mReachable / 1000;
         }
-        if (FIELD(arg0, u32 *, 0xC) != 0) {
-            d->mRetrans = FIELD(arg0, u32 *, 0xC);
-            FIELD(tab, s16 *, 0x28) = d->mRetrans / 1000;
-            FIELD(tab, s16 *, 0x2A) = d->mRetrans / 1000 + 1;
+        if (ra->mRetrans != 0) {
+            r->mRetrans = ra->mRetrans;
+            g->mRetransSec = r->mRetrans / 1000;
+            g->mRetransSec1 = r->mRetrans / 1000 + 1;
         }
     } else {
-        for (i = FIELD(tab, s16 *, 2), n = FIELD(tab, Nce **, 0xC); i > 0; i--, n++) {
-            if (n->mUsed == 1 && AT_memcmp(n->mAddr, arg1, 0x10) == 0) {
-                goto have_n2;
-            }
-        }
-        n = NULL;
-    have_n2:
+        n = (Nce *)Nd6FindByAddr((u8 *)src);
         if (n != NULL) {
             n->mFlags &= ~0x80;
         }
-        other = NULL;
-        for (i = FIELD(tab, s16 *, 4), d = FIELD(tab, Dle **, 0x10); i > 0; i--, d++) {
-            if (d->mUsed == 1) {
-                if (AT_memcmp(d->mAddr, arg1, 0x10) == 0) {
-                    d->mUsed = 0;
-                    d->m06 = 0;
-                } else {
-                    other = d;
-                }
-            }
-        }
+        other = Nd6RouterDrop(g, (u8 *)src);
         if (other == NULL) {
-            one[0] = (u8 *)arg1;
-            AT_IP6_RouteIer(arg2, 6, one);
+            one[0] = (u8 *)src;
+            AT_IP6_RouteIer(ifn, 6, one);
         } else {
             both[1] = other->mAddr;
-            both[0] = (u8 *)arg1;
-            AT_IP6_RouteIer(arg2, 7, both);
+            both[0] = (u8 *)src;
+            AT_IP6_RouteIer(ifn, 7, both);
         }
     }
-    if (arg0[4] != 0) {
-        note.mAddr = (u8 *)arg1;
-        note.mValue = arg0[4];
-        AT_IP6_RouteIer(arg2, 3, &note);
+    if (ra->mHops != 0) {
+        note.mAddr = (u8 *)src;
+        note.mValue = ra->mHops;
+        AT_IP6_RouteIer(ifn, 3, &note);
     }
     return 0;
 }
@@ -1814,19 +1814,16 @@ u8 *AT_NDP_DefaultChange(s32 arg0) {
 
 /* A default router (0x24 bytes). */
 
-/* The parts of a router advertisement used here. */
-typedef struct Nd6Ra {
-    /* 0x0 */ u8 unk0[6];
-    /* 0x6 */ s16 mPref;
-    /* 0x8 */ u32 mReachable;
-    /* 0xC */ u32 mRetrans;
-} Nd6Ra;
 
 
 
-/* Adds or refreshes the default router addr from advertisement ra: a free
- * slot, else the entry with the lowest preference. */
-s32 AT_NDP_DefaultAdd(s32 addr, u8 *arg1, s16 life) {
+/* Adds or refreshes the default router addr (on interface ifn) from
+ * advertisement ra: a free slot, else the entry with the least lifetime left. */
+s32 AT_NDP_DefaultAdd(addr, arg1, ifn)
+    s32 addr;
+    u8 *arg1;
+    s16 ifn;
+{
     Nd6Glob *g = (Nd6Glob *)AT_NdpParam;
     Nd6Ra *ra = (Nd6Ra *)arg1;
     s16 n;
@@ -1847,8 +1844,8 @@ s32 AT_NDP_DefaultAdd(s32 addr, u8 *arg1, s16 life) {
             continue;
         }
         if (AT_memcmp(e->mAddr, addr, 0x10) == 0) {
-            e->mLife = life;
-            e->mPref = ra->mPref;
+            e->mIf = ifn;
+            e->mLifetime = ra->mLifetime;
             if (ra->mReachable != 0) {
                 e->mReachable = ra->mReachable;
             }
@@ -1857,9 +1854,9 @@ s32 AT_NDP_DefaultAdd(s32 addr, u8 *arg1, s16 life) {
             }
             return 0;
         }
-        if (e->mPref < best) {
+        if (e->mLifetime < best) {
             lo = e;
-            best = e->mPref;
+            best = e->mLifetime;
         }
     }
     if (fr != 0) {
@@ -1871,8 +1868,8 @@ s32 AT_NDP_DefaultAdd(s32 addr, u8 *arg1, s16 life) {
         return -0x10E;
     }
     AT_memcpy(e->mAddr, (void *)addr, 0x10);
-    e->mLife = life;
-    e->mPref = ra->mPref;
+    e->mIf = ifn;
+    e->mLifetime = ra->mLifetime;
     if (ra->mReachable != 0) {
         e->mReachable = ra->mReachable;
         g->mReachableSec = e->mReachable / 1000;
