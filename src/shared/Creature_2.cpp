@@ -703,6 +703,10 @@ extern "C" bool fn_3_86564(CCreature* c, const Vec2* to) {
     return !fn_3_139D4(field, 0.0f, &at, c->mCells, 1);
 }
 
+// NONMATCHING (98.5%): the original tests NormalizeAngle's result for > pi
+// in f1 before moving it into rel's register. Copying the result into a
+// second local first gives 99.9 (not kept: a redundant copy); a helper
+// returning the signed angle, a ternary, an Angle local and reusing a did not.
 // The free angles around a step along an angle: whether nothing is in the
 // way; else the angle range to avoid and the distance to the creature.
 extern "C" u8 fn_3_86658(CCreature* c, Camera* area, const f32* angle, int mode, u8 skipAllies, f32* outDist,
