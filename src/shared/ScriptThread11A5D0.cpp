@@ -297,22 +297,6 @@ public:
         }
         return v;
     }
-    ScriptValue PopObject() {
-        ScriptValue v = mStack.Pop();
-        if (v.Tag() != 0) {
-            while (true) {
-            }
-        }
-        return v;
-    }
-    ScriptValue PopInt() {
-        ScriptValue v = mStack.Pop();
-        if (v.Tag() != 1) {
-            while (true) {
-            }
-        }
-        return v;
-    }
 
     /* 0x000 */ AmeThreadArray* mArray;
     /* 0x004 */ int mId;
@@ -522,11 +506,7 @@ ScriptValue ScriptObjValue(ScriptObj* t, int untilReturn) {
         result = gScriptNil;
     } else {
         int r;
-        while (true) {
-            r = t->Step();
-            if (r == 3) {
-                break;
-            }
+        while ((r = t->Step()) != 3) {
             if (r == 5) {
                 break;
             }
@@ -792,8 +772,14 @@ int ScriptObj::OpLoadLocal(int* args) {
 }
 
 int ScriptObj::OpLoadLocalAt(int* args) {
-    ScriptValue i = PopInt();
-    mStack.Push(*mStack.At(mFrame + i.ToInt()));
+    ScriptValue v;
+    v = mStack.Pop();
+    if (v.Tag() != 1) {
+        while (true) {
+        }
+    }
+    v = *mStack.At(mFrame + v.ToInt());
+    mStack.Push(v);
     return 0;
 }
 
@@ -825,12 +811,7 @@ int ScriptObj::OpPushSelf(int* args) {
 }
 
 int ScriptObj::OpStoreGlobal(int* args) {
-    ScriptValue v;
-    v = mStack.Pop();
-    if ((u32)v.mRaw == 0xFFFFFFFB) {
-        while (true) {
-        }
-    }
+    ScriptValue v = PopValue();
     ScriptGlobalSet(args[0], args[1], &v);
     return 0;
 }
@@ -841,17 +822,37 @@ int ScriptObj::OpLoadGlobal(int* args) {
 }
 
 int ScriptObj::OpStoreElement(int* args) {
-    ScriptValue v = PopValue();
-    ScriptValue obj = PopObject();
-    ScriptValue i = PopInt();
+    ScriptValue v = mStack.Pop();
+    if ((u32)v.mRaw == 0xFFFFFFFB) {
+        while (true) {
+        }
+    }
+    ScriptValue obj = mStack.Pop();
+    if (obj.Tag() != 0) {
+        while (true) {
+        }
+    }
+    ScriptValue i = mStack.Pop();
+    if (i.Tag() != 1) {
+        while (true) {
+        }
+    }
     SetScriptElement((ScriptObject*)ScriptValueText(&obj), i.ToInt(), v);
     return 0;
 }
 
 int ScriptObj::OpLoadElement(int* args) {
     ScriptValue e;
-    ScriptValue obj = PopObject();
-    ScriptValue i = PopInt();
+    ScriptValue obj = mStack.Pop();
+    if (obj.Tag() != 0) {
+        while (true) {
+        }
+    }
+    ScriptValue i = mStack.Pop();
+    if (i.Tag() != 1) {
+        while (true) {
+        }
+    }
     e = GetScriptElement((ScriptObject*)ScriptValueText(&obj), i.ToInt());
     mStack.Push(e);
     return 0;
@@ -966,7 +967,7 @@ int ScriptObj::OpCallObjectRotated(int* args) {
 }
 
 int ScriptObj::OpCallBuiltin(int* args) {
-    int id = args[0];
+    ScriptBuiltinEntry* e = &gScriptBuiltins[args[0]];
     int n = (s8)args[1];
     if (n == -1) {
         n = PopArgCount();
@@ -979,7 +980,8 @@ int ScriptObj::OpCallBuiltin(int* args) {
     for (int i = n - 1; i >= 0; i--) {
         argv[i] = mStack.Pop();
     }
-    mStack.Push(gScriptBuiltins[id].mFunc(n, argv));
+    ScriptValue r = e->mFunc(n, argv);
+    mStack.Push(r);
     return mState;
 }
 
@@ -1087,6 +1089,7 @@ int ScriptObj::OpMessage2(int* args) {
 }
 
 int ScriptObj::OpMessage3(int* args) {
+    ScriptValue m;
     char text[0x40];
     char text2[0x400];
     ScriptValue n = mStack.Pop();
@@ -1102,7 +1105,7 @@ int ScriptObj::OpMessage3(int* args) {
     n.ToInt();
     ScriptValueFormat(&s, text, mStrings);
     ScriptValue s2 = mStack.Pop();
-    ScriptValue m = mStack.Pop();
+    m = mStack.Pop();
     if (m.Tag() != 1) {
         while (true) {
         }
@@ -1346,13 +1349,13 @@ void ScriptObjStop(ScriptObj* t) {
     t->mState = 5;
     ThreadClock* clock = t->mArray->mA;
     if (clock->mOwnerThread == t) {
-        if (state == 3) {
-            ReleasePlayers__5SZoneFii(clock, t, 1);
-        } else {
+        if (state != 3) {
             clock->m4F0 = 1;
             ClockCall106E58(clock->m4E0);
             ReleasePlayers__5SZoneFii(clock, t, 2);
             clock->m4F0 = 0;
+        } else {
+            ReleasePlayers__5SZoneFii(clock, t, 1);
         }
     } else {
         t->Unwind(1);
