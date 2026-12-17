@@ -4,6 +4,20 @@
 // class targets. The unit's Creature vtable and RTTI are not written yet
 // (they wait for the shared Creature base). Placeholder names.
 // NONMATCHING: draft.
+// - alone/server __sinit: the original loads each class-name pointer by its own
+//   symbol (lis/addi per name), the form the client gets for names defined in
+//   another unit. With the names extern here, both sinits score 100%; defined
+//   here, MWCC pools them through ...rodata.0 (moving them, static, [1] arrays,
+//   one array, string literals: no change; only #pragma pool_data off file-wide
+//   helps, and it unpools the header statics too). So the names and strings are
+//   most likely a separate data-only unit (like client unk_08BB6C) that the
+//   alone/server splits fold into this one; server .rodata has the sinit float
+//   before the names, and alone puts gTechniqueClass in Creature_2's .data.
+// - fn_3_84C70: the original addresses the flags as (gTechniqueClass + 4) +
+//   idx*8 (addi 4 + lhzx; unk_055370 fn_3_553C4 has the same form); ours is add
+//   + lhz 4. Tried: u16/int/ref/pointer locals, index casts and locals, helpers
+//   returning a reference/pointer/value, the u8-flag shape of
+//   MotionStateCCTechnique, sub-struct views, other optimizer pragmas.
 #ifdef MODULE_ALONE
 #include "alone/Creature.h"
 #endif
