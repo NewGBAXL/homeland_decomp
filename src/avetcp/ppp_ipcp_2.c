@@ -21,7 +21,7 @@ s32 PP_fsm_close();
 s32 PP_fsm_down();
 s32 PP_fsm_start();
 s32 PP_fsm_reset();
-s32 PP_fsm_send();
+s32 PP_fsm_send(u8 *fsm, u8 code, u8 id, u32 bp);
 s16 PP_ntohopt();
 s32 dolcp_auth();
 s16 PP_pullup();
@@ -307,7 +307,7 @@ s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
             best = 4;
         }
     }
-    PP_fsm_send(arg0, (u8) best, FIELD(arg1, u8 *, 1), result);
+    PP_fsm_send(arg0, best, FIELD(arg1, u8 *, 1), result);
     return best != 2;
 }
 
