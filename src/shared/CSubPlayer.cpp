@@ -1,9 +1,10 @@
 // A sub player (client): the second local player on the same console,
 // summoned beside the main one. Placeholder names.
 // NONMATCHING: all 18 functions written, 17 match. The constructor loads
-// sInputMode with addi + lbz 0 in the original. The .data split still
-// starts at 0x8E10; 0x8E10-0x9030 is CPlayer's and 0x9030-0x90C0 is
-// CPlayerNetIDArray's (its matched source emits no .data).
+// sInputMode with addi + lbz 0 in the original (ours folds the low half
+// into the lbz). Tried: *sInputMode, a pointer or const u8& local, a u8
+// local, a plain (non-static) or const array, a one-field struct read
+// through an inline getter. .data scores 63% (not looked into).
 #ifdef MODULE_ALONE
 #define lbl_3_rodata_26B0C lbl_2_rodata_3A62C // link-all: the alone name (tools/linkall/map_nowhere.py)
 #endif
