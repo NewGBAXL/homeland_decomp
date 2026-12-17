@@ -16,6 +16,7 @@
 #include "game/Phenomenon.h"
 #include "game/ManualMsgSender.h"
 #include "game/Random.h"
+#include "game/STechnique.h"
 #include "game/main/mpsStream.h"
 
 #ifdef MODULE_ALONE
@@ -266,7 +267,7 @@ extern "C" {
 bool fn_4_16E90(SAbioBox* box, SCreature* by, int item);
 u8 fn_4_1702C(SAbioBox* box, SCreature* by);
 void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score);
-u8 fn_4_17214(SAbioBox* box, SCreature* by, int amount);
+u8 fn_4_17214(SAbioBox* box, SCreature* by, u16 amount);
 u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount);
 u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code);
 u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code);
@@ -373,7 +374,7 @@ extern "C" void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score) {
     box->OnScore(by, score);
 }
 
-extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, int amount) { // (narrowed to s16 for the heal)
+extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealHp(amount, VariantB(0xC1, by->unk2));
     u8 done = fn_4_173B0(box, by, p, 3);
     if (p) {
@@ -382,8 +383,6 @@ extern "C" u8 fn_4_17214(SAbioBox* box, SCreature* by, int amount) { // (narrowe
     return done;
 }
 
-#pragma push
-#pragma scheduling off
 extern "C" u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount) {
     Phenomenon* p = new PhenomenonHealPow(amount);
     u8 done = fn_4_173B0(box, by, p, 4);
@@ -392,10 +391,7 @@ extern "C" u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount) {
     }
     return done;
 }
-#pragma pop
 
-#pragma push
-#pragma scheduling off
 extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
     Phenomenon* p = new PhenomenonCondition(condition, 3);
     u8 done = fn_4_173B0(box, by, p, code);
@@ -404,41 +400,29 @@ extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
     }
     return done;
 }
-#pragma pop
 
 // Applies a phenomenon to the opener and sends the result (0x275).
-#pragma push
-#pragma opt_propagation off
-#pragma push
-#pragma optimization_level 1
 extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code) {
     u8 done = 0;
-    u8 buffer[0x2EE];
-    MsgWriter writer(buffer, 0x2EE);
-    u32 count = 0;
+    TechniqueMsg msg;
     if (p) {
         PhenomenonResult result;
         result.mFlags = 0;
         result.mDamageResult = 0;
         done = 1;
         by->Receive(p, &result, box);
-        if (count < 30) {
-            result.Write(&writer);
-            count++;
-        }
+        msg.Add(&result);
     }
     box->mZone->Touch();
     mpsStream* out = (mpsStream*)gSManualMsgSender.Begin(0x275);
     out->WriteS16(box->mId);
     out->WriteU8(code);
-    out->WriteU32(writer.Size());
-    out->WriteData(writer.Begin(), writer.Size());
+    out->WriteU32(msg.mWriter.Size());
+    out->WriteData(msg.mWriter.Begin(), msg.mWriter.Size());
     gSManualMsgSender.Send();
     box->OnPhenomenon(by, code, done);
     return done;
 }
-#pragma pop
-#pragma pop
 
 // An elemental hit on the opener (kinds 7-11: normal, fire, wind, cold, lightning).
 extern "C" u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power) {
@@ -460,7 +444,7 @@ extern "C" u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16
         p = new PhenomenonLightning(3, amount, 0x1E, power, AttackInfo(0x96, 1, 0xF0, 1, 0x14A, 1));
         break;
     default:
-        return 0;
+        HANG();
     }
     u8 done = fn_4_173B0(box, by, p, kind);
     if (p) {
