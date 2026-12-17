@@ -176,17 +176,12 @@ void PP_set_timer(u8 *arg0, s32 arg1) {
 
 
 
-/* Stops timer arg0 if it is running.
- * NONMATCHING (88%): the original branches over a blr (beq +8; blr) where
- * this gives bnelr. Nested or combined ifs, else-return, goto, do/while,
- * a switch and an inline helper all give bnelr or worse. The same
- * bCC +8; b shape shows in dhcp_timer and AT_DIX_Open. */
+/* Stops timer arg0 if it is running. */
 void PP_stop_timer(u8 *arg0) {
-    if (arg0 != NULL) {
-        if (arg0[0x18] == 1) {
-            arg0[0x18] = 0;
-        }
+    if (arg0 == NULL || arg0[0x18] != 1) {
+        return;
     }
+    arg0[0x18] = 0;
 }
 
 

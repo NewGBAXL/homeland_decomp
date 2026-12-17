@@ -139,13 +139,11 @@ typedef struct C760Buf { u8 *mData; u16 mLen; } C760Buf;
 void PP_trim_mbuf(u8 **arg0, u16 arg1) {
     C760Buf *temp_r5;
 
-    if (arg0 != NULL) {
-        temp_r5 = (C760Buf *) *arg0;
-        if (temp_r5 != NULL) {
-            if ((arg1 != 0) && (temp_r5->mLen >= arg1)) {
-                temp_r5->mLen = arg1;
-            }
-        }
+    if (arg0 == NULL || (temp_r5 = (C760Buf *) *arg0) == NULL) {
+        return;
+    }
+    if ((arg1 != 0) && (temp_r5->mLen >= arg1)) {
+        temp_r5->mLen = arg1;
     }
 }
 
