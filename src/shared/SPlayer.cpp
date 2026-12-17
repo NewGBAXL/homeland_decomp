@@ -638,8 +638,10 @@ void TellPlayer(SCreature* c, int cause) {
     u32 kept = 0;
     u32 all = 0;
     u32 lead = 0;
-    for (SCreature* m = c; m; m = m->GetLinked(1)) {
+    SCreature* m = c;
+    while (m) {
         if (m->mActive49) {
+            m = m->GetLinked(1);
             continue;
         }
         switch (m->unk2) {
@@ -667,12 +669,14 @@ void TellPlayer(SCreature* c, int cause) {
             all |= kFlagD;
             break;
         }
+        m = m->GetLinked(1);
     }
+    u8 ids[PLAYER_GRANTS];
     s8 granted[PLAYER_GRANTS];
+    int n = 0;
     for (int i = 0; i < PLAYER_GRANTS; i++) {
         granted[i] = 0;
     }
-    int n = 0;
     for (SCreature* m = c->GetLinked(1); m; m = m->GetLinked(1)) {
         if (!m->mActive49 && (m->mType & 0x10)) {
             for (int j = 0; j < 2; j++) {
@@ -691,7 +695,6 @@ void TellPlayer(SCreature* c, int cause) {
             }
         }
     }
-    u8 ids[PLAYER_GRANTS];
     for (int i = 0; i < PLAYER_GRANTS; i++) {
         if (granted[i]) {
             ids[n++] = i + 0x9D;
@@ -730,13 +733,14 @@ void TellPlayer(SCreature* c, int cause) {
                     EndHostMsg();
                 }
             } else {
+                u8 none[PLAYER_GRANTS]; // (the original sends an empty buffer of its own)
                 HostSendEscaped(p);
                 u16 id = p->mId;
                 if (BeginHostMsg(0x211)) {
                     HostWriteU16(id);
                     HostWriteU32(flags);
                     HostWriteSize(0);
-                    HostWriteData(granted, 0);
+                    HostWriteData(none, 0);
                     HostWriteS8(cause);
                     EndHostMsg();
                 }
