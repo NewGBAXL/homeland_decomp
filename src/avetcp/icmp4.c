@@ -173,45 +173,65 @@ s16 AT_ICMP4_Recv(u8 *arg0, s32 arg1, s32 arg2) {
 
 
 
-s16 AT_ICMP4_SendError(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3) {
-    s16 temp_r0;
-    s16 var_r3;
-    s16 temp_r28;
-    s32 temp_r5;
-    u8 *temp_r3;
+/* An IPv4 header (as in ip4.c). */
+typedef struct IpHdr {
+    u8 mVhl;     /* 0x00 */
+    u8 mTos;     /* 0x01 */
+    u16 mLen;    /* 0x02 */
+    u16 mId;     /* 0x04 */
+    u16 mFrag;   /* 0x06 */
+    u8 mTtl;     /* 0x08 */
+    u8 mProto;   /* 0x09 */
+    u16 mSum;    /* 0x0A */
+    u32 mSrc;    /* 0x0C */
+    u32 mDst;    /* 0x10 */
+} IpHdr;
 
-    if ((AT_IP4_IsAnyAddress(FIELD(arg1, s32 *, 0xC)) != 0) || (AT_IP4_IsLoopbackAddr(FIELD(arg1, s32 *, 0xC)) != 0) || (AT_IP4_IsBroadcast(FIELD(arg1, s32 *, 0xC), arg3) != 0)) {
-        return -1;
-    }
-    if (AT_IP4_IsBroadcast(FIELD(arg1, s32 *, 0x10), arg3) != 0) {
-        return -1;
-    }
-    temp_r3 = AT_VP_AllocBuffs();
-    if (temp_r3 == NULL) {
-        return -1;
-    }
-    var_r3 = arg2;
-    temp_r0 = (s16) ((FIELD(arg1, u8 *, 0) * 4) & 0x3C) + 8;
-    if (var_r3 < temp_r0) {
+/* An ICMP header's first word. */
+typedef struct IcmpHdr {
+    u8 mType;
+    u8 mCode;
+    u16 mSum;
+} IcmpHdr;
 
-    } else {
-        var_r3 = temp_r0;
+/* Sends the 8-byte ICMP error header icmp about the IP packet ip (len
+ * bytes) back to its source: the IP header and the first 8 bytes of
+ * its data follow. Never about packets from "any", loopback or a
+ * broadcast address, nor to a broadcast (RFC 1122 3.2.2). */
+s16 AT_ICMP4_SendError(u8 *icmp, u8 *pkt, s16 len, s32 ifn) {
+    IpHdr *ip = (IpHdr *)pkt;
+    IcmpHdr *h = (IcmpHdr *)icmp;
+    IoList *io;
+    s16 n; /* the IP header length */
+    s16 r;
+
+    if (AT_IP4_IsAnyAddress(ip->mSrc) != 0 || AT_IP4_IsLoopbackAddr(ip->mSrc) != 0 ||
+        AT_IP4_IsBroadcast(ip->mSrc, ifn) != 0) {
+        return -1;
     }
-    FIELD(temp_r3, s32 *, 4) = 0;
-    FIELD(temp_r3, s32 *, 8) = (s32) var_r3;
-    FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = var_r3;
-    AT_VP_SetVptrLocal(temp_r3 + ((FIELD(temp_r3, s32 *, 4) * 0xC) + 0x10), arg1);
-    FIELD(temp_r3, s32 *, 4) += 1;
-    FIELD(temp_r3, s32 *, 8) += 8;
-    FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = 8;
-    AT_VP_SetVptrLocal(temp_r3 + ((FIELD(temp_r3, s32 *, 4) * 0xC) + 0x10), arg0, 8);
-    temp_r5 = FIELD(temp_r3, s32 *, 4);
-    FIELD(temp_r3, s32 *, 4) = (s32) (temp_r5 + 1);
-    FIELD(arg0, s16 *, 2) = 0;
-    FIELD(arg0, s16 *, 2) = AT_IP4_DataChksum(temp_r3, 1, temp_r5);
-    temp_r28 = AT_IP4_Send(temp_r3, FIELD(arg1, s32 *, 0xC), FIELD(arg1, s32 *, 0x10), 0, 0, 0, 1);
-    AT_VP_FreeBuffs(temp_r3);
-    return temp_r28;
+    if (AT_IP4_IsBroadcast(ip->mDst, ifn) != 0) {
+        return -1;
+    }
+    io = (IoList *)AT_VP_AllocBuffs();
+    if (io == NULL) {
+        return -1;
+    }
+    n = (ip->mVhl & 0xF) << 2;
+    len = len < n + 8 ? len : n + 8;
+    io->mCount = 0;
+    io->unk8 = len;
+    io->mVecs[io->mCount].mLen = len;
+    AT_VP_SetVptrLocal(&io->mVecs[io->mCount].mCur, pkt);
+    io->mCount++;
+    io->unk8 += 8;
+    io->mVecs[io->mCount].mLen = 8;
+    AT_VP_SetVptrLocal(&io->mVecs[io->mCount].mCur, icmp);
+    io->mCount++;
+    h->mSum = 0;
+    h->mSum = AT_IP4_DataChksum(io, 1);
+    r = AT_IP4_Send(io, ip->mSrc, ip->mDst, 0, 0, 0, 1);
+    AT_VP_FreeBuffs(io);
+    return r;
 }
 
 
