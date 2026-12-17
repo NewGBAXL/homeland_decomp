@@ -3,6 +3,31 @@
 // NONMATCHING: all functions written except an unreferenced empty one at
 // 0x1EFD8; .text 94%. The weak TState<CControllablePlayer> Update, Enter
 // and Exit copies would need inline bodies in TState.h.
+// Open misses (2026-12-16):
+// - The constructor's 8th parameter reads as s16 in the original (lha from
+//   the stack slot's low half; this in r31): declaring it s16 matches the
+//   prologue, but the symbol name says int (header + symbols.txt change).
+// - CanWalk: the original tests mWarping with extsb. (s8 in StateCCP.h
+//   gives +0.14%); PadPressed(pad, 9) as an inline gets the run flag's
+//   shape but not its registers.
+// - CanAct, BumpDelay, BreakBind: the first field load is scheduled into
+//   the prologue in the original; no statement order, inline, local or
+//   optimizer pragma tried moves it.
+// - CanReach: IsDead is computed branch-free in the original (cntlzw;
+//   rlwnm), as in CCreature.cpp's fn_3_2469C at optimization_level 1;
+//   no O4 form tried (<=, !(>), u8/int returns, locals) gives it.
+// - BindMenuItemAttack/BmiRingAttack::Run: the stack is loaded before the
+//   technique 4 is stored. The callee is MenuTargetSelect's constructor;
+//   a new-expression gets the load order but stores 4 before the
+//   allocation.
+// - fn_3_1CFB0: lbl_3_data_1B0F0 (CZone's .data) is read as lis; addi;
+//   lbz 0; extsb (also in CMyPlayer_2); volatile, array, struct and inline
+//   reads did not reproduce it.
+// - fn_3_1D5C8: the compare tree (beq; bge; b; b) wants extra case labels
+//   (case 0/2: break gives 95.4%); none are evidenced, so not used.
+// - SetStats: GetLevelUp's from/to are passed unmasked (its parameters
+//   are int-like in the original; placeholder signature shared by four
+//   files).
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define lbl_3_data_5090 gProvideExpAmount // link-all: the alone name (tools/linkall/map_nowhere.py)
