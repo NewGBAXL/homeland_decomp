@@ -482,12 +482,12 @@ s32 AT_TCP_FreeSendWindow(u32 n, Tcb *t) {
     BufCursor dst;
     s16 id;
     u32 left;
-    s16 i;
     s32 k;
     u32 room;
     s16 len;
     u32 cnt;
     IoVec *v;
+    s16 i;
 
     id = TCB_INDEX(t);
     if ((u32)((t->mFlags2 >> 7) & 1) == 1) {

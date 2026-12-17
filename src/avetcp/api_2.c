@@ -927,8 +927,8 @@ s32 AT_TCP_Listen(s32 n, AveAddr* addr, s32 a, s32 b);
 
 
 s32 tcp_listen(s32 h, AveAddr* addr, s32 a, s32 b, TcpOpts* opts, TcpTimeouts* timeouts) {
-    AveAddr none;
     TcpOpts noOpts;
+    AveAddr none;
     TcpTimeouts noTimeouts;
     s32 r;
 
