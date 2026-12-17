@@ -75,7 +75,9 @@ void PP_pap_proc(u8 *arg0, s32 arg1);
 s32 PP_dopap_user(u8 *arg0, u8 *arg1, u8 *arg2);
 void PP_pap_down(u8 *arg0);
 void pap_timeout(u8 *arg0);
-s16 pap_request(u8 *arg0, u8 *arg1, u8 *arg2);
+struct PapFsm;
+struct PapFrame;
+s16 pap_request(struct PapFsm *fsm, u8 *hdr, struct PapFrame *bp);
 s16 pap_check(u8 *arg0, u8 *arg1, s32 arg2);
 u8 *pap_makereq(u8 *arg0);
 s32 PP_direct_pk_stat(void);
@@ -232,7 +234,7 @@ void PP_pap_proc(u8 *arg0, s32 arg1) {
         PP_trim_mbuf(&spC, (u16) sp12);
         switch ((s32) sp10) {                       /* irregular */
         case 1:
-            if (pap_request((u8 *)(arg0), (u8 *)((u8*)&sp10), (u8 *)(spC)) == 0) {
+            if (pap_request((struct PapFsm *)(arg0), (u8 *)((u8*)&sp10), (struct PapFrame *)(spC)) == 0) {
                 temp_r30_2 = FIELD(arg0, u8 **, 0xC);
                 FIELD(arg0, u8 *, 2) &= 0xFFFFFFEF;
                 if (!(FIELD(arg0, u8 *, 2) & 0x30)) {
@@ -338,143 +340,102 @@ void pap_timeout(u8 *arg0) {
 
 
 
-s16 pap_request(u8 *arg0, u8 *arg1, u8 *arg2) {
-    u8 *sp10;
-    u8 * var_r29_3;
-    s16 temp_r3_3;
-    s16 var_r0;
-    s16 var_r0_3;
-    s16 var_r0_5;
-    s16 var_r28_3;
-    s16 var_r29;
-    s32 temp_cr0_gt;
-    s32 temp_cr0_gt_2;
-    s32 var_r3;
-    s32 var_r3_2;
-    s32 var_r4;
-    s32 var_r4_2;
-    s8 **temp_r3_4;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *var_r28_2;
-    u8 *var_r29_2;
-    u8 *var_r30;
-    u8 *var_r31;
-    u8 temp_r3_5;
-    u8 var_r0_2;
-    u8 var_r0_4;
-    u8 var_r28;
+/* A received frame (an mbuf: the data pointer and the bytes left). */
+typedef struct PapFrame {
+    u8 *mData;
+    u16 mLen;
+} PapFrame;
 
-    var_r31 = NULL;
-    var_r30 = NULL;
-    sp10 = arg2;
-    if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-        var_r0 = -1;
-    } else {
-        var_r0 = (s16) PP_tpp_c;
-    }
-    if (var_r0 != -1) {
-        var_r31 = FIELD(AT_PppPapParam, u8 **, 0);
-        var_r29 = var_r0;
-        var_r28_2 = var_r31;
-loop_17:
-        temp_cr0_gt = var_r29 > 0;
-        var_r29 -= 1;
-        if (temp_cr0_gt != 0) {
-            var_r4 = 0;
-            var_r3 = 0;
-            if ((&sp10 != NULL) && (sp10 != NULL)) {
-                var_r3 = 1;
-            }
-            if ((var_r3 != 0) && ((u16) FIELD(sp10, u16 *, 4) > 1U)) {
-                var_r4 = 1;
-            }
-            if (var_r4 != 0) {
-                FIELD(sp10, u16 *, 4) -= 1;
-                temp_r3 = FIELD(sp10, u8 **, 0);
-                FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3 + 1);
-                var_r0_2 = *temp_r3;
-            } else if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-                var_r0_2 = -1U;
-            } else {
-                var_r0_2 = (u8) (s16) PP_tpp_c;
-            }
-            *var_r28_2 = var_r0_2;
-            var_r28_2 += 1;
-            goto loop_17;
-        }
-        *var_r28_2 = 0;
-    }
-    if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-        var_r0_3 = -1;
-    } else {
-        var_r0_3 = (s16) PP_tpp_c;
-    }
-    if (var_r0_3 != -1) {
-        var_r30 = FIELD(AT_PppPapParam, u8 **, 4);
-        var_r28_3 = var_r0_3;
-        var_r29_2 = var_r30;
-loop_36:
-        temp_cr0_gt_2 = var_r28_3 > 0;
-        var_r28_3 -= 1;
-        if (temp_cr0_gt_2 != 0) {
-            var_r4_2 = 0;
-            var_r3_2 = 0;
-            if ((&sp10 != NULL) && (sp10 != NULL)) {
-                var_r3_2 = 1;
-            }
-            if ((var_r3_2 != 0) && ((u16) FIELD(sp10, u16 *, 4) > 1U)) {
-                var_r4_2 = 1;
-            }
-            if (var_r4_2 != 0) {
-                FIELD(sp10, u16 *, 4) -= 1;
-                temp_r3_2 = FIELD(sp10, u8 **, 0);
-                FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3_2 + 1);
-                var_r0_4 = *temp_r3_2;
-            } else if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-                var_r0_4 = -1U;
-            } else {
-                var_r0_4 = (u8) (s16) PP_tpp_c;
-            }
-            *var_r29_2 = var_r0_4;
-            var_r29_2 += 1;
-            goto loop_36;
-        }
-        *var_r29_2 = 0;
-    }
+/* The PPP link the PAP machine belongs to: the LCP machine at 4 and the
+ * name the peer logged in with at 0x10C. */
+typedef struct PapPpp {
+    u8 unk0[4];
+    u8 mLcp[0x108];
+    u8 *mPeerName;
+} PapPpp;
+
+/* The PAP state machine (as PP_fsm_* see it). */
+typedef struct PapFsm {
+    u8 unk0[6];
+    u8 mRetry;
+    u8 unk7[5];
+    PapPpp *mPpp;
+} PapFsm;
+
+static inline s16 PapPullChar(PapFrame **bpp) {
+    return PP_pullup(bpp, &PP_tpp_c, 1) != 1 ? -1 : PP_tpp_c;
+}
+
+#define PAP_PULLCHAR(bpp)                                                    \
+    ((bpp) != NULL && *(bpp) != NULL && (*(bpp))->mLen > 1                   \
+         ? ((*(bpp))->mLen--, *(*(bpp))->mData++)                            \
+         : PapPullChar(bpp))
+
+/* 0 when the name and password check out (or nothing is checked). */
+static inline s16 PapVerify(u8 *user, u8 *pass) {
+    u8 *expect;
+
     if (ppp_open_mode & 2) {
-        if (AT_PPP_AUTH_GetPassword(var_r31) == 0) {
-            var_r0_5 = -1;
-        } else if (AT_strcmp(var_r30) != 0) {
-            var_r0_5 = -1;
-        } else {
-            goto block_43;
+        if ((expect = (u8 *)AT_PPP_AUTH_GetPassword(user)) == NULL) {
+            return -1;
         }
-    } else {
-block_43:
-        var_r0_5 = 0;
-    }
-    if (var_r0_5 == 0) {
-        FIELD(FIELD(arg0, u8 **, 0xC), u8 **, 0x10C) = var_r31;
-        var_r29_3 = (u8 *)" Welcome";
-        var_r28 = 2;
-    } else {
-        var_r29_3 = (u8 *)" Invalid username or password";
-        var_r28 = 3;
-    }
-    temp_r3_3 = AT_strlen(var_r29_3);
-    temp_r3_4 = PP_qdata(var_r29_3, temp_r3_3);
-    **temp_r3_4 = temp_r3_3 - 1;
-    PP_fsm_send(arg0, var_r28, FIELD(arg1, u8 *, 1), temp_r3_4);
-    if ((s16) var_r28 == 3) {
-        temp_r3_5 = FIELD(arg0, u8 *, 6);
-        if (temp_r3_5 != 0) {
-            FIELD(arg0, u8 *, 6) = (u8) (temp_r3_5 - 1);
-        } else {
-            PP_fsm_close(FIELD(arg0, u8 **, 0xC) + 4);
+        if (AT_strcmp(pass, expect) != 0) {
+            return -1;
         }
     }
-    return (s16) ((s16) var_r28 != 2);
+    return 0;
+}
+
+/* An Authenticate-Request: read the peer's name and password, check them
+ * and answer with an Ack (2, " Welcome") or a Nak (3); the message's
+ * first byte is overwritten with its length. Returns nonzero on a Nak.
+ * NONMATCHING (96.7%): register numbering, and the original extends the
+ * pulled byte to s16 (an extsh); an s32 PapPullChar returning
+ * (s16)PP_tpp_c gives 97.4 but the cast only steers. */
+s16 pap_request(PapFsm *fsm, u8 *arg1, PapFrame *bp) {
+    u8 *user = NULL;
+    u8 *pass = NULL;
+    u8 *cp;
+    u8 *msg;
+    s8 **mb;
+    s16 len;
+    s16 i;
+    u8 code;
+
+    if ((len = PapPullChar(&bp)) != -1) {
+        cp = user = ((u8 **)AT_PppPapParam)[0];
+        for (i = len; i-- > 0;) {
+            *cp++ = PAP_PULLCHAR(&bp);
+        }
+        *cp = 0;
+    }
+    if ((len = PapPullChar(&bp)) != -1) {
+        cp = pass = ((u8 **)AT_PppPapParam)[1];
+        for (i = len; i-- > 0;) {
+            *cp++ = PAP_PULLCHAR(&bp);
+        }
+        *cp = 0;
+    }
+    if (PapVerify(user, pass) == 0) {
+        fsm->mPpp->mPeerName = user;
+        msg = (u8 *)" Welcome";
+        code = 2;
+    } else {
+        msg = (u8 *)" Invalid username or password";
+        code = 3;
+    }
+    len = AT_strlen(msg);
+    mb = PP_qdata(msg, len);
+    **mb = len - 1;
+    PP_fsm_send(fsm, code, arg1[1], mb);
+    if (code == 3) {
+        if (fsm->mRetry != 0) {
+            fsm->mRetry--;
+        } else {
+            PP_fsm_close(fsm->mPpp->mLcp);
+        }
+    }
+    return code != 2;
 }
 
 
