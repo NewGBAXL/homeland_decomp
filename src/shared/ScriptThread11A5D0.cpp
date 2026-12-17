@@ -598,6 +598,7 @@ typedef int (ScriptObj::*OpHandler)(int* args);
 // RGBA colors, a flag and two doubles (3.0 and 0.5, as in sqrtf).
 u32 gScriptThreadColors[4] = {0xA40025FF, 0xFFD63FFF, 0x67CC67FF, 0x01000000};
 double gScriptThreadConsts[2] = {3.0, 0.5};
+#include "game/ServerPtmf.h" // server: three member-pointer constants follow
 
 static u8 sOpArgCount[0x40] = {
     0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 2, 2, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
