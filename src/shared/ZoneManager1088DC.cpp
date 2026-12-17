@@ -15,10 +15,8 @@
 // copy before every other argument; with the serial as `const int&`
 // ahead of it the order comes right (MoveAll 89 -> 93) but MoveZone drops,
 // as the original also loads VEC2_ZERO.x and .y before the other calls.
-// Leads outside this file: List10C::Add takes no argument in the original
-// (AddToList passes nothing in r4; with Add() it is exact); StartList's
-// last parameter is u16 (CommitMove passes mTarget unextended: 98.4%);
-// MoveMaps's cue is a pointer (cmplwi; the text SBC_A0888 shows).
+// Lead outside this file: MoveMaps's cue is a pointer (cmplwi; the text
+// SBC_A0888 shows).
 // StartList's fresh flag matches (99.2%) only through an int-returning
 // predicate helper, which was not kept.
 // MoveMaps, MovePlayers and MoveAll pass the zone a player is leaving to
@@ -110,10 +108,10 @@ class SCreature;
 struct PoolEntry10C;
 class List10C {
 public:
-    PoolEntry10C* Add(void* user);
+    PoolEntry10C* Add();
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
-    List10C(void* a, void* b, void* c, int d, u8 e, s16 f, s16 g, u8 h);
+    List10C(void* a, void* b, void* c, int d, u8 e, s16 f, u16 g, u8 h);
     ~List10C();
     int UseA();
     int UseB();
@@ -544,7 +542,7 @@ void StartList4(SZone* zone, int obj, int kind, int d) {
     SBC_108AFC((int)zone, obj, kind, d, SBC_10A43C(), 0xFFFF);
 }
 
-void StartList(SZone* zone, int obj, int kind, int d, s16 value, s16 g) {
+void StartList(SZone* zone, int obj, int kind, int d, s16 value, u16 g) {
     if (obj == -1) {
         HANG();
     }
@@ -558,7 +556,7 @@ void StartList(SZone* zone, int obj, int kind, int d, s16 value, s16 g) {
     if (!ok && zone == 0) {
         HANG();
     }
-    if ((u16)g != 0xFFFF || kind == 4) {
+    if (g != 0xFFFF || kind == 4) {
         ok = 1;
     }
     int map = zone != 0 ? *(int*)((u8*)zone + ZONE_MAP) : -1;
@@ -634,9 +632,8 @@ void AddToList(SCreature* c, void* b, u16 v, const f32* pos, const f32* dir, f32
     if (sNodePool.Find(c)) {
         HANG();
     }
-    void* user;
     sList->UseA();
-    PoolEntry10C* e = sList->Add(user);
+    PoolEntry10C* e = sList->Add();
     if (sList->m32 != 0) {
         e->Init(c, b, v, f, pos, dir);
     } else {

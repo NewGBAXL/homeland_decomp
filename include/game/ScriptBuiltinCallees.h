@@ -932,8 +932,8 @@ void* ListPoolOf__Fv(void);
 #define SBC_108964 ListPoolOf__Fv
 void StartList4__FP5SZoneiii(void*, int, int, int);
 #define SBC_108A9C StartList4__FP5SZoneiii
-int StartList__FP5SZoneiiiss(int, int, int, int, int, int);
-#define SBC_108AFC StartList__FP5SZoneiiiss
+int StartList__FP5SZoneiiisUs(int, int, int, int, int, int);
+#define SBC_108AFC StartList__FP5SZoneiiisUs
 void CommitList__Fv(void);
 #define SBC_108C1C CommitList__Fv
 int AddToList__FP9SCreaturePvUsPCfPCff(int, int, int, f32*, f32*, f32);
@@ -982,8 +982,8 @@ int SetNext__7List10CFP7List10C(void*, void*);
 #define SBC_10C6B4 SetNext__7List10CFP7List10C
 int Tick__7List10CFv(void*);
 #define SBC_10C6BC Tick__7List10CFv
-void* Add__7List10CFPv(void*, void*);
-#define SBC_10C6F4 Add__7List10CFPv
+void* Add__7List10CFv(void*, void*);
+#define SBC_10C6F4 Add__7List10CFv
 u8 RangeFilterRejects__FPvPv(void*, void*);
 #define SBC_10C79C RangeFilterRejects__FPvPv
 u8 ListHasPlayer__FP7List10C(void*);
@@ -4101,8 +4101,8 @@ void* ListPoolOf__Fv(void);
 #define SBC_108964 ListPoolOf__Fv
 void StartList4__FP5SZoneiii(void*, int, int, int);
 #define SBC_108A9C StartList4__FP5SZoneiii
-int StartList__FP5SZoneiiiss(int, int, int, int, int, int);
-#define SBC_108AFC StartList__FP5SZoneiiiss
+int StartList__FP5SZoneiiisUs(int, int, int, int, int, int);
+#define SBC_108AFC StartList__FP5SZoneiiisUs
 void CommitList__Fv(void);
 #define SBC_108C1C CommitList__Fv
 int AddToList__FP9SCreaturePvUsPCfPCff(int, int, int, f32*, f32*, f32);
@@ -4151,8 +4151,8 @@ int SetNext__7List10CFP7List10C(void*, void*);
 #define SBC_10C6B4 SetNext__7List10CFP7List10C
 int Tick__7List10CFv(void*);
 #define SBC_10C6BC Tick__7List10CFv
-void* Add__7List10CFPv(void*, void*);
-#define SBC_10C6F4 Add__7List10CFPv
+void* Add__7List10CFv(void*, void*);
+#define SBC_10C6F4 Add__7List10CFv
 u8 RangeFilterRejects__FPvPv(void*, void*);
 #define SBC_10C79C RangeFilterRejects__FPvPv
 u8 ListHasPlayer__FP7List10C(void*);

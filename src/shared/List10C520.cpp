@@ -66,13 +66,13 @@ class List10C {
 public:
     static void* operator new(unsigned long size);
     static void operator delete(void* p);
-    List10C(void* a, void* b, void* c, int d, u8 e, s16 f, s16 g, u8 h);
+    List10C(void* a, void* b, void* c, int d, u8 e, s16 f, u16 g, u8 h);
     ~List10C();
     int UseA();
     int UseB();
     void SetNext(List10C* next);
     int Tick();
-    ListNode10C* Add(void* user);
+    ListNode10C* Add();
     void Append(ListNode10C* node);
     void Merge(List10C* other);
 
@@ -89,7 +89,7 @@ public:
     /* 0x28 */ int mTimer;
     /* 0x2C */ s16 m2C;
     /* 0x2E */ u8 m2E;
-    /* 0x30 */ s16 m30;
+    /* 0x30 */ u16 m30;
     /* 0x32 */ u8 m32;
 };
 
@@ -102,7 +102,7 @@ void List10C::operator delete(void* p) {
     pool->Free(pool->IndexOf(p));
 }
 
-List10C::List10C(void* a, void* b, void* c, int d, u8 e, s16 f, s16 g, u8 h) {
+List10C::List10C(void* a, void* b, void* c, int d, u8 e, s16 f, u16 g, u8 h) {
     mCount = 0;
     mHead = 0;
     mTail = 0;
@@ -155,7 +155,7 @@ int List10C::Tick() {
     return mTimer;
 }
 
-ListNode10C* List10C::Add(void* user) {
+ListNode10C* List10C::Add() {
     ListNode10C* node = (ListNode10C*)PoolAlloc10C(0x28);
     if (node) {
         node = node->SetUser(this);
