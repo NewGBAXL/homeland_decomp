@@ -1,20 +1,31 @@
 // Ground-plane geometry helpers (alone unk_002CAC, server unk_002594,
-// client unk_002808, which has no CircleIntersect):
-// circle intersection, a random point in a triangle, the plane through
-// three points and the height on it, and a point-in-triangle test on the
-// x/z plane. Names are placeholders.
-// NONMATCHING: CircleIntersect and MakePlane: the original addresses all of
-// this file's constants (including sqrtf's 0.5/3.0) through one rodata
-// base register, as one pooled object; ours emits separate constants.
+// client unk_002808): circle intersection, a random point in a triangle,
+// the plane through three points and the height on it, and a
+// point-in-triangle test on the x/z plane. Names are placeholders.
 #include "types.h"
 #include "game/common.h"
 #include "game/Random.h"
-#include "fake_tgmath.h"
 
 extern "C" {
+double __frsqrte(double);
 f32 fn_80008950(const Vec2* v); // length (main.dol)
 f32 fn_8001AA98(Random* r, f32 lo, f32 hi); // lo..hi (main.dol)
 f32 fn_8001ABE4(Random* r);                  // 0..1 (main.dol)
+}
+
+// sqrtf with the Newton constants as literals (pooled with this unit's
+// other constants, unlike the MSL inline's static locals).
+static inline f32 SqrtF(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        double guess = __frsqrte((double)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
 }
 
 struct Plane {
@@ -22,8 +33,9 @@ struct Plane {
     f32 mD;
 };
 
-#ifndef MODULE_CLIENT
 // The intersections of the circle (c1, r1) with (c2, r2): 0 or 2 points.
+// The client's link stripped this (nothing calls it there); its constants
+// are still in the client's .rodata.
 int CircleIntersect(Vec2* p1, Vec2* p2, const Vec2* c1, const Vec2* c2, f32 r1, f32 r2) {
     Vec2 d;
     d.y = c2->y - c1->y;
@@ -42,17 +54,16 @@ int CircleIntersect(Vec2* p1, Vec2* p2, const Vec2* c1, const Vec2* c2, f32 r1, 
     if (disc < 0.0f) {
         return 0;
     }
-    f32 y1 = (-k * dy + sqrtf(disc)) / (2.0f * s);
-    f32 y2 = (-k * dy - sqrtf(disc)) / (2.0f * s);
-    f32 x1 = (-k * 0.5f - dy * y1) / dx;
-    f32 x2 = (-k * 0.5f - dy * y2) / dx;
+    f32 y1 = (-k * dy + SqrtF(disc)) / (2.0f * s);
+    f32 y2 = (-k * dy - SqrtF(disc)) / (2.0f * s);
+    f32 x1 = (-k / 2.0f - dy * y1) / dx;
+    f32 x2 = (-k / 2.0f - dy * y2) / dx;
     p1->x = x1 + c1->x;
     p1->y = y1 + c1->y;
     p2->x = x2 + c1->x;
     p2->y = y2 + c1->y;
     return 2;
 }
-#endif
 
 // A random point in the triangle (a, b, c).
 void RandomPointInTriangle(Vec2* out, const Vec2* a, const Vec2* b, const Vec2* c) {
@@ -110,7 +121,7 @@ void MakePlane(Plane* out, const Vec3* a, const Vec3* b, const Vec3* c) {
     f32 nx = a->y * (b->z - c->z) + b->y * (c->z - a->z) + c->y * (a->z - b->z);
     f32 ny = a->z * (b->x - c->x) + b->z * (c->x - a->x) + c->z * (a->x - b->x);
     f32 nz = a->x * (b->y - c->y) + b->x * (c->y - a->y) + c->x * (a->y - b->y);
-    f32 len = sqrtf(nx * nx + ny * ny + nz * nz);
+    f32 len = SqrtF(nx * nx + ny * ny + nz * nz);
     out->mNormal.x = nx / len;
     out->mNormal.y = ny / len;
     out->mNormal.z = nz / len;
