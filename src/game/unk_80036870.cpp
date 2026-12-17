@@ -1310,9 +1310,9 @@ static inline f32 TFHPlaneDist(const Vec& n, const Vec& a, const Vec& b) {
 // planes, culls the submitted polygons against the frustum (sphere of the
 // polygon's radius around its origin), sorts each pass's survivors, loads
 // the submitted lights and draws the three passes, then the fade.
-// Flips t (t = 1 - t) for the texture matrix (lbl_800F4DE0, the first
-// object in the unit's .rodata).
-static const Mtx sFlipMtx = {
+// Flips t (t = 1 - t) for the texture matrix: the first object in the
+// unit's .rodata (TFHSubstNodeMaterial reads it too).
+extern "C" const Mtx lbl_800F4DE0 = {
     {1.0f, 0.0f, 0.0f, 0.0f},
     {0.0f, -1.0f, 0.0f, 1.0f},
     {0.0f, 0.0f, 1.0f, 0.0f},
@@ -1328,7 +1328,7 @@ void fn_80037E6C() {
     for (u32 i = 0; i < 3; i++) {
         lbl_8048668C[i] = 0;
     }
-    GXLoadTexMtxImm(sFlipMtx, 0x39, GX_MTX3x4);
+    GXLoadTexMtxImm(lbl_800F4DE0, 0x39, GX_MTX3x4);
     ((TFHSubstNodeObjectCamera*)gTFHCamera)->Apply();
     cam = (TFHSubstNodeObjectCamera*)gTFHCamera;
     f32 aspect = (f32)lbl_801ACACC.mFbWidth / (f32)lbl_801ACACC.mEfbHeight;
