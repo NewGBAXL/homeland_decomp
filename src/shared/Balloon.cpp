@@ -599,6 +599,15 @@ static inline f32 SqrtF(f32 x) {
     volatile f32 y = (f32)(x * guess);
     return y;
 }
+
+// (as server unk_09DB68.cpp has them)
+static inline f32 Min(f32 limit, f32 v) {
+    return v < limit ? v : limit;
+}
+
+static inline f32 Max(f32 limit, f32 v) {
+    return v > limit ? v : limit;
+}
 #endif
 
 // Draws the balloons of the creatures around a point, farthest first:
@@ -607,7 +616,6 @@ static inline f32 SqrtF(f32 x) {
 extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight) {
     BalloonEntry entries[65];
     int count = 0;
-    f32 span = farHeight - nearHeight;
     for (ObjectRange r = ObjectRange(&gCamera); r.mCur < r.mEnd;) {
         CCreature* c = *r.mCur;
         r.Next();
@@ -630,14 +638,8 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
             e->mBalloon->mF8 = h;
             e->mHeight = h;
         } else {
-            f32 t = (e->mDistance - 10.0f) / range;
-            if (t >= 1.0f) {
-                t = 1.0f;
-            }
-            if (!(t > 0.0f)) {
-                t = 0.0f;
-            }
-            f32 h = nearHeight + t * span;
+            f32 t = Max(0.0f, Min(1.0f, (e->mDistance - 10.0f) / range));
+            f32 h = nearHeight + t * (farHeight - nearHeight);
             if (h < 128.0f) {
                 h = 128.0f;
             }
@@ -658,8 +660,9 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     GXGetProjectionv(sProjection);
     GXGetViewportv(sViewport);
     fn_8002FF78();
-    Vec3 eye(CAM(f32, 0x128), CAM(f32, 0x12C), CAM(f32, 0x130));
-    f32 yaw = CAM(f32, 0x1F4);
+    Camera* cam = &gCamera;
+    Vec3 eye(cam->mFollow.mCur.mFocus.x, cam->mFollow.mCur.mFocus.y, cam->mFollow.mCur.mFocus.z);
+    f32 yaw = cam->mFollow.mRoll;
     if (yaw > 0.0f) {
         yaw = 90.0f + yaw;
     } else {
@@ -683,8 +686,8 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     above.y = 100.0f + eye.y;
     above.z = eye.z;
     MakePlane((Plane*)sPlane, &eye, &side, &above);
-    sPlaneD = sPlane[0] * CAM(f32, 0x134) + sPlane[1] * CAM(f32, 0x138) +
-                    sPlane[2] * CAM(f32, 0x13C) + sPlane[3];
+    sPlaneD = sPlane[0] * cam->mFollow.mCur.mTarget.x + sPlane[1] * cam->mFollow.mCur.mTarget.y +
+              sPlane[2] * cam->mFollow.mCur.mTarget.z + sPlane[3];
     for (int i = 0; i < count; i++) {
         entries[i].mBalloon->Draw(entries[i].mOwner, (int)entries[i].mHeight);
     }
