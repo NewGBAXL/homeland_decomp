@@ -335,13 +335,14 @@ extern "C" bool fn_2_207E0(CCreature* c) {
 int CCreature::GetAttack(int hand) {
     s16 attack = (u8)GetForce();
     if (hand == 0 && fn_3_87650(this) && m20 > 0) {
-        int charge = m20;
-        if (mPower >= ChargeCost(mLevel, charge)) {
-            if (m20 <= 0) {
+        if (mPower >= ChargeCost(mLevel, m20)) {
+            int charge = m20;
+            if (charge <= 0) {
                 while (true) {
                 }
             }
-            attack = attack * (f32)(2.0 * (f32)pow((f32)charge, 0.5));
+            f32 root = pow((f32)charge, 0.5);
+            attack = attack * (f32)(2.0 * root);
         }
     }
     fn_3_877D4(&attack, V30());
@@ -364,8 +365,7 @@ static inline f32 RoundF(f32 x) {
 }
 
 int CCreature::GetDefense() {
-    int agility = (u8)GetAgility();
-    s16 defense = RoundF((agility + (u8)GetForce()) * 0.25f);
+    s16 defense = RoundF(((u8)GetAgility() + (u8)GetForce()) / 4.0f);
     fn_3_877D4(&defense, V34());
     return defense;
 }
@@ -1148,9 +1148,10 @@ extern "C" u8 fn_2_1F9DC(SpotSearch* search, SpotState* st, f32 size) {
 // checking along the way.
 u8 WalkTo(SCreature* creature, int area, Vec2* from, Vec2* to, int mode) {
     f32 step = 1.5f * fn_3_861A4(creature->Base());
+    f32 facing;
     f32 angle;
     fn_800087E0(&angle, from, to);
-    f32 facing = angle;
+    facing = angle;
     f32 length = fn_8000874C(from, to);
     if (!fn_3_87148(creature->Base(), (Camera*)area, from, mode) || !fn_3_87148(creature->Base(), (Camera*)area, to, mode)) {
         return 0;
@@ -1395,7 +1396,7 @@ void Creature::SetRank(s8 value) {
 #ifdef CREATURE_HOST
 extern const char* gCitizenNames[];
 
-static inline const char* const& CitizenName(int kind) {
+static inline const char* CitizenName(int kind) {
     if (kind == 0) {
         while (true) {
         }
