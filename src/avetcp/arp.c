@@ -21,7 +21,7 @@ void * AT_VP_AllocBuffs();
 s16 AT_DL_RawSend();
 s16 AT_DL_Get_MacAddress(s16 a, s16 b, u8 *c);
 s16 AT_DL_Get_MacAddressLen(s16 a, s16 b);
-s32 AT_DL_Close(s16 n, s32 a);
+s32 AT_DL_Close(s16 n, s16 a); /* dl.c takes an s32 handle; the original arp passes h unextended */
 s16 AT_DL_Open(s16 n, s32 a, s16 b, u8 *c);
 s32 AT_TASK_ResetTimer();
 s32 AT_TASK_SetTimer();
@@ -800,6 +800,20 @@ s32 AT_ARP_AddAddr(s16 arg0, s32 arg1) {
 
 
 
+/* The first unused entry of the table, or NULL. */
+static inline ArpEnt *ArpFindFree(ArpEnt *e, s16 n) {
+    s16 i = 0;
+
+    while (i < n) {
+        if (e->mUsed == 0) {
+            return e;
+        }
+        i++;
+        e++;
+    }
+    return NULL;
+}
+
 s16 AT_ARP_Open(ifn, a1, a2, a3, hwlen, hw, plen, proto)
     s16 ifn;
     s16 a1;
@@ -812,7 +826,6 @@ s16 AT_ARP_Open(ifn, a1, a2, a3, hwlen, hw, plen, proto)
 {
     ArpEnt *e;
     s16 h;
-    s16 i;
     ArpEnt *base;
     s16 r;
     s16 idx;
@@ -827,17 +840,8 @@ s16 AT_ARP_Open(ifn, a1, a2, a3, hwlen, hw, plen, proto)
     if (h < 0) {
         return h;
     }
-    i = 0;
-    e = base = ((ArpGlob *)AT_ArpParam)->mTable;
-    while (i < ((ArpGlob *)AT_ArpParam)->mCount) {
-        if (e->mUsed == 0) {
-            goto found;
-        }
-        i++;
-        e++;
-    }
-    e = NULL;
-found:
+    base = ((ArpGlob *)AT_ArpParam)->mTable;
+    e = ArpFindFree(base, ((ArpGlob *)AT_ArpParam)->mCount);
     if (e == NULL) {
         AT_DL_Close(ifn, h);
         return -0x10D;
