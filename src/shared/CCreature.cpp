@@ -3963,7 +3963,9 @@ extern "C" void fn_3_283A4(CCreature* c, const u8* msg) {
 }
 
 extern "C" void fn_3_283C8(CCreature* c, const u8* msg) {
-    PlaySoundAt(*(const int*)(msg + 4), c->GetPosition(), msg[8], *(const s16*)(msg + 0xA));
+    u8 volume = msg[8];
+    s16 delay = *(const s16*)(msg + 0xA);
+    PlaySoundAt(*(const int*)(msg + 4), c->GetPosition(), volume, delay);
 }
 
 #pragma push
