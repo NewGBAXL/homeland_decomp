@@ -353,7 +353,6 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
     void* image;
     s32 fx;
     s32 fy;
-    char c;
 
     if (lbl_804D7CD8 == 0) {
         return 0;
@@ -363,33 +362,33 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
     s16 py = y << 4;
     s16 pz = z << 4;
     s16 px = x << 4;
-    while ((c = *text) != 0) {
-        if ((u8)c >= 0xB0 && (u8)c <= 0xBF) {
-            fn_8002E798((u8)c - 0xB0);
+    while (*text != 0) {
+        if ((u8)*text >= 0xB0 && (u8)*text <= 0xBF) {
+            fn_8002E798((u8)*text - 0xB0);
             text++;
             continue;
         }
-        if (c == '#') {
+        if (*text == '#') {
             if (text[1] >= '0' && text[1] <= '9') {
-                u16 color = (u16)(text[1] - '0') * 10;
+                u16 color = (u16)((u8)text[1] - '0') * 10;
                 if (text[2] >= '0' && text[2] <= '9') {
-                    fn_8002E798(color + (u16)(text[2] - '0'));
+                    fn_8002E798(color + (u16)((u8)text[2] - '0'));
                 }
             }
             text += 3;
             continue;
         }
-        if (c == '\n') {
+        if (*text == '\n') {
             advance = 0;
             text++;
-            py = py + lbl_804D7CE6 + lbl_804D7CDC;
+            py += lbl_804D7CE6 + lbl_804D7CDC;
             continue;
         }
         int space = lbl_804D7CE4;
         u16 code;
         int narrow;
-        if (IsLeadByte((u8)c)) {
-            code = ((u8)c << 8) + (u8)text[1];
+        if (IsLeadByte((u8)*text)) {
+            code = ((u8)*text << 8) + (u8)text[1];
             if (code == 0x81CE) {
                 advance += 0x30;
                 text += 2;
@@ -405,7 +404,7 @@ extern "C" int fn_8002D9D8(s16 x, int y, s16 z, const char* text) {
             }
             narrow = 0;
         } else {
-            code = (u8)c;
+            code = (u8)*text;
             narrow = 1;
         }
         text = fn_8002DD7C(text, &image, &fx, &fy, &width);
@@ -444,10 +443,10 @@ extern "C" const char* fn_8002DD7C(const char* text, void** image, s32* x, s32* 
         {0, 0, 0},
     };
     char c = *text;
-    bool found = false;
 
     if (IsLeadByteI((u8)c)) {
-        u16 code = ((u8)c << 8) | (u8)text[1];
+        bool found = false;
+        u16 code = ((u8)c << 8) + (u8)text[1];
         for (int i = 0; ranges[i].first != 0; i++) {
             if (code >= ranges[i].first && code <= ranges[i].last) {
                 u16 cell = code + ranges[i].index - ranges[i].first;
@@ -560,23 +559,23 @@ extern "C" int fn_8002E2DC(s16 x, int y, s16 z, const char* text) {
         return 0;
     }
     SetFontVtxFmt();
-    int narrow;
-    s16 px;
-    int advance;
-    s16 py;
-    s16 pz;
-    px = x << 4;
-    py = y << 4;
-    pz = z << 4;
-    advance = 0;
+    int advance = 0;
+    s16 py = y << 4;
+    s16 pz = z << 4;
+    s16 px = x << 4;
     while (*text != 0) {
         if (*text == '\n') {
             advance = 0;
             text++;
-            py = lbl_804D7CDC + (lbl_804D7CE6 + py);
+            py += lbl_804D7CE6 + lbl_804D7CDC;
             continue;
         }
-        narrow = !IsLeadByte((u8)*text);
+        int narrow;
+        if (IsLeadByte((u8)*text)) {
+            narrow = 0;
+        } else {
+            narrow = 1;
+        }
         text = fn_8002E5A0(text, &image, &fx, &fy, &width);
         fn_8002D390(image, 0, 2);
         fn_8002E4CC(px + advance, py, pz, fx, fy);
