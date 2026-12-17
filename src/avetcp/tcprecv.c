@@ -701,7 +701,7 @@ findpcb:
             todrop--;
         }
         if (todrop > tlen || (todrop == tlen && !(tiflags & 1))) {
-            if (!(tiflags & 1) || tlen != todrop + 1) {
+            if (!(tiflags & 1) || todrop != tlen + 1) {
                 goto dropafterack;
             }
             tiflags &= ~1;
