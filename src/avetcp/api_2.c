@@ -345,14 +345,7 @@ s16 udp_open(AveAddr* local, s32 a, AveAddr* remote, s32 b, s32 c, RecvCallback 
 
 
 
-s32 AT_API_UdpRecv(list, from, to, port, cb, n)
-IoList* list;
-AveAddr* from;
-AveAddr* to;
-s16 port;
-RecvCallback cb;
-s32 n;
-{
+s16 AT_API_UdpRecv(IoList* list, AveAddr* from, AveAddr* to, u16 port, RecvCallback cb, s16 n) {
     UdpRecvInfo info;
 
     info.mHandle = n | 0x400;

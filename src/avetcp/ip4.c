@@ -170,10 +170,10 @@ s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
     IoList *list;
     RawSock *e;
     IpState *ip;
-    u32 hlen;
     u32 total;
     s16 dlen;
     s16 reasm;
+    u32 hlen;
     s16 handled;
     s16 i;
     s16 rc;
@@ -318,13 +318,13 @@ s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s32 len, s32 ifin) {
     s16 dlen;
     s16 ifno;
     s16 mtu;
+    u16 size;
     s16 rem;
     s16 units;
     s16 n;
     s16 tail;
     s16 rc;
     u16 flags;
-    u16 size;
     u8 hlen;
     s16 off;
     u8 df;

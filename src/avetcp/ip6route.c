@@ -1980,8 +1980,8 @@ s16 AT_IP6_GetScope(u8 *arg0) {
 
 
 s16 AT_IP6_GetIfMacAddr(s32 arg0, s16 arg1, s16 arg2) {
-    s16 n;
     u8 *ifp;
+    s16 n;
 
     if (arg2 < 0 || arg2 >= *(s16 *)(AT_Ip6RouteParam + 2)) {
         ifp = NULL;

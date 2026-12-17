@@ -609,9 +609,9 @@ s32 AT_IP4_RecvRD(u32 dst, u32 gw, s32 mask, u16 flags, u32 oldgw) {
 s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
     u8 *t;
     u8 *e;
-    u8 *slot;
     s16 i;
     s16 idx;
+    u8 *slot;
     s16 max;
     s16 n;
 
