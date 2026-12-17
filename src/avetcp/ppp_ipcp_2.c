@@ -202,12 +202,39 @@ s32 ipcp_nak(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 
+/* Whether an option type is in the 0x80..0x8F range. */
+static inline s32 IpcpIsExtType(u32 type) {
+    return type >= 0x80 && type < 0x90;
+}
+
+/* The mask bit number of an option type (0x80..0x8F take bits 8..23). */
+static inline u32 IpcpTypeBit(u32 type) {
+    if (type < 8) {
+        return type;
+    }
+    if (IpcpIsExtType(type)) {
+        return type - 0x78;
+    }
+    return 0;
+}
+
+/* The IPCP options in o as a new mbuf chain (0: none). */
+static inline u32 IpcpBuildOpts(u8 *o) {
+    u32 bp;
+
+    bp = 0;
+    bp = PP_alloc_mbuf_work(0);
+    if (bp == 0) {
+        return 0;
+    }
+    ipcp_makeoptions((u8 *)&bp, (s32)o, *(s16 *)o);
+    return bp;
+}
+
 s32 ipcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
-    u32 copy;
     u8 *st;
     s16 bad;
     u32 cur;
-    u32 buf;
     s16 c;
     s16 d;
 
@@ -216,14 +243,7 @@ s32 ipcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
         return -1;
     }
     st = FIELD(arg0, u8 **, 0x30);
-    buf = copy = 0;
-    buf = PP_alloc_mbuf_work(0);
-    if (buf == 0) {
-    } else {
-        ipcp_makeoptions((u8 *)&buf, (s32)(st + 0x28), *(s16 *)(st + 0x28));
-        copy = buf;
-    }
-    cur = copy;
+    cur = IpcpBuildOpts(st + 0x28);
     if (*(s16 *)(arg1 + 2) != (u16)PP_len_p(cur)) {
         bad = 1;
     } else {
@@ -251,8 +271,6 @@ s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
     s32 left;
     u8 opt[4];
     s16 rc;
-    u32 type;
-    s32 inRange;
     u8 n;
 
     best = 2;
@@ -277,20 +295,7 @@ s16 ipcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
             best = rc;
         }
         if (rc != 4) {
-            type = opt[0];
-            if (type < 8) {
-            } else {
-                inRange = 0;
-                if (type >= 0x80 && type < 0x90) {
-                    inRange = 1;
-                }
-                if (inRange) {
-                    type -= 0x78;
-                } else {
-                    type = 0;
-                }
-            }
-            ctx->mMask |= 1 << type;
+            ctx->mMask |= 1 << IpcpTypeBit(opt[0]);
         }
         ipcp_option((u8 **) &result, (u8 *) &ctx->mMask, opt[0], opt[1], (s32) &arg2);
     }
@@ -313,8 +318,6 @@ s32 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
     s32 rc;
     s16 left;
     s16 v;
-    u32 type;
-    s32 inRange;
 
     rc = 2;
     left = arg3[1] - 2;
@@ -461,20 +464,7 @@ s32 ipcp_check(s32 arg0, IpcpCtx *ctx, IpcpOpts *o, u8 *arg3, s16 arg4) {
         rc = 4;
         break;
     }
-    type = arg3[0];
-    if (type < 8) {
-    } else {
-        inRange = 0;
-        if (type >= 0x80 && type < 0x90) {
-            inRange = 1;
-        }
-        if (inRange) {
-            type -= 0x78;
-        } else {
-            type = 0;
-        }
-    }
-    if (!(o->mMask & (1 << type))) {
+    if (!(o->mMask & (1 << IpcpTypeBit(arg3[0])))) {
         rc = 4;
     }
     if (left < 0) {

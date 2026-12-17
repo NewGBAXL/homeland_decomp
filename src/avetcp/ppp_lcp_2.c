@@ -132,16 +132,32 @@ s32 lcp_nak(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 /* Does the peer's option list (arg2) match the one we would send? */
-s32 lcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
-    u8 *mine;
-    u8 *opts;
-    s16 diff;
+/* The options in st's LCP block as a new mbuf chain (0: none). */
+static inline u8 *LcpBuildOpts(u8 *o) {
+    u8 *bp;
     s16 mask;
     s16 i;
+    u8 *ids;
+
+    bp = 0;
+    bp = PP_alloc_mbuf_work(0);
+    if (bp == 0) {
+        return 0;
+    }
+    mask = *(s16 *)o;
+    for (i = 1, ids = lcp_option_length + 1; i <= 8; ids++, i++) {
+        if (mask & (1 << i)) {
+            lcp_option(&bp, o, i, *ids, 0);
+        }
+    }
+    return bp;
+}
+
+s32 lcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
+    u8 *mine;
+    s16 diff;
     s16 a;
     s16 b;
-    u8 *ids;
-    u8 *built;
     u8 *st;
 
     diff = 0;
@@ -149,19 +165,7 @@ s32 lcp_ack(u8 *arg0, u8 *arg1, u32 arg2) {
         return -1;
     }
     st = *(u8 **)(arg0 + 0x30);
-    opts = built = 0;
-    opts = PP_alloc_mbuf_work(0);
-    if (opts == 0) {
-    } else {
-        mask = *(s16 *)(st + 0x1C);
-        for (i = 1, ids = lcp_option_length + 1; i <= 8; ids++, i++) {
-            if (mask & (1 << i)) {
-                lcp_option(&opts, st + 0x1C, i, *ids, 0);
-            }
-        }
-        built = opts;
-    }
-    mine = built;
+    mine = LcpBuildOpts(st + 0x1C);
     if (*(s16 *)(arg1 + 2) != PP_len_p(mine)) {
         diff = 1;
     } else {

@@ -105,7 +105,7 @@ s16 createHeader(u8* frame, u8* dst, u8* src, u16 ethertype, u8 code, u16 sessio
 
 s16 createPADR(PppoeSession* s);
 s16 createPADI(PppoeSession* s);
-s32 pppoendi_ethSend(void* frame, u16 len); /* ethif.c */
+s16 pppoendi_ethSend(void* frame, u16 len); /* ethif.c */
 void pppoendi_dispEthernet(int a); /* ethif.c; given 0, as in pppoe_2 */
 
 /* The end-of-list tag at p (4 bytes). */
@@ -527,9 +527,10 @@ s16 discoveryRecv(u8* frame, u16 len) {
             parsePADTTag(s, tags, size);
             if (s->mState == 4) {
                 s->mState = 5;
-                if (createPacket(s) >= 0) {
-                    result = pppoendi_ethSend(s->mFrame, s->mFrameLen);
+                if (createPacket(s) < 0) {
+                    break;
                 }
+                result = pppoendi_ethSend(s->mFrame, s->mFrameLen);
             } else {
                 if (s->mState != -1) {
                     pppoendi_dispEthernet(0);

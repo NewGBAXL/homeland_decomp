@@ -299,16 +299,13 @@ u16 PP_cksum(u8 *p, u8 *pkt, u16 len) {
  * complement sum, as 16-bit big-endian words; an odd last byte is
  * padded with a zero. */
 s32 PP_ChksumMbuf(s32 sum, u8 *buf, u16 len) {
-    u16 n = FIELD(buf, u16 *, 4);
-    u8 *d = FIELD(buf, u8 **, 0);
+    u16 n;
     u16 last;
     s32 odd;
+    u8 *d = FIELD(buf, u8 **, 0);
     s16 m;
 
-    if (n < len) {
-    } else {
-        n = len;
-    }
+    n = (FIELD(buf, u16 *, 4) < len ? FIELD(buf, u16 *, 4) : len);
     m = n;
     if ((s16)n & 1) {
         last = d[(s16)n - 1];

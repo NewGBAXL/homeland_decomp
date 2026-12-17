@@ -463,13 +463,15 @@ s32 AT_DIX_CtlMulti(s16 arg0, s16 arg1, u8 *arg2) {
     if (arg0 < 0 || arg0 >= st->mProtoCount) {
         return -0x111;
     }
-    p = &st->mProtos[arg0];
+    p = st->mProtos;
+    p += arg0;
     if (p->mUsed == 0) {
         return -2;
     }
     type = p->mType;
     if (type == 0x800 || type == 0x86DD) {
-        d = (DixDriver *)(*(u8 **)((u8 *)st + 8) + p->mKey * 0x1C);
+        d = *(DixDriver **)((u8 *)st + 8);
+        d += p->mKey;
         if (d->mJoin == 0) {
             return -0x111;
         }
@@ -488,14 +490,13 @@ s32 AT_DIX_CtlMulti(s16 arg0, s16 arg1, u8 *arg2) {
             mac[4] = arg2[0xE];
             mac[5] = arg2[0xF];
         }
-        switch (arg1) {
-        case 1:
+        if (arg1 == 1) {
             return d->mJoin(p->mKey, mac);
-        case 2:
-            return d->mLeave(p->mKey, mac);
-        default:
-            return -2;
         }
+        if (arg1 == 2) {
+            return d->mLeave(p->mKey, mac);
+        }
+        return -2;
     } else {
         return -2;
     }
