@@ -1264,7 +1264,7 @@ f32 CreatureDistance(CCreature* a, CCreature* b); // (placeholder)
 void CMyPlayer::VE8(CCreature* monster) {
     CPlayer::VE8(monster);
     CameraFollow* f = &gCamera.mFollow;
-    if (((u8*)&gCamera)[CAM_OFS(0x1B4)] && CreatureDistance(this, monster) >= 8.0f) {
+    if (f->mZoomed && CreatureDistance(this, monster) >= 8.0f) {
         u8 keep = 0;
         if (unk72D && unk730 >= 4) {
             keep = 1;
@@ -2498,7 +2498,7 @@ static inline u8 SameColor(const Color& a, const Color& b) {
 extern "C" void fn_3_302BC(CMyPlayer* p) {
     p->mModel->Position();
     CameraFollow* f = &gCamera.mFollow;
-    CCreature* followed = *(CCreature**)((u8*)&gCamera + CAM_OFS(0x1FC));
+    CCreature* followed = f->mFollowed;
     if (followed) {
         f32 z = followed->mModel->Position().z;
         AppearanceCCreature* model = followed->mModel;
@@ -2526,8 +2526,8 @@ extern "C" void fn_3_302BC(CMyPlayer* p) {
     }
     fn_3_9D98C(&p->unk72C);
     fn_3_17478(f);
-    if (!*(u32*)((u8*)f + 4)) {
-        f32 height = *(f32*)((u8*)f + 0xE4);
+    if (!f->mOverride) {
+        f32 height = f->mRoll;
         fn_3_17074(gCamera.GetField(), height);
     }
     UpdateFieldShown();
