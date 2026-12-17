@@ -162,7 +162,7 @@ public:
 };
 class CSubPlayer : public CControllablePlayer {
 public:
-    CSubPlayer(int id, int a, int b, int c, int d, int e, int f, int type, int g);
+    CSubPlayer(int id, int a, int b, int c, int d, int e, s16 f, int type, int g);
     virtual int VD0();
     virtual PlayerData* GetData();
     virtual void StartWalk();
@@ -278,7 +278,7 @@ CCreature* CreateMyPlayer(int id, int a, int b, int c, int d, int e, int f, int 
     return gLocalPlayer = new CMyPlayer(id, a, b, c, d, e, f, g, h, i);
 }
 
-CCreature* CreateSubPlayer(int id, int a, int b, int c, int d, int e, int f, int type, int g) {
+CCreature* CreateSubPlayer(int id, int a, int b, int c, int d, int e, s16 f, int type, int g) {
     return gSubPlayer = new CSubPlayer(id, a, b, c, d, e, f, type, g);
 }
 

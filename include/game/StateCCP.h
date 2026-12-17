@@ -285,7 +285,7 @@ public:
         virtual TState<CControllablePlayer>* Get(); // fn_3_1C364
     };
 
-    CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, int f, const u8* techs);
+    CControllablePlayer(int id, int type, int a, int b, int c, int d, int e, s16 f, const u8* techs);
     void UpdateShownHp();    // fn_3_1AAC8: eases the shown HP toward the HP (placeholder)
     void UpdateShownPower(); // fn_3_1ABC4 (placeholder)
     void SetControlLater(int a, int b); // fn_3_1ADD8 (placeholder)
