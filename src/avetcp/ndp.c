@@ -308,7 +308,7 @@ s16 AT_NDP_DAD(s32 arg0, s32 arg1) {
     s16 temp_r31;
     u8 *temp_r3;
 
-    if (AT_IP6_IsAnycast() != 0) {
+    if (AT_IP6_IsAnycast(arg0, arg1) != 0) {
         return -0x10E;
     }
     temp_r3 = AT_VP_AllocBuffs();

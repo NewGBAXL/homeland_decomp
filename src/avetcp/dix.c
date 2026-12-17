@@ -201,7 +201,7 @@ static inline ArpCache *ArpCacheFind(ArpCacheGlob *g, u8 len, u8 *addr) {
 
     c = g->mAddrs;
     for (k = g->mAddrCount; k > 0; k--, c++) {
-        if (c->mLen == len && c->mUsed != 0 && AT_memcmp(c->mAddr, addr) == 0) {
+        if (c->mLen == len && c->mUsed != 0 && AT_memcmp(c->mAddr, addr, len) == 0) {
             return c;
         }
     }
