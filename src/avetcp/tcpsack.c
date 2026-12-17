@@ -477,11 +477,25 @@ static inline void TcpTimeWait(TcpInCb *t) {
 }
 
 /* The timed-segment list as AT_TCP_SackdInsert sees it: up to 32 entries at 0x330. */
+/* The SACK scoreboard: the blocks the peer has reported, in order. Each
+ * has its range, how far its following hole has been resent (mRxmit) and
+ * when. The three words before the blocks are the same record for the
+ * cumulatively acknowledged data, so mEnts[i - 1] reaches them for i == 0. */
+typedef struct SackBlk {
+    u32 mStart;
+    u32 mEnd;
+    u32 mRxmit;
+    s32 mTime;
+} SackBlk;
+
 typedef struct TcbTimedTab {
     u8 pad[0x320];
-    s16 mCount;
-    u8 pad322[0x330 - 0x322];
-    TcbTimed mEnts[32];
+    s16 mCount;                /* 0x320: the last block (-1: none) */
+    u8 pad322[2];
+    u32 mAckEnd;               /* 0x324: acknowledged up to here */
+    u32 mAckRxmit;             /* 0x328 */
+    s32 mAckTime;              /* 0x32C */
+    SackBlk mEnts[32];         /* 0x330 */
 } TcbTimedTab;
 
 void AT_TCP_SackdInsert(u8 *arg0, s16 pos, s32 seq, s32 end) {
@@ -495,10 +509,10 @@ void AT_TCP_SackdInsert(u8 *arg0, s16 pos, s32 seq, s32 end) {
         for (i = t->mCount; i >= pos; i--) {
             t->mEnts[i + 1] = t->mEnts[i];
         }
-        t->mEnts[pos].mSeq = seq;
-        t->mEnts[pos].mTime = end;
+        t->mEnts[pos].mStart = seq;
         t->mEnts[pos].mEnd = end;
-        t->mEnts[pos].mC = ((Tcb *)arg0)->mNow;
+        t->mEnts[pos].mRxmit = end;
+        t->mEnts[pos].mTime = ((Tcb *)arg0)->mNow;
         t->mCount++;
     }
 }
@@ -616,299 +630,168 @@ s16 AT_TCP_SackdCheckSndMax(u8 *arg0, s32 now) {
 
 
 
-void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 arg3) {
-    s16 temp_r3_2;
-    s16 temp_r3_3;
-    s16 temp_r5_2;
-    s16 temp_r6_3;
-    s16 temp_r6_5;
-    s16 temp_r6_7;
-    s16 temp_r7_2;
-    s16 temp_r7_4;
-    s16 temp_r7_6;
-    s16 temp_r7_8;
-    s16 var_r29;
-    s16 var_r30;
-    s16 var_r4;
-    s16 var_r9;
-    s16 var_r9_2;
-    s16 var_r9_3;
-    u8 * temp_r4_3;
-    s32 temp_r0;
-    s32 temp_r10;
-    s32 temp_r11;
-    s32 temp_r3;
-    s32 temp_r3_4;
-    s32 temp_r3_5;
-    s32 temp_r3_6;
-    s32 temp_r3_7;
-    s32 temp_r4;
-    s32 temp_r5;
-    s32 temp_r6;
-    s32 temp_r6_2;
-    s32 temp_r6_4;
-    s32 temp_r6_6;
-    s32 temp_r6_8;
-    s32 temp_r7;
-    s32 temp_r7_3;
-    s32 temp_r7_5;
-    s32 temp_r7_7;
-    s32 temp_r7_9;
-    s32 temp_r8;
-    s32 temp_r8_2;
-    s32 temp_r9;
-    s32 temp_r9_2;
-    u8 *temp_r4_2;
-    u8 *temp_r4_4;
-    u8 *var_r10;
-    u8 *var_r10_2;
-    u8 *var_r10_3;
-    u8 *var_r11;
-    u8 *var_r11_2;
-    u8 *var_r11_3;
-    u8 *var_r31;
-    u8 *var_r3;
-    u8 *var_r4_2;
-    u8 *var_r7;
-    u8 *var_r8;
+/* Drops block k from the scoreboard. */
+static inline void SackDelete(TcbTimedTab *b, s16 k) {
+    s16 i;
 
-    if ((FIELD(arg1, s32 *, 8) - FIELD(arg0, s32 *, 0x324)) > 0) {
-loop_1:
-        if ((s16) FIELD(arg0, s16 *, 0x320) >= 0) {
-            temp_r4 = FIELD(arg0, s32 *, 0x328);
-            temp_r7 = FIELD(arg1, s32 *, 8);
-            if ((temp_r7 - temp_r4) > 0) {
-                FIELD(arg0, s32 *, 0x2EC) -= (temp_r4 - FIELD(arg0, s32 *, 0x324));
-                FIELD(arg0, s32 *, 0x328) = (s32) FIELD(arg1, s32 *, 8);
-                if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                    FIELD(arg0, s32 *, 0x2EC) = 0;
-                }
-            } else {
-                FIELD(arg0, s32 *, 0x2EC) -= (temp_r7 - FIELD(arg0, s32 *, 0x324));
-                if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                    FIELD(arg0, s32 *, 0x2EC) = 0;
-                }
-            }
-            temp_r3 = FIELD(arg1, s32 *, 8);
-            if ((temp_r3 - FIELD(arg0, s32 *, 0x334)) >= 0) {
-                FIELD(arg0, s32 *, 0x328) = (s32) FIELD(arg0, s32 *, 0x338);
-                FIELD(arg0, s32 *, 0x32C) = (s32) FIELD(arg0, s32 *, 0x33C);
-                FIELD(arg0, s32 *, 0x324) = (s32) FIELD(arg0, s32 *, 0x334);
-                temp_r3_2 = FIELD(arg0, s16 *, 0x320);
-                if ((temp_r3_2 >= 0) && (temp_r3_2 >= 0)) {
-                    var_r7 = arg0;
-                    var_r8 = arg0;
-                    var_r4 = 0;
-loop_12:
-                    temp_r3_3 = FIELD(arg0, s16 *, 0x320);
-                    if (var_r4 < temp_r3_3) {
-                        var_r4 += 1;
-                        FIELD(var_r8, s32 *, 0x330) = (s32) FIELD(var_r7, s32 *, 0x340);
-                        FIELD(var_r8, s32 *, 0x334) = (s32) FIELD(var_r7, s32 *, 0x344);
-                        temp_r3_4 = FIELD(var_r7, s32 *, 0x348);
-                        temp_r0 = FIELD(var_r7, s32 *, 0x34C);
-                        var_r7 += 0x10;
-                        FIELD(var_r8, s32 *, 0x338) = temp_r3_4;
-                        FIELD(var_r8, s32 *, 0x33C) = temp_r0;
-                        var_r8 += 0x10;
-                        goto loop_12;
-                    }
-                    FIELD(arg0, s16 *, 0x320) = (s16) (temp_r3_3 - 1);
-                }
-                goto loop_1;
-            }
-            if ((temp_r3 - FIELD(arg0, s32 *, 0x330)) >= 0) {
-                FIELD(arg0, s16 *, 0x320) = -1;
-                FIELD(arg0, s32 *, 0x328) = (s32) FIELD(arg0, s32 *, 0x324);
-            }
+    if (b->mCount >= 0 && k >= 0 && k <= b->mCount) {
+        for (i = k; i < b->mCount; i++) {
+            b->mEnts[i] = b->mEnts[i + 1];
         }
-        FIELD(arg0, s32 *, 0x324) = (s32) FIELD(arg1, s32 *, 8);
+        b->mCount--;
     }
-    var_r31 = arg2;
-    var_r30 = 0;
-loop_78:
-    if (var_r30 < arg3) {
-        temp_r5 = FIELD(var_r31, s32 *, 4);
-        temp_r6 = FIELD(var_r31, s32 *, 0);
-        if ((temp_r6 - temp_r5) < 0) {
-            if ((temp_r7_2 = FIELD(arg0, s16 *, 0x320)) == -1) {
-                FIELD(arg0, s32 *, 0x328) = (s32) FIELD(arg1, s32 *, 8);
-                FIELD(arg0, s32 *, 0x32C) = (s32) FIELD(arg0, s32 *, 0x238);
-                AT_TCP_SackdInsert(arg0, 0, FIELD(var_r31, s32 *, 0), FIELD(var_r31, s32 *, 4));
+}
+
+/* Updates the scoreboard from a segment's acknowledgement (arg1) and its
+ * count SACK blocks: drops what is now acknowledged, then adds or merges
+ * each block, taking newly covered bytes off mSentBytes.
+ * NONMATCHING (91%): in the block search the original reloads r->mStart
+ * and r->mEnd on each pass (MWCC keeps the values loaded at the top here,
+ * with or without the start/end locals), and arg0 gets r27, not r31. */
+void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 count) {
+    Tcb *t = (Tcb *)arg0;
+    TcbTimedTab *b = (TcbTimedTab *)arg0;
+    TcpHdr *h = (TcpHdr *)arg1;
+    TcbRange *r;
+    u32 start;
+    u32 end;
+    s16 last;
+    s16 n;
+    s16 i;
+    s16 j;
+
+    if ((s32)(h->mAck - b->mAckEnd) > 0) {
+        for (;;) {
+            if (b->mCount < 0) {
+                break;
+            }
+            if ((s32)(h->mAck - b->mAckRxmit) > 0) {
+                t->mSentBytes -= b->mAckRxmit - b->mAckEnd;
+                b->mAckRxmit = h->mAck;
+                if (t->mSentBytes < 0) {
+                    t->mSentBytes = 0;
+                }
             } else {
-                temp_r3_5 = FIELD(arg0, s32 *, 0x324);
-                if ((temp_r5 - temp_r3_5) > 0) {
-                    if ((temp_r6 - temp_r3_5) <= 0) {
-                        FIELD(arg0, s16 *, 0x320) = -1;
-                        FIELD(arg0, s32 *, 0x328) = (s32) FIELD(arg0, s32 *, 0x324);
-                    } else {
-                        if ((temp_r6 - FIELD(arg0, s32 *, 0x330)) <= 0) {
-                            temp_r3_6 = FIELD(arg0, s32 *, 0x328);
-                            if ((temp_r6 - temp_r3_6) < 0) {
-                                FIELD(arg0, s32 *, 0x2EC) -= (temp_r3_6 - temp_r6);
-                                FIELD(arg0, s32 *, 0x328) = (s32) FIELD(var_r31, s32 *, 0);
-                                if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                                    FIELD(arg0, s32 *, 0x2EC) = 0;
-                                }
-                            }
-                            AT_TCP_SackdInsert(arg0, 0, FIELD(var_r31, s32 *, 0), FIELD(var_r31, s32 *, 4));
-                            var_r29 = 0;
-                            goto block_47;
-                        }
-                        var_r3 = arg0 + 0x10;
-                        var_r4_2 = var_r3;
-                        var_r29 = 1;
-loop_44:
-                        if (var_r29 <= temp_r7_2) {
-                            temp_r8 = FIELD(var_r31, s32 *, 0);
-                            if ((temp_r8 - FIELD(var_r3, s32 *, 0x330)) <= 0) {
-                                temp_r9 = FIELD(var_r4_2, s32 *, 0x324);
-                                if ((temp_r8 - temp_r9) < 0) {
-                                    if ((FIELD(var_r31, s32 *, 4) - temp_r9) >= 0) {
-                                        temp_r4_2 = arg0 + (var_r29 * 0x10);
-                                        temp_r6_2 = FIELD(temp_r4_2, s32 *, 0x328);
-                                        if ((temp_r5 - temp_r6_2) > 0) {
-                                            FIELD(arg0, s32 *, 0x2EC) -= (temp_r6_2 - FIELD(temp_r4_2, s32 *, 0x324));
-                                            FIELD(temp_r4_2, s32 *, 0x324) = (s32) FIELD(var_r31, s32 *, 4);
-                                            FIELD(temp_r4_2, s32 *, 0x328) = (s32) FIELD(var_r31, s32 *, 4);
-                                            if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                                                FIELD(arg0, s32 *, 0x2EC) = 0;
-                                            }
-                                        } else {
-                                            FIELD(arg0, s32 *, 0x2EC) -= (temp_r5 - FIELD(temp_r4_2, s32 *, 0x324));
-                                            FIELD(temp_r4_2, s32 *, 0x324) = (s32) FIELD(var_r31, s32 *, 4);
-                                            if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                                                FIELD(arg0, s32 *, 0x2EC) = 0;
-                                            }
-                                        }
-                                        var_r29 = var_r29 - 1;
-                                    } else {
-                                        goto block_43;
-                                    }
-                                } else {
-                                    temp_r4_3 = arg0 + ((var_r29 * 0x10) + 0x328);
-                                    temp_r3_7 = *temp_r4_3;
-                                    if ((temp_r6 - temp_r3_7) < 0) {
-                                        FIELD(arg0, s32 *, 0x2EC) -= (temp_r3_7 - temp_r6);
-                                        *temp_r4_3 = FIELD(var_r31, s32 *, 0);
-                                        if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                                            FIELD(arg0, s32 *, 0x2EC) = 0;
-                                        }
-                                    }
-                                    AT_TCP_SackdInsert(arg0, var_r29, FIELD(var_r31, s32 *, 0), FIELD(var_r31, s32 *, 4));
-                                }
-                            } else {
-block_43:
-                                var_r3 += 0x10;
-                                var_r4_2 += 0x10;
-                                var_r29 += 1;
-                                goto loop_44;
-                            }
-                        }
-                        if (var_r29 == (s32) (FIELD(arg0, s16 *, 0x320) + 1)) {
-                            AT_TCP_SackdInsert(arg0, var_r29, FIELD(var_r31, s32 *, 0), FIELD(var_r31, s32 *, 4));
-                        } else {
-block_47:
-                            temp_r5_2 = var_r29 + 1;
-                            temp_r4_4 = arg0 + (var_r29 * 0x10);
-                            temp_r8_2 = temp_r5_2 * 0x10;
-loop_75:
-                            if (temp_r5_2 <= (s16) FIELD(arg0, s16 *, 0x320)) {
-                                temp_r7_3 = FIELD(temp_r4_4, s32 *, 0x334);
-                                if ((temp_r7_3 - FIELD(temp_r4_4, s32 *, 0x340)) >= 0) {
-                                    temp_r10 = FIELD(temp_r4_4, s32 *, 0x344);
-                                    temp_r9_2 = temp_r7_3 - temp_r10;
-                                    if (temp_r9_2 >= 0) {
-                                        temp_r11 = FIELD(temp_r4_4, s32 *, 0x348);
-                                        if ((temp_r11 - temp_r7_3) > 0) {
-                                            FIELD(arg0, s32 *, 0x2EC) -= temp_r9_2;
-                                            FIELD(temp_r4_4, s32 *, 0x338) = (s32) FIELD(temp_r4_4, s32 *, 0x348);
-                                            temp_r7_4 = FIELD(arg0, s16 *, 0x320);
-                                            if ((temp_r7_4 >= 0) && (temp_r5_2 >= 0) && (temp_r5_2 <= temp_r7_4)) {
-                                                var_r10 = arg0 + temp_r8_2;
-                                                var_r9 = temp_r5_2;
-                                                var_r11 = var_r10;
-loop_55:
-                                                temp_r6_3 = FIELD(arg0, s16 *, 0x320);
-                                                if (var_r9 < temp_r6_3) {
-                                                    var_r9 += 1;
-                                                    FIELD(var_r11, s32 *, 0x330) = (s32) FIELD(var_r10, s32 *, 0x340);
-                                                    FIELD(var_r11, s32 *, 0x334) = (s32) FIELD(var_r10, s32 *, 0x344);
-                                                    temp_r7_5 = FIELD(var_r10, s32 *, 0x348);
-                                                    temp_r6_4 = FIELD(var_r10, s32 *, 0x34C);
-                                                    var_r10 += 0x10;
-                                                    FIELD(var_r11, s32 *, 0x338) = temp_r7_5;
-                                                    FIELD(var_r11, s32 *, 0x33C) = temp_r6_4;
-                                                    var_r11 += 0x10;
-                                                    goto loop_55;
-                                                }
-                                                FIELD(arg0, s16 *, 0x320) = (s16) (temp_r6_3 - 1);
-                                            }
-                                            if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                                                FIELD(arg0, s32 *, 0x2EC) = 0;
-                                            }
-                                        } else {
-                                            FIELD(arg0, s32 *, 0x2EC) -= (temp_r11 - temp_r10);
-                                            temp_r7_6 = FIELD(arg0, s16 *, 0x320);
-                                            if ((temp_r7_6 >= 0) && (temp_r5_2 >= 0) && (temp_r5_2 <= temp_r7_6)) {
-                                                var_r10_2 = arg0 + temp_r8_2;
-                                                var_r9_2 = temp_r5_2;
-                                                var_r11_2 = var_r10_2;
-loop_64:
-                                                temp_r6_5 = FIELD(arg0, s16 *, 0x320);
-                                                if (var_r9_2 < temp_r6_5) {
-                                                    var_r9_2 += 1;
-                                                    FIELD(var_r11_2, s32 *, 0x330) = (s32) FIELD(var_r10_2, s32 *, 0x340);
-                                                    FIELD(var_r11_2, s32 *, 0x334) = (s32) FIELD(var_r10_2, s32 *, 0x344);
-                                                    temp_r7_7 = FIELD(var_r10_2, s32 *, 0x348);
-                                                    temp_r6_6 = FIELD(var_r10_2, s32 *, 0x34C);
-                                                    var_r10_2 += 0x10;
-                                                    FIELD(var_r11_2, s32 *, 0x338) = temp_r7_7;
-                                                    FIELD(var_r11_2, s32 *, 0x33C) = temp_r6_6;
-                                                    var_r11_2 += 0x10;
-                                                    goto loop_64;
-                                                }
-                                                FIELD(arg0, s16 *, 0x320) = (s16) (temp_r6_5 - 1);
-                                            }
-                                            if ((s32) FIELD(arg0, s32 *, 0x2EC) < 0) {
-                                                FIELD(arg0, s32 *, 0x2EC) = 0;
-                                            }
-                                        }
-                                    } else {
-                                        FIELD(temp_r4_4, s32 *, 0x334) = temp_r10;
-                                        FIELD(temp_r4_4, s32 *, 0x338) = (s32) FIELD(temp_r4_4, s32 *, 0x348);
-                                        temp_r7_8 = FIELD(arg0, s16 *, 0x320);
-                                        if ((temp_r7_8 >= 0) && (temp_r5_2 >= 0) && (temp_r5_2 <= temp_r7_8)) {
-                                            var_r10_3 = arg0 + temp_r8_2;
-                                            var_r9_3 = temp_r5_2;
-                                            var_r11_3 = var_r10_3;
-loop_73:
-                                            temp_r6_7 = FIELD(arg0, s16 *, 0x320);
-                                            if (var_r9_3 < temp_r6_7) {
-                                                var_r9_3 += 1;
-                                                FIELD(var_r11_3, s32 *, 0x330) = (s32) FIELD(var_r10_3, s32 *, 0x340);
-                                                FIELD(var_r11_3, s32 *, 0x334) = (s32) FIELD(var_r10_3, s32 *, 0x344);
-                                                temp_r7_9 = FIELD(var_r10_3, s32 *, 0x348);
-                                                temp_r6_8 = FIELD(var_r10_3, s32 *, 0x34C);
-                                                var_r10_3 += 0x10;
-                                                FIELD(var_r11_3, s32 *, 0x338) = temp_r7_9;
-                                                FIELD(var_r11_3, s32 *, 0x33C) = temp_r6_8;
-                                                var_r11_3 += 0x10;
-                                                goto loop_73;
-                                            }
-                                            FIELD(arg0, s16 *, 0x320) = (s16) (temp_r6_7 - 1);
-                                        }
-                                    }
-                                    goto loop_75;
-                                }
-                            }
-                        }
-                    }
+                t->mSentBytes -= h->mAck - b->mAckEnd;
+                if (t->mSentBytes < 0) {
+                    t->mSentBytes = 0;
                 }
             }
+            if ((s32)(h->mAck - b->mEnts[0].mEnd) >= 0) {
+                /* the first block is acknowledged now */
+                b->mAckRxmit = b->mEnts[0].mRxmit;
+                b->mAckTime = b->mEnts[0].mTime;
+                b->mAckEnd = b->mEnts[0].mEnd;
+                SackDelete(b, 0);
+                continue;
+            }
+            if ((s32)(h->mAck - b->mEnts[0].mStart) >= 0) {
+                b->mCount = -1;
+                b->mAckRxmit = b->mAckEnd;
+            }
+            break;
         }
-        var_r31 += 8;
-        var_r30 += 1;
-        goto loop_78;
+        b->mAckEnd = h->mAck;
+    }
+
+    for (r = (TcbRange *)arg2, n = 0; n < count; r++, n++) {
+        end = r->mEnd;
+        start = r->mStart;
+        if ((s32)(start - end) >= 0) {
+            continue;
+        }
+        if ((last = b->mCount) == -1) {
+            b->mAckRxmit = h->mAck;
+            b->mAckTime = t->mNow;
+            AT_TCP_SackdInsert(arg0, 0, r->mStart, r->mEnd);
+            continue;
+        }
+        if ((s32)(end - b->mAckEnd) <= 0) {
+            continue;
+        }
+        if ((s32)(start - b->mAckEnd) <= 0) {
+            b->mCount = -1;
+            b->mAckRxmit = b->mAckEnd;
+            continue;
+        }
+        if ((s32)(start - b->mEnts[0].mStart) <= 0) {
+            if ((s32)(start - b->mAckRxmit) < 0) {
+                t->mSentBytes -= b->mAckRxmit - start;
+                b->mAckRxmit = r->mStart;
+                if (t->mSentBytes < 0) {
+                    t->mSentBytes = 0;
+                }
+            }
+            AT_TCP_SackdInsert(arg0, 0, r->mStart, r->mEnd);
+            i = 0;
+        } else {
+            for (i = 1; i <= last; i++) {
+                if ((s32)(r->mStart - b->mEnts[i].mStart) > 0) {
+                    continue;
+                }
+                if ((s32)(r->mStart - b->mEnts[i - 1].mEnd) < 0) {
+                    /* it overlaps the block before */
+                    if ((s32)(r->mEnd - b->mEnts[i - 1].mEnd) < 0) {
+                        continue;
+                    }
+                    if ((s32)(end - b->mEnts[i - 1].mRxmit) > 0) {
+                        t->mSentBytes -= b->mEnts[i - 1].mRxmit - b->mEnts[i - 1].mEnd;
+                        b->mEnts[i - 1].mEnd = r->mEnd;
+                        b->mEnts[i - 1].mRxmit = r->mEnd;
+                        if (t->mSentBytes < 0) {
+                            t->mSentBytes = 0;
+                        }
+                    } else {
+                        t->mSentBytes -= end - b->mEnts[i - 1].mEnd;
+                        b->mEnts[i - 1].mEnd = r->mEnd;
+                        if (t->mSentBytes < 0) {
+                            t->mSentBytes = 0;
+                        }
+                    }
+                    i--;
+                } else {
+                    if ((s32)(start - b->mEnts[i - 1].mRxmit) < 0) {
+                        t->mSentBytes -= b->mEnts[i - 1].mRxmit - start;
+                        b->mEnts[i - 1].mRxmit = r->mStart;
+                        if (t->mSentBytes < 0) {
+                            t->mSentBytes = 0;
+                        }
+                    }
+                    AT_TCP_SackdInsert(arg0, i, r->mStart, r->mEnd);
+                }
+                break;
+            }
+            if (i == b->mCount + 1) {
+                AT_TCP_SackdInsert(arg0, i, r->mStart, r->mEnd);
+                continue;
+            }
+        }
+
+        /* merge the blocks after block i that it now reaches */
+        for (j = i + 1; j <= b->mCount;) {
+            if ((s32)(b->mEnts[i].mEnd - b->mEnts[j].mStart) < 0) {
+                break;
+            }
+            if ((s32)(b->mEnts[i].mEnd - b->mEnts[j].mEnd) >= 0) {
+                if ((s32)(b->mEnts[j].mRxmit - b->mEnts[i].mEnd) > 0) {
+                    t->mSentBytes -= b->mEnts[i].mEnd - b->mEnts[j].mEnd;
+                    b->mEnts[i].mRxmit = b->mEnts[j].mRxmit;
+                    SackDelete(b, j);
+                    if (t->mSentBytes < 0) {
+                        t->mSentBytes = 0;
+                    }
+                } else {
+                    t->mSentBytes -= b->mEnts[j].mRxmit - b->mEnts[j].mEnd;
+                    SackDelete(b, j);
+                    if (t->mSentBytes < 0) {
+                        t->mSentBytes = 0;
+                    }
+                }
+            } else {
+                b->mEnts[i].mEnd = b->mEnts[j].mEnd;
+                b->mEnts[i].mRxmit = b->mEnts[j].mRxmit;
+                SackDelete(b, j);
+            }
+        }
     }
 }
