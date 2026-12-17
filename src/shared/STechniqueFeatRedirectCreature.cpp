@@ -53,10 +53,19 @@ u8 CanRedirect(SCreature* owner, SCreature* target) {
     return FindRedirectSpot(owner, target, &spot) != 0;
 }
 
+// FindSpot's search state (as in Creature_2.cpp).
+struct SpotState {
+    /* 0x00 */ Vec2 mPos;
+    /* 0x08 */ u8 mOutside;
+    /* 0x0C */ u32 mRing;
+    /* 0x10 */ u32 mStep;
+    /* 0x14 */ s8 mRestart;
+    /* 0x15 */ s8 mOtherSide;
+};
+
 static u8 FindRedirectSpot(SCreature* owner, SCreature* target, Vec2* out) {
     SpotSearch search;
-    SpotFlag flag;
-    Vec2 spot;
+    SpotState st;
     f32 angle;
     search.mZone = owner->mZone;
     search.mPos = owner->mPos;
@@ -70,9 +79,9 @@ static u8 FindRedirectSpot(SCreature* owner, SCreature* target, Vec2* out) {
     search.m24 = 0;
     search.m28 = 0xFFFF;
     search.m2A = -1;
-    flag.mFresh = 1;
-    if (FindSpot(owner, &search, &spot)) {
-        *out = spot;
+    st.mRestart = 1;
+    if (FindSpot(owner, &search, &st.mPos)) {
+        *out = st.mPos;
         return 1;
     }
     return 0;

@@ -1983,13 +1983,9 @@ struct SpotSearch {
     /* 0x2A */ s16 m2A;
 };
 u8 FindSpot(SCreature* creature, SpotSearch* search, Vec2* out); // alone 0x1F604 (Creature_2.cpp; placeholder)
-// The callers keep a 16-byte local below the search whose byte at +0xC is
-// set to 1 after the search is filled in (FindJumpSpot, FindRedirectSpot;
-// written as a volatile member, which schedules the store early).
-struct SpotFlag {
-    u8 unk0[0xC];
-    volatile u8 mFresh;
-};
+// `out` is really the first member of a search state the callers keep on the
+// stack; they set its restart byte (+0x14) to 1 first (see SpotState in
+// Creature_2.cpp, SCreature.cpp, STechniqueFeatRedirectCreature.cpp).
 
 // Checks that a creature is an account player (type 0x8011; SAccountPlayer.cpp).
 SAccountPlayer* ToAccountPlayer(SCreature* creature); // fn_2_C388C
