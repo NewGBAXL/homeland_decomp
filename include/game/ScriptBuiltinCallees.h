@@ -396,8 +396,8 @@ int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
 extern int gScriptManager;
 #endif
 #define SBD_A8FBC gScriptManager
-int Halt__9SCreatureFii(int, int, int);
-#define SBC_A90B0 Halt__9SCreatureFii
+int Halt__9SCreatureFUcUc(int, int, int);
+#define SBC_A90B0 Halt__9SCreatureFUcUc
 #ifdef SBD_DECLARE
 extern int gScriptOne;
 #endif
@@ -3565,8 +3565,8 @@ int ConnectHands__9SCreatureFP9SCreaturefii(void*, void*, int, u8, f32, f32);
 extern int gScriptManager;
 #endif
 #define SBD_A8FBC gScriptManager
-int Halt__9SCreatureFii(int, int, int);
-#define SBC_A90B0 Halt__9SCreatureFii
+int Halt__9SCreatureFUcUc(int, int, int);
+#define SBC_A90B0 Halt__9SCreatureFUcUc
 #ifdef SBD_DECLARE
 extern int gScriptOne;
 #endif

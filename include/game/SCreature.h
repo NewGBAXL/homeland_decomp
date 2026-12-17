@@ -833,7 +833,7 @@ public:
     int Heal(s16 amount, SCreature* by, s16 power); // fn_2_A8754
     // Lets go of the hands chain; the ones behind it that can't stay follow
     // (placeholder).
-    void Halt(int a, int b);                  // fn_2_A90B0
+    void Halt(u8 a, u8 b);                    // fn_2_A90B0
     // Lets go of the creature in front (and, with both, the one behind);
     // the sides it let go of (1: front, 2: back). Placeholder.
     u8 Leave(u8 both, u8 send, u8 cause);     // fn_2_A9308
