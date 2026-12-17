@@ -28,7 +28,7 @@ s32 PP_fsm_init();
 s32 PP_fsm_close();
 s32 PP_fsm_down();
 s32 PP_fsm_start();
-s32 PP_fsm_reset();
+void PP_fsm_reset(u8 *fsm);
 s32 PP_fsm_send();
 s16 PP_ntohopt();
 s32 dolcp_auth();
@@ -333,15 +333,17 @@ static inline void LcpSetAcfc(LcpSide *s, s16 off) {
 s32 PP_dolcp_open(u8 *fsm, LcpOpenCfg *cfg) {
     LcpSide *local;
     u16 auth;
+    u16 mru;
 
-    PP_fsm_reset();
+    PP_fsm_reset(fsm);
     PP_doppp_active(fsm);
     **(u8 **)(fsm + 0xC) = 1;
     if (**(u8 **)(fsm + 0xC) >= 1) {
         local = *(LcpSide **)(fsm + 0x30);
-        if ((s16)cfg->mMru >= 0x80 && (s16)cfg->mMru <= 0x1000) {
+        mru = cfg->mMru;
+        if ((s16)mru >= 0x80 && (s16)mru <= 0x1000) {
             local->mWant.mNeg |= 2;
-            local->mWant.mMru = cfg->mMru;
+            local->mWant.mMru = mru;
         }
         local->mWant.mAccm = cfg->mAccm;
         if (local->mWant.mAccm != 0xFFFFFFFF) {
