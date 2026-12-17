@@ -1119,10 +1119,10 @@ void SPlayer::V158(const u8* look) {
 }
 
 bool SPlayer::V10C() {
-    if (mFlags48 == 0 && mHp > 0 && !V74() && m3C == 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
-        return V114() != 8;
+    if (mFlags48 != 0 || mHp <= 0 || V74() || m3C != 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+        return 0;
     }
-    return 0;
+    return V114() != 8;
 }
 
 extern "C" u8 fn_2_B5118(SCreature* player, SCreature* monster);
@@ -1284,9 +1284,11 @@ void SPlayer::OnBound(SCreature* monster) {
     if (GetStatus()->mState == 0x10) {
         GiftPrepare(this);
     }
+    CreatureRef it;
+    it.mCreature = 0;
     SlotA first;
     first.Set(this);
-    CreatureRef it = *(CreatureRef*)&first;
+    it = *(CreatureRef*)&first;
     while (it.mCreature) {
         ((SlotA*)&it)->Get()->mActionPending = 0;
         it.Refresh();
@@ -1303,10 +1305,10 @@ void SPlayer::OnBound(SCreature* monster) {
         if (ActionId(this) == 3) {
             SetAction(new (this) StateSCreatureNormal);
         }
-        s8 waiting = 0;
+        u8 waiting = 0;
         if (IsTurnWaitDone()) {
             ActionStateSCreature* state = mActionStates.Cur();
-            if (!(state ? state->V18() : 0) && ActionId(this) != 0xB) {
+            if (!(state ? state->V18() : false) && ActionId(this) != 0xB) {
                 SetAction(new (this) StateSPlayerWaitTurn);
                 waiting = 1;
             }
@@ -1320,7 +1322,7 @@ void SPlayer::OnBound(SCreature* monster) {
         }
         if (!V4C()->IsActionBlocked()) {
             ActionStateSCreature* state = mActionStates.Cur();
-            if (!(state ? state->V18() : 0)) {
+            if (!(state ? state->V18() : false)) {
                 m59E = monster->mId;
                 if (monster) {
                     bool moved = 0;
@@ -1815,10 +1817,10 @@ static int MeetAlly(SCreature* c, SCreature* other, u8 free) {
 #pragma pop
 
 int SPlayer::V128() {
-    if (mFlags48 == 0 && mHp > 0 && mNoWarp <= 0 && ActionId(this) != 2 && ActionId(this) != 9) {
-        return 1;
+    if (mFlags48 != 0 || mHp <= 0 || mNoWarp > 0 || ActionId(this) == 2 || ActionId(this) == 9) {
+        return 0;
     }
-    return 0;
+    return 1;
 }
 
 // Whether it can pre-bind the monster.
