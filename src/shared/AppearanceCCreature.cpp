@@ -2,11 +2,24 @@
 // scale and pose, the creature-level effects drawn with it, and the
 // per-frame updates. Names are placeholders.
 // NONMATCHING: all 71 functions written and in the original order; .data
-// and .rodata match. 50 functions match exactly. Close (97-99.9%):
-// UpdateBind, V14, Scale, __sinit, the ModelCache and RefBlockPool
-// constructors, IsState4C, ResetAll, UpdateIdle, StoreArenaA/B, SyncModel,
-// JointPosition, GetJoint, StartAnim, V18. Further (~90%): PoseOffset,
-// HeadPosition, ScaledSize, and BlockPool's Free and Alloc.
+// and .rodata match. 58 functions match exactly. Close (98-99.9%):
+// UpdateBind, V14, Scale, IsState4C, UpdateIdle, StoreArenaA/B, StartAnim,
+// V18. Further: JointPosition, PoseOffset, HeadPosition, ScaledSize.
+// - JointPosition, HeadPosition, ScaledSize and PoseOffset (with KindInfo,
+//   GetWeaponKind and GetJoint) are very likely const members: their
+//   loads through this are scheduled above stack stores, as only a const
+//   this allows. Declared const in CCreature.h (and renamed in symbols.txt)
+//   the first three match and PoseOffset reaches 99.8% (a cmpw operand
+//   order); that header change is not made here.
+// - V18: the tint loop's "condition == 5" test is a copy of the condition
+//   (mr r0) in the original, with i * 8 kept live across Find. Not
+//   reproduced by a switch (either case order), a named copy, a const
+//   reference to the table entry, or a reload of gConditionTints[i].
+// - StartAnim: on the not-found path the original copies one zero
+//   register into size and found; ours materialises each zero. Not fixed by
+//   chained assignments, pointer or reference outputs, or a found out-param.
+// - UpdateIdle: "reverse = (bool)mBC6A[1]" gives 99.64% (the clrlwi + mr)
+//   but is only a same-value cast, so it is not used.
 #ifdef MODULE_ALONE
 #ifdef MODULE_ALONE
 #define gCreatureKindInfo lbl_2_rodata_18258 // link-all: the alone name (tools/linkall/map_nowhere.py)
