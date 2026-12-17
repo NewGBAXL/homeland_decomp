@@ -11,6 +11,27 @@
 //   97.1) but nothing shows what the zero was, so it is not used.
 // - ClearIcon: only register choices differ (p, lead); declaration orders
 //   and loop forms don't fix them.
+// Notes (2026-12-16):
+// - Draw (97.4): 304.0f and 5.0f sit in the other order in the constant
+//   pool (5.0f lands first in every spelling of the shift expression tried,
+//   with the compare's 304.0f as written); this also moves fn_3_B714's
+//   304.0f loads. The wait mark's colour copy sits above the other colour
+//   temporaries in the original (36(r1)); a named local or a DrawQuad inline
+//   for the mark doesn't put it there. `(int)owner->unk2 == 0x249` gives the
+//   original's cmpwi (+0.1) but is a cast only for the compiler; not used.
+// - fn_3_9EA0 (96.4): the stack order differs (original: up 24, the range
+//   36, eye 48, side 60, above 72; ours puts the range and up above eye).
+//   Building side and above with Vec3's constructor or as call temporaries
+//   doesn't move them. Copying the eye as a Vec3 makes mwcc defer the
+//   function past fn_3_A328 in .text.
+// - AddIcon (95.2): the original compares c unsigned (cmplwi 10, and three
+//   separate cmplwi for the voicing marks where ours folds two into a range).
+//   `(u16)c == ...` reproduces the voicing chain but costs a saved register;
+//   a switch gives a signed binary search. The original adds before taking
+//   2 off the voicing pointer; `at -= 2` as its own statement does that but
+//   scores lower overall.
+// - fn_3_A4B8: the original's IsLead tests read the byte and the u16 copy
+//   from different registers; `IsLead(c)` and naming orders score lower.
 #include "types.h"
 
 // The view the balloons are drawn with, set by the draw pass (after
@@ -864,11 +885,12 @@ void Balloon::AddIcon(u16 c) {
             at = col + Line(line) - 2;
         }
         if (at) {
-            if (!IsLead(*(u16*)at)) {
+            u16 prev = *(u16*)at;
+            if (!IsLead(prev)) {
                 while (true) {
                 }
             }
-            c = fn_8001C37C(*(u16*)at, c);
+            c = fn_8001C37C(prev, c);
         }
     } else {
         if (line >= 3) {
