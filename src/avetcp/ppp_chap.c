@@ -13,7 +13,7 @@ s32 AT_PPP_AUTH_Init();
 s32 * AT_PPP_AUTH_GetPassword();
 s32 AT_PPP_CHAP_UnAssign();
 s32 AT_PPP_CHAP_Assign();
-s32 AT_PPP_AUTH_SetMessageLen();
+void AT_PPP_AUTH_SetMessageLen(u16 v);
 s32 AT_PPP_AUTH_MessageInit();
 s32 AT_PPP_DL_UnAssign();
 s32 AT_PPP_DL_Assign();
@@ -512,16 +512,14 @@ void PP_chap_proc(ChapFsm *fsm, ChapFrame *bp) {
         }
         break;
     case 3:
-        PP_dqdata(bp, gChap->mPeerMsg, hdr.mLen < gChap->mPeerMsgSize ? hdr.mLen : gChap->mPeerMsgSize);
-        AT_PPP_AUTH_SetMessageLen();
+        AT_PPP_AUTH_SetMessageLen(PP_dqdata(bp, gChap->mPeerMsg, hdr.mLen < gChap->mPeerMsgSize ? hdr.mLen : gChap->mPeerMsgSize));
         PP_stop_timer(fsm->mTimer);
         ppp = ChapOpening(fsm, 0x10);
         ppp[2] &= ~0x20;
         ppp_ready(ppp);
         break;
     case 4:
-        PP_dqdata(bp, gChap->mPeerMsg, hdr.mLen < gChap->mPeerMsgSize ? hdr.mLen : gChap->mPeerMsgSize);
-        AT_PPP_AUTH_SetMessageLen();
+        AT_PPP_AUTH_SetMessageLen(PP_dqdata(bp, gChap->mPeerMsg, hdr.mLen < gChap->mPeerMsgSize ? hdr.mLen : gChap->mPeerMsgSize));
         PP_stop_timer(fsm->mTimer);
         ppp = fsm->mPpp;
         PP_fsm_close(ppp + 0xA0);

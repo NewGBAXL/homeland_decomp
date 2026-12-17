@@ -27,7 +27,7 @@ s16 AT_DL_Ctl_MultiCast();
 s16 AT_DL_Ctl_UniCast();
 s32 AT_DL_Get_MacAddress(s16 n, s32 a, s32 b);
 s16 AT_DL_Get_MacAddressLen(s16 n, s32 a);
-s16 AT_DL_Get_MTU();
+s16 AT_DL_Get_MTU(s16 n, s16 kind);
 s32 AT_DL_Close();
 s16 AT_DL_Open();
 s16 AT_DL_GetEUI64();
@@ -1286,7 +1286,7 @@ s16 AT_IP6_IfUp(u8 *in, s16 plen, s16 arg2, s16 idx, s32 arg4) {
         ifp->mState = 0;
         return ifp->mIf;
     }
-    mtu = AT_DL_Get_MTU(idx);
+    mtu = AT_DL_Get_MTU(idx, ifp->mIf);
     if (mtu < st->mMinMtu) {
         ifp->mState = 0;
         return -6;
