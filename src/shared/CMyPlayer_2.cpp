@@ -1375,20 +1375,27 @@ Menu* CMyPlayer::OpenMainMenu() {
 
 extern "C" int lbl_804D7628; // (main.dol)
 
+// The player's pad, read through an accessor: the original computes &mPad
+// afresh where a cached pointer would be reused, and keeps it in a register.
+static inline PlayerPad* PadOf(CMyPlayer* p) {
+    return &p->mPad;
+}
+
 // The bind ring; once closed, it waits for the button.
 Menu* CMyPlayer::V128() {
     if (lbl_804D7628 == 1) {
         return 0;
     }
-    if (mBindersDown && !PadConfirmHeld(&mPad)) {
+    if (mBindersDown && !PadConfirmHeld(PadOf(this))) {
         return 0;
     }
     MenuRing* menu =
         new MenuRing(MenuPoint(320, 240), this, PlayerMenu(this), &sBindLayout, 4, 1, MenuPoint(0, 0), "");
     fn_80029D18(20);
     menu->Lock();
-    *(u16*)((u8*)menu->mFrame + 0x6C) = 0x7E;
-    *(u16*)((u8*)menu->mFrame + 0x6E) = 0x186;
+    MenuFrame* frame = menu->mFrame;
+    *(s16*)((u8*)frame + 0x6C) = 0x7E; // the help box position
+    *(s16*)((u8*)frame + 0x6E) = 0x186;
     *((u8*)menu->mFrame + 3) = 3;
     mBindersDown = 0;
     return menu;
@@ -1611,14 +1618,9 @@ CCreature* fn_3_84CF4(const int* cls, CControllablePlayer* player); // the defau
 struct MenuGame* fn_3_69F90();                                      // (MenuGame.cpp)
 }
 
-// The shortcut checks read the pad and the shown techniques through accessors:
-// the original computes &mPad afresh after the loop and keeps it in a register.
+// The shown techniques, read through an accessor like the pad (PadOf).
 static inline TechniqueArray* TechsOf(CMyPlayer* p) {
     return &p->mTechsShown;
-}
-
-static inline PlayerPad* PadOf(CMyPlayer* p) {
-    return &p->mPad;
 }
 
 static inline u8 PadButton10Held(PlayerPad* pad) {
