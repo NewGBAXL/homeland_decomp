@@ -176,7 +176,7 @@ typedef struct PppOptSet {
 // IPCP's FSM definition (ipcp_constants): name, protocol, timers, callbacks, option sets.
 typedef struct PppFsmDef {
     void *mName;
-    s16 mProto;
+    u16 mProto;
     s16 mMaxCode;
     s8 m8;
     s8 m9;

@@ -443,8 +443,8 @@ void get_arg(s16 cmd, s16 k, u8 *word, s16 *nstr, s16 *nnum) {
     if (kind[1] == 1) {
         n = *nnum;
         for (i = 0, v = 0; word[i] != 0; i++) {
-            v = v * 10 + word[i];
-            v -= '0';
+            v *= 10;
+            v += word[i] - '0';
         }
         FIELD(g, s16 **, 0x18)[n] = v;
         FIELD(g, s16 ***, 0x10)[k] = &FIELD(g, s16 **, 0x18)[n];
