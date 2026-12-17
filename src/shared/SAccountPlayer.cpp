@@ -20,6 +20,10 @@
 //   an int-returning getter does not reproduce it.
 // - Recv132: reading the id after data and size makes the server copy exact
 //   but costs alone its match (100 -> 99.7).
+// - fn_4_33750 (server): exact when the connection's id reaches fn_4_EB34C
+//   through an inline taking const u16&. mpsPlayerServerSystem::Disconnect
+//   is not that inline: with const u16& three exact functions of
+//   mpsPlayerServerSystem_2.cpp no longer match.
 #include "game/StateS.h"
 #include "game/HostMsg.h"
 #include "game/main/mpsStream.h"
