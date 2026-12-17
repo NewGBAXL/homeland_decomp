@@ -297,8 +297,6 @@ u8 *AT_DixReceive(s16 arg0, s16 arg1, s16 arg2, s32 arg3) {
 
 
 
-/* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header
-   for a unicast (0), broadcast (1) or multicast (2) destination. */
 /* The device entry with id, or 0. */
 static inline u8 *DixFindDev(u8 *st, s16 id) {
     u8 *dev;
@@ -312,6 +310,11 @@ static inline u8 *DixFindDev(u8 *st, s16 id) {
     return 0;
 }
 
+/* Sends a packet on a DIX (Ethernet II) protocol entry: builds the header
+   for a unicast (0), broadcast (1) or multicast (2) destination.
+   NONMATCHING (99%): the original loads the driver's send hook as
+   lwz 24(entry); this folds the 0x18 into an indexed lwzx. A DixDriver
+   local, array indexing and pointer addition all give the lwzx. */
 s32 AT_DIX_RawSend(s16 arg0, s16 arg1, u8 *arg2, s32 arg3) {
     u8 *dev;
     u8 *ent;
