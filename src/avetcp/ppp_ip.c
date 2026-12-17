@@ -43,7 +43,7 @@ s32 AT_PPP_MBUF_Init();
 s32 PP_dqdata();
 s32 PP_qdata();
 u8 ** PP_pushdown();
-s16 PP_pullup();
+s16 PP_pullup(u8 **bpp, u8 *buf, u16 len);
 s32 PP_trim_mbuf();
 s32 PP_len_p(u8 *arg0);
 void * PP_alloc_mbuf_work();
@@ -371,7 +371,7 @@ u32 PP_ntohip(u8 *arg0, u8 **arg1) {
         return 0xFFFFU;
     }
     *(u8 *)(arg0 + 0x17) = (u8) (temp_r31 - 0x14);
-    if (((u8) *(u8 *)(arg0 + 0x17) != 0) && (PP_pullup(arg1, arg0 + 0x18) < (s32) *(u8 *)(arg0 + 0x17))) {
+    if (((u8) *(u8 *)(arg0 + 0x17) != 0) && (PP_pullup(arg1, arg0 + 0x18, *(u8 *)(arg0 + 0x17)) < (s32) *(u8 *)(arg0 + 0x17))) {
         return 0xFFFFU;
     }
     return temp_r31;

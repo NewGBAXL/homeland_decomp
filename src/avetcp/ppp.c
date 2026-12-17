@@ -135,7 +135,7 @@ s32 AT_PPP_Recv(void) {
         c = *recvRp++;
         if (c == 0x7E) {
             if (head_bp != NULL && ((PppRxFrame *)head_bp)->mLen < 0x800 && calc_fcs_166 == 0xF0B8) {
-                PP_trim_mbuf(&head_bp, PP_len_p() - 2);
+                PP_trim_mbuf(&head_bp, PP_len_p(head_bp) - 2);
                 AT_GetCurrentMiliSec(&ppp_interval_time);
                 AT_PPP_Proc((PppRxFrame *)head_bp);
                 head_bp = NULL;
