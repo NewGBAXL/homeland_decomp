@@ -572,37 +572,38 @@ extern "C" void fn_3_203D8(CCreature* c, int condition) {
 static inline CameraField* ZoneField() {
     return (CameraField*)((u8*)&gCamera + CAM_OFS(0x108));
 }
-static const volatile u32 sBlockedFlag = 0x10; // FieldObject: no walls (the original loads it from .rodata)
 extern "C" u8 fn_3_206D8(CCreature* c, const Vec2* pos, int a);
 
-static inline FieldObject* AreaAt(u16 i) {
-    return ZoneField()->GetObject(i);
-}
-
 // Whether the creature can stand with every area but one blocked; if
-// not, the host is told.
+// not, the host is told (SCreature::TurnToRegion on the host).
+#pragma push
+#pragma optimization_level 3
 extern "C" void fn_3_203F0(CCreature* c, u16 area) {
+    static const u32 kBlocked = 0x10;
     Vec2 pos = c->mPos;
     if (c->mMover.mActive) {
         pos = *(Vec2*)&c->mMover;
     }
-    if (!ZoneField()->mObjects) {
-        while (true) {
-        }
+    CameraField* field = ZoneField();
+    if (!field->mObjects) {
+        HANG_CF();
     }
-    u32 flag = sBlockedFlag;
-    for (u16 i = 0; i < ZoneField()->mHead.mObjectCount; i++) {
-        AreaAt(i)->mFlags |= flag;
+    for (u16 i = 0; i < field->mHead.mObjectCount; i++) {
+        field->GetObject(i)->mFlags |= kBlocked;
     }
     fn_3_206D8(c, &pos, 3);
-    AreaAt(area)->mFlags &= ~0x10;
-    u8 blocked = fn_3_206D8(c, &pos, 3) == 0;
-    for (u16 i = 0; i < ZoneField()->mHead.mObjectCount; i++) {
-        FieldObject* a = AreaAt(i);
-        if (a->mFlags & 4) {
-            a->mFlags |= sBlockedFlag;
+    FieldObject* one = field->GetObject(area);
+    one->mFlags &= ~0x10;
+    bool blocked = !fn_3_206D8(c, &pos, 3);
+    if (!field->mObjects) {
+        HANG_CF();
+    }
+    for (u16 i = 0; i < field->mHead.mObjectCount; i++) {
+        u32& f = field->GetObject(i)->mFlags;
+        if (f & 4) {
+            f |= kBlocked;
         } else {
-            a->mFlags &= ~0x10;
+            f &= ~0x10;
         }
     }
     if (blocked) {
@@ -614,6 +615,7 @@ extern "C" void fn_3_203F0(CCreature* c, u16 area) {
         }
     }
 }
+#pragma pop
 
 extern const char* const lbl_3_rodata_26B14; // (placeholders)
 extern const char* const lbl_3_rodata_26B18;
