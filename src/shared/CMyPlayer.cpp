@@ -1,12 +1,26 @@
 // The creature manager (client): the object table, creating and finding
 // creatures. RTTI and the table's name call it CCreatureManager; the unit
 // keeps the splitter's name. Placeholder names.
-// NONMATCHING: all 41 functions written (.text 90%); 24 match. The
-// remote player spawn (fn_3_29C0C, 88%) still differs: the original tests
-// FindCreature's result with an unreachable hang (beq and bne to the same
-// place), left out here; and each FlagReader::Next branches with beq/b
-// where ours has bne. Tried for the branch: == 0, an empty then, a mask or
-// bit variable, r = false first, an int result, a ternary, if/else.
+// NONMATCHING: all 41 functions written; 33 match. CreateMyPlayer and the
+// spawn handlers (fn_3_29804 to fn_3_2A2A4) differ mostly in the order the
+// Create* arguments are loaded: the original loads the narrow ones (the
+// id, hp, power, level, CAbio's flags) first, which it does when the
+// Create* parameters are u16/s16/u8. Typing them so means typing the
+// constructors the same way down to CCreature (else Create* gains a
+// clrlwi/extsh), a change across ten units and their symbols; measured,
+// not landed (makes CreateMyPlayer, fn_3_29804, fn_3_29B20, fn_3_2A2A4
+// and the CNetPlayer constructor exact). The remote player spawn
+// (fn_3_29C0C) also differs: the original tests FindCreature's result
+// with an unreachable hang (beq and bne to the same place), left out
+// here; and each FlagReader::Next branches with beq/b where ours has bne.
+// Tried for the branch: == 0, an empty then (alone or with else r =
+// false), a mask or bit variable, r = false first, an int result, a
+// ternary (also ? r : false and ? true : false), if/else assigning both
+// values, an early return true / return r, != 0, the bit test on either
+// side of the &, and the test in a nested inline Test(pos).
+// DrawNames (98.8%): for the icon's alpha the original converts alpha to
+// f32 (fsubs) before the double product with 0.7; (f32)alpha * 0.7 folds
+// to one double conversion here, and the pool's 0.7 and 32.0 swap places.
 #include "game/MaxPlayers.h"
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer.h"
