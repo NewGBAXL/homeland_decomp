@@ -4,6 +4,20 @@
 // methods sit in the next split (CNetPlayer.cpp), and the shared menu
 // item vtables differ. The ring menu constructor calls are the furthest
 // off (the arguments' temporaries are scheduled differently).
+// Dead ends (2026-12-16):
+// - TmiSpiral::GetColor: the original copies the returned colour as one word;
+//   ours copies bytes. A word-copy copy constructor on Color (common.h) takes
+//   it to 99.6 but costs 19 functions elsewhere and client.rel's SHA-1.
+// - TmiSpiral::GetLabel: the lwz is scheduled before the stw; inline, const
+//   and local forms make no change.
+// - IsActing: the original keeps 0xE2 in r0 and runs GetTechnique's range
+//   check unfolded. Only a const int& parameter reproduces it, and that adds a
+//   rodata constant.
+// - CMyPlayer::CMyPlayer: an extra extsh on the s16 passed as int, and the
+//   sUnkRelPrefixData+0x24 address is not folded into the lbz.
+// - fn_3_30F00: ItemListFree's result is narrowed to u8 before the call
+//   (clrlwi in the argument registers); an inline u8 helper does not help.
+// - fn_3_2C22C (alone): from/to registers swap; declaration orders tried.
 #ifdef MODULE_ALONE
 #include "alone/CMyPlayer_2.h"
 #endif
