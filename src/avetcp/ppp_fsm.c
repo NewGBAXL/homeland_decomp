@@ -1,5 +1,14 @@
-/* AVE-TCP: ppp (m2c draft; see docs/avetcp.md).
- * NONMATCHING: m2c draft. */
+/* AVE-TCP: the PPP state machine (RFC 1661; see docs/avetcp.md).
+ * NONMATCHING: two functions.
+ * - PP_fsm_proc: code and branches exact; the frame is 8 bytes short
+ *   (the original keeps the header at sp+0x1C and the pulled bytes at
+ *   sp+0x18). A local holding PppGetHdr's result gives the right size but
+ *   not the offsets (and only steers); writing the read out in place and
+ *   reordering declarations did not help.
+ * - PP_fsm_send: the original's frame is 16 bytes larger and moves the
+ *   pushed-down mbuf through r26/r30 (len takes buf's register). A
+ *   PppPushHdr(mb, &hdr) inline shared with PP_fsm_proc's Code-Reject path
+ *   scored lower in both. */
 #include "avetcp/avetcp.h"
 #include "ppp_api.h"
 #include "ppp_fsm.h"
@@ -139,7 +148,7 @@ void PP_fsm_close(struct PppFsm *f, s32 unused1);
 void PP_fsm_down(struct PppFsm *f);
 void PP_fsm_start(struct PppFsm *f);
 void PP_fsm_timeout(u8 *arg);
-void PP_fsm_proc(u8 *arg0, u8 **arg1);
+void PP_fsm_proc(struct PppFsm *f, u8 **mb);
 void PP_fsm_reset(u8 *arg0);
 s32 PP_fsm_sendreq(u8 *arg0);
 s32 PP_fsm_send(u8 *fsm, u8 code, u8 id, u8 *buf);
@@ -341,13 +350,14 @@ static inline void PppFsmReset(PppFsm *f) {
     ((PppFsmFunc)f->mDef->mFuncs[1])(f, f->mDef);
 }
 
-/* Sends a Configure-Request while retries remain. */
-static inline void PppFsmSendReq(PppFsm *f) {
-    if (f->mRetries != 0) {
-        f->mRetries--;
-        PP_start_timer(&f->mTimer);
-        PP_fsm_send((u8 *)f, 1, 0, ((PppFsmReqFunc)f->mDef->mFuncs[6])(f, f->mDef));
+/* Sends a Configure-Request while retries remain (PP_fsm_sendreq). */
+static inline s16 PppFsmSendReq(PppFsm *f) {
+    if (f->mRetries == 0) {
+        return -1;
     }
+    f->mRetries--;
+    PP_start_timer(&f->mTimer);
+    return PP_fsm_send((u8 *)f, 1, 0, ((PppFsmReqFunc)f->mDef->mFuncs[6])(f, f->mDef));
 }
 
 /* Sends a Terminate-Request while retries remain. */
@@ -358,6 +368,34 @@ static inline void PppFsmSendTerm(PppFsm *f) {
         PP_fsm_send((u8 *)f, 5, 0, 0);
     }
 }
+
+/* A received packet's header. */
+typedef struct PppHdr {
+    u8 mCode;
+    u8 mId;
+    s16 mLen;
+} PppHdr;
+
+typedef s16 (*PppFsmCheckFunc)(PppFsm *f, PppHdr *h, u8 **mb, PppFsmDef *def);
+
+/* Reads the code, id and length at the front of mb. */
+static inline s16 PppGetHdr(u8 ***mb, PppHdr *h) {
+    u8 b[4];
+
+    if (h == NULL) {
+        return -1;
+    }
+    if (PP_pullup(mb, b, 4) < 4) {
+        return -1;
+    }
+    h->mCode = b[0];
+    h->mId = b[1];
+    h->mLen = PP_get16(b + 2);
+    return 0;
+}
+
+#define FSM_CB(f, n) ((PppFsmFunc)(f)->mDef->mFuncs[n])((f), (f)->mDef)
+#define FSM_CHECK(f, n, h, mb) ((PppFsmCheckFunc)(f)->mDef->mFuncs[n])((f), (h), (mb), (f)->mDef)
 
 void PP_fsm_close(PppFsm *f, s32 unused1) {
     if (f->mOpts != NULL) {
@@ -460,420 +498,214 @@ void PP_fsm_timeout(u8 *arg) {
 
 
 
-void PP_fsm_proc(u8 *arg0, u8 **arg1) {
-    s16 sp1E;
-    u8 sp1D;
-    u8 sp1C;
-    s32 sp1A;
-    u8 sp18[0x4];
-    u8 **spC;
-    s16 var_r0;
-    s16 var_r3;
-    u8 temp_r0;
-    u8 temp_r0_2;
-    u8 temp_r0_3;
-    u8 temp_r0_4;
-    u8 temp_r0_5;
-    u8 temp_r0_6;
-    u8 temp_r0_7;
-    u8 temp_r0_8;
-    u8 temp_r3;
-    u8 temp_r3_2;
-    u8 temp_r3_3;
-    u8 temp_r3_4;
-    u8 temp_r3_5;
-    u8 temp_r3_6;
-    u8 temp_r3_7;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-    u8 var_r0_5;
-    u8 var_r0_6;
-    u8 var_r0_7;
-    u8 var_r0_8;
-    u8 var_r0_9;
-    u8 **temp_r3_8;
-    u8 *temp_r3_9;
-    u8 *temp_r4;
-    u8 *temp_r4_10;
-    u8 *temp_r4_11;
-    u8 *temp_r4_12;
-    u8 *temp_r4_13;
-    u8 *temp_r4_14;
-    u8 *temp_r4_15;
-    u8 *temp_r4_16;
-    u8 *temp_r4_17;
-    u8 *temp_r4_18;
-    u8 *temp_r4_19;
-    u8 *temp_r4_20;
-    u8 *temp_r4_21;
-    u8 *temp_r4_22;
-    u8 *temp_r4_23;
-    u8 *temp_r4_24;
-    u8 *temp_r4_25;
-    u8 *temp_r4_26;
-    u8 *temp_r4_27;
-    u8 *temp_r4_28;
-    u8 *temp_r4_29;
-    u8 *temp_r4_2;
-    u8 *temp_r4_30;
-    u8 *temp_r4_3;
-    u8 *temp_r4_4;
-    u8 *temp_r4_5;
-    u8 *temp_r4_6;
-    u8 *temp_r4_7;
-    u8 *temp_r4_8;
-    u8 *temp_r4_9;
-    u8 *temp_r6;
-    u8 *temp_r6_2;
-    u8 *temp_r6_3;
-    u8 *temp_r6_4;
-    u8 *temp_r6_5;
-    u8 *temp_r6_6;
+/* Handles a received packet mb (RFC 1661's events): the callbacks are
+ * [2] starting, [3] up, [4] down, [5] finished, [7] check a request,
+ * [8] an ack, [9] a nak, [10] a reject. */
+void PP_fsm_proc(PppFsm *f, u8 **mb) {
+    PppHdr h;
+    u8 *p;
+    u8 **q;
 
-    spC = arg1;
-    if (&sp1C == NULL) {
-        var_r0 = -1;
-    } else if (PP_pullup(&spC, sp18, 4) < 4) {
-        var_r0 = -1;
-    } else {
-        sp1C = (*(u8 *)sp18);
-        sp1D = (*(u8 *)(sp18 + 0x1));
-        sp1E = PP_get16(&sp1A, (*(u8 *)sp18));
-        var_r0 = 0;
+    if (PppGetHdr(&mb, &h) != 0) {
+        return;
     }
-    if (var_r0 == 0) {
-        sp1E -= 4;
-        PP_trim_mbuf(&spC, (u16) sp1E);
-        switch (sp1C) {                             /* switch 1 */
-        case 1:                                     /* switch 1 */
-            temp_r0 = FIELD(arg0, u8 *, 0);
-            switch (temp_r0) {                      /* switch 2 */
-            case 5:                                 /* switch 2 */
-                temp_r4 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4, s32 (**)(void *, void *), 0x20)(arg0, temp_r4);
-                if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                    var_r0_2 = 1;
-                } else {
-                    var_r0_2 = 0;
-                }
-                FIELD(arg0, u8 *, 0) = var_r0_2;
-                FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-                FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-                temp_r4_2 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_2, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_2);
-                /* fallthrough */
-            case 1:                                 /* switch 2 */
-                temp_r4_3 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_3, s32 (**)(void *, void *), 0x18)(arg0, temp_r4_3);
-                temp_r3 = FIELD(arg0, u8 *, 3);
-                if (temp_r3 != 0) {
-                    FIELD(arg0, u8 *, 3) = (u8) (temp_r3 - 1);
-                    PP_start_timer(arg0 + 0x10);
-                    temp_r4_4 = FIELD(arg0, u8 **, 0x2C);
-                    PP_fsm_send((u8 *)(arg0), (u8)(1), (u8)(0U), (u8 *)(FIELD(temp_r4_4, u8 **(**)(void *, void *), 0x28)(arg0, temp_r4_4)));
-                }
-                /* fallthrough */
-            case 2:                                 /* switch 2 */
-            case 4:                                 /* switch 2 */
-                temp_r6 = FIELD(arg0, u8 **, 0x2C);
-                if (FIELD(temp_r6, s16 (**)(void *, u8 *, u8 **, void *), 0x2C)(arg0, &sp1C, spC, temp_r6) == 0) {
-                    FIELD(arg0, u8 *, 0) = 4U;
-                    return;
-                }
-                FIELD(arg0, u8 *, 0) = 2U;
-                return;
-            case 3:                                 /* switch 2 */
-                temp_r6_2 = FIELD(arg0, u8 **, 0x2C);
-                if (FIELD(temp_r6_2, s16 (**)(void *, u8 *, u8 **, void *), 0x2C)(arg0, &sp1C, spC, temp_r6_2) == 0) {
-                    PP_stop_timer(arg0 + 0x10);
-                    temp_r4_5 = FIELD(arg0, u8 **, 0x2C);
-                    FIELD(temp_r4_5, s32 (**)(void *, void *), 0x1C)(arg0, temp_r4_5);
-                    FIELD(arg0, u8 *, 0) = 5U;
-                    ipcp_configup_flag += 1;
-                    return;
-                }
-                PP_start_timer(arg0 + 0x10);
-                return;
-            case 0:                                 /* switch 2 */
-                PP_fsm_send(arg0, 6, sp1D, NULL);
-                return;
-            }
-            break;
-        case 2:                                     /* switch 1 */
-            temp_r0_2 = FIELD(arg0, u8 *, 0);
-            switch ((s32) temp_r0_2) {              /* switch 3; irregular */
-            case 2:                                 /* switch 3 */
-                temp_r6_3 = FIELD(arg0, u8 **, 0x2C);
-                if (FIELD(temp_r6_3, s16 (**)(void *, u8 *, u8 **, void *), 0x30)(arg0, &sp1C, spC, temp_r6_3) == 0) {
-                    FIELD(arg0, u8 *, 0) = 3U;
-                    return;
-                }
-                break;
-            case 4:                                 /* switch 3 */
-                temp_r6_4 = FIELD(arg0, u8 **, 0x2C);
-                if (FIELD(temp_r6_4, s16 (**)(void *, u8 *, u8 **, void *), 0x30)(arg0, &sp1C, spC, temp_r6_4) == 0) {
-                    PP_stop_timer(arg0 + 0x10);
-                    temp_r4_6 = FIELD(arg0, u8 **, 0x2C);
-                    FIELD(temp_r4_6, s32 (**)(void *, void *), 0x1C)(arg0, temp_r4_6);
-                    FIELD(arg0, u8 *, 0) = 5U;
-                    ipcp_configup_flag += 1;
-                    return;
-                }
-                break;
-            case 5:                                 /* switch 3 */
-                temp_r4_7 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_7, s32 (**)(void *, void *), 0x20)(arg0, temp_r4_7);
-                temp_r4_8 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_8, s32 (**)(void *, void *), 0x18)(arg0, temp_r4_8);
-                if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                    var_r0_3 = 1;
-                } else {
-                    var_r0_3 = 0;
-                }
-                FIELD(arg0, u8 *, 0) = var_r0_3;
-                FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-                FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-                temp_r4_9 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_9, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_9);
-                /* fallthrough */
-            case 3:                                 /* switch 3 */
-                temp_r3_2 = FIELD(arg0, u8 *, 3);
-                if (temp_r3_2 != 0) {
-                    FIELD(arg0, u8 *, 3) = (u8) (temp_r3_2 - 1);
-                    PP_start_timer(arg0 + 0x10);
-                    temp_r4_10 = FIELD(arg0, u8 **, 0x2C);
-                    PP_fsm_send((u8 *)(arg0), (u8)(1), (u8)(0U), (u8 *)(FIELD(temp_r4_10, u8 **(**)(void *, void *), 0x28)(arg0, temp_r4_10)));
-                }
-                FIELD(arg0, u8 *, 0) = 2U;
-                return;
-            default:                                /* switch 3 */
-                PP_fsm_send(arg0, 6, sp1D, NULL);
-                return;
-            }
-            break;
-        case 3:                                     /* switch 1 */
-            temp_r0_3 = FIELD(arg0, u8 *, 0);
-            switch ((s32) temp_r0_3) {              /* switch 4; irregular */
-            case 4:                                 /* switch 4 */
-            case 2:                                 /* switch 4 */
-                temp_r6_5 = FIELD(arg0, u8 **, 0x2C);
-                if (FIELD(temp_r6_5, s16 (**)(void *, u8 *, u8 **, void *), 0x34)(arg0, &sp1C, spC, temp_r6_5) == 0) {
-                    temp_r3_3 = FIELD(arg0, u8 *, 3);
-                    if (temp_r3_3 != 0) {
-                        FIELD(arg0, u8 *, 3) = (u8) (temp_r3_3 - 1);
-                        PP_start_timer(arg0 + 0x10);
-                        temp_r4_11 = FIELD(arg0, u8 **, 0x2C);
-                        PP_fsm_send((u8 *)(arg0), (u8)(1), (u8)(0U), (u8 *)(FIELD(temp_r4_11, u8 **(**)(void *, void *), 0x28)(arg0, temp_r4_11)));
-                        return;
-                    }
-                }
-                break;
-            case 5:                                 /* switch 4 */
-                temp_r4_12 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_12, s32 (**)(void *, void *), 0x20)(arg0, temp_r4_12);
-                temp_r4_13 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_13, s32 (**)(void *, void *), 0x18)(arg0, temp_r4_13);
-                if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                    var_r0_4 = 1;
-                } else {
-                    var_r0_4 = 0;
-                }
-                FIELD(arg0, u8 *, 0) = var_r0_4;
-                FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-                FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-                temp_r4_14 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_14, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_14);
-                /* fallthrough */
-            case 3:                                 /* switch 4 */
-                temp_r3_4 = FIELD(arg0, u8 *, 3);
-                if (temp_r3_4 != 0) {
-                    FIELD(arg0, u8 *, 3) = (u8) (temp_r3_4 - 1);
-                    PP_start_timer(arg0 + 0x10);
-                    temp_r4_15 = FIELD(arg0, u8 **, 0x2C);
-                    PP_fsm_send((u8 *)(arg0), (u8)(1), (u8)(0U), (u8 *)(FIELD(temp_r4_15, u8 **(**)(void *, void *), 0x28)(arg0, temp_r4_15)));
-                }
-                FIELD(arg0, u8 *, 0) = 2U;
-                return;
-            default:                                /* switch 4 */
-                PP_fsm_send(arg0, 6, sp1D, NULL);
-                return;
-            }
-            break;
-        case 4:                                     /* switch 1 */
-            temp_r0_4 = FIELD(arg0, u8 *, 0);
-            switch ((s32) temp_r0_4) {              /* switch 5; irregular */
-            case 4:                                 /* switch 5 */
-            case 2:                                 /* switch 5 */
-                temp_r6_6 = FIELD(arg0, u8 **, 0x2C);
-                if (FIELD(temp_r6_6, s16 (**)(void *, u8 *, u8 **, void *), 0x38)(arg0, &sp1C, spC, temp_r6_6) == 0) {
-                    temp_r3_5 = FIELD(arg0, u8 *, 3);
-                    if (temp_r3_5 != 0) {
-                        FIELD(arg0, u8 *, 3) = (u8) (temp_r3_5 - 1);
-                        PP_start_timer(arg0 + 0x10);
-                        temp_r4_16 = FIELD(arg0, u8 **, 0x2C);
-                        PP_fsm_send((u8 *)(arg0), (u8)(1), (u8)(0U), (u8 *)(FIELD(temp_r4_16, u8 **(**)(void *, void *), 0x28)(arg0, temp_r4_16)));
-                        return;
-                    }
-                }
-                break;
-            case 5:                                 /* switch 5 */
-                temp_r4_17 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_17, s32 (**)(void *, void *), 0x20)(arg0, temp_r4_17);
-                temp_r4_18 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_18, s32 (**)(void *, void *), 0x18)(arg0, temp_r4_18);
-                if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                    var_r0_5 = 1;
-                } else {
-                    var_r0_5 = 0;
-                }
-                FIELD(arg0, u8 *, 0) = var_r0_5;
-                FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-                FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-                temp_r4_19 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_19, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_19);
-                /* fallthrough */
-            case 3:                                 /* switch 5 */
-                temp_r3_6 = FIELD(arg0, u8 *, 3);
-                if (temp_r3_6 != 0) {
-                    FIELD(arg0, u8 *, 3) = (u8) (temp_r3_6 - 1);
-                    PP_start_timer(arg0 + 0x10);
-                    temp_r4_20 = FIELD(arg0, u8 **, 0x2C);
-                    PP_fsm_send((u8 *)(arg0), (u8)(1), (u8)(0U), (u8 *)(FIELD(temp_r4_20, u8 **(**)(void *, void *), 0x28)(arg0, temp_r4_20)));
-                }
-                FIELD(arg0, u8 *, 0) = 2U;
-                return;
-            default:                                /* switch 5 */
-                PP_fsm_send(arg0, 6, sp1D, NULL);
-                return;
-            }
-            break;
-        case 5:                                     /* switch 1 */
-            temp_r0_5 = FIELD(arg0, u8 *, 0);
-            switch ((s32) temp_r0_5) {              /* switch 6; irregular */
-            case 5:                                 /* switch 6 */
-                PP_fsm_send(arg0, 6, sp1D, NULL);
-                temp_r4_21 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_21, s32 (**)(void *, void *), 0x20)(arg0, temp_r4_21);
-                temp_r4_22 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_22, s32 (**)(void *, void *), 0x24)(arg0, temp_r4_22);
-                if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                    var_r0_6 = 1;
-                } else {
-                    var_r0_6 = 0;
-                }
-                FIELD(arg0, u8 *, 0) = var_r0_6;
-                FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-                FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-                temp_r4_23 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_23, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_23);
-                return;
-            default:                                /* switch 6 */
-                FIELD(arg0, u8 *, 0) = 2U;
-                /* fallthrough */
-            case 6:                                 /* switch 6 */
-                PP_fsm_send(arg0, 6, sp1D, NULL);
-                return;
-            }
-            break;
-        case 6:                                     /* switch 1 */
-            temp_r0_6 = FIELD(arg0, u8 *, 0);
-            switch ((s32) temp_r0_6) {              /* switch 7; irregular */
-            case 6:                                 /* switch 7 */
-                PP_stop_timer(arg0 + 0x10);
-                temp_r4_24 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_24, s32 (**)(void *, void *), 0x24)(arg0, temp_r4_24);
-                if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                    var_r0_7 = 1;
-                } else {
-                    var_r0_7 = 0;
-                }
-                FIELD(arg0, u8 *, 0) = var_r0_7;
-                FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-                FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-                temp_r4_25 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_25, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_25);
-                return;
-            case 5:                                 /* switch 7 */
-                temp_r4_26 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_26, s32 (**)(void *, void *), 0x20)(arg0, temp_r4_26);
-                if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                    var_r0_8 = 1;
-                } else {
-                    var_r0_8 = 0;
-                }
-                FIELD(arg0, u8 *, 0) = var_r0_8;
-                FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-                FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-                temp_r4_27 = FIELD(arg0, u8 **, 0x2C);
-                FIELD(temp_r4_27, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_27);
-                temp_r3_7 = FIELD(arg0, u8 *, 3);
-                if (temp_r3_7 == 0) {
-                    var_r3 = -1;
-                } else {
-                    FIELD(arg0, u8 *, 3) = (u8) (temp_r3_7 - 1);
-                    PP_start_timer(arg0 + 0x10);
-                    temp_r4_28 = FIELD(arg0, u8 **, 0x2C);
-                    var_r3 = PP_fsm_send((u8 *)(arg0), (u8)(1), (u8)(0U), (u8 *)(FIELD(temp_r4_28, u8 **(**)(void *, void *), 0x28)(arg0, temp_r4_28)));
-                }
-                if (var_r3 == 0) {
-                    FIELD(arg0, u8 *, 0) = 2U;
-                    return;
-                }
-                break;
-            default:                                /* switch 7 */
-                FIELD(arg0, u8 *, 0) = 2U;
-                return;
-            }
-            break;
-        case 7:                                     /* switch 1 */
-            temp_r4_29 = FIELD(arg0, u8 **, 0x2C);
-            FIELD(temp_r4_29, s32 (**)(void *, void *), 0x24)(arg0, temp_r4_29);
-            if (FIELD(arg0, u8 *, 2) & 0xC0) {
-                var_r0_9 = 1;
+    h.mLen -= 4;
+    PP_trim_mbuf(&mb, (u16)h.mLen);
+    switch (h.mCode) {
+    case 1: /* Configure-Request */
+        switch (f->mState) {
+        case 5:
+            FSM_CB(f, 4);
+            PppFsmReset(f);
+        case 1:
+            FSM_CB(f, 2);
+            PppFsmSendReq(f);
+        case 2:
+        case 4:
+            if (FSM_CHECK(f, 7, &h, mb) == 0) {
+                f->mState = 4;
             } else {
-                var_r0_9 = 0;
+                f->mState = 2;
             }
-            FIELD(arg0, u8 *, 0) = var_r0_9;
-            FIELD(arg0, u8 *, 3) = (u8) FIELD(arg0, u8 *, 4);
-            FIELD(arg0, u8 *, 6) = (u8) FIELD(arg0, u8 *, 7);
-            temp_r4_30 = FIELD(arg0, u8 **, 0x2C);
-            FIELD(temp_r4_30, s32 (**)(void *, void *), 0x14)(arg0, temp_r4_30);
             return;
-        case 9:                                     /* switch 1 */
-            temp_r0_7 = FIELD(arg0, u8 *, 0);
-            if ((s32) temp_r0_7 != 5) {
-                if (((s32) temp_r0_7 < 5) && ((s32) temp_r0_7 < 2)) {
-                    if ((s32) temp_r0_7 < 0) {
-                        return;
-                    }
-                    PP_fsm_send(arg0, 6, sp1D, NULL);
-                    return;
-                }
+        case 3:
+            if (FSM_CHECK(f, 7, &h, mb) == 0) {
+                PP_stop_timer(&f->mTimer);
+                FSM_CB(f, 3);
+                f->mState = 5;
+                ipcp_configup_flag++;
             } else {
-                PP_fsm_send((u8 *)(arg0), (u8)(0xA), (u8)(sp1D), (u8 *)(spC));
-                return;
+                PP_start_timer(&f->mTimer);
             }
-            break;
-        default:                                    /* switch 1 */
-            sp1E += 4;
-            temp_r3_8 = PP_pushdown(spC, 4);
-            temp_r3_9 = *temp_r3_8;
-            FIELD(temp_r3_9, u8 *, 0) = sp1C;
-            FIELD(temp_r3_9, u8 *, 1) = sp1D;
-            PP_put16(temp_r3_9 + 2, (u16) sp1E);
-            spC = temp_r3_8;
-            PP_fsm_send((u8 *)(arg0), (u8)(7), (u8)(sp1D), (u8 *)(spC));
-            temp_r0_8 = FIELD(arg0, u8 *, 0);
-            if (((s32) temp_r0_8 != 6) && ((s32) temp_r0_8 < 6)) {
-                if ((s32) temp_r0_8 < 2) {
-                    return;
-                }
-                FIELD(arg0, u8 *, 0) = 1U;
-            }
+            return;
+        case 0:
+            PP_fsm_send((u8 *)f, 6, h.mId, NULL);
+            return;
+        case 6:
             break;
         }
-    } else {
+        break;
+    case 2: /* Configure-Ack */
+        switch (f->mState) {
+        case 2:
+            if (FSM_CHECK(f, 8, &h, mb) == 0) {
+                f->mState = 3;
+                return;
+            }
+            break;
+        case 4:
+            if (FSM_CHECK(f, 8, &h, mb) == 0) {
+                PP_stop_timer(&f->mTimer);
+                FSM_CB(f, 3);
+                f->mState = 5;
+                ipcp_configup_flag++;
+                return;
+            }
+            break;
+        case 5:
+            FSM_CB(f, 4);
+            FSM_CB(f, 2);
+            PppFsmReset(f);
+        case 3:
+            PppFsmSendReq(f);
+            f->mState = 2;
+            return;
+        case 0:
+        case 1:
+            PP_fsm_send((u8 *)f, 6, h.mId, NULL);
+            return;
+        case 6:
+            break;
+        }
+        break;
+    case 3: /* Configure-Nak */
+        switch (f->mState) {
+        case 4:
+        case 2:
+            if (FSM_CHECK(f, 9, &h, mb) == 0) {
+                PppFsmSendReq(f);
+            }
+            break;
+        case 5:
+            FSM_CB(f, 4);
+            FSM_CB(f, 2);
+            PppFsmReset(f);
+        case 3:
+            PppFsmSendReq(f);
+            f->mState = 2;
+            return;
+        case 0:
+        case 1:
+            PP_fsm_send((u8 *)f, 6, h.mId, NULL);
+            return;
+        case 6:
+            break;
+        }
+        break;
+    case 4: /* Configure-Reject */
+        switch (f->mState) {
+        case 4:
+        case 2:
+            if (FSM_CHECK(f, 10, &h, mb) == 0) {
+                PppFsmSendReq(f);
+            }
+            break;
+        case 5:
+            FSM_CB(f, 4);
+            FSM_CB(f, 2);
+            PppFsmReset(f);
+        case 3:
+            PppFsmSendReq(f);
+            f->mState = 2;
+            return;
+        case 0:
+        case 1:
+            PP_fsm_send((u8 *)f, 6, h.mId, NULL);
+            return;
+        case 6:
+            break;
+        }
+        break;
+    case 5: /* Terminate-Request */
+        switch (f->mState) {
+        case 5:
+            PP_fsm_send((u8 *)f, 6, h.mId, NULL);
+            FSM_CB(f, 4);
+            FSM_CB(f, 5);
+            PppFsmReset(f);
+            return;
+        case 3:
+        case 4:
+            f->mState = 2;
+        case 0:
+        case 1:
+        case 2:
+        case 6:
+            PP_fsm_send((u8 *)f, 6, h.mId, NULL);
+            return;
+        }
+        break;
+    case 6: /* Terminate-Ack */
+        switch (f->mState) {
+        case 6:
+            PP_stop_timer(&f->mTimer);
+            FSM_CB(f, 5);
+            PppFsmReset(f);
+            return;
+        case 5:
+            FSM_CB(f, 4);
+            PppFsmReset(f);
+            if (PppFsmSendReq(f) == 0) {
+                f->mState = 2;
+                return;
+            }
+            break;
+        case 3:
+        case 4:
+            f->mState = 2;
+            return;
+        }
+        break;
+    case 7: /* Code-Reject */
+        FSM_CB(f, 5);
+        PppFsmReset(f);
+        return;
+    case 9: /* Echo-Request */
+        switch (f->mState) {
+        case 6:
+            break;
+        case 5:
+            PP_fsm_send((u8 *)f, 0xA, h.mId, (u8 *)mb);
+            return;
+        case 0:
+        case 1:
+            PP_fsm_send((u8 *)f, 6, h.mId, NULL);
+            return;
+        }
+        break;
+    case 8:
+    case 10:
+    case 11:
+    case 12:
+        break;
+    default: /* unknown: Code-Reject it */
+        h.mLen += 4;
+        q = PP_pushdown(mb, 4);
+        p = *q;
+        p[0] = h.mCode;
+        p[1] = h.mId;
+        PP_put16(p + 2, (u16)h.mLen);
+        mb = q;
+        PP_fsm_send((u8 *)f, 7, h.mId, (u8 *)mb);
+        switch (f->mState) {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            f->mState = 1;
+            break;
+        }
+        break;
     }
 }
 
@@ -957,10 +789,12 @@ s32 PP_fsm_send(u8 *fsm, u8 code, u8 id, u8 *buf) {
     default:
         return -1;
     }
-    if ((s32)code < 12) {
-        if ((s32)code >= 9) {
-            PP_put32(*(u8 **)buf, FIELD(FIELD(fsm, u8 **, 0x30), s32 *, 0x28));
-        }
+    switch (code) {
+    case 9:
+    case 10:
+    case 11:
+        PP_put32(*(u8 **)buf, FIELD(FIELD(fsm, u8 **, 0x30), s32 *, 0x28));
+        break;
     }
     len = PP_len_p(buf) + 4;
     h = PP_pushdown(buf, 4);
