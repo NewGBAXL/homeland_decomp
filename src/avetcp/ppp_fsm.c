@@ -144,7 +144,7 @@ s32 AT_PPP_Close(s16 arg0);
 s16 AT_PPP_Open(s16 arg0, s16 arg1);
 s32 AT_PPP_GetEUI64(s16 arg0, u8 *arg1);
 void PP_fsm_init(u8 *arg0);
-void PP_fsm_close(struct PppFsm *f, s32 unused1);
+void PP_fsm_close(struct PppFsm *f);
 void PP_fsm_down(struct PppFsm *f);
 void PP_fsm_start(struct PppFsm *f);
 void PP_fsm_timeout(u8 *arg);
@@ -397,7 +397,7 @@ static inline s16 PppGetHdr(u8 ***mb, PppHdr *h) {
 #define FSM_CB(f, n) ((PppFsmFunc)(f)->mDef->mFuncs[n])((f), (f)->mDef)
 #define FSM_CHECK(f, n, h, mb) ((PppFsmCheckFunc)(f)->mDef->mFuncs[n])((f), (h), (mb), (f)->mDef)
 
-void PP_fsm_close(PppFsm *f, s32 unused1) {
+void PP_fsm_close(PppFsm *f) {
     if (f->mOpts != NULL) {
         switch (f->mState) {
         case 5:

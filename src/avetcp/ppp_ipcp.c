@@ -142,7 +142,7 @@ s32 AT_PPP_Close(s16 arg0);
 s16 AT_PPP_Open(s16 arg0, s16 arg1);
 s32 AT_PPP_GetEUI64(s16 arg0, u8 *arg1);
 void PP_fsm_init(u8 *arg0);
-void PP_fsm_close(u8 *arg0, s32 unused1);
+void PP_fsm_close(u8 *f);
 void PP_fsm_down(u8 *arg0);
 void PP_fsm_start(u8 *arg0);
 void PP_fsm_timeout(u8 *arg0);
@@ -306,7 +306,7 @@ loop_6:
         goto block_8;
     }
     if ((ppp_is_abort() != 0) || ((u8) *temp_r28 == 4)) {
-        PP_fsm_close(arg0, 0 /* arity */);
+        PP_fsm_close(arg0);
         FIELD(arg0, s16 *, 8) = 0;
         FIELD(temp_r4, s16 *, 8) = 0;
         return -1;
@@ -352,7 +352,7 @@ loop_15:
         }
     default:
     case -1:
-        PP_fsm_close(arg0, 0 /* arity */);
+        PP_fsm_close(arg0);
         FIELD(temp_r4, s16 *, 8) = 0;
         FIELD(arg0, s16 *, 8) = 0;
         return -1;

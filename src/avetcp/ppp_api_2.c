@@ -137,7 +137,7 @@ s32 AT_PPP_Close(s16 arg0);
 s16 AT_PPP_Open(s16 arg0, s16 arg1);
 s32 AT_PPP_GetEUI64(s16 arg0, u8 *arg1);
 void PP_fsm_init(u8 *arg0);
-void PP_fsm_close(u8 *arg0, s32 unused1);
+void PP_fsm_close(u8 *f);
 void PP_fsm_down(u8 *arg0);
 void PP_fsm_start(u8 *arg0);
 void PP_fsm_timeout(u8 *arg0);
@@ -494,7 +494,7 @@ s32 ppp_close_sub(void) {
     u8 *busy = g + 0xD8;
     void **lock;
 
-    PP_fsm_close(state, (s32)g);
+    PP_fsm_close(state);
     if (*state == 6) {
         lock = &AT_PppTaskParam.mLock;
         while (*busy != 0) {
