@@ -43,7 +43,7 @@ s32 ppp_ready();
 s32 dolcp_acfc();
 s32 AT_PPP_MBUF_Init();
 s32 PP_dqdata();
-s32 PP_qdata();
+s32 PP_qdata(void *buf, u16 len);
 u8 ** PP_pushdown();
 s16 PP_pullup();
 s32 PP_trim_mbuf();
@@ -108,7 +108,9 @@ void PP_chap_proc(u8 *arg0, s32 arg1);
 s32 PP_dochap_user(u8 *arg0, u8 *arg1, u8 *arg2);
 void PP_chap_down(u8 *arg0);
 void chap_timeout(u8 *arg0);
-s32 chap_check(u8 *arg0, u8 *arg1, u8 *arg2);
+struct ChapFsm;
+struct ChapFrame;
+s32 chap_check(struct ChapFsm *fsm, u8 *hdr, struct ChapFrame *bp);
 struct ChapFsm;
 struct ChapFrame;
 void chap_req_challenge(struct ChapFsm *fsm, u8 *hdr, struct ChapFrame *bp);
@@ -414,7 +416,7 @@ void PP_chap_proc(u8 *arg0, s32 arg1) {
             chap_req_challenge((struct ChapFsm *)(arg0), (u8 *)((u8*)&sp10), (struct ChapFrame *)(spC));
             return;
         case 2:
-            if (chap_check((u8 *)(arg0), (u8 *)((u8*)&sp10), (u8 *)(spC)) == 0) {
+            if (chap_check((struct ChapFsm *)arg0, (u8 *)&sp10, (struct ChapFrame *)spC) == 0) {
                 if (ppp_open_mode & 2) {
                     temp_r30 = FIELD(arg0, u8 **, 0xC);
                     PP_stop_timer(arg0 + 0x10);
@@ -532,7 +534,7 @@ void chap_timeout(u8 *arg0) {
         return;
     }
     if ((u8) FIELD(arg0, u8 *, 3) != 0) {
-        PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r30, u8 *, 0xE)), (u8 *)(PP_qdata(FIELD(AT_PppChapParam, s32 *, 0x1C), FIELD(temp_r30, u16 *, 0x10))));
+        PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r30, u8 *, 0xE)), (u8 *)(PP_qdata(FIELD(AT_PppChapParam, u8 **, 0x1C), FIELD(temp_r30, u16 *, 0x10))));
         PP_start_timer(arg0 + 0x10);
         FIELD(arg0, u8 *, 3) -= 1;
         return;
@@ -545,153 +547,6 @@ void chap_timeout(u8 *arg0) {
 
 
 
-s32 chap_check(u8 *arg0, u8 *arg1, u8 *arg2) {
-    s32 sp14;
-    u8 *sp10;
-    s32 *var_r23_2;
-    s16 temp_r28;
-    s16 var_r0;
-    s16 var_r22_3;
-    s16 var_r3_2;
-    s32 var_r21_2;
-    s32 var_r22;
-    s32 var_r23;
-    s32 var_r3;
-    s32 var_r3_3;
-    s32 var_r4;
-    s32 var_r4_2;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *var_r21;
-    u8 *var_r22_2;
-    u8 *var_r25;
-    u8 *var_r26;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r22_4;
-    u8 *temp_r27;
-
-    var_r26 = NULL;
-    var_r25 = NULL;
-    var_r23_2 = NULL;
-    sp10 = arg2;
-    temp_r27 = FIELD(arg0, u8 **, 0x30);
-    if ((u8) FIELD(arg1, u8 *, 1) != (u8) FIELD(arg0, u8 *, 1)) {
-        return -1;
-    }
-    temp_r28 = FIELD(arg1, s16 *, 2);
-    if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-        var_r0 = -1;
-    } else {
-        var_r0 = (s16) PP_tpp_c;
-    }
-    if (var_r0 != -1) {
-        var_r25 = FIELD(chap_usrname_90, u8 **, 0x160);
-        var_r22 = 0;
-        var_r21 = var_r25;
-loop_19:
-        if (var_r22 < var_r0) {
-            var_r4 = 0;
-            var_r3 = 0;
-            if ((&sp10 != NULL) && (sp10 != NULL)) {
-                var_r3 = 1;
-            }
-            if ((var_r3 != 0) && ((u16) FIELD(sp10, u16 *, 4) > 1U)) {
-                var_r4 = 1;
-            }
-            if (var_r4 != 0) {
-                FIELD(sp10, u16 *, 4) -= 1;
-                temp_r3 = FIELD(sp10, u8 **, 0);
-                FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3 + 1);
-                var_r0_2 = *temp_r3;
-            } else if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-                var_r0_2 = -1U;
-            } else {
-                var_r0_2 = (u8) (s16) PP_tpp_c;
-            }
-            *var_r21 = var_r0_2;
-            var_r21 += 1;
-            var_r22 += 1;
-            goto loop_19;
-        }
-    }
-    var_r3_2 = (temp_r28 - var_r0) - 1;
-    if (var_r3_2 < 0) {
-        var_r3_2 = 0;
-    }
-    if (var_r3_2 >= 0x80) {
-        var_r3_2 = 0x7F;
-    }
-    if (var_r3_2 != 0) {
-        var_r26 = FIELD(chap_usrname_90, u8 **, 0x154);
-        var_r21_2 = 0;
-        var_r22_2 = var_r26;
-loop_38:
-        if (var_r21_2 < var_r3_2) {
-            var_r4_2 = 0;
-            var_r3_3 = 0;
-            if ((&sp10 != NULL) && (sp10 != NULL)) {
-                var_r3_3 = 1;
-            }
-            if ((var_r3_3 != 0) && ((u16) FIELD(sp10, u16 *, 4) > 1U)) {
-                var_r4_2 = 1;
-            }
-            if (var_r4_2 != 0) {
-                FIELD(sp10, u16 *, 4) -= 1;
-                temp_r3_2 = FIELD(sp10, u8 **, 0);
-                FIELD(sp10, u8 **, 0) = (u8 *) (temp_r3_2 + 1);
-                var_r0_3 = *temp_r3_2;
-            } else if (PP_pullup(&sp10, &PP_tpp_c, 1) != 1) {
-                var_r0_3 = -1U;
-            } else {
-                var_r0_3 = (u8) (s16) PP_tpp_c;
-            }
-            *var_r22_2 = var_r0_3;
-            var_r22_2 += 1;
-            var_r21_2 += 1;
-            goto loop_38;
-        }
-        *var_r22_2 = 0;
-    }
-    if (ppp_open_mode & 2) {
-        var_r23_2 = AT_PPP_AUTH_GetPassword(var_r26);
-        if (var_r23_2 == NULL) {
-            AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Fail!!");
-            PP_fsm_send((u8 *)(arg0), (u8)(4U), (u8)(FIELD(arg1, u8 *, 1)), (u8 *)(PP_qdata(FIELD(chap_usrname_90, s32 **, 0x170), AT_strlen(FIELD(chap_usrname_90, s32 **, 0x170)))));
-            return -1;
-        }
-    }
-    *FIELD(chap_usrname_90, u8 **, 0x168) = FIELD(arg1, u8 *, 1);
-    if (ppp_open_mode & 2) {
-        AT_strcpy(FIELD(chap_usrname_90, u8 **, 0x168) + 1, var_r23_2);
-    } else {
-        AT_strcpy(FIELD(chap_usrname_90, u8 **, 0x168) + 1, FIELD(temp_r27, s32 **, 4));
-    }
-    if (ppp_open_mode & 2) {
-        var_r22_3 = AT_strlen(var_r23_2);
-    } else {
-        var_r22_3 = AT_strlen(FIELD(temp_r27, s32 **, 4));
-    }
-    MD5Init(&sp14);
-    MD5Update(&sp14, FIELD(chap_usrname_90, u8 **, 0x168), var_r22_3 + 1);
-    MD5Update(&sp14, FIELD(chap_usrname_90, s32 *, 0x158) + 1, chap_value_len);
-    MD5Final(FIELD(chap_usrname_90, s32 **, 0x170), &sp14);
-    if (AT_memcmp(FIELD(chap_usrname_90, s32 **, 0x170), var_r25, 0x10) == 0) {
-        AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Wellcome!!");
-        var_r22_4 = 3;
-        var_r23 = 0;
-    } else if (ppp_open_mode & 2) {
-        AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Fail!!");
-        var_r22_4 = 4;
-        var_r23 = -1;
-    } else {
-        AT_strcpy(FIELD(chap_usrname_90, s32 **, 0x170), "Wellcome!!");
-        var_r22_4 = 3;
-        var_r23 = 0;
-    }
-    PP_fsm_send((u8 *)(arg0), (u8)(var_r22_4), (u8)(FIELD(arg1, u8 *, 1)), (u8 *)(PP_qdata(FIELD(chap_usrname_90, s32 **, 0x170), AT_strlen(FIELD(chap_usrname_90, s32 **, 0x170)))));
-    return var_r23;
-}
 
 
 
@@ -704,14 +559,15 @@ typedef struct ChapFrame {
 /* The CHAP buffers (AT_PppChapParam); names are descriptive. */
 typedef struct ChapParam {
     u8 *mPeerName;  /* 0x00: the name in the peer's challenge */
-    u8 *m04;
-    u8 *m08;
+    u8 *mRespName;  /* 0x04: the name in the peer's response */
+    u8 *mOurValue;  /* 0x08: our challenge (length byte, value) */
     u8 *mValue;     /* 0x0C: the challenge value */
-    u8 *m10;
+    u8 *mRespValue; /* 0x10: the value in the peer's response */
     u8 *mHashIn;    /* 0x14: id, secret and value, as MD5 hashes them */
-    u8 *m18;
+    u8 *mCheckIn;   /* 0x18: id and secret, to check a response */
     u8 *mResponse;  /* 0x1C: the response being built */
-    u8 unk20[0x16];
+    u8 *mMsg;       /* 0x20: the hash, then the Success/Failure text */
+    u8 unk24[0x12];
     s16 mResponseSize; /* 0x36 */
     u8 unk38[8];
 } ChapParam;
@@ -730,7 +586,9 @@ typedef struct ChapPdv {
 
 /* The CHAP state machine (as PP_fsm_* see it). */
 typedef struct ChapFsm {
-    u8 unk0[3];
+    u8 unk0;
+    u8 mId;         /* 0x01: our last challenge's id */
+    u8 unk2;
     u8 mTries;      /* 0x03 */
     u8 unk4[2];
     u8 mRetry;      /* 0x06 */
@@ -819,6 +677,95 @@ void chap_req_challenge(ChapFsm *fsm, u8 *hdr, ChapFrame *bp) {
     ppp = fsm->mPpp;
     PP_fsm_close(ppp + 0xA0);
     PP_fsm_close(ppp + 4);
+}
+
+
+/* A Response from the peer to our challenge: read its value and name,
+ * compute MD5(id, secret, our value) with the secret for that name (or
+ * our own), and answer Success ("Wellcome!!") or Failure ("Fail!!").
+ * The strict check (failing on a mismatch) is only done when
+ * ppp_open_mode bit 1 is set.
+ * NONMATCHING (97%): the first pulled byte is extended twice (as in
+ * chap_req_challenge), ctx sits 4 bytes lower, and the PP_qdata result is
+ * moved with addi, not mr. A u8 * or s32 * PP_qdata return made no change. */
+s32 chap_check(ChapFsm *fsm, u8 *hdr, ChapFrame *bp) {
+    ChapMd5Ctx ctx;
+    ChapPdv *pdv;
+    u8 *name = NULL;
+    u8 *value = NULL;
+    u8 *secret = NULL;
+    u8 *cp;
+    s32 i;
+    s16 total;
+    s16 vlen;
+    s16 nlen;
+    s16 len;
+    s32 code;
+    s32 r;
+
+    pdv = fsm->mPdv;
+    if (hdr[1] != fsm->mId) {
+        return -1;
+    }
+    total = ((s16 *)hdr)[1];
+    if ((vlen = ChapPullChar(&bp)) != -1) {
+        value = gChap->mRespValue;
+        for (i = 0, cp = value; i < vlen; i++) {
+            *cp++ = CHAP_PULLCHAR(&bp);
+        }
+    }
+    nlen = total - vlen - 1;
+    if (nlen < 0) {
+        nlen = 0;
+    }
+    if (nlen >= 0x80) {
+        nlen = 0x7F;
+    }
+    if (nlen != 0) {
+        name = gChap->mRespName;
+        for (i = 0, cp = name; i < nlen; i++) {
+            *cp++ = CHAP_PULLCHAR(&bp);
+        }
+        *cp = 0;
+    }
+    if (ppp_open_mode & 2) {
+        secret = (u8 *)AT_PPP_AUTH_GetPassword(name);
+        if (secret == NULL) {
+            AT_strcpy(gChap->mMsg, "Fail!!");
+            PP_fsm_send((u8 *)fsm, 4, hdr[1], (u8 *)PP_qdata(gChap->mMsg, AT_strlen(gChap->mMsg)));
+            return -1;
+        }
+    }
+    gChap->mCheckIn[0] = hdr[1];
+    if (ppp_open_mode & 2) {
+        AT_strcpy(gChap->mCheckIn + 1, secret);
+    } else {
+        AT_strcpy(gChap->mCheckIn + 1, pdv->mSecret);
+    }
+    if (ppp_open_mode & 2) {
+        len = AT_strlen(secret);
+    } else {
+        len = AT_strlen(pdv->mSecret);
+    }
+    MD5Init(&ctx);
+    MD5Update(&ctx, gChap->mCheckIn, len + 1);
+    MD5Update(&ctx, gChap->mOurValue + 1, chap_value_len);
+    MD5Final(gChap->mMsg, &ctx);
+    if (AT_memcmp(gChap->mMsg, value, 0x10) == 0) {
+        AT_strcpy(gChap->mMsg, "Wellcome!!");
+        code = 3;
+        r = 0;
+    } else if (ppp_open_mode & 2) {
+        AT_strcpy(gChap->mMsg, "Fail!!");
+        code = 4;
+        r = -1;
+    } else {
+        AT_strcpy(gChap->mMsg, "Wellcome!!");
+        code = 3;
+        r = 0;
+    }
+    PP_fsm_send((u8 *)fsm, code, hdr[1], (u8 *)PP_qdata(gChap->mMsg, AT_strlen(gChap->mMsg)));
+    return r;
 }
 
 
