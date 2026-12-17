@@ -5,7 +5,7 @@
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: the zone-move creators (MoveZone, MoveMaps, MovePlayers,
-// MoveAll: 84-94%) and CommitMove (95%): the move's constructor
+// MoveAll: 89-95%) and CommitMove (95%): the move's constructor
 // arguments are evaluated in another order and its angle is not copied
 // through the stack; ZoneOf (96%), StartList/AddToList (97%), PlaceNode
 // (98%), UpdateLists, CommitList and state 3 (99%+): register and
@@ -271,7 +271,7 @@ public:
     void RemoveCreature(SCreature* c);
     void SetFlag538();
     void Touch();
-    s16 Update1017BC();
+    u16 Update1017BC();
 };
 void ListObjects(List10C* list, WorldObject** out);
 void ListObjectIds(List10C* list, u16* out);
@@ -787,6 +787,26 @@ void MoveMaps(MapSet* maps, int map, int a, int b, u8 here, u16 g, int cue) {
     }
 }
 
+// Walks the set slots of a player array (placeholder name; the end is
+// re-added from the base each time, as in GodStateDetailView's SlotIter).
+struct PlayerSlotIter {
+    PlayerSlotIter(SCreature** base) {
+        mBase = base;
+        mCur = base;
+        if (*mCur == 0) {
+            Next();
+        }
+    }
+    bool More() { return mCur < mBase + PLAYER_MAX; }
+    void Next() {
+        while (*++mCur == 0 && mCur < mBase + PLAYER_MAX) {
+        }
+    }
+
+    SCreature** mBase;
+    SCreature** mCur;
+};
+
 // Moves the given players (and the players heading to the map) there.
 void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
     if (lbl_804D6DA4 == 0) {
@@ -804,19 +824,13 @@ void MovePlayers(SCreature** players, int map, int a, int b, u8 here, u16 g) {
             new (move) SZoneCollectInfo(map, a, 0, b, target, 2, g, 0.5f, VEC2_ZERO.x, VEC2_ZERO.y,
                                         GetDirAngle(0), SBC_10A43C());
         }
-        SCreature** p = players;
-        SCreature** end = players + PLAYER_MAX;
-        while (*p == 0 && ++p < end) {
-        }
-        while (p < end) {
-            SCreature* c = *p;
+        for (PlayerSlotIter it = PlayerSlotIter(players); it.More(); it.Next()) {
+            SCreature* c = *it.mCur;
             SZone* from = *(SZone**)((u8*)c + 0x110); // the zone it is leaving
             if (from != 0) {
                 SBC_10A474(from);
             }
             move->Add(IdOf(c));
-            while (*++p == 0 && p < end) {
-            }
         }
         CellIter it = CellIter(gNetObjects, 0, PLAYER_MAX);
         for (; it.mIndex < it.mEnd; it.Next()) {
@@ -846,7 +860,7 @@ void MoveAll(int map, int a, int b, u16 g) {
     if (zone != 0) {
         target = zone->Update1017BC();
     }
-    for (CellArray::Iterator z(&sZones); !z.IsEnd(); z.Next()) {
+    for (ZoneIter12 z = ZoneIter12(&sZones); !z.IsEnd(); z.Next()) {
         SBC_10A474(z.Get());
     }
     SZoneCollectInfo* move = (SZoneCollectInfo*)GameCallA((void*)0x5C);
