@@ -70,15 +70,20 @@ s16 if_set_opt(s16 n, s32 kind, u32 mtu) {
         return -2;
     }
     LOCK();
-    if (kind != 1) {
-        r = -2;
-    } else if (mtu < 0x240 || mtu > 0x7FFF) {
-        r = -2;
-    } else {
-        r = AT_DL_Set_MTU(n, mtu);
-        if (r != 0) {
+    switch (kind) {
+    case 1:
+        if (mtu < 0x240 || mtu > 0x7FFF) {
             r = -2;
+        } else {
+            r = AT_DL_Set_MTU(n, mtu);
+            if (r != 0) {
+                r = -2;
+            }
         }
+        break;
+    default:
+        r = -2;
+        break;
     }
     UNLOCK();
     return r;
