@@ -1209,11 +1209,13 @@ int DrainPlayers(SCreature* creature, u8 drain, u8 quiet) {
     for (SCreature* c = ResolveFirst(creature); c; c = c->GetLinked(1)) {
         if ((c->mType == 0x8011 || c->mType == 0x8014) && c->mHp > 0) {
             if (drain) {
-                int max = 16000;
-                if (quiet) {
-                    max = 16000; // (the original tests quiet again here)
+                // (the original tests quiet here; both limits are the same)
+                int max = quiet ? 16000 : 16000;
+                int amount = max;
+                if (c->mExp < max) {
+                    amount = c->mExp;
                 }
-                c->AddExpInfo(-(c->mExp < max ? c->mExp : max), &info);
+                c->AddExpInfo(-amount, &info);
             }
             n++;
         }
@@ -3060,28 +3062,29 @@ void SCreature::TurnToRegion(u16 region) {
     if (V74()) {
         return;
     }
-    if ((player && !*(void**)((u8*)player + 0x4EC)) || ((mType & 0x40) && (mFlags23 & 0x20))) {
-        ZoneRegions* regions = (ZoneRegions*)mZone;
-        regions->Items();
-        for (u16 i = 0; i < regions->Count(); i++) {
-            regions->At(i).mFlags |= kBlocked;
+    if (!((player && !*(void**)((u8*)player + 0x4EC)) || ((mType & 0x40) && (mFlags23 & 0x20)))) {
+        return;
+    }
+    ZoneRegions* regions = (ZoneRegions*)mZone;
+    regions->Items();
+    for (u16 i = 0; i < regions->Count(); i++) {
+        regions->At(i).mFlags |= kBlocked;
+    }
+    ZoneRegion* one = &((ZoneRegions*)mZone)->At(region);
+    one->mFlags &= ~0x10;
+    bool blocked = !CanWalkTo(this, mZone, &mPos, 3);
+    regions = (ZoneRegions*)mZone;
+    regions->Items();
+    for (u16 i = 0; i < regions->Count(); i++) {
+        u32& f = regions->At(i).mFlags;
+        if (f & 4) {
+            f |= kBlocked;
+        } else {
+            f &= ~0x10;
         }
-        ZoneRegion* one = &((ZoneRegions*)mZone)->At(region);
-        one->mFlags &= ~0x10;
-        bool blocked = !CanWalkTo(this, mZone, &mPos, 3);
-        regions = (ZoneRegions*)mZone;
-        regions->Items();
-        for (u16 i = 0; i < regions->Count(); i++) {
-            u32& f = regions->At(i).mFlags;
-            if (f & 4) {
-                f |= kBlocked;
-            } else {
-                f &= ~0x10;
-            }
-        }
-        if (blocked) {
-            TurnTo(region);
-        }
+    }
+    if (blocked) {
+        TurnTo(region);
     }
 }
 #pragma pop
