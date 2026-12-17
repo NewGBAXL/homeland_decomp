@@ -92,7 +92,7 @@ s32 AT_IP4_ApiSend(IoList* list, s32 h, s32 a, s32 b, u8 ttl, u8 flags, u8 tos);
 
 s32 ip4_send(s32 h, s32 a, s32 b, IpOpts* opts, s8 count, UserPiece* pieces) {
     UserPiece* p;
-    s8 i;
+    u16 i;
     IoList* list;
     s32 r;
     u8 ttl;
@@ -102,6 +102,7 @@ s32 ip4_send(s32 h, s32 a, s32 b, IpOpts* opts, s8 count, UserPiece* pieces) {
     if ((h & 0xC00) != 0x800) {
         return -4;
     }
+    h &= ~0xC00;
     if (count > 3) {
         return -2;
     }
@@ -113,16 +114,15 @@ s32 ip4_send(s32 h, s32 a, s32 b, IpOpts* opts, s8 count, UserPiece* pieces) {
     }
     list->mCount = 0;
     list->unk8 = 0;
-    for (i = count, p = pieces + count; (u16)i != 0; i--) {
-        p--;
-        if (p->mLen < 0) {
+    for (i = count, p = pieces + i; (u16)i != 0; p--, i--) {
+        if (p[-1].mLen < 0) {
             AT_VP_FreeBuffs(list);
             UNLOCK();
             return -2;
         }
-        list->unk8 += p->mLen;
-        list->mVecs[list->mCount].mLen = p->mLen;
-        AT_VP_SetVptrExternal(&list->mVecs[list->mCount].mCur, p->mAddr);
+        list->unk8 += p[-1].mLen;
+        list->mVecs[list->mCount].mLen = p[-1].mLen;
+        AT_VP_SetVptrExternal(&list->mVecs[list->mCount].mCur, p[-1].mAddr);
         list->mCount++;
     }
     if (list->unk8 > 0x7FEB) {
@@ -144,7 +144,7 @@ s32 ip4_send(s32 h, s32 a, s32 b, IpOpts* opts, s8 count, UserPiece* pieces) {
         flags = 0;
         tos = 0;
     }
-    r = AT_IP4_ApiSend(list, h & ~0xC00, a, b, ttl, flags, tos);
+    r = AT_IP4_ApiSend(list, h, a, b, ttl, flags, tos);
     AT_VP_FreeBuffs(list);
     UNLOCK();
     return r;
@@ -420,12 +420,12 @@ s32 tcp_cancel(s32 h, s32 a) {
 typedef void (*TcbCallback)(s32 a, s32 b, s32 c, s32 d);
 
 
-s32 AT_API_SendfNotify(s16 n, TcbCallback cb, s32 result, s32* arg) {
+s32 AT_API_SendfNotify(s16 n, TcbCallback cb, s16 result, s32* arg) {
     Tcb* t = gTcbTable;
     t += n;
 
     if (cb != 0 && !(t->mCloseWait.mFlags & 8)) {
-        ((void (*)(s32, s32, s32)) cb)(result, n, *arg);
+        ((void (*)(s16, s32, s32)) cb)(result, n, *arg);
     } else if (!(t->mSendWait.mFlags & 4)) {
         t->mCloseWait.mResult = result;
         t->mSendWait.mFlags |= 4;
@@ -1064,7 +1064,7 @@ s32 tcp_create(void) {
 }
 
 
-typedef void (*SockEvent)(s16 h, s16 event);
+typedef void (*SockEvent)(s32 h, s16 event);
 
 
 /* A socket event: hands it to the callback with the handle's kind; a TCP
