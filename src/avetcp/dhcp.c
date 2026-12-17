@@ -42,15 +42,13 @@ typedef struct DhcpOption {
 #define DHCP_ERR_V (*(volatile s32 *) &dhcp_errno)
 
 #define gMsg dhcp_sendBuf
-#define gHostName (dhcp_sendBuf + 0x1294)
-#define gParams (dhcp_sendBuf + 0x1394)
 
 s32 dhcp_discover(void);
 s32 dhcp_request(void);
 s32 dhcp_release(void);
 s32 set_if_state(s32 up);
 s32 DHCP_set_inf();
-u8 SearchOption(u8* opts, u8 code, u8** out);
+s32 SearchOption(u8* opts, u8 code, u8** out);
 void dhcp_calc_lease(u8* opts);
 s32 dhcp_open_for_request(void);
 s32 DHCP_get_inf(s16 id, void* out);
@@ -257,12 +255,10 @@ s32 dhcp_get_param(u8* msg) {
 
 /* Builds the inform message (DHCPINFORM): its length. */
 s32 dhcp_compose_release(u8* m) {
-    u8* g;
     u8* p;
     u16 n;
     s8 k;
 
-    g = dhcp_sendBuf;
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
     m[1] = 1;
@@ -287,12 +283,12 @@ s32 dhcp_compose_release(u8* m) {
     p += 8;
     AT_memcpy(p, &dhcp_getServer, 4);
     p += 4;
-    n = AT_strlen((g + 0x1294));
+    n = AT_strlen(dhcp_hostname);
     if (n >= 0xFF) {
         p[0] = 0xC;
         p[1] = 0xFF;
         p += 2;
-        AT_memcpy(p, (g + 0x1294), 0xFF);
+        AT_memcpy(p, dhcp_hostname, 0xFF);
         p += 0xFF;
     } else if (n != 0) {
         p[0] = 0xC;
@@ -300,7 +296,7 @@ s32 dhcp_compose_release(u8* m) {
         k += 1;
         p[1] = k;
         p += 2;
-        AT_memcpy(p, (g + 0x1294), k);
+        AT_memcpy(p, dhcp_hostname, k);
         p += k;
     }
     *p = 0xFF;
@@ -311,7 +307,6 @@ s32 dhcp_compose_release(u8* m) {
 
 /* Builds the request message (DHCPREQUEST): its length. */
 s32 dhcp_compose_request(u8* m) {
-    u8* g;
     u32 lease;
     s16 i;
     s8 k;
@@ -320,7 +315,6 @@ s32 dhcp_compose_request(u8* m) {
     u8* q;
     s32 unused0; /* frame filler */
 
-    g = dhcp_sendBuf;
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
     m[1] = 1;
@@ -344,7 +338,7 @@ s32 dhcp_compose_request(u8* m) {
     AT_memcpy(p, dhcp_mac_addr, 6);
     p += 6;
     p[0] = 0x37;
-    q = g + 0x1394;
+    q = dhcp_addpara_list;
     p[1] = dhcp_addpara_num + 5;
     i = 0;
     p[2] = 1;
@@ -378,12 +372,12 @@ s32 dhcp_compose_request(u8* m) {
         AT_memcpy(p, &dhcp_getIpAddr, 4);
         p += 4;
     }
-    n = AT_strlen((g + 0x1294));
+    n = AT_strlen(dhcp_hostname);
     if (n >= 0xFF) {
         p[0] = 0xC;
         p[1] = 0xFF;
         p += 2;
-        AT_memcpy(p, (g + 0x1294), 0xFF);
+        AT_memcpy(p, dhcp_hostname, 0xFF);
         p += 0xFF;
     } else if (n != 0) {
         p[0] = 0xC;
@@ -391,7 +385,7 @@ s32 dhcp_compose_request(u8* m) {
         k += 1;
         p[1] = k;
         p += 2;
-        AT_memcpy(p, (g + 0x1294), k);
+        AT_memcpy(p, dhcp_hostname, k);
         p += k;
     }
     *p = 0xFF;
@@ -402,7 +396,6 @@ s32 dhcp_compose_request(u8* m) {
 
 /* Builds the discover message (DHCPDISCOVER): its length. */
 s32 dhcp_compose_discover(u8* m) {
-    u8* g;
     u32 lease;
     s16 i;
     s8 k;
@@ -411,7 +404,6 @@ s32 dhcp_compose_discover(u8* m) {
     u8* q;
     s32 unused0; /* frame filler */
 
-    g = dhcp_sendBuf;
     AT_memset(m, 0, 0x5DC);
     m[0] = 1;
     i = 0;
@@ -436,7 +428,7 @@ s32 dhcp_compose_discover(u8* m) {
     p += 6;
     p[0] = 0x37;
     p[1] = dhcp_addpara_num + 5;
-    q = g + 0x1394;
+    q = dhcp_addpara_list;
     p[2] = 1;
     p[3] = 3;
     p[4] = 6;
@@ -454,12 +446,12 @@ s32 dhcp_compose_discover(u8* m) {
         AT_memcpy(p, &lease, 4);
         p += 4;
     }
-    n = AT_strlen((g + 0x1294));
+    n = AT_strlen(dhcp_hostname);
     if (n >= 0xFF) {
         p[0] = 0xC;
         p[1] = 0xFF;
         p += 2;
-        AT_memcpy(p, (g + 0x1294), 0xFF);
+        AT_memcpy(p, dhcp_hostname, 0xFF);
         p += 0xFF;
     } else if (n != 0) {
         p[0] = 0xC;
@@ -467,7 +459,7 @@ s32 dhcp_compose_discover(u8* m) {
         k += 1;
         p[1] = k;
         p += 2;
-        AT_memcpy(p, (g + 0x1294), k);
+        AT_memcpy(p, dhcp_hostname, k);
         p += k;
     }
     *p = 0xFF;
@@ -628,11 +620,11 @@ s32 dhcp_request(void) {
     case 2:
         if (dhcp_rcvFlag != 0) {
             if (dhcp_state == 4 || dhcp_state == 5) {
-                dhcp_calc_lease(gMsg + 0x6C8);
+                dhcp_calc_lease(dhcp_recvBuf + 0xEC);
                 dhcp_leaseTimer = 0;
             }
             CLOSE_SOCK();
-            dhcp_get_param(gMsg + 0x5DC);
+            dhcp_get_param(dhcp_recvBuf);
             dhcp_sub_state = 0;
             dhcp_state = 3;
         } else if (dhcp_state == 2) {
@@ -824,7 +816,7 @@ void dhcp_calc_lease(u8* opts) {
             return;
         }
         DHCP_set_inf(9, 0, 0);
-        dhcp_t2Time = (dhcp_leaseTime >> 1) + ((dhcp_leaseTime >> 2) + (dhcp_leaseTime >> 3));
+        dhcp_t2Time = (dhcp_leaseTime >> 1) + (dhcp_leaseTime >> 2) + (dhcp_leaseTime >> 3);
         return;
     }
     DHCP_set_inf(7, 0, 0);
@@ -835,13 +827,15 @@ void dhcp_calc_lease(u8* opts) {
 
 /* Finds option code in a message's options: its length, and its value in
  * *out. */
-u8 SearchOption(u8* opts, u8 code, u8** out) {
-    u8* p;
+s32 SearchOption(u8* opts, u8 code, u8** out) {
+    u8* top;
     u8 c;
 
-    p = opts + 4;
-    while (opts - p < 0x4D4) {
-        c = *p++;
+    top = opts;
+    opts += 4;
+    /* (top - opts is never positive: only the end option stops it) */
+    while (top - opts < 0x4D4) {
+        c = *opts++;
         if (c == 0) {
             continue;
         }
@@ -849,12 +843,12 @@ u8 SearchOption(u8* opts, u8 code, u8** out) {
             return 0;
         }
         if (c == code) {
-            c = *p++;
-            *out = p;
+            c = *opts++;
+            *out = opts;
             return c;
         }
-        c = *p++;
-        p += c;
+        c = *opts++;
+        opts += c;
     }
     return 0;
 }
@@ -901,18 +895,16 @@ s32 DHCP_get_dns(s32 unused, void* domain, void* dns1, void* dns2) {
  * query 1 checks an answer (an offer, an ACK) for the current state. */
 s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info) {
     u8* v;
-    u8* g;
     u8* m;
     u8* opts;
 
-    g = dhcp_sendBuf;
     if (query == 0) {
-        info->m4 = (s32)(g + 0xBB8);
+        info->m4 = (s32)dhcp_tmpRecvBuf;
         return 0;
     }
-    m = g + 0xBB8;
+    m = dhcp_tmpRecvBuf;
     opts = m + 0xEC;
-    if (g[0xBB8] != 2 || m[1] != 1 || m[2] != 6) {
+    if (m[0] != 2 || m[1] != 1 || m[2] != 6) {
         return 0;
     }
     if (AT_memcmp(m + 4, &transaction_id, 4) != 0) {
@@ -940,21 +932,21 @@ s32 dhcp_udp_receiver(s16 query, UdpRecvInfo* info) {
         break;
     case 2:
         if (dhcp_rcvFlag == 0 && SearchOption(opts, 0x35, &v) == 1 && *v == 5) {
-            AT_memcpy(g + 0x5DC, m, info->mLen);
+            AT_memcpy(dhcp_recvBuf, m, info->mLen);
             dhcp_rcvFlag = 1;
         }
         break;
     case 4:
         if (dhcp_rcvFlag == 0 && SearchOption(opts, 0x35, &v) == 1 && *v == 5 &&
             dhcp_getIpAddr == *(u32*)(m + 0x10)) {
-            AT_memcpy(g + 0x5DC, m, info->mLen);
+            AT_memcpy(dhcp_recvBuf, m, info->mLen);
             dhcp_rcvFlag = 1;
         }
         break;
     case 5:
         if (dhcp_rcvFlag == 0 && SearchOption(opts, 0x35, &v) == 1 && *v == 5 &&
             dhcp_getIpAddr == *(u32*)(m + 0x10)) {
-            AT_memcpy(g + 0x5DC, m, info->mLen);
+            AT_memcpy(dhcp_recvBuf, m, info->mLen);
             dhcp_rcvFlag = 1;
         }
         break;
@@ -1024,7 +1016,6 @@ s32 DHCP_request_nb(s32 unused, s32 a, u32 lease, s32 b, u32* addr, u32* mask, u
 s32 DHCP_init(s16 n) {
     DhcpIfAddr cfg;
     DhcpOption* o;
-    u8* g;
     s16 i;
     u32 j;
     s32 r;
@@ -1032,13 +1023,12 @@ s32 DHCP_init(s16 n) {
     if (dhcp_ifnum >= 0) {
         return -1;
     }
-    g = dhcp_sendBuf;
     dhcp_state = 0;
     dhcp_sub_state = 0;
     dhcp_rcvFlag = 0;
     dhcp_addpara_num = 0;
     for (i = 0; i < 0xFA; i++) {
-        g[0x1394 + i] = 0;
+        dhcp_addpara_list[i] = 0;
     }
     dhcp_if_up = set_if_state(0);
     j = 0;
@@ -1058,7 +1048,7 @@ s32 DHCP_init(s16 n) {
     transaction_id = 0;
     dhcp_reqIpAddr = 0;
     dhcp_reqLeaseTime = 0;
-    AT_memset(g + 0x1294, 0, 0x100);
+    AT_memset(dhcp_hostname, 0, 0x100);
     dhcp_msTimer = 0;
     cfg.mFamily = 4;
     cfg.mAddr = 0;
