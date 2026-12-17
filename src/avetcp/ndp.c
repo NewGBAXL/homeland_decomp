@@ -712,7 +712,7 @@ static inline Nd6Router *Nd6RouterDrop(Nd6Glob *g, u8 *addr) {
     Nd6Router *r;
     Nd6Router *other = NULL;
 
-    for (k = g->mRouterMax, r = g->mRouters; k > 0; k--, r++) {
+    for (k = FIELD(g, s16 *, 0x04), r = FIELD(g, Nd6Router **, 0x10); k > 0; k--, r++) {
         if (r->mUsed == 1) {
             if (AT_memcmp(r->mAddr, addr, 0x10) == 0) {
                 r->mUsed = 0;
@@ -1116,7 +1116,7 @@ static inline Nd6Router *Nd6FindRouter(Nd6Glob *g, u8 *addr) {
     s16 k;
     Nd6Router *r;
 
-    for (k = g->mRouterMax, r = g->mRouters; k > 0; k--, r++) {
+    for (k = FIELD(g, s16 *, 0x04), r = FIELD(g, Nd6Router **, 0x10); k > 0; k--, r++) {
         if (r->mUsed == 1 && AT_memcmp(r->mAddr, addr, 0x10) == 0) {
             return r;
         }
@@ -1128,9 +1128,9 @@ static inline Nd6Router *Nd6FindRouter(Nd6Glob *g, u8 *addr) {
  * from src (an address passed as an int) on
  * interface ifn: adds, refreshes or drops the default router, reports it
  * (events 5, 6, 7) and the hop limit (event 3).
- * NONMATCHING (94%): the original keeps &g->mRouterMax and &g->mRouters
- * in registers for the whole function; neither pointer locals in the
- * lookup nor writing the lookup out reproduce that. */
+ * NONMATCHING (97%): register choice and stack offsets differ. The router
+ * list is read by offset (FIELD) in Nd6FindRouter/Nd6RouterDrop, which keeps
+ * &g->mRouterMax and &g->mRouters in registers as the original does. */
 s16 AT_NDP_ProcRA(arg0, src, ifn)
     u8 *arg0;
     s32 src;
