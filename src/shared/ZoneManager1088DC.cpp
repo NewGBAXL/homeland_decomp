@@ -5,12 +5,22 @@
 // zone and position). Callees without stable names go through
 // game/ScriptBuiltinCallees.h. Names are placeholders.
 // NONMATCHING: the zone-move creators (MoveZone, MoveMaps, MovePlayers,
-// MoveAll: 89-95%) and CommitMove (95%): the move's constructor
-// arguments are evaluated in another order and its angle is not copied
-// through the stack; ZoneOf (96%), StartList/AddToList (97%), PlaceNode
-// (98%), UpdateLists, CommitList and state 3 (99%+): register and
-// stack-slot order. Alone's .data counts the weak PlayerNetIDArray
-// vtable copy as extra (the linker kept SNetStartupTask's).
+// MoveAll: 89-95%) and CommitMove (97%): the original stores the move's
+// angle through a stack temp and a word copy (an Angle passed by value)
+// and calls the serial before GetDirAngle; ZoneOf (96%), StartList/
+// AddToList (97%), PlaceNode (98%), UpdateLists, CommitList and state 3
+// (99%+): register and stack-slot order. Alone's .data counts the weak
+// PlayerNetIDArray vtable copy as extra (the linker kept SNetStartupTask's).
+// Tried (2026-12-16): an `Angle angle` constructor parameter puts its
+// copy before every other argument; with the serial as `const int&`
+// ahead of it the order comes right (MoveAll 89 -> 93) but MoveZone drops,
+// as the original also loads VEC2_ZERO.x and .y before the other calls.
+// Leads outside this file: List10C::Add takes no argument in the original
+// (AddToList passes nothing in r4; with Add() it is exact); StartList's
+// last parameter is u16 (CommitMove passes mTarget unextended: 98.4%);
+// MoveMaps's cue is a pointer (cmplwi; the text SBC_A0888 shows).
+// StartList's fresh flag matches (99.2%) only through an int-returning
+// predicate helper, which was not kept.
 // MoveMaps, MovePlayers and MoveAll pass the zone a player is leaving to
 // FlagZone, as the original does. An earlier draft passed 0, which scored
 // higher for MoveMaps (92.9% against 91.5% now) but left those zones'
