@@ -5,7 +5,15 @@
 // the cell's exit in the direction it comes from (0x212, 0x213). Also the
 // weak copies of SCreature's inline virtuals live here (SCreature.h).
 // Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: what is left.
+// - V90: the original passes m162 to HostWriteS8 unextended from a plain lbz,
+//   so the field is an s8 (a header change; with it and an s8 local, alone
+//   99.5%, server 96.4%). An s8 view of the u8 field adds an extsb instead.
+// - WorldObjectUse13C's 0x277 block: alone loads the id last, the server
+//   first. Id last gives alone 99.9% but drops the server to 97.9%; sending
+//   through an inline does the same.
+// - fn_4_159E0: only the 0x212/0x213 blocks' load order and registers.
+// - The server's weak Creature::GetName and V60 come from SCreature.h.
 #include "types.h"
 #include "game/HostRodata.h"
 #include "game/SCreature.h"
@@ -166,11 +174,18 @@ extern "C" void fn_4_15764() {
         if (jail->mIndex >= jail->mCount) {
             HANG();
         }
-        Vec2 pos;
-        pos.x = jail->mCells[jail->mIndex].mPos.x;
-        pos.y = jail->mCells[jail->mIndex].mPos.y;
+        Vec2 pos(jail->mCells[jail->mIndex].mPos.x, jail->mCells[jail->mIndex].mPos.y);
         EntryTrack(jail->mEntry, &pos);
     }
+}
+
+// Whether a position is exactly a cell's.
+static inline u8 SamePos(const Vec2& a, f32 x, f32 y) {
+    u8 here = 0;
+    if (a.x == x && a.y == y) {
+        here = 1;
+    }
+    return here;
 }
 
 // Locks the abio into a jail cell: it faces the cell's way, its cell slot
@@ -190,11 +205,7 @@ void WorldObjectUse13C(void* obj, void* cell) {
     u32 i;
     const JailCell* c = jail->mCells;
     for (i = 0; i < jail->mCount; i++, c++) {
-        u8 here = 0;
-        if (a->mPos.x == c->mPos.x && a->mPos.y == c->mPos.y) {
-            here = 1;
-        }
-        if (here) {
+        if (SamePos(a->mPos, c->mPos.x, c->mPos.y)) {
             break;
         }
     }
@@ -225,6 +236,15 @@ static inline f32 Abs(f32 x) {
     return __fabs(x);
 }
 
+// Whether a position is a cell's, give or take.
+static inline u8 IsNear(f32 ax, f32 ay, f32 x, f32 y) {
+    u8 here = 0;
+    if (Abs(ax - x) <= 0.001f && Abs(ay - y) <= 0.001f) {
+        here = 1;
+    }
+    return here;
+}
+
 // A creature asks a jailer to be let out: it steps out through the cell's
 // exit on its side (0x212), and the clients are told it is done (0x213).
 extern "C" void fn_4_159E0(SAbio* a, SCreature* who) {
@@ -234,26 +254,25 @@ extern "C" void fn_4_159E0(SAbio* a, SCreature* who) {
     SZone* zone = a->mZone;
     if (a == who->V7C(1) && (who->mActionStates.Cur() ? who->mActionStates.Cur()->GetId() : 0) != 2 &&
         (a->mActionStates.Cur() ? a->mActionStates.Cur()->GetId() : 0) != 2 && who->mNoWarp <= 0 && a->mNoWarp <= 0) {
-        const Jail* jail = &sJail604CC[a->mCell];
-        const JailCell* c = jail->mCells;
+        const JailCell* c = sJail604CC[a->mCell].mCells;
+        u32 count = sJail604CC[a->mCell].mCount;
+        f32 x = a->mPos.x;
+        f32 y = a->mPos.y;
         u32 i;
-        for (i = 0; i < jail->mCount; i++, c++) {
-            u8 here = 0;
-            if (Abs(a->mPos.x - c->mPos.x) <= 0.001f && Abs(a->mPos.y - c->mPos.y) <= 0.001f) {
-                here = 1;
-            }
-            if (here) {
+        for (i = 0; i < count; i++, c++) {
+            if (IsNear(x, y, c->mPos.x, c->mPos.y)) {
                 break;
             }
         }
-        if (i >= jail->mCount) {
+        if (i >= count) {
             HANG();
         }
+        f32 facing;
         f32 angle;
         AngleBetween(&angle, a->Base(), who->Base());
-        u32 dir = (u32)(NormalizeAngle(0.7853982f + angle) / 1.5707964f) * 4;
-        f32 facing = GetDirAngle(dir);
-        const JailExit* exit = c->mExits[dir / 4];
+        u32 side = (u32)(NormalizeAngle(0.7853982f + angle) / 1.5707964f);
+        facing = GetDirAngle(side * 4);
+        const JailExit* exit = c->mExits[side];
         if (exit) {
             Vec2 to;
             to.x = who->mPos.x;
@@ -265,8 +284,7 @@ extern "C" void fn_4_159E0(SAbio* a, SCreature* who) {
                 if (!(who->mFlags23 & 0x10)) {
                     who->mFacing = facing;
                 }
-                a->mPos.x = exit->mPos.x;
-                a->mPos.y = exit->mPos.y;
+                a->mPos = Vec2(exit->mPos.x, exit->mPos.y);
                 who->SetNoWarp(0x10, 0);
                 a->SetNoWarp(0x10, 0);
                 zone->Touch();
