@@ -37,7 +37,7 @@ void AT_API_ASRCall(s16 n, s32 cb, s16 kind, s16 event);
 s32 AT_IP4_Term(void);
 s32 AT_IP4_Init(void);
 s32 AT_IP4_Recv(struct IpHdr *pkt, s16 len, s16 ifno);
-s16 AT_IP4_Forward(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4);
+s16 AT_IP4_Forward(u32 dst, u32 src, struct IpHdr *pkt, s32 len, s32 ifin);
 s16 AT_IP4_ApiSend(IoList *list, s16 arg1, u32 arg2, u32 arg3, u8 arg4, u8 arg5, u8 arg6);
 
 /* IP output (AT_IP4_Send): the stack's IP state, the header it builds, a route. */
@@ -211,7 +211,7 @@ s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
     }
     if (ifno != 0 && AT_IP4_IsMyAddr(*(u32 *) to.mAddr) < 0 && AT_IP4_IsBroadcast(*(u32 *) to.mAddr, ifno) == 0 &&
         AT_IP4_IsMyIPDefined(ifno) != 0) {
-        if (AT_IP4_Forward(*(u32 *) to.mAddr, *(u32 *) from.mAddr, (u8 *) pkt, len, ifno) < 0) {
+        if (AT_IP4_Forward(*(u32 *) to.mAddr, *(u32 *) from.mAddr, pkt, len, ifno) < 0) {
             return -1;
         }
         return -1;
@@ -298,157 +298,153 @@ s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
 
 
 
-s16 AT_IP4_Forward(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4) {
-    u16 sp2E;
-    s16 sp2C;
-    s16 sp24;
-    s16 sp22;
-    s16 temp_r21;
-    s16 temp_r25;
-    s16 temp_r6;
-    s16 var_r17;
-    s16 var_r19;
-    s16 var_r20;
-    s16 var_r26;
-    s16 var_r29;
-    s16 var_r31;
-    s32 temp_r29;
-    s32 temp_r3_6;
-    s32 temp_r3_9;
-    s32 var_r24;
-    u16 temp_r0;
-    u16 temp_r22;
-    u16 temp_r30;
-    u16 temp_r3_4;
-    u16 temp_r3_7;
-    u32 temp_r3_5;
-    u32 temp_r3_8;
-    u8 temp_r3;
-    u8 var_r27;
-    u8 var_r28;
-    u8 *temp_r3_10;
-    u8 *temp_r3_2;
-    u8 *temp_r3_3;
-    u8 *var_r17_2;
+/* Forwards a datagram that isn't ours, fragmenting it when it doesn't fit
+ * the outgoing link. Three quirks of the original are kept: the
+ * don't-fragment bit goes into a u8 (so it always reads 0), the fragment
+ * offset starts from the field's low 8 bits only, and a failed send frees
+ * the buffer list twice.
+ * NONMATCHING (94%): register numbering, and the original's frame is 8
+ * bytes bigger (its locals sit at 34..47). */
+s16 AT_IP4_Forward(u32 dst, u32 src, IpHdr *pkt, s32 len, s32 ifin) {
+    u16 frag;
+    u16 csum;
+    s16 w;
+    u16 tot;
+    IoList *list;
+    IpRoute *route;
+    u8 *data;
+    u32 hop;
+    u32 sum;
+    s16 dlen;
+    s16 ifno;
+    s16 mtu;
+    s16 rem;
+    s16 units;
+    s16 n;
+    s16 tail;
+    s16 rc;
+    u16 flags;
+    u16 size;
+    u8 hlen;
+    s16 off;
+    u8 df;
+    u8 ttl;
 
-    if ((var_r28 = (FIELD(arg2, u8 *, 0) * 4) & 0x3C) == 0x14) {
-        var_r17 = arg3 - 0x14;
+    hlen = (pkt->mVhl & 0xF) << 2;
+    if (hlen == 0x14) {
+        dlen = len - 0x14;
     } else {
-        var_r17 = arg3 - var_r28;
+        dlen = len - hlen;
     }
-    if (var_r17 <= 0) {
+    if (dlen <= 0) {
         return -1;
     }
-    AT_memcpy(&sp2E, arg2 + 6, 2);
-    temp_r0 = sp2E;
-    temp_r22 = temp_r0 & 0xFFFFE000;
-    sp2E = temp_r22;
-    var_r27 = (u8) temp_r0;
-    if ((temp_r3 = FIELD(arg2, u8 *, 8) - 1) < 1U) {
+    AT_memcpy(&frag, &pkt->mFrag, 2);
+    flags = frag; /* the whole field, then only its flags */
+    frag = flags & ~0x1FFF;
+    df = flags & 0x4000;
+    off = flags & 0xFF;
+    flags &= ~0x1FFF;
+    if ((ttl = pkt->mTtl - 1) < 1) {
         return -1;
     }
-    FIELD(arg2, u8 *, 8) = temp_r3;
-    temp_r3_2 = AT_IP4_RouteSearch(arg0, arg1);
-    if (temp_r3_2 == NULL) {
+    pkt->mTtl = ttl;
+    route = (IpRoute *)AT_IP4_RouteSearch(dst, src);
+    if (route == NULL) {
         return -6;
     }
-    temp_r25 = FIELD(temp_r3_2, s16 *, 2);
-    if ((s16) FIELD(temp_r3_2, s16 *, 0x12) == 1) {
-        var_r24 = arg0;
+    ifno = route->mIf;
+    if (route->mDirect == 1) {
+        hop = dst;
     } else {
-        var_r24 = FIELD(temp_r3_2, s32 *, 0xC);
+        hop = route->mGateway;
     }
-    var_r26 = AT_IP4_GetPathMTU(temp_r25);
-    if (var_r26 < 0) {
-        return var_r26;
+    mtu = AT_IP4_GetPathMTU(ifno);
+    if (mtu < 0) {
+        return mtu;
     }
-    if (var_r26 < (s32) (var_r28 + var_r17)) {
-        if ((u8) (temp_r0 & 0x4000) != 0) {
+    if (mtu < hlen + dlen) {
+        if (df) {
             return -1;
         }
-        temp_r3_3 = AT_VP_AllocBuffs();
-        if (temp_r3_3 == NULL) {
+        list = (IoList *)AT_VP_AllocBuffs();
+        if (list == NULL) {
             return -0x101;
         }
-        var_r19 = var_r17;
-        var_r17_2 = arg2 + var_r28;
-        temp_r21 = (s16) ((s32) (var_r26 - var_r28) / 8);
-loop_20:
-        if (var_r26 > (s32) (var_r19 + var_r28)) {
-            sp2E = temp_r22;
-            var_r26 = var_r19;
-            var_r29 = var_r19 % 8;
-            var_r20 = (s16) (var_r19 / 8);
-        } else {
-            var_r20 = temp_r21;
-            var_r29 = 0;
-            sp2E |= 0x2000;
-        }
-        sp24 = (s16) var_r27;
-        temp_r6 = sp24;
-        sp24 = temp_r6 | sp2E;
-        AT_memcpy(arg2 + 6, &sp24, 2);
-        temp_r29 = var_r20 * 8;
-        temp_r30 = var_r29 + temp_r29;
-        sp22 = var_r28 + temp_r30;
-        AT_memcpy(arg2 + 2, &sp22, 2);
-        AT_memset(arg2 + 0xA, 0, 2);
-        temp_r3_4 = AT_sum(arg2, (s16) ((s32) var_r28 / 2));
-        temp_r3_5 = (temp_r3_4 >> 0x10U) + temp_r3_4;
-        temp_r3_6 = temp_r3_5 + (temp_r3_5 >> 0x10U);
-        sp2C = ~(temp_r3_6 | temp_r3_6);
-        AT_memcpy(arg2 + 0xA, &sp2C, 2);
-        FIELD(temp_r3_3, s32 *, 4) = 0;
-        FIELD(temp_r3_3, s32 *, 8) = (s32) temp_r30;
-        *(temp_r3_3 + ((FIELD(temp_r3_3, s32 *, 4) * 0xC) + 0xC)) = (s16) temp_r30;
-        AT_VP_SetVptrLocal(temp_r3_3 + ((FIELD(temp_r3_3, s32 *, 4) * 0xC) + 0x10), var_r17_2, (s16) temp_r30);
-        FIELD(temp_r3_3, s32 *, 4) += 1;
-        FIELD(temp_r3_3, s32 *, 8) += var_r28;
-        *(temp_r3_3 + ((FIELD(temp_r3_3, s32 *, 4) * 0xC) + 0xC)) = (s16) var_r28;
-        AT_VP_SetVptrLocal(temp_r3_3 + ((FIELD(temp_r3_3, s32 *, 4) * 0xC) + 0x10), arg2, (s16) var_r28);
-        FIELD(temp_r3_3, s32 *, 4) += 1;
-        var_r31 = AT_IP4_PktSend(temp_r3_3, var_r24, temp_r25);
-        if (var_r31 < 0) {
-            AT_VP_FreeBuffs(temp_r3_3);
-        } else {
-            var_r27 += var_r20;
-            var_r17_2 += temp_r29;
-            var_r28 = 0x14;
-            if (var_r26 == var_r19) {
-                var_r19 = 0;
+        units = (mtu - hlen) / 8;
+        rem = dlen;
+        data = (u8 *)pkt + hlen;
+        do {
+            if (mtu > rem + hlen) {
+                frag = flags;
+                mtu = rem;
+                tail = rem % 8;
+                n = rem / 8;
             } else {
-                var_r19 -= temp_r30;
+                n = units;
+                tail = 0;
+                frag |= 0x2000;
             }
-            if (var_r19 > 0) {
-                goto loop_20;
+            w = off;
+            w |= frag;
+            AT_memcpy(&pkt->mFrag, &w, 2);
+            size = tail + n * 8;
+            tot = hlen + size;
+            AT_memcpy(&pkt->mLen, &tot, 2);
+            AT_memset(&pkt->mSum, 0, 2);
+            sum = AT_sum(pkt, (s16)(hlen / 2));
+            sum = (sum >> 16) + sum;
+            sum += sum >> 16;
+            csum = ~sum;
+            AT_memcpy(&pkt->mSum, &csum, 2);
+            list->mCount = 0;
+            list->unk8 = size;
+            list->mVecs[list->mCount].mLen = size;
+            AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, data);
+            list->mCount++;
+            list->unk8 += hlen;
+            list->mVecs[list->mCount].mLen = hlen;
+            AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, pkt);
+            list->mCount++;
+            rc = AT_IP4_PktSend(list, hop, ifno);
+            if (rc < 0) {
+                AT_VP_FreeBuffs(list);
+                break;
             }
-        }
-        AT_VP_FreeBuffs(temp_r3_3);
-        goto block_33;
+            off += n;
+            data += n * 8;
+            hlen = 0x14;
+            if (mtu == rem) {
+                rem = 0;
+            } else {
+                rem -= size;
+            }
+        } while (rem > 0);
+        AT_VP_FreeBuffs(list);
+        return rc;
     }
-    AT_memset(arg2 + 0xA, 0, 2);
-    temp_r3_7 = AT_sum(arg2, (s16) ((s32) var_r28 / 2));
-    temp_r3_8 = (temp_r3_7 >> 0x10U) + temp_r3_7;
-    temp_r3_9 = temp_r3_8 + (temp_r3_8 >> 0x10U);
-    sp2C = ~(temp_r3_9 | temp_r3_9);
-    AT_memcpy(arg2 + 0xA, &sp2C, 2);
-    temp_r3_10 = AT_VP_AllocBuffs();
-    if (temp_r3_10 == NULL) {
+    AT_memset(&pkt->mSum, 0, 2);
+    sum = AT_sum(pkt, (s16)(hlen / 2));
+    sum = (sum >> 16) + sum;
+    sum += sum >> 16;
+    csum = ~sum;
+    AT_memcpy(&pkt->mSum, &csum, 2);
+    list = (IoList *)AT_VP_AllocBuffs();
+    if (list == NULL) {
         return -0x101;
     }
-    FIELD(temp_r3_10, s32 *, 4) = 0;
-    FIELD(temp_r3_10, s32 *, 8) = (s32) var_r17;
-    FIELD((temp_r3_10 + (FIELD(temp_r3_10, s32 *, 4) * 0xC)), s16 *, 0xC) = var_r17;
-    AT_VP_SetVptrLocal(temp_r3_10 + ((FIELD(temp_r3_10, s32 *, 4) * 0xC) + 0x10), arg2 + var_r28);
-    FIELD(temp_r3_10, s32 *, 4) += 1;
-    FIELD(temp_r3_10, s32 *, 8) += var_r28;
-    FIELD((temp_r3_10 + (FIELD(temp_r3_10, s32 *, 4) * 0xC)), s16 *, 0xC) = (s16) var_r28;
-    AT_VP_SetVptrLocal(temp_r3_10 + ((FIELD(temp_r3_10, s32 *, 4) * 0xC) + 0x10), arg2);
-    FIELD(temp_r3_10, s32 *, 4) += 1;
-    var_r31 = AT_IP4_PktSend(temp_r3_10, var_r24, temp_r25);
-    AT_VP_FreeBuffs(temp_r3_10);
-block_33:
-    return var_r31;
+    list->mCount = 0;
+    list->unk8 = dlen;
+    list->mVecs[list->mCount].mLen = dlen;
+    AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, (u8 *)pkt + hlen);
+    list->mCount++;
+    list->unk8 += hlen;
+    list->mVecs[list->mCount].mLen = hlen;
+    AT_VP_SetVptrLocal(&list->mVecs[list->mCount].mCur, pkt);
+    list->mCount++;
+    rc = AT_IP4_PktSend(list, hop, ifno);
+    AT_VP_FreeBuffs(list);
+    return rc;
 }
 
 
