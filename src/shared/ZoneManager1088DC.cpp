@@ -405,7 +405,7 @@ public:
     int m38;
     u16 mTarget;
     int m40;
-    s16 m44;
+    u16 m44;
     f32 m48;
     f32 mX;
     f32 mY;
@@ -547,12 +547,7 @@ void StartList(SZone* zone, int obj, int kind, int d, s16 value, s16 g) {
     if ((u16)g != 0xFFFF || kind == 4) {
         ok = 1;
     }
-    int map;
-    if (zone != 0) {
-        map = *(int*)((u8*)zone + ZONE_MAP);
-    } else {
-        map = -1;
-    }
+    int map = zone != 0 ? *(int*)((u8*)zone + ZONE_MAP) : -1;
     u8 fresh = sListPool.HasValue(value) == 0;
     sList = new List10C((void*)map, (void*)obj, (void*)kind, d, fresh, value, g, ok);
 }
@@ -652,7 +647,8 @@ int ZoneOf(SCreature* c) {
     int map = -1;
     for (CollectIter it = sMoves.mList.Begin(0); it.mNode != 0; ++it) {
         SZoneCollectInfo* move = *it;
-        if (move->IndexOf(*(u16*)c) >= 0) {
+        u16 id = *(u16*)c;
+        if (move->IndexOf(id) >= 0) {
             map = move->mMap;
         }
     }
@@ -1044,8 +1040,9 @@ void CommitMove(SZoneCollectInfo* move) {
             CreatureIter ci = CreatureIter(zone, 0, PLAYER_MAX);
             for (; ci.mCur < ci.mEnd; ci.Next()) {
                 SCreature* c = *ci.mCur;
-                if (move->IndexOf(IdOf(c)) >= 0) {
-                    move->Remove(IdOf(c));
+                u16 id = IdOf(c);
+                if (move->IndexOf(id) >= 0) {
+                    move->Remove(id);
                     switch (move->m40) {
                     case 1:
                         AddToListAt(c, &move->mX, &move->mAngle);
