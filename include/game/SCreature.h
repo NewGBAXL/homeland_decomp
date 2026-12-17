@@ -1074,7 +1074,7 @@ public:
     }
     bool NotFlag22(u8 f) const { return !Flag22(f); }
     bool NotFlag21(u8 f) const { return !Flag21(f); }
-    bool HpIsZero() const { return mHp == 0; }
+    bool HpIsZero() const { return mHp <= 0; } // zero or below
     virtual u8 V68(int a); // slot 0x68 (placeholder)
     virtual bool V74() const { return LinkId(0) != 0xFFFF; } // slot 0x74 (inline): linked on side 0
     virtual bool V78() const { return LinkId(1) != 0xFFFF; } // slot 0x78 (inline): linked on side 1
