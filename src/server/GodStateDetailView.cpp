@@ -559,8 +559,7 @@ void GodStateDetailView::PickNext(u8 sound) {
     if (zone == 0) {
         return;
     }
-    switch (zone->mState) {
-    case 3: {
+    if (zone->mState == 3) {
     u16 cur = 0xFFFF;
     if (mPicked != 0) {
         cur = mPicked->GetId();
@@ -612,8 +611,6 @@ void GodStateDetailView::PickNext(u8 sound) {
         if (sound && old != mPicked) {
             fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
         }
-    }
-        break;
     }
     }
 }
