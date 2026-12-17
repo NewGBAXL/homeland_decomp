@@ -328,12 +328,11 @@ static inline s32 MboxFind(AveMbox *b, u32 id) {
 
 /* The first free mailbox (2: none). */
 static inline s32 MboxFindFree(AveMbox *b) {
-    s32 n = 0;
+    s32 n;
 
-    if (b[0].mUsed != 0) {
-        n = 1;
-        if (b[1].mUsed != 0) {
-            n = 2;
+    for (n = 0; n < 2; n++, b++) {
+        if (b->mUsed == 0) {
+            break;
         }
     }
     return n;
@@ -468,7 +467,11 @@ void AT_DeleteMessageBox(u32 id) {
 
 
 
-/* Opens a free message box, giving its id; -1 when both are in use. */
+/* Opens a free message box, giving its id; -1 when both are in use.
+ * NONMATCHING (92%): the original builds the queue arguments from
+ * p + n * 0x3A8 and only then derives b from it. Writing the arguments as
+ * p->mMboxes[n].x with b assigned before or after the call drops b (stwx)
+ * and adds a stack slot. */
 s32 AT_CreateMessageBox(s32 *id) {
     AveRtosBss *p = gRtos;
     AveMbox *b;
@@ -478,8 +481,8 @@ s32 AT_CreateMessageBox(s32 *id) {
     if (n >= 2) {
         return -1;
     }
-    OSInitMessageQueue(p->mMboxes[n].mQueue, p->mMboxes[n].mMsgs, 0x20);
     b = &p->mMboxes[n];
+    OSInitMessageQueue(b->mQueue, b->mMsgs, 0x20);
     b->mUsed = 1;
     *id = p->mMboxes[n].mId;
     return 0;
