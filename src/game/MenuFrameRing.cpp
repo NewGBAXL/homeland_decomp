@@ -3,11 +3,19 @@
 // direction pair of the stick, with the selection grown and turned to the
 // top, a caption and the selected item's help box. Item buttons choose
 // their item directly. Names are placeholders.
-// NONMATCHING (.text 95%): register allocation and scheduling in Init,
-// Input, Draw and fn_800124D8; fn_800124D8's colors are a Color array
-// built at first use in .bss in the original, but declared so here they
-// are emitted after the other functions, so this version uses a TextColor
-// array (constant data in .data instead).
+// NONMATCHING: Input (98.0%) and fn_800124D8 (99.4%).
+// - Types in Menu.h: the original tests mLocked, mCancelable and mPaused as
+//   s8 (extsb.), MenuItemRing::IsEnabled's result as a byte (clrlwi.), and
+//   passes fn_8002DF28 int coordinates (no extsh). With those Input is 98.7%
+//   and fn_800124D8 99.8%.
+// - Input: the rest is which registers this and the result of the choice
+//   get. Making the mCallback call in an inline of its own gives 100% with
+//   the types above (99.35% without); kept out, as it only wraps the call.
+// - fn_800124D8: register choices in the two rectangles and the label's
+//   position. Naming both left edges before the rectangles (+0.13), the
+//   turn (+0.02) and an f32 label width (+0.02) helps but is not kept; the
+//   last five instructions (the inner rectangle's offset and width swap f1
+//   and f3) resisted every statement order and naming tried.
 #include "game/common.h"
 #include "game/main/Menu.h"
 #include "game/main/Pad.h"
@@ -15,6 +23,9 @@
 
 // An unused colour (the same dark red as COLOR_DARK_RED), built by the __sinit.
 static Color sUnusedRed(0xC8, 0x40, 0x40, 0xFF);
+
+// Unreferenced (no reader found).
+static u8 sUnused[0x24];
 
 #define HANG() while (true) {}
 
@@ -131,6 +142,33 @@ void MenuFrameRing::Init(const MenuPoint& center, void* user, const MenuLayout* 
     }
 }
 
+static inline f32 MinOf(f32 a, f32 b) {
+    return a < b ? a : b;
+}
+
+static inline f32 MaxOf(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
+// Chooses item i if one of its own buttons is held.
+static inline void CheckItemButton(MenuFrameRing* f, PlayerPad* pad, u32 i) {
+    if (f->ItemShown(i)) {
+        if (PadButtonsHeld(pad, f->mItems[i]->m0)) {
+            f->mSel = i;
+            if (f->mItems[i]->IsEnabled(f->mUser)) {
+                fn_80029D18(0x10);
+                f->mChoice = f->mSel;
+                f->mState = 2;
+                f->mState = 3;
+                f->mTimer = 0;
+                fn_800123F4(f, 0);
+            } else {
+                fn_80029D18(0x12);
+            }
+        }
+    }
+}
+
 int MenuFrameRing::Input(PlayerPad* pad) {
     s8 dir = fn_80022A9C(mStickDir);
     mStickDir = dir;
@@ -142,21 +180,7 @@ int MenuFrameRing::Input(PlayerPad* pad) {
         break;
     case 1:
         for (u32 i = 0; i < 8; i++) {
-            if (ItemShown(i)) {
-                if (PadButtonsHeld(pad, mItems[i]->m0)) {
-                    mSel = i;
-                    if (mItems[i]->IsEnabled(mUser)) {
-                        fn_80029D18(0x10);
-                        mChoice = mSel;
-                        mState = 2;
-                        mState = 3;
-                        mTimer = 0;
-                        fn_800123F4(this, 0);
-                    } else {
-                        fn_80029D18(0x12);
-                    }
-                }
-            }
+            CheckItemButton(this, pad, i);
         }
         if (!mPaused) {
             if (PadConfirmHeld(pad)) {
@@ -231,7 +255,9 @@ int MenuFrameRing::Input(PlayerPad* pad) {
             case -1:
             case -2:
                 if (mCallback) {
-                    result = mCallback(mUser, mMenu);
+                    // The choice is the third argument (r5; see MenuRingYesNo.cpp's
+                    // Close), which Menu.h's type lacks.
+                    result = ((int (*)(void*, Menu*, int))mCallback)(mUser, mMenu, mChoice);
                 } else {
                     result = 1;
                 }
@@ -267,23 +293,21 @@ int MenuFrameRing::Input(PlayerPad* pad) {
     }
     bool open = mState == 1;
     for (u32 i = 0; i < 8; i++) {
+        f32& scale = mScale[i];
         if (open && i == mSel) {
-            mScale[i] += 0.05f;
-            if (mScale[i] > 1.2f) {
-                mScale[i] = 1.2f;
+            scale += 0.05f;
+            if (scale > 1.2f) {
+                scale = 1.2f;
             }
         } else {
-            mScale[i] -= 0.05f;
-            if (mScale[i] < 1.0f) {
-                mScale[i] = 1.0f;
+            scale -= 0.05f;
+            if (scale < 1.0f) {
+                scale = 1.0f;
             }
         }
     }
     mAlpha += mPaused ? -0.2f : 0.2f;
-    f32 a = mAlpha;
-    a = a < 1.0f ? a : 1.0f;
-    a = a > 0.15f ? a : 0.15f;
-    mAlpha = a;
+    mAlpha = MaxOf(MinOf(mAlpha, 1.0f), 0.15f);
     return 0;
 }
 
@@ -464,9 +488,10 @@ extern "C" void fn_800124BC(MenuFrameRing* frame, int dx, int dy) {
     frame->mCaptionPos.y += dy;
 }
 
-static inline TextColor AsText(const Color& c) {
-    return *(const TextColor*)&c;
-}
+// A colour copied as one word, as the original's Color is.
+struct RingColor : TextColor {
+    RingColor(const Color& c) : TextColor(*(const TextColor*)&c) {}
+};
 
 // Draws item index: a pill in the item's color with a smaller white one
 // on it and the label, swinging out from the centre while the ring opens.
@@ -477,10 +502,10 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     static PixRect sShadowLeft(0x88, 0x98, 0x98, 0xB8);
     static PixRect sShadowMiddle(0x98, 0x98, 0xA0, 0xB8);
     static PixRect sShadowRight(0xA0, 0x98, 0xB0, 0xB8);
-    static TextColor sColors[8] = {
-        AsText(Color(0x57, 0xFF, 0xC4, 0xFF)), AsText(Color(0xFF, 0xB3, 0x85, 0xFF)), AsText(Color(0x00, 0x7A, 0xFF, 0xFF)),
-        AsText(Color(0xB6, 0xFF, 0x85, 0xFF)), AsText(Color(0xFF, 0xA3, 0xB6, 0xFF)), AsText(Color(0x80, 0xFF, 0xFF, 0xFF)),
-        AsText(Color(0xFF, 0xFF, 0x80, 0xFF)), AsText(Color(0xFF, 0x7A, 0xC6, 0xFF)),
+    static RingColor sColors[8] = {
+        Color(0x57, 0xFF, 0xC4, 0xFF), Color(0xFF, 0xB3, 0x85, 0xFF), Color(0x00, 0x7A, 0xFF, 0xFF),
+        Color(0xB6, 0xFF, 0x85, 0xFF), Color(0xFF, 0xA3, 0xB6, 0xFF), Color(0x80, 0xFF, 0xFF, 0xFF),
+        Color(0xFF, 0xFF, 0x80, 0xFF), Color(0xFF, 0x7A, 0xC6, 0xFF),
     };
     if (!frame->ItemShown(index)) {
         return;
@@ -497,7 +522,8 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     f32 out = 1.0f;
     switch (frame->mState) {
     case 0: {
-        out = 1.0f - (f32)pow(0.5, frame->mTimer);
+        f32 t = frame->mTimer;
+        out = 1.0f - (f32)pow(0.5, t);
         u8 a = 255.0f * (frame->mTimer / 4.0f);
         text.a = a;
         color.a = a;
@@ -505,7 +531,8 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
         break;
     }
     case 3: {
-        out = 1.0f - (f32)pow(0.5, 4 - frame->mTimer);
+        f32 t = 4 - frame->mTimer;
+        out = 1.0f - (f32)pow(0.5, t);
         u8 a = 255.0f * (1.0f - frame->mTimer / 4.0f);
         text.a = a;
         color.a = a;
@@ -515,19 +542,24 @@ extern "C" void fn_800124D8(MenuFrameRing* frame, u32 index) {
     }
     f32 dir = angle;
     if (index & 1) {
+        f32 base;
         if (index > 6) {
-            dir = 6.2831855f;
+            base = 6.2831855f;
         } else if (index > 2) {
-            dir = 3.1415927f;
+            base = 3.1415927f;
         } else {
-            dir = 0.0f;
+            base = 0.0f;
         }
-        dir = ((index & 3) == 3 ? -1.0f : 1.0f) * (f32)acos(0.6363636255264282) + dir;
+        f32 bend = acos(0.6363636255264282);
+        f32 sign = (index & 3) == 3 ? -1.0f : 1.0f;
+        dir = sign * bend + base;
     }
     f32 scale = frame->mScale[index];
     f32 inner = 0.9f * scale;
-    f32 x = frame->mX + out * (110.0f * (f32)sin(dir));
-    f32 y = frame->mY + out * (44.0f * (f32)cos(dir));
+    f32 s = sin(dir);
+    f32 x = frame->mX + out * (110.0f * s);
+    f32 c = cos(dir);
+    f32 y = frame->mY + out * (44.0f * c);
     f32 half = 0.5f * scale;
     f32 innerHalf = 0.5f * inner;
     f32 radius = frame->mRadius;
