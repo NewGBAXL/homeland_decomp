@@ -2,10 +2,9 @@
 // scrolled after the cursor (or a picked creature), the creatures marked on
 // it, a count of the players there, and the way back to the world or
 // dungeon map. Names are placeholders.
-// NONMATCHING: PickNext (92%), UpdateMarks (96%): register allocation; in
-// PickNext the original holds &t.mSlots in a register and re-adds the end
-// pointer (as if read through an accessor), and colours this/sound into
-// r30/r31.
+// NONMATCHING: PickNext (93%): register allocation only (the original
+// colours this/sound into r30/r31 and the slot walk's pointer into r3;
+// reordering the locals or the sound test does not move them).
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
@@ -359,8 +358,7 @@ void OnCancelDone(int a, int b, void* data) {
         lbl_4_bss_5A158 = lbl_4_rodata_266A0[zone->mMap];
         sys->Change(s);
     } else {
-        GodState* s = new (sys) GodStateWorldView;
-        sys->Change(s);
+        sys->Change(new (sys) GodStateWorldView);
     }
 }
 
@@ -448,20 +446,24 @@ void GodStateDetailView::UpdateTexts() {
     }
 }
 
-// The zone's creatures' slots, in table order.
-static inline void** NextSlot(ZoneTable& t, void** p) {
-    while (*++p == 0 && p < t.mSlots + 0x41) {
+// The zone's creatures' slots, in table order (placeholder name). The
+// original reads the table through a pointer: it re-adds the end from it.
+struct SlotIter {
+    ZoneTable* t;
+    void** p;
+    SlotIter(ZoneTable* table) {
+        t = table;
+        p = table->mSlots;
+        if (*p == 0) {
+            Next();
+        }
     }
-    return p;
-}
-
-static inline void** FirstSlot(ZoneTable& t) {
-    void** p = t.mSlots;
-    if (*p == 0) {
-        p = NextSlot(t, p);
+    u8 More() { return p < t->mSlots + 0x41; }
+    void Next() {
+        while (*++p == 0 && p < t->mSlots + 0x41) {
+        }
     }
-    return p;
-}
+};
 
 // The marks of the zone's creatures that show (their ids): the ones gone
 // lose their mark, the new ones get one.
@@ -475,8 +477,8 @@ void GodStateDetailView::UpdateMarks(u16* marks) {
     GodZone* zone = fn_4_57FA4(mZone);
     if (zone != 0) {
         ZoneTable t = ((SZone*)zone)->Collect(0, 0);
-        for (void** p = FirstSlot(t); p < t.mSlots + 0x41; p = NextSlot(t, p)) {
-            u8* c = (u8*)*p;
+        for (SlotIter it(&t); it.More(); it.Next()) {
+            u8* c = (u8*)*it.p;
             if (*(void**)(c + 0x110) == 0) {
                 HANG();
             }
@@ -565,14 +567,8 @@ void GodStateDetailView::PickNext(u8 sound) {
     u8 found = 0;
     u8 passed = 0;
     ZoneTable t = ((SZone*)zone)->Collect(0, 0);
-    void** p = t.mSlots;
-    void** end = p + 0x41;
-    if (*p == 0) {
-        while (*++p == 0 && p < end) {
-        }
-    }
-    while (p < end) {
-        u8* c = (u8*)*p;
+    for (SlotIter it(&t); it.More(); it.Next()) {
+        u8* c = (u8*)*it.p;
         if (*(void**)(c + 0x110) == 0) {
             HANG();
         }
@@ -593,8 +589,6 @@ void GodStateDetailView::PickNext(u8 sound) {
             if (cur == *(u16*)c) {
                 passed = 1;
             }
-        }
-        while (*++p == 0 && p < end) {
         }
     }
     if (!found && first != 0) {
