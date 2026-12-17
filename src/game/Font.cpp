@@ -200,8 +200,10 @@ extern "C" void fn_8002D4A0(int x, int y, int z, int xChar, int yChar) {
     int cellWidth = lbl_804D7CD8->cellWidth;
     s16 size = lbl_804D7CDC + 32;
     s16 posRight = posLeft + lbl_804D7CDC;
-    int posTop = (s16)(y - lbl_804D7CD8->ascent * size / cellWidth) + size;
-    int posBottom = (s16)(y + lbl_804D7CD8->descent * size / cellWidth) + size;
+    int posBottom;
+    int posTop;
+    posTop = (s16)(y - lbl_804D7CD8->ascent * size / cellWidth) + size;
+    posBottom = (s16)(y + lbl_804D7CD8->descent * size / cellWidth) + size;
     s16 texBottom = yChar + lbl_804D7CD8->cellHeight;
 
     GXBegin(0x80, 0, 4);
@@ -442,7 +444,7 @@ extern "C" const char* fn_8002DD7C(const char* text, void** image, s32* x, s32* 
         {0x81F5, 0x81F7, 0x11},
         {0, 0, 0},
     };
-    char c = *text;
+    const char c = *text;
 
     if (IsLeadByteI((u8)c)) {
         bool found = false;
@@ -482,13 +484,10 @@ extern "C" int fn_8002DF28(s16 x, int y, s16 z, const char* format, ...) {
 
 // Draws a number in full-width digits, right-aligned at x. Returns its width.
 extern "C" int fn_8002DFF0(s16 x, int y, int value) {
+    bool negative = value < 0;
+    int right = (s16)(-lbl_804D7CDC / 16 + 5) + x;
     char digit[3] = "\x82\x4F";
-    u32 negative;
-    int right;
-    s16 offset;
-    right = (s16)(-lbl_804D7CDC / 16 + 5) + x;
-    negative = (u32)value >> 31;
-    offset = 0;
+    s16 offset = 0;
 
     do {
         digit[1] = value % 10 + 0x4F;
@@ -593,8 +592,10 @@ extern "C" void fn_8002E4CC(int x, int y, int z, int xChar, int yChar) {
     s16 size = lbl_804D7CDC;
     s16 posLeft = x;
     s16 posRight = posLeft + size;
-    int posBottom = (s16)(y + 0 * size / 20) + size;
-    int posTop = (s16)(y - 20 * size / 20) + size;
+    int posTop;
+    int posBottom;
+    posBottom = (s16)(y + 0 * size / 20) + size;
+    posTop = (s16)(y - 20 * size / 20) + size;
 
     GXBegin(0x80, 0, 4);
     FontVertex(posLeft, posTop, z, xChar, yChar);
@@ -604,6 +605,11 @@ extern "C" void fn_8002E4CC(int x, int y, int z, int xChar, int yChar) {
 }
 
 // The glyph of the next character in the game's font (texture 12).
+// NONMATCHING: the original loads *text as a char and keeps (u8)c in its own
+// register for both lead-byte tests, building the code from the raw char;
+// ours folds (u8)c into the load. Not fixed by: u8/u32/const c, IsLeadByte8,
+// "+" for "|", *text for c, other declaration orders. An identity wrapper
+// around the first IsLeadByteI argument helps a little (not kept).
 extern "C" const char* fn_8002E5A0(const char* text, void** image, s32* x, s32* y, s32* width) {
     GlyphRange ranges[9] = {
         {0x8140, 0x817E, 0x000}, {0x8180, 0x81AC, 0x03F}, {0x824F, 0x8258, 0x06C},
