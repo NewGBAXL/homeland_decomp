@@ -479,32 +479,31 @@ s16 pap_check(u8 *arg0, u8 *arg1, s32 arg2) {
 
 
 
+/* A PAP Authenticate-Request for fsm arg0: the peer ID and the password,
+ * each with its length byte. */
 u8 *pap_makereq(u8 *arg0) {
-    s8 *temp_r29;
-    u8 * temp_r29_3;
-    s8 temp_r3_2;
-    s8 temp_r3_3;
-    u8 *temp_r29_2;
-    u8 *temp_r31;
-    u8 *temp_r3;
+    u8 **auth;
+    u8 *bp;
+    u8 *p;
+    s32 ulen;
+    s32 plen;
 
-    temp_r31 = FIELD(arg0, u8 **, 0x30);
-    if (((u32) *(u32 *)(temp_r31 + 0) == 0U) || ((u32) *(u32 *)(temp_r31 + 4) == 0U)) {
+    auth = FIELD(arg0, u8 ***, 0x30);
+    if (auth[0] == NULL || auth[1] == NULL) {
         return NULL;
     }
-    temp_r3 = PP_alloc_mbuf_work(0);
-    if (temp_r3 == NULL) {
+    bp = PP_alloc_mbuf_work(0);
+    if (bp == NULL) {
         return NULL;
     }
-    temp_r29 = FIELD(temp_r3, s8 **, 0);
-    temp_r3_2 = AT_strlen(*(u32 *)(temp_r31 + 0));
-    *temp_r29 = temp_r3_2;
-    temp_r29_2 = (u8 *) temp_r29 + 1;
-    AT_memcpy((void*)(temp_r29_2), (const void*)(*(u32 *)(temp_r31 + 0)), (u32)(temp_r3_2));
-    temp_r29_3 = temp_r29_2 + temp_r3_2;
-    temp_r3_3 = AT_strlen(*(u32 *)(temp_r31 + 4));
-    *temp_r29_3 = temp_r3_3;
-    AT_memcpy((void*)(temp_r29_3 + 1), (const void*)(*(u32 *)(temp_r31 + 4)), (u32)(temp_r3_3));
-    *(u16 *)(temp_r3 + 4) = (u16) (temp_r3_2 + temp_r3_3 + *(u16 *)(temp_r3 + 4) + 2);
-    return temp_r3;
+    p = FIELD(bp, u8 **, 0);
+    ulen = AT_strlen(auth[0]);
+    *p++ = ulen;
+    AT_memcpy(p, auth[0], ulen);
+    p += ulen;
+    plen = AT_strlen(auth[1]);
+    *p++ = plen;
+    AT_memcpy(p, auth[1], plen);
+    *(u16 *)(bp + 4) += 2 + ulen + plen;
+    return bp;
 }
