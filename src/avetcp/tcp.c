@@ -1010,35 +1010,35 @@ u8 *AT_TCP_TcbDelete(u8 *arg0) {
     if (arg0 == NULL) {
         return NULL;
     }
-    temp_r3 = FIELD(arg0, u8 *, 0xB);
+    temp_r3 = *(u8 *)(arg0 + 0xB);
     if (temp_r3 & 0x80) {
         if (!(temp_r3 & 0x20)) {
-            AT_API_ASRCall((s16) ((arg0 - ((u8*)gTcbTable)) / 1372), FIELD(arg0, s32 *, 0x2D0), 3, 3);
-            FIELD(arg0, u8 *, 0xB) |= 0x20;
+            AT_API_ASRCall((s16) ((arg0 - ((u8*)gTcbTable)) / 1372), *(s32 *)(arg0 + 0x2D0), 3, 3);
+            *(u8 *)(arg0 + 0xB) |= 0x20;
         }
         AT_TCP_SendWindowFree(arg0);
         AT_TCP_RecvWindowFree(arg0);
-        temp_r3_2 = FIELD(arg0, s16 *, 8);
+        temp_r3_2 = *(s16 *)(arg0 + 8);
         if ((u32) temp_r3_2 != -1U) {
             {
                 Tcb *t_ = gTcbTable;
                 t_ += temp_r3_2;
                 temp_r4 = (u8 *)t_;
             }
-            if ((u16) FIELD(temp_r4, u16 *, 4) == 1) {
-                FIELD(temp_r4, s16 *, 0x2C6) -= 1;
+            if ((u16) *(u16 *)(temp_r4 + 4) == 1) {
+                *(s16 *)(temp_r4 + 0x2C6) -= 1;
             }
         }
-        AT_API_ASRCall((s16) ((arg0 - ((u8*)gTcbTable)) / 1372), FIELD(arg0, s32 *, 0x2D0), 3, 0xFF);
-        FIELD(arg0, s16 *, 4) = 0;
+        AT_API_ASRCall((s16) ((arg0 - ((u8*)gTcbTable)) / 1372), *(s32 *)(arg0 + 0x2D0), 3, 0xFF);
+        *(s16 *)(arg0 + 4) = 0;
         FIELD(&AT_TcpParam, s16 *, 6) = (s16) ((arg0 - ((u8*)gTcbTable)) / 1372);
         return NULL;
     }
-    FIELD(arg0, s16 *, 6) = 0;
-    FIELD(arg0, s16 *, 0x25C) = 0;
-    FIELD(arg0, s16 *, 0x25E) = 0;
-    FIELD(arg0, s16 *, 0x260) = 0;
-    FIELD(arg0, s16 *, 0x262) = 0;
+    *(s16 *)(arg0 + 6) = 0;
+    *(s16 *)(arg0 + 0x25C) = 0;
+    *(s16 *)(arg0 + 0x25E) = 0;
+    *(s16 *)(arg0 + 0x260) = 0;
+    *(s16 *)(arg0 + 0x262) = 0;
     return arg0;
 }
 

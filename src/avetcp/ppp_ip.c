@@ -341,37 +341,37 @@ u32 PP_ntohip(u8 *arg0, u8 **arg1) {
     if (PP_pullup(arg1, sp14, 0x14) != 0x14) {
         return 0xFFFFU;
     }
-    FIELD(arg0, s8 *, 0x13) = (s8) ((sp14[0] >> 4U) & 0xF);
-    FIELD(arg0, u8 *, 0x14) = (*(u8 *)(sp14 + 0x1));
-    FIELD(arg0, u16 *, 8) = (*(u16 *)(sp14 + 0x2));
-    FIELD(arg0, u16 *, 0xA) = (*(u16 *)(sp14 + 0x4));
-    FIELD(arg0, s16 *, 0xC) = (s16) (((*(u16 *)(sp14 + 0x6)) * 8) & 0xFFF8);
+    *(s8 *)(arg0 + 0x13) = (s8) ((sp14[0] >> 4U) & 0xF);
+    *(u8 *)(arg0 + 0x14) = (*(u8 *)(sp14 + 0x1));
+    *(u16 *)(arg0 + 8) = (*(u16 *)(sp14 + 0x2));
+    *(u16 *)(arg0 + 0xA) = (*(u16 *)(sp14 + 0x4));
+    *(s16 *)(arg0 + 0xC) = (s16) (((*(u16 *)(sp14 + 0x6)) * 8) & 0xFFF8);
     if ((*(u16 *)(sp14 + 0x6)) & 0x2000) {
-        FIELD(arg0, s8 *, 0x12) = 1;
+        *(s8 *)(arg0 + 0x12) = 1;
     } else {
-        FIELD(arg0, s8 *, 0x12) = 0;
+        *(s8 *)(arg0 + 0x12) = 0;
     }
     if ((*(u16 *)(sp14 + 0x6)) & 0x4000) {
-        FIELD(arg0, s8 *, 0x11) = 1;
+        *(s8 *)(arg0 + 0x11) = 1;
     } else {
-        FIELD(arg0, s8 *, 0x11) = 0;
+        *(s8 *)(arg0 + 0x11) = 0;
     }
-    FIELD(arg0, u8 *, 0x15) = (*(u8 *)(sp14 + 0x8));
-    FIELD(arg0, u8 *, 0x16) = (*(u8 *)(sp14 + 0x9));
-    FIELD(arg0, u16 *, 0xE) = (*(u16 *)(sp14 + 0xA));
-    FIELD(arg0, s32 *, 0) = (*(s32 *)(sp14 + 0xC));
-    FIELD(arg0, s32 *, 4) = (*(s32 *)(sp14 + 0x10));
-    temp_r3 = FIELD(arg0, u16 *, 8) - 0x14;
-    if (temp_r3 < (s32) FIELD(temp_r31_2, u16 *, 4)) {
-        FIELD(temp_r31_2, u16 *, 4) = (u16) temp_r3;
+    *(u8 *)(arg0 + 0x15) = (*(u8 *)(sp14 + 0x8));
+    *(u8 *)(arg0 + 0x16) = (*(u8 *)(sp14 + 0x9));
+    *(u16 *)(arg0 + 0xE) = (*(u16 *)(sp14 + 0xA));
+    *(s32 *)(arg0 + 0) = (*(s32 *)(sp14 + 0xC));
+    *(s32 *)(arg0 + 4) = (*(s32 *)(sp14 + 0x10));
+    temp_r3 = *(u16 *)(arg0 + 8) - 0x14;
+    if (temp_r3 < (s32) *(u16 *)(temp_r31_2 + 4)) {
+        *(u16 *)(temp_r31_2 + 4) = (u16) temp_r3;
     }
     temp_r31 = (sp14[0] * 4) & 0x3C;
     if (temp_r31 < 0x14U) {
-        FIELD(arg0, u8 *, 0x17) = 0U;
+        *(u8 *)(arg0 + 0x17) = 0U;
         return 0xFFFFU;
     }
-    FIELD(arg0, u8 *, 0x17) = (u8) (temp_r31 - 0x14);
-    if (((u8) FIELD(arg0, u8 *, 0x17) != 0) && (PP_pullup(arg1, arg0 + 0x18) < (s32) FIELD(arg0, u8 *, 0x17))) {
+    *(u8 *)(arg0 + 0x17) = (u8) (temp_r31 - 0x14);
+    if (((u8) *(u8 *)(arg0 + 0x17) != 0) && (PP_pullup(arg1, arg0 + 0x18) < (s32) *(u8 *)(arg0 + 0x17))) {
         return 0xFFFFU;
     }
     return temp_r31;

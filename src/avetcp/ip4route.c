@@ -417,7 +417,7 @@ s16 AT_IP4_IfUp(u32 addr, u32 mask, u32 bcast, s16 idx) {
     s16 i;
     In4Route *rt;
 
-    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
+    if (idx < 0 || idx >= *(s16 *)(st + 0x02)) {
         return -0x109;
     }
     ifp = &FIELD(st, In4If **, 0x0C)[idx];

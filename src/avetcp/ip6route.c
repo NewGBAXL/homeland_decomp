@@ -1016,7 +1016,7 @@ s32 AT_IP6_IfDown(s16 idx) {
     s16 n;
     s16 ok;
 
-    if (idx < 0 || idx >= FIELD(st, s16 *, 0x02)) {
+    if (idx < 0 || idx >= *(s16 *)(st + 0x02)) {
         return -0x10A;
     }
     ifp = &FIELD(st, Nd6If **, 0x1C)[idx];

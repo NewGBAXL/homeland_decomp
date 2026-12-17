@@ -123,15 +123,15 @@ void PP_timerproc(void) {
     var_r31 = (u8 *) (Timer_list_top);
 loop_9:
     if (var_r31 != NULL) {
-        temp_r5 = FIELD(var_r31, u8 *, 0x18);
-        if ((temp_r5 == 1) && ((u32) (sp8 - FIELD(var_r31, s32 *, 0xC)) > (u32) FIELD(var_r31, u32 *, 8))) {
+        temp_r5 = *(u8 *)(var_r31 + 0x18);
+        if ((temp_r5 == 1) && ((u32) (sp8 - *(s32 *)(var_r31 + 0xC)) > (u32) *(u32 *)(var_r31 + 8))) {
             if ((var_r31 != NULL) && (temp_r5 == 1)) {
-                FIELD(var_r31, u8 *, 0x18) = 0U;
+                *(u8 *)(var_r31 + 0x18) = 0U;
             }
-            FIELD(var_r31, u8 *, 0x18) = 2U;
+            *(u8 *)(var_r31 + 0x18) = 2U;
             if (((s32 (*)(s32)) FIELD(var_r31, s32 (**)(s32), 0x10)) != NULL) {
-                FIELD(var_r31, u8 *, 0x18) = 0U;
-                FIELD(var_r31, s32 (**)(s32), 0x10)(FIELD(var_r31, s32 *, 0x14));
+                *(u8 *)(var_r31 + 0x18) = 0U;
+                FIELD(var_r31, s32 (**)(s32), 0x10)(*(s32 *)(var_r31 + 0x14));
             }
         }
         var_r31 = FIELD(var_r31, u8 **, 0);

@@ -489,7 +489,7 @@ u8 *pap_makereq(u8 *arg0) {
     u8 *temp_r3;
 
     temp_r31 = FIELD(arg0, u8 **, 0x30);
-    if (((u32) FIELD(temp_r31, u32 *, 0) == 0U) || ((u32) FIELD(temp_r31, u32 *, 4) == 0U)) {
+    if (((u32) *(u32 *)(temp_r31 + 0) == 0U) || ((u32) *(u32 *)(temp_r31 + 4) == 0U)) {
         return NULL;
     }
     temp_r3 = PP_alloc_mbuf_work(0);
@@ -497,14 +497,14 @@ u8 *pap_makereq(u8 *arg0) {
         return NULL;
     }
     temp_r29 = FIELD(temp_r3, s8 **, 0);
-    temp_r3_2 = AT_strlen(FIELD(temp_r31, u32 *, 0));
+    temp_r3_2 = AT_strlen(*(u32 *)(temp_r31 + 0));
     *temp_r29 = temp_r3_2;
     temp_r29_2 = (u8 *) temp_r29 + 1;
-    AT_memcpy((void*)(temp_r29_2), (const void*)(FIELD(temp_r31, u32 *, 0)), (u32)(temp_r3_2));
+    AT_memcpy((void*)(temp_r29_2), (const void*)(*(u32 *)(temp_r31 + 0)), (u32)(temp_r3_2));
     temp_r29_3 = temp_r29_2 + temp_r3_2;
-    temp_r3_3 = AT_strlen(FIELD(temp_r31, u32 *, 4));
+    temp_r3_3 = AT_strlen(*(u32 *)(temp_r31 + 4));
     *temp_r29_3 = temp_r3_3;
-    AT_memcpy((void*)(temp_r29_3 + 1), (const void*)(FIELD(temp_r31, u32 *, 4)), (u32)(temp_r3_3));
-    FIELD(temp_r3, u16 *, 4) = (u16) (temp_r3_2 + temp_r3_3 + FIELD(temp_r3, u16 *, 4) + 2);
+    AT_memcpy((void*)(temp_r29_3 + 1), (const void*)(*(u32 *)(temp_r31 + 4)), (u32)(temp_r3_3));
+    *(u16 *)(temp_r3 + 4) = (u16) (temp_r3_2 + temp_r3_3 + *(u16 *)(temp_r3 + 4) + 2);
     return temp_r3;
 }

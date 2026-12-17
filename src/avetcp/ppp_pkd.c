@@ -293,17 +293,17 @@ s32 PP_pkd_lcp_open(u8 *arg0) {
     if (PP_lcp_monitor(temp_r31) != 0) {
         return -0x11;
     }
-    if ((u16) FIELD(arg0, u16 *, 6) == 4) {
+    if ((u16) *(u16 *)(arg0 + 6) == 4) {
         temp_r3 = FIELD(temp_r31, u8 **, 0x30);
         var_r3 = temp_r3 + 0x34;
         if (ppp_open_mode & 2) {
             var_r3 = temp_r3;
         }
-        if ((u16) FIELD(var_r3, u16 *, 0x24) == -0x3FDDU) {
-            FIELD(arg0, u16 *, 6) = 0x80U;
+        if ((u16) *(u16 *)(var_r3 + 0x24) == -0x3FDDU) {
+            *(u16 *)(arg0 + 6) = 0x80U;
         }
-        if ((u16) FIELD(var_r3, u16 *, 0x24) == -0x3DDDU) {
-            FIELD(arg0, u16 *, 6) = 0x82U;
+        if ((u16) *(u16 *)(var_r3 + 0x24) == -0x3DDDU) {
+            *(u16 *)(arg0 + 6) = 0x82U;
         }
     }
     return 0;

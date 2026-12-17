@@ -570,29 +570,29 @@ void chap_timeout(u8 *arg0) {
     u8 *temp_r30;
 
     temp_r30 = FIELD(arg0, u8 **, 0x30);
-    if ((s16) FIELD(temp_r30, s16 *, 0xC) != 0) {
-        if ((u8) FIELD(arg0, u8 *, 3) != 0) {
+    if ((s16) *(s16 *)(temp_r30 + 0xC) != 0) {
+        if ((u8) *(u8 *)(arg0 + 3) != 0) {
             FIELD(temp_r30, void **, 8) = (void *)"Request timeout";
             PP_fsm_sendreq(arg0);
             return;
         }
         FIELD(temp_r30, void **, 8) = (void *)"Request retry exceeded";
-        temp_r30_2 = FIELD(arg0, s32 *, 0xC);
+        temp_r30_2 = *(s32 *)(arg0 + 0xC);
         PP_fsm_close((u8 *)(temp_r30_2 + 0xA0));
         PP_fsm_close((u8 *)(temp_r30_2 + 4));
-        FIELD(arg0, s16 *, 8) = 1;
+        *(s16 *)(arg0 + 8) = 1;
         return;
     }
-    if ((u8) FIELD(arg0, u8 *, 3) != 0) {
-        PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(FIELD(temp_r30, u8 *, 0xE)), (u8 *)(PP_qdata(FIELD(AT_PppChapParam, u8 **, 0x1C), FIELD(temp_r30, u16 *, 0x10))));
+    if ((u8) *(u8 *)(arg0 + 3) != 0) {
+        PP_fsm_send((u8 *)(arg0), (u8)(2), (u8)(*(u8 *)(temp_r30 + 0xE)), (u8 *)(PP_qdata(FIELD(AT_PppChapParam, u8 **, 0x1C), *(u16 *)(temp_r30 + 0x10))));
         PP_start_timer(arg0 + 0x10);
-        FIELD(arg0, u8 *, 3) -= 1;
+        *(u8 *)(arg0 + 3) -= 1;
         return;
     }
-    temp_r30_3 = FIELD(arg0, s32 *, 0xC);
+    temp_r30_3 = *(s32 *)(arg0 + 0xC);
     PP_fsm_close((u8 *)(temp_r30_3 + 0xA0));
     PP_fsm_close((u8 *)(temp_r30_3 + 4));
-    FIELD(arg0, s16 *, 8) = 1;
+    *(s16 *)(arg0 + 8) = 1;
 }
 
 
