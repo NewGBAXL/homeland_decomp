@@ -224,14 +224,14 @@ s32 udp_close(s32 h) {
 
 
 
-s16 AT_UDP_Send(s16 n, IoList* list, AveAddr* from, AveAddr* to, u16 port, AveAddr* via);
+s16 AT_UDP_Send(s32 n, IoList* list, AveAddr* from, AveAddr* to, s32 port, AveAddr* via);
 
 
 s16 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count, UserPiece* pieces) {
     AveAddr none;
     u8 noVia[0x10];
     UserPiece* p;
-    s8 i;
+    u16 i;
     IoList* list;
     s16 r;
 
@@ -270,16 +270,15 @@ s16 udp_send(s32 h, AveAddr* from, AveAddr* to, s32 port, AveAddr* via, s8 count
     }
     list->mCount = 0;
     list->unk8 = 0;
-    for (i = count, p = pieces + count; (u16)i != 0; i--) {
-        p--;
-        if (p->mLen < 0) {
+    for (i = count, p = pieces + i; (u16)i != 0; p--, i--) {
+        if (p[-1].mLen < 0) {
             AT_VP_FreeBuffs(list);
             UNLOCK();
             return -2;
         }
-        list->unk8 += p->mLen;
-        list->mVecs[list->mCount].mLen = p->mLen;
-        AT_VP_SetVptrExternal(&list->mVecs[list->mCount].mCur, p->mAddr);
+        list->unk8 += p[-1].mLen;
+        list->mVecs[list->mCount].mLen = p[-1].mLen;
+        AT_VP_SetVptrExternal(&list->mVecs[list->mCount].mCur, p[-1].mAddr);
         list->mCount++;
     }
     if (list->unk8 > 0x7FE3) {
@@ -438,29 +437,29 @@ s32 AT_API_SendfNotify(s16 n, TcbCallback cb, s32 result, s32* arg) {
 
 
 s16 AT_TCP_GetStatus(s32 n);
-s16 AT_TCP_Read(s16 n, BufCursor* c, s16 len, u32 cb);
+s16 AT_TCP_Read(s32 n, BufCursor* c, s16 len, u32 cb);
 
 
-s16 tcp_receive(s32 h, s16 cb, s16 len, s32 buf){
+s16 tcp_receive(s32 h, u32 cb, s32 len, s32 buf) {
     BufCursor c;
-    s16 n;
     s16 r;
     Tcb* t;
 
     if (h & 0xC00) {
         return -4;
     }
-    n = h & ~0xC00;
+    h &= ~0xC00;
     LOCK();
-    if (AT_TCP_CheckHandle(n) < 0) {
+    if (AT_TCP_CheckHandle(h) < 0) {
         UNLOCK();
         return -4;
     }
-    if (AT_TCP_GetStatus(n) == 1) {
+    if (AT_TCP_GetStatus(h) == 1) {
         UNLOCK();
         return -9;
     }
-    t = TCB(n);
+    t = gTcbTable;
+    t += (s16)h;
     if (t->mRecvWait.mFlags & 3) {
         UNLOCK();
         return -9;
@@ -476,10 +475,10 @@ s16 tcp_receive(s32 h, s16 cb, s16 len, s32 buf){
     }
     if (t->mFlags & 0x40) {
         t->mRecvWait.mFlags |= 8;
-        r = AT_TCP_Read(n, &c, len, cb);
+        r = AT_TCP_Read(h, &c, len, cb);
         t->mRecvWait.mFlags &= ~8;
     } else {
-        r = AT_TCP_Read(n, &c, len, cb);
+        r = AT_TCP_Read(h, &c, len, cb);
     }
     if (r < 0) {
         t->mRecvWait.mFlags &= ~1;
@@ -539,16 +538,16 @@ s32 AT_API_RecvNotify(s16 n, TcbDone cb, s16 result) {
 }
 
 
-s16 AT_TCP_Write(s16 n, IoList* list, u32 cb, s32 a);
+s16 AT_TCP_Write(s32 n, IoList* list, u32 cb, s32 a);
 
 
 s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
-    IoList* list;
     s16 r;
     Tcb* t;
-    s16 n;
+    IoList* list;
     UserPiece* p;
-    IoVec* v;
+    s16 i;
+    s16 j;
 
     if (count > 3) {
         return -2;
@@ -556,18 +555,19 @@ s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
     if (h & 0xC00) {
         return -4;
     }
-    n = h & ~0xC00;
+    h &= ~0xC00;
     LOCK();
-    if (AT_TCP_CheckHandle(n) < 0) {
+    if (AT_TCP_CheckHandle(h) < 0) {
         UNLOCK();
         return -4;
     }
-    r = AT_TCP_GetStatus(n);
+    r = AT_TCP_GetStatus(h);
     if (r == -1 || r == 1) {
         UNLOCK();
         return -9;
     }
-    t = TCB(n);
+    t = gTcbTable;
+    t += (s16)h;
     if ((t->mSendWait.mFlags & 3) || t->mCloseWait.mCount != 0) {
         UNLOCK();
         return -9;
@@ -577,22 +577,21 @@ s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
         UNLOCK();
         return -0x101;
     }
-    list->mCount = (u16)count;
+    i = count;
+    list->mCount = (u16)i;
     list->unk8 = 0;
-    p = pieces + count;
-    v = &list->mVecs[0];
-    while ((u16)count != 0) {
+    p = pieces + (u16)i;
+    for (j = 0; (u16)i != 0; j++) {
         p--;
-        count--;
+        i--;
         if (p->mLen < 0) {
             AT_VP_FreeBuffs(list);
             UNLOCK();
             return -2;
         }
-        AT_VP_SetVptrExternal(&v->mCur, p->mAddr);
-        v->mLen = p->mLen;
-        list->unk8 += v->mLen;
-        v++;
+        AT_VP_SetVptrExternal(&list->mVecs[j].mCur, p->mAddr);
+        list->mVecs[j].mLen = p->mLen;
+        list->unk8 += list->mVecs[j].mLen;
     }
     if (list->unk8 == 0) {
         AT_VP_FreeBuffs(list);
@@ -609,10 +608,10 @@ s16 tcp_send(s32 h, u32 cb, s8 count, UserPiece* pieces) {
     }
     if (t->mFlags & 0x40) {
         t->mSendWait.mFlags |= 8;
-        r = AT_TCP_Write(n, list, cb, 0);
+        r = AT_TCP_Write(h, list, cb, 0);
         t->mSendWait.mFlags &= ~8;
     } else {
-        r = AT_TCP_Write(n, list, cb, 0);
+        r = AT_TCP_Write(h, list, cb, 0);
     }
     AT_VP_FreeBuffs(list);
     if (r < 0) {
@@ -770,14 +769,14 @@ s32 tcp_delete(s32 h) {
 }
 
 
-s16 AT_TCP_Close(s16 n);
+s16 AT_TCP_Close(s32 n);
 
 
 s16 tcp_close(s32 h) {
-    s16 n;
-    s16 state;
     s16 r;
     Tcb* t;
+    s32 n;
+    s16 state;
 
     if (h & 0xC00) {
         return -4;
@@ -792,7 +791,7 @@ s16 tcp_close(s32 h) {
         UNLOCK();
         return -9;
     }
-    t = TCB(n);
+    t = TCB((s16)n);
     if ((t->mRecvWait.mFlags & 3) || (t->mSendWait.mFlags & 3) || (t->mAcceptWait.mFlags & 3) ||
         t->mCloseWait.mCount != 0) {
         UNLOCK();
@@ -809,28 +808,28 @@ s16 tcp_close(s32 h) {
 
 
 void AT_TCP_AcceptNow(s16 n);
-s16 AT_TCP_Accept(s16 n, u32 cb, s32 a);
+s16 AT_TCP_Accept(s32 n, u32 cb, s32 a);
 
 
 s16 tcp_accept(s32 h, u32 cb, s32 a) {
-    s16 n;
     s16 r;
     Tcb* t;
 
     if (h & 0xC00) {
         return -4;
     }
-    n = h & ~0xC00;
+    h &= ~0xC00;
     LOCK();
-    if (AT_TCP_CheckHandle(n) < 0) {
+    if (AT_TCP_CheckHandle(h) < 0) {
         UNLOCK();
         return -4;
     }
-    if (AT_TCP_GetStatus(n) != 1) {
+    if (AT_TCP_GetStatus(h) != 1) {
         UNLOCK();
         return -9;
     }
-    t = TCB(n);
+    t = gTcbTable;
+    t += (s16)h;
     if (t->mAcceptWait.mFlags & 3) {
         UNLOCK();
         return -9;
@@ -845,10 +844,10 @@ s16 tcp_accept(s32 h, u32 cb, s32 a) {
     }
     if (t->mFlags & 0x40) {
         t->mAcceptWait.mFlags |= 8;
-        r = AT_TCP_Accept(n, cb, a);
+        r = AT_TCP_Accept(h, cb, a);
         t->mAcceptWait.mFlags &= ~8;
     } else {
-        r = AT_TCP_Accept(n, cb, a);
+        r = AT_TCP_Accept(h, cb, a);
     }
     if (r < 0) {
         UNLOCK();

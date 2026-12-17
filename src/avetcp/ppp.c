@@ -52,7 +52,7 @@ s32 PP_pap_proc();
 s16 PP_slhc_remember();
 s16 PP_slhc_uncompress();
 s16 PP_slhc_compress();
-void dl_receiver(void *pkt, s16 len, s16 id, s32 k, u16 proto);
+void dl_receiver(void *pkt, s16 len, s16 id, s16 k, u16 proto);
 s16 WaitStringConnect();
 
 s32 AT_PPP_Recv(void);
@@ -420,7 +420,11 @@ s32 AT_PPP_DlRecv(u8 *data, u16 len, s16 proto) {
     for (i = 0; i < PPP_RX.mBufCount; buf += step, i++, busy++) {
         if (*busy == 0) {
             *busy = 1;
-            n = (s16)len < *size ? (s16)len : *size;
+            if ((s16)len < *size) {
+                n = len;
+            } else {
+                n = *size;
+            }
             AT_memcpy(buf, data, n);
             dl_receiver(buf, n, PPP_RX.mId, k, PPP_RX.mBinds[k].mProto);
             return 0;
