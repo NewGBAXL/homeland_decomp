@@ -495,7 +495,7 @@ struct TFHList {
         /* 0x8 */ T mItem;
     };
     struct It {
-        It() {}
+        It() : mList(0), mNode(0) {}
         It(TFHList* list, Node* node) : mList(list), mNode(node) {}
         T operator*() const {
             if (mNode == 0) {
@@ -547,7 +547,7 @@ struct TFHList {
     }
     void Erase(It it) {
         if (it.mList != 0) {
-            for (Node* p = (Node*)it.mList; p->mNext != 0; p = p->mNext) {
+            for (Node* p = (Node*)this; p->mNext != 0; p = p->mNext) {
                 if (p->mNext == it.mNode) {
                     p->mNext = it.mNode->mNext;
                     if (it.mNode != 0) {
@@ -561,7 +561,9 @@ struct TFHList {
     }
     u32 Count() {
         u32 n = 0;
-        for (Node* c = mHead; c != 0; c = c->mNext) {
+        It it = Begin();
+        while (it.mNode != 0) {
+            it.Next();
             n++;
         }
         return n;
@@ -571,13 +573,11 @@ struct TFHList {
         It it = Begin();
         while (it.mNode != 0) {
             if (*it == item) {
-                It r(it.mList, it.mNode);
-                return r;
+                return it;
             }
             it.Next();
         }
-        It r(0, 0);
-        return r;
+        return It(0, 0);
     }
     // Unlinks it's node (false when it is none or not in this list).
     bool Remove(It it) {
@@ -647,7 +647,6 @@ extern "C" {
 void fn_800390B0();
 void fn_80037E6C();
 Vec* fn_80039B68(Vec* p);
-extern const Vec lbl_800F4E40;     // (0, 0, 0)
 struct TFHRenderMode { u32 mTvMode; u16 mFbWidth; u16 mEfbHeight; u16 mXfbHeight; u16 mViXOrigin; u16 mViYOrigin; }; // GXRenderModeObj's head
 extern TFHRenderMode lbl_801ACACC; // the render mode
 #define FIFO_F32 (*(volatile f32*)0xCC008000) // the GX write-gather pipe
@@ -667,7 +666,7 @@ void fn_80037D90(void (TFHSubstNode::*f)());
 void fn_80037B40();
 bool fn_80037A88(TFHSubstNode* node);
 void fn_800376C0();
-u8 fn_80037494(TFHAnimGroup* g);
+bool fn_80037494(TFHAnimGroup* g);
 int fn_800373BC(TFHAnimGroup* g);
 int fn_80037130(void* item);
 void fn_800375F4();
@@ -1064,21 +1063,23 @@ TFHModelSubstance* fn_80036FB8(u32 id, void* buffer, u32 size, int heap) {
         mem[0] = (u32)buffer;
     }
     mem[1] = mem[0] + sizes[0];
-    if (mem[0] == 0) {
-        return 0;
-    }
-    TFHModelSubstance* s = new (mem) TFHModelSubstance(m, mem);
-    if (s != 0) {
-        *(u32*)s->_10 = total;
-        if (buffer == 0) {
-            s->m14 = 1;
-        } else {
-            s->m14 = 0;
+    TFHModelSubstance* s;
+    if (mem[0] != 0) {
+        s = new (mem) TFHModelSubstance(m, mem);
+        if (s != 0) {
+            *(u32*)s->_10 = total;
+            if (buffer == 0) {
+                s->m14 = 1;
+            } else {
+                s->m14 = 0;
+            }
+            if (s->mModule == 0) {
+                fn_800370C8(s);
+                return 0;
+            }
         }
-        if (s->mModule == 0) {
-            fn_800370C8(s);
-            return 0;
-        }
+    } else {
+        s = 0;
     }
     return s;
 }
@@ -1127,25 +1128,27 @@ TFHAnimGroup* fn_80037250(u32 id, void* buffer, u32 size, int heap) {
         mem[0] = (u32)buffer;
     }
     mem[1] = mem[0] + sizes[0];
-    if (mem[0] == 0) {
-        return 0;
-    }
-    TFHAnimGroup* g = (TFHAnimGroup*)mem[0];
-    mem[0] += 0x64;
-    if (g != 0) {
-        g = fn_800321D4(g, m, mem);
-    }
-    if (g != 0) {
-        g->mSize = total;
-        if (buffer == 0) {
-            g->mOwned = 1;
-        } else {
-            g->mOwned = 0;
+    TFHAnimGroup* g;
+    if (mem[0] != 0) {
+        g = (TFHAnimGroup*)mem[0];
+        mem[0] += 0x64;
+        if (g != 0) {
+            g = fn_800321D4(g, m, mem);
         }
-        if (g->mModule == 0) {
-            fn_80037360(g);
-            return 0;
+        if (g != 0) {
+            g->mSize = total;
+            if (buffer == 0) {
+                g->mOwned = 1;
+            } else {
+                g->mOwned = 0;
+            }
+            if (g->mModule == 0) {
+                fn_80037360(g);
+                return 0;
+            }
         }
+    } else {
+        g = 0;
     }
     return g;
 }
@@ -1167,10 +1170,9 @@ int fn_800373BC(TFHAnimGroup* g) {
     return 0;
 }
 // Stops an animation group (whether it was running).
-// Stops an animation group (whether it was running).
-u8 fn_80037494(TFHAnimGroup* g) {
-    TFHAnimList::It it = lbl_80464CDC.Find(g);
-    u8 ok = lbl_80464CDC.Remove(it);
+bool fn_80037494(TFHAnimGroup* g) {
+    const TFHAnimList::It& it = lbl_80464CDC.Find(g);
+    bool ok = lbl_80464CDC.Remove(it);
     if (ok) {
         fn_800324D0(g);
     }
@@ -1237,9 +1239,8 @@ void fn_800376C0() {
     u32 n;
     while ((n = lbl_8046934C.Count()) != 0) {
         for (u32 i = 0; i < n; i++) {
-            TFHNodeList::It b = lbl_8046934C.Begin();
-            lbl_80467BCC.PushBack(*b);
-            lbl_8046934C.Erase(b);
+            lbl_80467BCC.Insert(lbl_80467BCC.End(), *lbl_8046934C.Begin());
+            lbl_8046934C.Erase(lbl_8046934C.Begin());
         }
         fn_80037B40();
     }
@@ -1907,11 +1908,9 @@ void fn_800398FC() {
 }
 // Projects a world point to the screen (in place).
 Vec* fn_80039B68(Vec* p) {
-    f32 x = (int)(lbl_801ACACC.mViXOrigin - 40);
-    f32 y = (int)lbl_801ACACC.mViYOrigin;
-    Vec origin = lbl_800F4E40;
-    origin.x = x;
-    origin.y = y;
+    Vec origin = {0.0f, 0.0f, 0.0f};
+    origin.x = (int)(lbl_801ACACC.mViXOrigin - 40);
+    origin.y = (int)lbl_801ACACC.mViYOrigin;
     PSMTXMultVec(gTFHViewMtx, p, p);
     PSMTX44MultVec((Mtx44Ptr)gTFHProjMtx, p, p);
     p->x = origin.x + (0.5f + 0.5f * p->x) * lbl_801ACACC.mFbWidth;
