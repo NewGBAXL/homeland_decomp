@@ -3,14 +3,13 @@
 // direction pair of the stick, with the selection grown and turned to the
 // top, a caption and the selected item's help box. Item buttons choose
 // their item directly. Names are placeholders.
-// NONMATCHING: Input (98.0%) and fn_800124D8 (99.4%).
-// - Types in Menu.h: the original tests mLocked, mCancelable and mPaused as
-//   s8 (extsb.), MenuItemRing::IsEnabled's result as a byte (clrlwi.), and
-//   passes fn_8002DF28 int coordinates (no extsh). With those Input is 98.7%
-//   and fn_800124D8 99.8%.
+// NONMATCHING: Input (98.5%) and fn_800124D8 (99.4%).
+// - Types in Menu.h: the original tests MenuItemRing::IsEnabled's result as a
+//   byte (clrlwi.), and passes fn_8002DF28 int coordinates (no extsh). With
+//   those Input is 98.7% and fn_800124D8 99.8%.
 // - Input: the rest is which registers this and the result of the choice
 //   get. Making the mCallback call in an inline of its own gives 100% with
-//   the types above (99.35% without); kept out, as it only wraps the call.
+//   IsEnabled as a byte too; kept out, as it only wraps the call.
 // - fn_800124D8: register choices in the two rectangles and the label's
 //   position. Naming both left edges before the rectangles (+0.13), the
 //   turn (+0.02) and an f32 label width (+0.02) helps but is not kept; the
@@ -116,7 +115,7 @@ void MenuFrameRing::Init(const MenuPoint& center, void* user, const MenuLayout* 
     mPadMode = 1;
     mUser = user;
     memcpy(mItems, layout->mItems, sizeof(mItems));
-    mCallback = (int (*)(void*, Menu*))layout->mCallback;
+    mCallback = (int (*)(void*, Menu*, int))layout->mCallback;
     mRadius = layout->mRadius;
     mLocked = 0;
     mCancelable = flag;
@@ -255,9 +254,7 @@ int MenuFrameRing::Input(PlayerPad* pad) {
             case -1:
             case -2:
                 if (mCallback) {
-                    // The choice is the third argument (r5; see MenuRingYesNo.cpp's
-                    // Close), which Menu.h's type lacks.
-                    result = ((int (*)(void*, Menu*, int))mCallback)(mUser, mMenu, mChoice);
+                    result = mCallback(mUser, mMenu, mChoice);
                 } else {
                     result = 1;
                 }

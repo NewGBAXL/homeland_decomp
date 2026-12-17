@@ -298,7 +298,7 @@ public:
     }
 
     /* 0x044 */ MenuItemRing* mItems[8]; // around the ring, by direction / 2
-    /* 0x064 */ int (*mCallback)(void* user, Menu* menu); // cancelled (-1) or closed (-2)
+    /* 0x064 */ int (*mCallback)(void* user, Menu* menu, int choice); // cancelled (-1) or closed (-2)
     /* 0x068 */ MenuPoint mCaptionPos;
     /* 0x06C */ s16 mHelpX; // the help box (none while negative)
     /* 0x06E */ s16 mHelpY;
@@ -312,9 +312,9 @@ public:
     /* 0x08C */ f32 mRadius;
     /* 0x090 */ f32 mAlpha;
     /* 0x094 */ f32 mScale[8]; // each item's size (the selection grows)
-    /* 0x0B4 */ u8 mLocked;
-    /* 0x0B5 */ u8 mCancelable;
-    /* 0x0B6 */ u8 mPaused; // input waits for a press (see fn_800123F4)
+    /* 0x0B4 */ s8 mLocked;
+    /* 0x0B5 */ s8 mCancelable;
+    /* 0x0B6 */ s8 mPaused; // input waits for a press (see fn_800123F4)
     /* 0x0B7 */ char mText[0x81];
 };
 
