@@ -60,7 +60,7 @@ void fn_80037360(EffectModelGroup* group); // free a model group
 void fn_8003238C(EffectModelGroup* group);
 void fn_800322AC(EffectModelGroup* group, EffectModel* model); // animate the model
 void fn_80036EAC(int heap);
-void fn_8003A8D0(EffectModel* model, void* color);
+void fn_8003A8D0(EffectModel* model, TFHColor* color); // tint (TFHModelSubstance.cpp)
 void fn_80029D18(int sound);
 extern s16 lbl_804D7CDC;
 extern s16 lbl_804D7CE6;
@@ -219,40 +219,51 @@ static inline f32 WrapAngle(f32 a) {
     return a;
 }
 
+// The system state is a fade or reset (main.dol's checks, inlined).
+static inline bool Fading45(int s) {
+    bool r = true;
+    if (!((u32)(s - 4) <= 1)) {
+        r = false;
+    }
+    return r;
+}
+static inline bool Fading6(int s) {
+    bool r = true;
+    if (!Fading45(s) && s != 6) {
+        r = false;
+    }
+    return r;
+}
+static inline bool Fading7(int s) {
+    bool r = true;
+    if (!Fading6(s) && s != 7) {
+        r = false;
+    }
+    return r;
+}
 static inline bool Fading() {
     int s = lbl_804605AC;
-    bool r8 = true;
-    bool r7 = true;
-    bool r6 = true;
-    bool r4 = true;
-    if (!(u8)((u32)(s - 4) <= 1)) {
-        r4 = false;
+    bool r = true;
+    if (!Fading7(s) && s != 8) {
+        r = false;
     }
-    if (!r4 && s != 6) {
-        r6 = false;
-    }
-    if (!r6 && s != 7) {
-        r7 = false;
-    }
-    if (!r7 && s != 8) {
-        r8 = false;
-    }
-    return r8;
+    return r;
 }
 
-static inline const char* FigureName(u8 i) {
+static inline void CheckFigure(u8 i) {
     if (i >= 15) {
         while (true) {
         }
     }
+}
+
+static inline const char* FigureName(int i) {
+    CheckFigure(i);
     return lbl_2_rodata_420C[i * 3];
 }
 
-static inline int FigureModel(u8 i) {
-    if (i >= 15) {
-        while (true) {
-        }
-    }
+static inline int FigureModel(int i) {
+    CheckFigure(i);
     return i == 14 ? 499 : i + 1;
 }
 
@@ -371,10 +382,11 @@ extern "C" void fn_2_8C35C() {
     GX_FIFO_S16 = 900;
     GX_FIFO_U32 = 0xFFFFC8FF;
     for (u32 i = 0; i <= 36; i++) {
-        f32 a = 0.17453294f * i;
-        f32 c = cos(a);
-        s16 y = 240.0f + r * (f32)sin(a);
-        GX_FIFO_S16 = (s16)(320.0f + r * c);
+        f32 c = cos(0.17453294f * i);
+        f32 s = sin(0.17453294f * i);
+        s16 x = 320.0f + r * c;
+        s16 y = 240.0f + r * s;
+        GX_FIFO_S16 = x;
         GX_FIFO_S16 = y;
         GX_FIFO_S16 = 900;
         GX_FIFO_U32 = 0xDD9D80FF;
@@ -419,14 +431,17 @@ void CModeGameFigure::DrawLabels() {
     }
     fn_8002FF78();
     fn_8002F230();
-    Rect box(sBoxCenters[1][0] - 268.0f, sBoxCenters[1][1] - 38.0f, 536.0f, 76.0f);
+    const f32* center = sBoxCenters[1];
+    f32 by = center[1] - 38.0f;
+    f32 bx = center[0] - 268.0f;
+    Rect box(bx, by, 536.0f, 76.0f);
     fn_8000B180(0, sWindowStyle, 0, &box, 1.0f);
     const char* text = lbl_2_rodata_3AA64[0];
     if (mCursor != 0xFF && fn_80006D30(mCursor)) {
         int i = mCursor;
         text = sFigures[i].mComment;
         if (i == 14) {
-            if ((s8)lbl_8017C690[0x81]) {
+            if (((s8*)lbl_8017C690)[0x81]) {
                 text = lbl_2_rodata_3AA6C[0];
             }
         } else if (i == lbl_804D6DAC || i == lbl_8017C660[0x2E]) {
@@ -677,12 +692,13 @@ void CModeGameFigure::Setup() {
     }
 }
 
-static const u8 sFrameClose[1] = {0x40};
-static const u8 sFrameHidden[1] = {0x20};
+// The help frame's flag bits: close, hidden.
+static const u8 sFrameClose = 0x40;
+static const u8 sFrameHidden = 0x20;
 
 void CModeGameFigure::Teardown() {
     if (mHelp) {
-        mHelp->mFlags |= sFrameClose[0];
+        mHelp->mFlags |= sFrameClose;
         mHelp = NULL;
     }
     if (mShelf) {
@@ -746,6 +762,10 @@ void CModeGameFigure::Teardown() {
     fn_80036EAC(5);
 }
 
+static inline u8 PadRepeat(PlayerPad* pad, int bit) {
+    return fn_80022DE0(pad) ? (lbl_8030A138[pad->mPort].mRepeat >> bit) & 1 : 0;
+}
+
 void CModeGameFigure::Input() {
     fn_80021EEC(0, &mPad);
     if (PadConfirmHeld(&mPad)) {
@@ -766,25 +786,32 @@ void CModeGameFigure::Input() {
         return;
     }
     int dir = -1;
-    if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 27) & 1 : 0) {
+    if (PadRepeat(&mPad, 27)) {
         dir = 8;
-    } else if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 26) & 1 : 0) {
+    } else if (PadRepeat(&mPad, 26)) {
         dir = 0;
-    } else if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 24) & 1 : 0) {
+    } else if (PadRepeat(&mPad, 24)) {
         dir = 12;
-    } else if (fn_80022DE0(&mPad) ? (lbl_8030A138[mPad.mPort].mRepeat >> 25) & 1 : 0) {
+    } else if (PadRepeat(&mPad, 25)) {
         dir = 4;
     }
     if (dir != -1) {
-        u32 best = mCursor;
+        int best = mCursor;
         f32 bestDist = -1.0f;
-        Pos3 from = sFigures[best].mPos;
+        Pos3* p = &sFigures[best].mPos;
+        Pos3 from;
+        from.x = p->x;
+        from.y = p->y;
+        from.z = p->z;
         for (u32 i = 0; i < 15; i++) {
             if (i != mCursor) {
-                Pos3 to = sFigures[i].mPos;
+                Pos3 to;
+                to.x = sFigures[i].mPos.x;
+                to.y = sFigures[i].mPos.y;
+                to.z = sFigures[i].mPos.z;
+                Angle a;
                 Angle want;
                 want.value = GetDirAngle(dir);
-                Angle a;
                 a.value = NormalizeAngle(fn_80008F34((Vec3*)&from, (Vec3*)&to));
                 if (!(a.Distance(want) > 0.5235988f)) {
                     f32 d = GroundDistance((Vec3*)&from, (Vec3*)&to);
@@ -802,7 +829,7 @@ void CModeGameFigure::Input() {
         }
     }
     if (mCursor == 1 || mCursor == 10) {
-        mHelp->mFlags |= sFrameHidden[0];
+        mHelp->mFlags |= sFrameHidden;
     } else {
         mHelp->mFlags &= ~0x20;
     }
@@ -811,6 +838,11 @@ void CModeGameFigure::Input() {
 void CModeGameFigure::StartTake() {
     mState = 3;
     mTakeTime = 0;
+}
+
+// How far a 5-frame step has got, 0 to 1.
+static inline f32 StepRatio(int t) {
+    return t / 5.0f;
 }
 
 void CModeGameFigure::Take() {
@@ -847,7 +879,7 @@ void CModeGameFigure::Take() {
         }
         if (mTakeTime >= 5) {
             if (mTakeTime < 10) {
-                f32 s = sFigures[mCursor].mScale * (1.0f - (mTakeTime - 5) / 5.0f);
+                f32 s = sFigures[mCursor].mScale * (1.0f - StepRatio(mTakeTime - 5));
                 EffectModelInstance* inst = mFigures[mCursor]->Instance();
                 inst->mScale.x = s;
                 inst->mScale.y = s;
@@ -857,7 +889,7 @@ void CModeGameFigure::Take() {
             } else if (mTakeTime <= 15) {
                 EffectModelInstance* inst = mTaken->Instance();
                 inst->mShown = 1;
-                f32 s = (mTakeTime - 10) / 5.0f;
+                f32 s = StepRatio(mTakeTime - 10);
                 inst->mScale.x = s;
                 inst->mScale.y = s;
                 inst->mScale.z = s;
@@ -906,9 +938,9 @@ void CModeGameFigure::UpdateMarker(u8 smooth) {
     inst->mRot.x = WrapAngle(inst->mRot.x);
     inst->mRot.y = WrapAngle(inst->mRot.y);
     inst->mRot.z = WrapAngle(inst->mRot.z);
-    Color c = COLOR_WHITE;
+    TFHColor c = *(const TFHColor*)&COLOR_WHITE;
     if (!mOwned.Get(mCursor)) {
-        c = Color(0x80, 0x80, 0x80, 0xFF);
+        *(Color*)&c = Color(0x80, 0x80, 0x80, 0xFF);
     }
     fn_8003A8D0(mMarker, &c);
     if (mLabelFigure != 0xFF) {
