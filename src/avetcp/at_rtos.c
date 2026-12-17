@@ -33,7 +33,7 @@ s32 ppp_is_abort();
 s32 PP_fsm_init();
 s32 PP_stop_timer();
 s32 AT_GC_BufferTerm();
-s32 AT_GC_BufferInit();
+s16 AT_GC_BufferInit();
 s32 pppoe_disp();
 s16 pppoe_init();
 s32 sp_skip();
@@ -379,13 +379,13 @@ s32 AT_InitializeRTOS(void) {
     for (i = 0; i < HbufNum; i++) {
         *(u32 *)(Hbuf + i * 0xC) = 0;
     }
-    if ((s16)AT_GC_DebugInit() < 0) {
+    if (AT_GC_DebugInit() < 0) {
         return -1;
     }
-    if ((s16)AT_GC_BufferInit() < 0) {
+    if (AT_GC_BufferInit() < 0) {
         return -1;
     }
-    if ((s16)pppoe_init(0) < 0) {
+    if (pppoe_init(0) < 0) {
         return -1;
     }
     return 0;
