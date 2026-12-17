@@ -645,9 +645,10 @@ static inline void SackDelete(TcbTimedTab *b, s16 k) {
 /* Updates the scoreboard from a segment's acknowledgement (arg1) and its
  * count SACK blocks: drops what is now acknowledged, then adds or merges
  * each block, taking newly covered bytes off mSentBytes.
- * NONMATCHING (91%): in the block search the original reloads r->mStart
- * and r->mEnd on each pass (MWCC keeps the values loaded at the top here,
- * with or without the start/end locals), and arg0 gets r27, not r31. */
+ * NONMATCHING (93%): in the block search the original reloads r->mStart
+ * and r->mEnd on each pass. MWCC keeps the values loaded at the top here,
+ * with or without the start/end locals, and also with the search as an
+ * inline. arg0 gets r27, not r31. */
 void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 count) {
     Tcb *t = (Tcb *)arg0;
     TcbTimedTab *b = (TcbTimedTab *)arg0;
@@ -768,28 +769,25 @@ void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 count) {
         }
 
         /* merge the blocks after block i that it now reaches */
-        for (j = i + 1; j <= b->mCount;) {
-            if ((s32)(b->mEnts[i].mEnd - b->mEnts[j].mStart) < 0) {
-                break;
-            }
-            if ((s32)(b->mEnts[i].mEnd - b->mEnts[j].mEnd) >= 0) {
-                if ((s32)(b->mEnts[j].mRxmit - b->mEnts[i].mEnd) > 0) {
-                    t->mSentBytes -= b->mEnts[i].mEnd - b->mEnts[j].mEnd;
-                    b->mEnts[i].mRxmit = b->mEnts[j].mRxmit;
+        for (j = i + 1; j <= b->mCount && (s32)(b->mEnts[i].mEnd - b->mEnts[i + 1].mStart) >= 0;) {
+            if ((s32)(b->mEnts[i].mEnd - b->mEnts[i + 1].mEnd) >= 0) {
+                if ((s32)(b->mEnts[i + 1].mRxmit - b->mEnts[i].mEnd) > 0) {
+                    t->mSentBytes -= b->mEnts[i].mEnd - b->mEnts[i + 1].mEnd;
+                    b->mEnts[i].mRxmit = b->mEnts[i + 1].mRxmit;
                     SackDelete(b, j);
                     if (t->mSentBytes < 0) {
                         t->mSentBytes = 0;
                     }
                 } else {
-                    t->mSentBytes -= b->mEnts[j].mRxmit - b->mEnts[j].mEnd;
+                    t->mSentBytes -= b->mEnts[i + 1].mRxmit - b->mEnts[i + 1].mEnd;
                     SackDelete(b, j);
                     if (t->mSentBytes < 0) {
                         t->mSentBytes = 0;
                     }
                 }
             } else {
-                b->mEnts[i].mEnd = b->mEnts[j].mEnd;
-                b->mEnts[i].mRxmit = b->mEnts[j].mRxmit;
+                b->mEnts[i].mEnd = b->mEnts[i + 1].mEnd;
+                b->mEnts[i].mRxmit = b->mEnts[i + 1].mRxmit;
                 SackDelete(b, j);
             }
         }
