@@ -26,7 +26,7 @@ s32 AT_memmove();
 s32 AT_memset();
 void * ppp_get_modem_property();
 s16 PP_direct_pk_stat();
-s16 PP_direct_pk_recv();
+s16 PP_direct_pk_recv(void *buf, u16 len); /* ppp_pkd.c: (u8 *, u16) */
 s16 PP_direct_pk_send();
 
 s16 PP_GoScript(u8 *arg0, u8 *arg1);
@@ -631,49 +631,51 @@ s32 WaitStringConnect(s16 tmo) {
 
 
 
-s16 WaitNstrRecv(arg0, arg1)
-s32 arg0;
-s16 arg1;
+/* Reads len bytes from the modem into buf (K&R: callers pass the buffer as
+ * an int), polling every 100 ms with the PPP task lock released. -1 if PPP is
+ * closing or the wait set by the caller runs out.
+ * NONMATCHING (99%): the original tests n != 0 unsigned (cmplwi) though n
+ * is compared signed with left; testing avail, or n as u32, is worse. */
+s16 WaitNstrRecv(buf, len)
+s32 buf;
+s16 len;
 {
-    u16 sp18;
-    s32 sp14;
-    s16 var_r29;
-    s32 var_r28;
-    u16 var_r30;
+    u16 avail;
+    s32 now;
+    s32 unused0; /* sizes the original frame */
+    s32 n;
+    s32 left;
+    u8 *p;
 
-    var_r29 = arg1;
-    var_r28 = arg0;
-loop_13:
-    if (var_r29 <= 0) {
-        return 0;
-    }
-    PP_direct_pk_stat(&sp18);
-    var_r30 = sp18;
-    if (var_r30 != 0) {
-        if (var_r29 < (s32) var_r30) {
-            var_r30 = (u16) var_r29;
+    left = len;
+    p = (u8 *)buf;
+    while (left > 0) {
+        PP_direct_pk_stat(&avail);
+        n = avail;
+        if (n != 0) {
+            if (left < n) {
+                n = left;
+            }
+            if (PP_direct_pk_recv(p, n) == 0) {
+                p += n;
+                left -= n;
+                continue;
+            }
         }
-        if (PP_direct_pk_recv(var_r28, var_r30) == 0) {
-            var_r28 += var_r30;
-            var_r29 -= var_r30;
-            goto loop_13;
+        AT_GetCurrentMiliSec(&now);
+        if ((s16)PPP_CloseRequest != 0 || (u32)pp_wait_time_count == 0) {
+            pp_wait_time_count = 0;
+            return -1;
         }
-        goto block_6;
+        if ((u32)pp_wait_time_count != 0xFFFFFFFF && (u32)(now - pp_wait_time_start) > (u32)pp_wait_time_count) {
+            pp_wait_time_count = 0;
+            return -1;
+        }
+        AT_SignalSemaphore(AT_PppTaskParam.mLock);
+        AT_WaitTaskWithMiliSec(0x64);
+        AT_WaitSemaphore(AT_PppTaskParam.mLock);
     }
-block_6:
-    AT_GetCurrentMiliSec(&sp14);
-    if (((s16) PPP_CloseRequest != 0) || ((u32) pp_wait_time_count == 0U)) {
-        pp_wait_time_count = 0U;
-        return -1;
-    }
-    if (((u32) (pp_wait_time_count) != 0xFFFFFFFF) && ((u32) (sp14 - pp_wait_time_start) > (u32) pp_wait_time_count)) {
-        pp_wait_time_count = 0U;
-        return -1;
-    }
-    AT_SignalSemaphore(AT_PppTaskParam.mLock);
-    AT_WaitTaskWithMiliSec(0x64);
-    AT_WaitSemaphore(AT_PppTaskParam.mLock);
-    goto loop_13;
+    return 0;
 }
 
 
