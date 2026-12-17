@@ -79,7 +79,9 @@ typedef struct Tcb {
     /* 0x006 */ s16 mState;
     /* 0x008 */ u8 unk8[3];
     /* 0x00B */ u8 mFlags;
-    /* 0x00C */ u8 unkC[4];
+    /* 0x00C */ u8 mForce;           /* send even into a closed window */
+    /* 0x00D */ u8 mDupAcks;
+    /* 0x00E */ u8 unkE[2];
     /* 0x010 */ BufCursor mSendBuf;  /* the send ring's start */
     /* 0x018 */ u8 unk18[8];
     /* 0x020 */ u32 mSendCount;      /* bytes waiting in the send ring */
@@ -107,17 +109,33 @@ typedef struct Tcb {
     /* 0x1FC */ s32 m1FC;
     /* 0x200 */ s32 mUserArg;        /* the receive callback's argument */
     /* 0x204 */ u8 mFlags2;
-    /* 0x205 */ u8 unk205[0x228 - 0x205];
+    /* 0x205 */ u8 unk205[3];
+    /* The BSD tcpcb fields (names as in tcprecv.c's TcpInCb). */
+    /* 0x208 */ u32 mSndUna;
+    /* 0x20C */ u32 mSndNxt;
+    /* 0x210 */ u32 mSndUp;
+    /* 0x214 */ u32 mSndWl1;
+    /* 0x218 */ u32 mSndWl2;
+    /* 0x21C */ u32 mIss;
+    /* 0x220 */ u32 mSndWnd;
+    /* 0x224 */ u32 mRcvWnd;
     /* 0x228 */ u32 mRcvNext;         /* the next sequence number expected */
-    /* 0x22C */ u8 unk22C[0x238 - 0x22C];
+    /* 0x22C */ u32 mRcvUp;
+    /* 0x230 */ u32 mIrs;
+    /* 0x234 */ u32 mRcvAdv;
     /* 0x238 */ s32 mNow;             /* the connection's clock */
-    /* 0x23C */ u8 unk23C[8];
+    /* 0x23C */ u32 mCwnd;
+    /* 0x240 */ u32 mSsthresh;
     /* 0x244 */ s16 mIdle;            /* slow ticks since the last segment */
     /* 0x246 */ s16 mRttTicks;        /* slow ticks the timed segment took */
-    /* 0x248 */ u8 unk248[0x254 - 0x248];
-    /* 0x254 */ u16 m254;           /* set to 12, kept within [2, 128] */
-    /* 0x256 */ u8 unk256[0x25C - 0x256];
-    /* 0x25C */ s16 mTimers[4];       /* slow ticks left on each timer */
+    /* 0x248 */ u32 mRtSeq;
+    /* 0x24C */ s16 mSrtt;            /* smoothed rtt, << 3 */
+    /* 0x24E */ s16 mRttVar;          /* rtt variance, << 2 */
+    /* 0x250 */ u32 mMaxSndWnd;
+    /* 0x254 */ u16 mRxtCur;          /* the current retransmit timeout */
+    /* 0x256 */ u8 unk256[2];
+    /* 0x258 */ u32 mRxtShift;        /* retransmits so far (backoff index) */
+    /* 0x25C */ s16 mTimers[4];       /* slow ticks left: rexmt, persist, keep, 2msl */
     /* 0x264 */ u16 mMaxSeg;         /* largest segment to send (option 0x2010) */
     /* 0x266 */ s16 m266;
     /* 0x268 */ u16 mLocalPort;
@@ -132,7 +150,8 @@ typedef struct Tcb {
     /* 0x2C8 */ s32 m2C8;
     /* 0x2CC */ u8 unk2CC[4];
     /* 0x2D0 */ s32 m2D0;
-    /* 0x2D4 */ u8 unk2D4[0x2EC - 0x2D4];
+    /* 0x2D4 */ s16 mKeepTime;        /* keep-alive time (option 8), slow ticks */
+    /* 0x2D6 */ u8 unk2D6[0x2EC - 0x2D6];
     /* 0x2EC */ s32 mSentBytes;       /* bytes sent and not yet timed */
     /* 0x2F0 */ u8 unk2F0[0x2F8 - 0x2F0];
     /* 0x2F8 */ TcbRange mSack[5];   /* the SACK blocks to report, newest first */
@@ -142,7 +161,8 @@ typedef struct Tcb {
     /* 0x368 */ u8 unk368[0x530 - 0x368];
     /* 0x530 */ u32 mSendSize;       /* the send ring's size */
     /* 0x534 */ u32 mRecvSize;       /* the receive ring's size */
-    /* 0x538 */ u8 unk538[4];
+    /* 0x538 */ s16 mAckTimer;     /* fast ticks to the delayed ACK (0: none) */
+    /* 0x53A */ u8 unk53A[2];
     /* 0x53C */ u32 m53C;
     /* 0x540 */ u8 unk540[4];
     /* 0x544 */ u32 mRecvTimeout; /* in ms */
@@ -172,6 +192,18 @@ extern TcpState AT_TcpParam;
 #define gTcbTable (AT_TcpParam.mTable)
 
 #define TCB_INDEX(t) ((s16)((t) - gTcbTable))
+
+/* Clamps a timer value into [lo, hi] (BSD's TCPT_RANGESET). */
+#define TCPT_RANGESET(tv, value, lo, hi)                                     \
+    do {                                                                     \
+        (tv) = (value);                                                      \
+        if ((tv) < (lo)) {                                                   \
+            (tv) = (lo);                                                     \
+        } else if ((tv) > (hi)) {                                            \
+            (tv) = (hi);                                                     \
+        }                                                                    \
+    } while (0)
+
 
 void AT_memcpy(void* dst, const void* src, u32 size); /* copies bytes */
 void AT_VP_IncVptr(BufCursor* c, u32 n);                 /* advances a cursor */

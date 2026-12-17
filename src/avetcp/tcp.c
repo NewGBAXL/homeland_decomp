@@ -67,8 +67,8 @@ s32 AT_TCP_PutRecvWindowDisorder();
 s32 AT_TCP_FreeSendWindow();
 s32 AT_TCP_GetSendWindow();
 s32 AT_TCP_PutSendWindow();
-s32 AT_API_RecvNotify();
-s32 AT_API_SendNotify();
+s32 AT_API_RecvNotify(s16 n, s32 cb, s16 result);
+s32 AT_API_SendNotify(s16 n, s32 cb, s16 result);
 s32 AT_API_AcceptNotify();
 s32 AT_API_ASRCall();
 
@@ -343,78 +343,74 @@ s32 AT_TCP_Init(void) {
 
 
 
+/* The fast (100 ms) timer: sends the delayed ACKs that are due and
+ * cancels receives, sends and accepts whose timeout ran out. */
 void AT_TCP_Fasttimer(void) {
-    s16 temp_r3;
-    s16 var_r29;
-    u32 temp_r3_2;
-    u32 temp_r3_3;
-    u32 temp_r3_4;
-    u8 *var_r28;
+    s16 i;
+    Tcb *t;
 
-    var_r29 = 0;
-    var_r28 = ((u8*)gTcbTable);
-loop_18:
-    if (var_r29 < (s16) FIELD(&AT_TcpParam, s16 *, 4)) {
-        if ((u16) FIELD(var_r28, u16 *, 4) != 0) {
-            temp_r3 = FIELD(var_r28, s16 *, 0x538);
-            if (temp_r3 != 0) {
-                FIELD(var_r28, s16 *, 0x538) = (s16) (temp_r3 - 1);
-                if ((s16) FIELD(var_r28, s16 *, 0x538) == 0) {
-                    FIELD(var_r28, s16 *, 0x538) = (s16) (FIELD(&AT_TcpParam, s16 *, 0xA0) / 100);
-                    FIELD(var_r28, u8 *, 0xB) |= 1;
-                    AT_TCP_Rawsend(var_r28);
-                }
-            }
-            temp_r3_2 = FIELD(var_r28, u32 *, 0x550);
-            if ((temp_r3_2 != 0U) && (FIELD(var_r28, u8 *, 0x2A4) & 1)) {
-                FIELD(var_r28, u32 *, 0x550) = (u32) (temp_r3_2 - 1);
-                if ((u32) FIELD(var_r28, u32 *, 0x550) == 0U) {
-                    AT_TCP_Cancel((s16) ((var_r28 - ((u8*)gTcbTable)) / 1372), 2);
-                }
-            }
-            temp_r3_3 = FIELD(var_r28, u32 *, 0x554);
-            if ((temp_r3_3 != 0U) && (FIELD(var_r28, u8 *, 0x2B4) & 1)) {
-                FIELD(var_r28, u32 *, 0x554) = (u32) (temp_r3_3 - 1);
-                if ((u32) FIELD(var_r28, u32 *, 0x554) == 0U) {
-                    AT_TCP_Cancel((s16) ((var_r28 - ((u8*)gTcbTable)) / 1372), 1);
-                }
-            }
-            temp_r3_4 = FIELD(var_r28, u32 *, 0x558);
-            if ((temp_r3_4 != 0U) && (FIELD(var_r28, u8 *, 0x2BC) & 1)) {
-                FIELD(var_r28, u32 *, 0x558) = (u32) (temp_r3_4 - 1);
-                if ((u32) FIELD(var_r28, u32 *, 0x558) == 0U) {
-                    AT_TCP_Cancel((s16) ((var_r28 - ((u8*)gTcbTable)) / 1372), 4);
-                }
+    for (i = 0, t = gTcbTable; i < AT_TcpParam.mCount; t++, i++) {
+        if (t->mUsed == 0) {
+            continue;
+        }
+        if (t->mAckTimer != 0) {
+            t->mAckTimer--;
+            if (t->mAckTimer == 0) {
+                t->mAckTimer = FIELD(&AT_TcpParam, s16 *, 0xA0) / 100;
+                t->mFlags |= 1; /* ACK now */
+                AT_TCP_Rawsend((u8 *)t);
             }
         }
-        var_r28 += 0x55C;
-        var_r29 += 1;
-        goto loop_18;
+        if (t->mRecvTicks != 0 && (t->mRecvWait.mFlags & 1)) {
+            t->mRecvTicks--;
+            if (t->mRecvTicks == 0) {
+                AT_TCP_Cancel(TCB_INDEX(t), 2);
+            }
+        }
+        if (t->mSendTicks != 0 && (t->mSendWait.mFlags & 1)) {
+            t->mSendTicks--;
+            if (t->mSendTicks == 0) {
+                AT_TCP_Cancel(TCB_INDEX(t), 1);
+            }
+        }
+        if (t->mAcceptTicks != 0 && (t->mAcceptWait.mFlags & 1)) {
+            t->mAcceptTicks--;
+            if (t->mAcceptTicks == 0) {
+                AT_TCP_Cancel(TCB_INDEX(t), 4);
+            }
+        }
     }
 }
 
 
 
-void AT_TCP_Drop(u8 *arg0, s16 arg1) {
-    s16 temp_r31;
+/* Drops connection tcb (BSD's tcp_drop): sends a RST if it was
+ * synchronised, fails its pending calls with -5 (-8 on a timeout,
+ * err 4) and tells the event callback (10, or 11 on a timeout). */
+void AT_TCP_Drop(u8 *tcb, s16 err) {
+    Tcb *t = (Tcb *)tcb;
+    s16 n;
 
-    temp_r31 = (s16) ((arg0 - ((u8*)gTcbTable)) / 1372);
-    if ((s16) FIELD(arg0, s16 *, 6) >= 3) {
-        FIELD(arg0, s16 *, 6) = 0;
-        AT_TCP_Rawsend(arg0);
+    n = TCB_INDEX(t);
+    if (t->mState >= 3) {
+        t->mState = 0;
+        AT_TCP_Rawsend(tcb);
     }
-    FIELD(arg0, s8 *, 0xE) = (s8) arg1;
-    if (arg1 != 4) {
-        AT_API_SendNotify(temp_r31, FIELD(arg0, s32 *, 0x1FC), -5);
-        AT_API_RecvNotify(temp_r31, FIELD(arg0, s32 *, 0x200), -5);
-        AT_API_ASRCall(temp_r31, FIELD(arg0, s32 *, 0x2D0), 3, 0xA);
-    } else {
-        AT_API_SendNotify(temp_r31, FIELD(arg0, s32 *, 0x1FC), -8);
-        AT_API_RecvNotify(temp_r31, FIELD(arg0, s32 *, 0x200), -8);
-        AT_API_ASRCall(temp_r31, FIELD(arg0, s32 *, 0x2D0), 3, 0xB);
+    t->unkE[0] = err; /* the soft error */
+    switch (err) {
+    case 4:
+        AT_API_SendNotify(n, t->m1FC, -8);
+        AT_API_RecvNotify(n, t->mUserArg, -8);
+        AT_API_ASRCall(n, t->m2D0, 3, 11);
+        break;
+    default:
+        AT_API_SendNotify(n, t->m1FC, -5);
+        AT_API_RecvNotify(n, t->mUserArg, -5);
+        AT_API_ASRCall(n, t->m2D0, 3, 10);
+        break;
     }
-    if (AT_TCP_TcbDelete(arg0) != 0U) {
-        FIELD(arg0, s16 *, 6) = -1;
+    if (AT_TCP_TcbDelete(tcb) != 0) {
+        t->mState = -1;
     }
 }
 
@@ -451,122 +447,83 @@ void AT_TCP_Timer(void) {
 
 
 
-s32 AT_TCP_TimerExpire(u8 *arg0, s16 arg1) {
-    s16 temp_r0_3;
-    s16 temp_r3_4;
-    s16 temp_r3_5;
-    s16 temp_r3_6;
-    s16 temp_r4;
-    s16 var_r0_2;
-    s16 var_r0_3;
-    u16 temp_r0_2;
-    u16 temp_r3_2;
-    u32 temp_r0;
-    u32 temp_r3;
-    u32 temp_r3_3;
-    u32 var_r0;
-    u32 var_r4;
+/* AT_TcpParam's timer settings, in slow ticks. */
+#define TCP_KEEPINTVL FIELD(&AT_TcpParam, s16 *, 0x20)
+#define TCP_KEEPIDLE  FIELD(&AT_TcpParam, s16 *, 0x22)
+#define TCP_MAXIDLE   FIELD(&AT_TcpParam, s16 *, 0x24)
+#define TCP_BACKOFF   ((s16 *)((u8 *)&AT_TcpParam + 0x5C)) /* [13] */
 
-    switch (arg1) {                                 /* irregular */
+/* Handles the expiry of timer k of connection tcb (BSD's tcp_timers):
+ * 0 retransmit, 1 persist, 2 keep-alive, 3 2MSL. */
+s32 AT_TCP_TimerExpire(u8 *tcb, s16 k) {
+    Tcb *t = (Tcb *)tcb;
+    s32 win;
+    s32 tmo;
+
+    switch (k) {
     case 3:
-        if (((s16) FIELD(arg0, s16 *, 6) != 0xA) && ((s16) FIELD(arg0, s16 *, 0x244) <= (s16) FIELD(&AT_TcpParam, s16 *, 0x24))) {
-            FIELD(arg0, s16 *, 0x262) = (s16) FIELD(&AT_TcpParam, s16 *, 0x20);
+        if (t->mState != 10 && t->mIdle <= TCP_MAXIDLE) {
+            t->mTimers[3] = TCP_KEEPINTVL;
         } else {
-            AT_TCP_TcbDelete(arg0);
+            AT_TCP_TcbDelete(tcb);
         }
         break;
     case 0:
-        FIELD(arg0, u32 *, 0x258) += 1;
-        temp_r0 = FIELD(arg0, u32 *, 0x258);
-        if (temp_r0 > 0xCU) {
-            FIELD(arg0, u32 *, 0x258) = 0xCU;
-            AT_TCP_Drop(arg0, 4);
-        } else {
-            FIELD(arg0, u16 *, 0x254) = (u16) ((((s16) FIELD(arg0, s16 *, 0x24C) >> 3) + FIELD(arg0, s16 *, 0x24E)) * FIELD((((u8*)&AT_TcpParam) + (temp_r0 * 2)), s16 *, 0x5C));
-            temp_r0_2 = FIELD(arg0, u16 *, 0x254);
-            if (temp_r0_2 < 2U) {
-                FIELD(arg0, u16 *, 0x254) = 2U;
-            } else if (temp_r0_2 > 0x80U) {
-                FIELD(arg0, u16 *, 0x254) = 0x80U;
-            }
-            FIELD(arg0, s16 *, 0x25C) = (s16) FIELD(arg0, u16 *, 0x254);
-            if ((u32) FIELD(arg0, u32 *, 0x258) > 3U) {
-                FIELD(arg0, s16 *, 0x24E) += ((s16) FIELD(arg0, s16 *, 0x24C) >> 3);
-                FIELD(arg0, s16 *, 0x24C) = 0;
-            }
-            AT_TCP_SackdClear(arg0);
-            FIELD(arg0, s32 *, 0x2EC) = 0;
-            FIELD(arg0, s32 *, 0x2F0) = 0;
-            FIELD(arg0, s32 *, 0x2F4) = (s32) FIELD(arg0, s32 *, 0x208);
-            FIELD(arg0, s32 *, 0x20C) = (s32) FIELD(arg0, s32 *, 0x208);
-            FIELD(arg0, s16 *, 0x246) = 0;
-            var_r0 = FIELD(arg0, u32 *, 0x220);
-            temp_r3 = FIELD(arg0, u32 *, 0x23C);
-            if (var_r0 < temp_r3) {
-
-            } else {
-                var_r0 = temp_r3;
-            }
-            temp_r3_2 = FIELD(arg0, u16 *, 0x264);
-            var_r4 = (u32) (var_r0 >> 1U) / temp_r3_2;
-            if ((s32) var_r4 < 2) {
-                var_r4 = 2;
-            }
-            FIELD(arg0, u32 *, 0x23C) = (u32) temp_r3_2;
-            FIELD(arg0, s32 *, 0x240) = (s32) (var_r4 * FIELD(arg0, u16 *, 0x264));
-            AT_TCP_Rawsend(arg0);
+        t->mRxtShift++;
+        if (t->mRxtShift > 12) {
+            t->mRxtShift = 12;
+            AT_TCP_Drop(tcb, 4);
+            break;
         }
+        TCPT_RANGESET(t->mRxtCur, ((t->mSrtt >> 3) + t->mRttVar) * TCP_BACKOFF[t->mRxtShift], 2, 128);
+        t->mTimers[0] = t->mRxtCur;
+        if (t->mRxtShift > 3) {
+            t->mRttVar += t->mSrtt >> 3;
+            t->mSrtt = 0;
+        }
+        AT_TCP_SackdClear(tcb);
+        t->mSentBytes = 0;
+        FIELD(t, s32 *, 0x2F0) = 0;
+        FIELD(t, u32 *, 0x2F4) = t->mSndUna;
+        t->mSndNxt = t->mSndUna;
+        t->mRttTicks = 0;
+        win = (t->mSndWnd < t->mCwnd ? t->mSndWnd : t->mCwnd) / 2 / t->mMaxSeg;
+        if (win < 2) {
+            win = 2;
+        }
+        t->mCwnd = t->mMaxSeg;
+        t->mSsthresh = win * t->mMaxSeg;
+        AT_TCP_Rawsend(tcb);
         break;
     case 1:
-        FIELD(arg0, s16 *, 0x25E) = (s16) (((s32) (((s16) FIELD(arg0, s16 *, 0x24C) >> 2) + FIELD(arg0, s16 *, 0x24E)) >> 1) * FIELD((((u8*)&AT_TcpParam) + (FIELD(arg0, u32 *, 0x258) * 2)), s16 *, 0x5C));
-        temp_r0_3 = FIELD(arg0, s16 *, 0x25E);
-        if (temp_r0_3 < 0xA) {
-            FIELD(arg0, s16 *, 0x25E) = 0xA;
-        } else if (temp_r0_3 > 0x78) {
-            FIELD(arg0, s16 *, 0x25E) = 0x78;
+        TCPT_RANGESET(t->mTimers[1], (((t->mSrtt >> 2) + t->mRttVar) >> 1) * TCP_BACKOFF[t->mRxtShift], 10, 120);
+        if (t->mRxtShift < 12) {
+            t->mRxtShift++;
         }
-        temp_r3_3 = FIELD(arg0, u32 *, 0x258);
-        if (temp_r3_3 < 0xCU) {
-            FIELD(arg0, u32 *, 0x258) = (u32) (temp_r3_3 + 1);
-        }
-        FIELD(arg0, s8 *, 0xC) = 1;
-        AT_TCP_Rawsend(arg0);
-        FIELD(arg0, s8 *, 0xC) = 0;
+        t->mForce = 1;
+        AT_TCP_Rawsend(tcb);
+        t->mForce = 0;
         break;
     case 2:
-        temp_r3_4 = FIELD(arg0, s16 *, 6);
-        if (temp_r3_4 >= 4) {
-            temp_r4 = FIELD(arg0, s16 *, 0x2D4);
-            if ((temp_r4 != 0) && (temp_r3_4 <= 5)) {
-                var_r0_2 = FIELD(&AT_TcpParam, s16 *, 0x24);
-                temp_r3_5 = temp_r4 * 8;
-                if (var_r0_2 < temp_r3_5) {
-
-                } else {
-                    var_r0_2 = temp_r3_5;
-                }
-                if ((s16) FIELD(arg0, s16 *, 0x244) < (s32) (temp_r4 + var_r0_2)) {
-                    AT_TCP_SendDirect(arg0 + 0x27C, arg0 + 0x290, FIELD(arg0, u16 *, 0x268), FIELD(arg0, u16 *, 0x26A), FIELD(arg0, s32 *, 0x208) - 1, FIELD(arg0, s32 *, 0x228), 0x10);
-                    var_r0_3 = FIELD(&AT_TcpParam, s16 *, 0x20);
-                    temp_r3_6 = FIELD(arg0, s16 *, 0x2D4);
-                    if (var_r0_3 < temp_r3_6) {
-
-                    } else {
-                        var_r0_3 = temp_r3_6;
-                    }
-                    FIELD(arg0, s16 *, 0x260) = var_r0_3;
-                } else {
-                    goto block_45;
-                }
-            } else if (temp_r4 != 0) {
-                FIELD(arg0, s16 *, 0x260) = temp_r4;
-            } else {
-                FIELD(arg0, s16 *, 0x260) = (s16) FIELD(&AT_TcpParam, s16 *, 0x22);
-            }
-        } else {
-block_45:
-            AT_TCP_Drop(arg0, 4);
+        if (t->mState < 4) {
+            goto dropit;
         }
+        if (t->mKeepTime != 0 && t->mState <= 5) {
+            tmo = TCP_MAXIDLE < t->mKeepTime * 8 ? TCP_MAXIDLE : t->mKeepTime * 8;
+            if (t->mIdle >= t->mKeepTime + tmo) {
+                goto dropit;
+            }
+            AT_TCP_SendDirect((u8 *)t + 0x27C, t->mLocalAddr, t->mLocalPort, t->mRemotePort,
+                              t->mSndUna - 1, t->mRcvNext, 0x10);
+            t->mTimers[2] = TCP_KEEPINTVL < t->mKeepTime ? TCP_KEEPINTVL : t->mKeepTime;
+        } else if (t->mKeepTime != 0) {
+            t->mTimers[2] = t->mKeepTime;
+        } else {
+            t->mTimers[2] = TCP_KEEPIDLE;
+        }
+        break;
+    dropit:
+        AT_TCP_Drop(tcb, 4);
         break;
     }
     return 0;

@@ -643,8 +643,8 @@ s32 AT_TCP_SetOpt(s16 s, s16 opt, u32 *val) {
     t += s;
     switch (opt) {
     case 0x8: /* keep-alive time, in seconds: slow ticks are 0.5 s */
-        FIELD(t, s16 *, 0x2D4) = *val * 2;
-        t->mTimers[2] = FIELD(t, s16 *, 0x2D4);
+        t->mKeepTime = *val * 2;
+        t->mTimers[2] = t->mKeepTime;
         t->mIdle = 0;
         break;
     case 0x1001:
@@ -735,7 +735,7 @@ s32 AT_TCP_GetOpt(s16 s, s16 opt, s32 *val) {
     t += s;
     switch (opt) {
     case 0x8:
-        *val = FIELD(t, s16 *, 0x2D4) >> 1;
+        *val = t->mKeepTime >> 1;
         break;
     case 0x1001:
         *val = t->mSendSize;
@@ -1209,17 +1209,6 @@ s16 AT_TCP_Socket(void) {
 
 
 
-/* Clamps a timer value into [lo, hi] (BSD's TCPT_RANGESET). */
-#define TCPT_RANGESET(tv, value, lo, hi)                                     \
-    do {                                                                     \
-        (tv) = (value);                                                      \
-        if ((tv) < (lo)) {                                                   \
-            (tv) = (lo);                                                     \
-        } else if ((tv) > (hi)) {                                            \
-            (tv) = (hi);                                                     \
-        }                                                                    \
-    } while (0)
-
 /* Resets slot s of the Tcb table to a fresh, unconnected socket with the
  * stack's default options. */
 void AT_TCP_TcbInit(s16 s) {
@@ -1241,7 +1230,7 @@ void AT_TCP_TcbInit(s16 s) {
     t->unk8[2] = 0;
     FIELD(t, s16 *, 0x24C) = 0;
     FIELD(t, s16 *, 0x24E) = 24;
-    TCPT_RANGESET(t->m254, 12, 2, 128);
+    TCPT_RANGESET(t->mRxtCur, 12, 2, 128);
     FIELD(t, s32 *, 0x240) = 0xFFFF;
     FIELD(t, s16 *, 8) = -1;
     AT_TCP_CancelAllTimer((u8 *)t);
@@ -1257,7 +1246,7 @@ void AT_TCP_TcbInit(s16 s) {
     t->mRecvSize = FIELD(&AT_TcpParam, u32 *, 0xC);
     t->m2D0 = 0;
     t->m53C = FIELD(&AT_TcpParam, s16 *, 0x26);
-    FIELD(t, s16 *, 0x538) = 0;
+    t->mAckTimer = 0;
     FIELD(t, u32 *, 0x540) = FIELD(&AT_TcpParam, u8 *, 0xA2);
     t->mRecvTimeout = 0;
     t->mSendTimeout = 0;
