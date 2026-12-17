@@ -1070,7 +1070,7 @@ typedef void (*SockEvent)(s16 h, s16 event);
 /* A socket event: hands it to the callback with the handle's kind; a TCP
  * connection being reset (4, 10, 11) first fails its waiting send and
  * receive with -5. */
-void AT_API_ASRCall(s16 n, SockEvent cb, s16 kind, s16 event) {
+void AT_API_ASRCall(s32 n, SockEvent cb, s16 kind, s16 event) {
     Tcb* t;
 
     switch (kind) {
@@ -1087,7 +1087,8 @@ void AT_API_ASRCall(s16 n, SockEvent cb, s16 kind, s16 event) {
         if (AT_TCP_CheckHandle(n) < 0) {
             return;
         }
-        t = TCB(n);
+        t = gTcbTable;
+        t += (s16)n;
         if ((u16)(event - 10) <= 1 || event == 4) {
             if (t->mSendWait.mFlags & 2) {
                 t->mSendWait.mResult = -5;
