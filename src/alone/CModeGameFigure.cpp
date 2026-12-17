@@ -11,6 +11,8 @@
 //   pointer local (const or not), a reference, x/y/z locals, a Pos3 or Vec3
 //   local and small copy inlines (by pointer, reference or value) all keep
 //   each load after the previous store, or reorder the loads.
+//   Take: a `t / 5.0f` inline used at both scale ramps gives 91.8 -> 97.9,
+//   but it came from an identity-wrapper search and has no evidence.
 // - UpdateMarker: the original reloads mCursor after reading the marker's
 //   position, and range-checks it twice before the tint's mOwned.Get (one
 //   compare, two branches). A file-local IsOwned inline with its own check
