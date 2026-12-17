@@ -49,7 +49,7 @@ s16 AT_NDP_RecvRD(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3);
 s16 AT_NDP_ProcRDOpt(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
 s16 AT_NDP_RecvNA(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3);
 s16 AT_NDP_ProcNAOpt(u8 *p, s32 len, u8 **opt, s16 *optlen);
-s32 AT_NDP_ProcNA(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5);
+s16 AT_NDP_ProcNA(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5);
 s16 AT_NDP_RecvNS(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 AT_NDP_ProcNSOpt(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s16 AT_NDP_ProcNS(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -655,170 +655,203 @@ s16 AT_NDP_ProcNAOpt(u8 *p, s32 len, u8 **opt, s16 *optlen) {
 
 
 
-s32 AT_NDP_ProcNA(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, u8 *arg4, s32 arg5) {
-    u8 *sp34;
+/* A neighbour advertisement (ICMPv6 type 0x88): its fixed part. */
+typedef struct NaMsg {
+    /* 0x00 */ u8 mType;
+    /* 0x01 */ u8 mCode;
+    /* 0x02 */ s16 mSum;
+    /* 0x04 */ u8 mFlags; /* 0x40: solicited */
+    /* 0x05 */ u8 mRsv[3];
+    /* 0x08 */ u8 mTarget[16];
+} NaMsg;
+
+typedef struct Nd6Router {
+    /* 0x00 */ u8 unk0[3];
+    /* 0x03 */ u8 mUsed;
+    /* 0x04 */ s16 mLife;
+    /* 0x06 */ s16 m06;
+    /* 0x08 */ s16 mPref;
+    /* 0x0A */ u8 unkA[2];
+    /* 0x0C */ s32 mReachable;
+    /* 0x10 */ s32 mRetrans;
+    /* 0x14 */ u8 mAddr[0x10];
+} Nd6Router;
+
+/* The neighbour-discovery state (AT_NdpParam) as used here. */
+typedef struct Nd6Glob {
+    /* 0x00 */ u8 unk0[4];
+    /* 0x04 */ s16 mRouterMax;
+    /* 0x06 */ u8 unk6[0xA];
+    /* 0x10 */ Nd6Router *mRouters;
+    /* 0x14 */ u8 unk14[0x10];
+    /* 0x24 */ s16 m24; /* the stale timer; DefaultAdd's starting preference */
+    /* 0x26 */ s16 mReachableSec;
+    /* 0x28 */ s16 mRetransSec;
+    /* 0x2A */ s16 mRetransSec1;
+} Nd6Glob;
+
+/* The neighbour entry for addr (0: none). */
+static inline u8 *Nd6FindByAddr(u8 *addr) {
+    s16 n;
+    u8 *o;
+
+    n = *(s16 *)(AT_NdpParam + 2);
+    o = *(u8 **)(AT_NdpParam + 0xC);
+    for (; n > 0; n--, o += 0x48) {
+        if (o[3] == 1 && AT_memcmp(o + 0x16, addr, 0x10) == 0) {
+            return o;
+        }
+    }
+    return 0;
+}
+
+/* Takes addr off the default router list; returns another router left on
+ * it (NULL: none). */
+static inline Nd6Router *Nd6RouterDrop(Nd6Glob *g, u8 *addr) {
+    s16 k;
+    Nd6Router *r;
+    Nd6Router *other = NULL;
+
+    for (k = g->mRouterMax, r = g->mRouters; k > 0; k--, r++) {
+        if (r->mUsed == 1) {
+            if (AT_memcmp(r->mAddr, addr, 0x10) == 0) {
+                r->mUsed = 0;
+                r->m06 = 0;
+            } else {
+                other = r;
+            }
+        }
+    }
+    return other;
+}
+
+/* A neighbour advertisement arrived (RFC 4861 7.2.5): arg0 is the message,
+ * link/linklen its target link-address option. Updates the target's
+ * neighbour entry and its router flag, and sends the packet that waited for
+ * the address.
+ * NONMATCHING (99.97%): one and both sit 4 bytes higher on the stack than
+ * in the original; declaration order and block scope don't move them. */
+s16 AT_NDP_ProcNA(u8 *arg0, u8 *link, s16 linklen, s32 arg3, u8 *arg4, s32 ifc) {
+    NaMsg *na = (NaMsg *)arg0;
+    Nd6Glob *g = (Nd6Glob *)AT_NdpParam;
+    u8 *one;
     u8 *both[2];
-    s16 temp_r0;
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r0_3;
-    s16 var_r21;
-    s16 var_r24;
-    s32 temp_r5;
-    s32 var_r22;
-    u8 *temp_r3;
-    u8 *var_r22_2;
-    u8 *var_r23;
-    Nce *var_r30;
+    Nce *n;
+    Nd6Router *r;
+    Nd6Router *other;
+    IoList *io;
+    s16 ret;
+    s16 k;
 
-    if (AT_IP6_IsTentative(arg0 + 8, arg5) != 0) {
-        sp34 = arg0 + 8;
-        AT_IP6_RouteIer(arg5, 1, &sp34);
+    if (AT_IP6_IsTentative(na->mTarget, ifc) != 0) {
+        one = na->mTarget;
+        AT_IP6_RouteIer(ifc, 1, &one);
         return 0;
     }
-    if (AT_IP6_IsValid(arg0 + 8, arg5) != 0) {
+    if (AT_IP6_IsValid(na->mTarget, ifc) != 0) {
         return 0;
     }
-    var_r24 = FIELD(AT_NdpParam, s16 *, 2);
-    var_r30 = FIELD(AT_NdpParam, Nce **, 0xC);
-loop_9:
-    if (var_r24 <= 0) {
-        var_r30 = NULL;
-    } else if ((var_r30->mUsed == 1) && (AT_memcmp(var_r30->mAddr, arg0 + 8, 0x10) == 0)) {
-
-    } else {
-        var_r24 -= 1;
-        var_r30++;
-        goto loop_9;
-    }
-    if (var_r30 == NULL) {
+    if ((n = (Nce *)Nd6FindByAddr(na->mTarget)) == NULL) {
         return 0;
     }
-    if (((var_r30->mFlags ^ FIELD(arg0, u8 *, 4)) & 0x80) && ((arg2 == 0) || (arg1 == NULL) || ((var_r30->m26 == arg2) && (AT_memcmp(var_r30->mLink, arg1) == 0)) || (FIELD(arg0, u8 *, 4) & 0x20))) {
-        if (FIELD(arg0, u8 *, 4) & 0x80) {
-            var_r30->mFlags |= 0x80;
-            sp34 = arg0 + 8;
-            AT_IP6_RouteIer(arg5, 8, &sp34);
+    if (((n->mFlags ^ na->mFlags) & 0x80)
+        && (linklen == 0 || link == NULL
+            || (n->m26 == linklen && AT_memcmp(n->mLink, link, linklen) == 0)
+            || (na->mFlags & 0x20))) {
+        if (na->mFlags & 0x80) {
+            n->mFlags |= 0x80;
+            one = na->mTarget;
+            AT_IP6_RouteIer(ifc, 8, &one);
         } else {
-            var_r23 = NULL;
-            var_r30->mFlags |= 0xFF7F;
-            var_r21 = FIELD(AT_NdpParam, s16 *, 4);
-            var_r22_2 = FIELD(AT_NdpParam, u8 **, 0x10);
-loop_27:
-            if (var_r21 > 0) {
-                if ((u8) FIELD(var_r22_2, u8 *, 3) == 1) {
-                    if (AT_memcmp(var_r22_2 + 0x14, arg0 + 8, 0x10) == 0) {
-                        FIELD(var_r22_2, u8 *, 3) = 0U;
-                        FIELD(var_r22_2, s16 *, 6) = 0;
-                    } else {
-                        var_r23 = var_r22_2;
-                    }
-                }
-                var_r21 -= 1;
-                var_r22_2 += 0x24;
-                goto loop_27;
-            }
-            if (var_r23 == NULL) {
-                sp34 = arg0 + 8;
-                AT_IP6_RouteIer(arg5, 9, &sp34);
+            /* no longer a router: off the default router list. (The
+             * original ORs here, setting every flag, where clearing 0x80
+             * looks meant.) */
+            n->mFlags |= 0xFF7F;
+            other = Nd6RouterDrop(g, na->mTarget);
+            if (other == NULL) {
+                one = na->mTarget;
+                AT_IP6_RouteIer(ifc, 9, &one);
             } else {
-                both[1] = var_r23 + 0x14;
-                both[0] = arg0 + 8;
-                AT_IP6_RouteIer(arg5, 7, both);
+                both[1] = other->mAddr;
+                both[0] = na->mTarget;
+                AT_IP6_RouteIer(ifc, 7, both);
             }
         }
     }
-    temp_r0 = var_r30->mProbe;
-    if (temp_r0 != 1) {
-        if (temp_r0 < 1) {
-            if (temp_r0 < 0) {
-                goto block_72;
+
+    switch (n->mProbe) {
+    case 0: /* incomplete */
+        if (linklen != 0 && link != NULL) {
+            n->m26 = linklen > sizeof(n->mLink) ? sizeof(n->mLink) : linklen;
+            AT_memcpy(n->mLink, link, n->m26);
+            if (na->mFlags & 0x40) {
+                n->mProbe = 1;
+                n->mTimer = g->mReachableSec;
+            } else {
+                n->mProbe = 2;
+                n->mTimer = g->m24;
             }
-            if ((arg2 != 0) && (arg1 != NULL)) {
-                var_r0 = arg2;
-                if ((u32) var_r0 > 0x20U) {
-                    var_r0 = 0x20;
-                }
-                var_r30->m26 = var_r0;
-                AT_memcpy(var_r30->mLink, arg1, var_r30->m26);
-                if (FIELD(arg0, u8 *, 4) & 0x40) {
-                    var_r30->mProbe = 1;
-                    var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
+            n->mFlags = na->mFlags;
+            if (n->mPending != NULL) {
+                io = AT_VP_AllocBuffs();
+                if (io == NULL) {
+                    ret = -0x10E;
                 } else {
-                    var_r30->mProbe = 2;
-                    var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x24);
+                    io->mCount = 0;
+                    io->unk8 = ((Pending *)n->mPending)->mTotal;
+                    io->mVecs[io->mCount].mLen = ((Pending *)n->mPending)->mTotal;
+                    AT_VP_SetVptrLocal(&io->mVecs[io->mCount].mCur, ((Pending *)n->mPending)->mData);
+                    io->mCount++;
+                    ret = AT_IP6_RawSend(io, ((Pending *)n->mPending)->mHdr, n->mIf, n->mLink);
+                    AT_VP_FreeBuffs(io);
                 }
-                var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
-                if (var_r30->mPending != NULL) {
-                    temp_r3 = AT_VP_AllocBuffs();
-                    if (temp_r3 == NULL) {
-                        var_r22 = -0x10E;
-                    } else {
-                        FIELD(temp_r3, s32 *, 4) = 0;
-                        FIELD(temp_r3, s32 *, 8) = (s32) ((Pending *)var_r30->mPending)->mTotal;
-                        FIELD((temp_r3 + (FIELD(temp_r3, s32 *, 4) * 0xC)), s16 *, 0xC) = (s16) ((Pending *)var_r30->mPending)->mTotal;
-                        temp_r5 = FIELD(temp_r3, s32 *, 4) * 0xC;
-                        AT_VP_SetVptrLocal(temp_r3 + (temp_r5 + 0x10), ((Pending *)var_r30->mPending)->mData, temp_r5);
-                        FIELD(temp_r3, s32 *, 4) += 1;
-                        var_r22 = AT_IP6_RawSend(temp_r3, var_r30->mPending + 8, var_r30->mIf, var_r30->mLink);
-                        AT_VP_FreeBuffs(temp_r3);
-                    }
-                    var_r30->mPending[3] = 0;
-                    var_r30->mPending = NULL;
-                    return var_r22;
-                }
-                goto block_72;
-            }
-            goto block_72;
-        }
-        if (temp_r0 < 5) {
-            if ((arg2 != 0) && (arg1 != NULL) && ((var_r30->m26 != arg2) || (AT_memcmp(var_r30->mLink, arg1) != 0))) {
-                if (FIELD(arg0, u8 *, 4) & 0x20) {
-                    var_r0_2 = arg2;
-                    if ((u32) var_r0_2 > 0x20U) {
-                        var_r0_2 = 0x20;
-                    }
-                    var_r30->m26 = var_r0_2;
-                    AT_memcpy(var_r30->mLink, arg1, var_r30->m26);
-                    if (FIELD(arg0, u8 *, 4) & 0x40) {
-                        var_r30->mProbe = 1;
-                        var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
-                    } else {
-                        var_r30->mProbe = 2;
-                        var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x24);
-                    }
-                    var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
-                }
-            } else if (FIELD(arg0, u8 *, 4) & 0x40) {
-                var_r30->mProbe = 1;
-                var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
-                var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
+                n->mPending[3] = 0;
+                n->mPending = NULL;
+                return ret;
             }
         }
-        goto block_72;
+        break;
+    case 1: /* reachable */
+        if (linklen != 0 && link != NULL
+            && (n->m26 != linklen || AT_memcmp(n->mLink, link, linklen) != 0)) {
+            if (na->mFlags & 0x20) {
+                n->m26 = linklen > sizeof(n->mLink) ? sizeof(n->mLink) : linklen;
+                AT_memcpy(n->mLink, link, n->m26);
+                n->mFlags = na->mFlags;
+                if (na->mFlags & 0x40) {
+                    n->mProbe = 1;
+                    n->mTimer = g->mReachableSec;
+                    break;
+                }
+            }
+            n->mProbe = 2;
+            n->mTimer = g->m24;
+        }
+        break;
+    case 2: /* stale, delay, probe */
+    case 3:
+    case 4:
+        if (linklen != 0 && link != NULL
+            && (n->m26 != linklen || AT_memcmp(n->mLink, link, linklen) != 0)) {
+            if (na->mFlags & 0x20) {
+                n->m26 = linklen > sizeof(n->mLink) ? sizeof(n->mLink) : linklen;
+                AT_memcpy(n->mLink, link, n->m26);
+                if (na->mFlags & 0x40) {
+                    n->mProbe = 1;
+                    n->mTimer = g->mReachableSec;
+                } else {
+                    n->mProbe = 2;
+                    n->mTimer = g->m24;
+                }
+                n->mFlags = na->mFlags;
+            }
+        } else if (na->mFlags & 0x40) {
+            n->mProbe = 1;
+            n->mTimer = g->mReachableSec;
+            n->mFlags = na->mFlags;
+        }
+        break;
     }
-    if ((arg2 != 0) && (arg1 != NULL) && ((var_r30->m26 != arg2) || (AT_memcmp(var_r30->mLink, arg1) != 0))) {
-        if (FIELD(arg0, u8 *, 4) & 0x20) {
-            var_r0_3 = arg2;
-            if ((u32) var_r0_3 > 0x20U) {
-                var_r0_3 = 0x20;
-            }
-            var_r30->m26 = var_r0_3;
-            AT_memcpy(var_r30->mLink, arg1, var_r30->m26);
-            var_r30->mFlags = (u8) FIELD(arg0, u8 *, 4);
-            if (FIELD(arg0, u8 *, 4) & 0x40) {
-                var_r30->mProbe = 1;
-                var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x26);
-            } else {
-                goto block_58;
-            }
-        } else {
-block_58:
-            var_r30->mProbe = 2;
-            var_r30->mTimer = (s16) FIELD(AT_NdpParam, s16 *, 0x24);
-        }
-    }
-block_72:
     return 0;
 }
 
@@ -1198,20 +1231,6 @@ s16 AT_NDP_RecvRS(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 
-/* The neighbour entry for addr (0: none). */
-static inline u8 *Nd6FindByAddr(u8 *addr) {
-    s16 n;
-    u8 *o;
-
-    n = *(s16 *)(AT_NdpParam + 2);
-    o = *(u8 **)(AT_NdpParam + 0xC);
-    for (; n > 0; n--, o += 0x48) {
-        if (o[3] == 1 && AT_memcmp(o + 0x16, addr, 0x10) == 0) {
-            return o;
-        }
-    }
-    return 0;
-}
 
 
 s16 AT_NDP_ProcRSOpt(u8 *p, s32 len, u8 *addr, s32 arg3) {
@@ -1249,15 +1268,6 @@ s16 AT_NDP_ProcRSOpt(u8 *p, s32 len, u8 *addr, s32 arg3) {
 }
 
 
-/* A neighbour advertisement (ICMPv6 type 0x88): its fixed part. */
-typedef struct NaMsg {
-    /* 0x00 */ u8 mType;
-    /* 0x01 */ u8 mCode;
-    /* 0x02 */ s16 mSum;
-    /* 0x04 */ u8 mFlags; /* 0x40: solicited */
-    /* 0x05 */ u8 mRsv[3];
-    /* 0x08 */ u8 mTarget[16];
-} NaMsg;
 
 
 /* Sends a neighbour advertisement for target to the destination in hdr
@@ -1803,17 +1813,6 @@ u8 *AT_NDP_DefaultChange(s32 arg0) {
 
 
 /* A default router (0x24 bytes). */
-typedef struct Nd6Router {
-    /* 0x00 */ u8 unk0[3];
-    /* 0x03 */ u8 mUsed;
-    /* 0x04 */ s16 mLife;
-    /* 0x06 */ u8 unk6[2];
-    /* 0x08 */ s16 mPref;
-    /* 0x0A */ u8 unkA[2];
-    /* 0x0C */ s32 mReachable;
-    /* 0x10 */ s32 mRetrans;
-    /* 0x14 */ u8 mAddr[0x10];
-} Nd6Router;
 
 /* The parts of a router advertisement used here. */
 typedef struct Nd6Ra {
@@ -1823,18 +1822,6 @@ typedef struct Nd6Ra {
     /* 0xC */ u32 mRetrans;
 } Nd6Ra;
 
-/* The neighbour-discovery state (AT_NdpParam) as used here. */
-typedef struct Nd6Glob {
-    /* 0x00 */ u8 unk0[4];
-    /* 0x04 */ s16 mRouterMax;
-    /* 0x06 */ u8 unk6[0xA];
-    /* 0x10 */ Nd6Router *mRouters;
-    /* 0x14 */ u8 unk14[0x10];
-    /* 0x24 */ s16 mPrefLimit;
-    /* 0x26 */ s16 mReachableSec;
-    /* 0x28 */ s16 mRetransSec;
-    /* 0x2A */ s16 mRetransSec1;
-} Nd6Glob;
 
 
 /* Adds or refreshes the default router addr from advertisement ra: a free
@@ -1849,7 +1836,7 @@ s32 AT_NDP_DefaultAdd(s32 addr, u8 *arg1, s16 life) {
     s16 best;
 
     fr = 0;
-    best = g->mPrefLimit;
+    best = g->m24;
     n = g->mRouterMax;
     e = g->mRouters;
     for (; n > 0; n--, e++) {
