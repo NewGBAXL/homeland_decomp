@@ -44,8 +44,7 @@ s16 AT_ARP_Resolve(s16 arg0, u8 *arg1, u8 *arg2);
 s32 AT_ARP_Close(s16 n, u8 *addr);
 s32 AT_ARP_AddAddr(s16 arg0, s32 arg1);
 s16 AT_ARP_Open();
-void AT_ARP_PutPending(u8 *arg0, u8 *arg1);
-u8 *AT_ARP_AllocPkt(u8 *arg0, u8 *arg1);
+void AT_ARP_PutPending(struct ArpCache *c, IoList *pkt);
 s16 AT_ARP_IsNeedReply(u8 *arg0, u8 *arg1, s32 arg2);
 s32 AT_ARP_FreeCtrl(s16 arg0);
 u8 *AT_ARP_FindCtrlFromIfnIPOnly(u8 *arg0, s16 arg1);
@@ -105,7 +104,19 @@ typedef struct {
     u8 *mTha;
     u8 *mTpa;
 } ArpParts;
+u8 *AT_ARP_AllocPkt(ArpParts *pk, ArpEnt *e);
 
+
+/* A packet held while its destination resolves (0x10 bytes, in the table
+ * at AT_ArpParam + 0x1C). */
+typedef struct ArpHold {
+    struct ArpCache *mOwner; /* 0x00 */
+    s16 mUsed;     /* 0x04 */
+    s16 mLen;      /* 0x06 */
+    s16 mSize;     /* 0x08: the buffer's bytes */
+    u8 padA[2];
+    u32 mBuf;      /* 0x0C */
+} ArpHold;
 
 /* An ARP cache entry (0x18 bytes) of AT_ArpParam's address table. */
 typedef struct ArpCache {
@@ -114,19 +125,24 @@ typedef struct ArpCache {
     u8 pad4;
     u8 mLen;       /* 0x05 */
     u8 pad6[2];
-    u8 *mPending;  /* 0x08 */
+    u8 *mPending;  /* 0x08: an ArpHold */
     u8 mHw[6];     /* 0x0C */
     u8 mAddr[6];   /* 0x12 */
 } ArpCache;
 typedef struct {
     s16 mAddrCount;  /* 0x00 */
     s16 mCount;      /* 0x02 */
-    u8 pad4[6];
+    s16 mHoldCount;  /* 0x04 */
+    u8 pad6[4];
     s16 mTimeoutA;   /* 0x0A */
     s16 mTimeoutB;   /* 0x0C */
     u8 padE[2];
     ArpCache *mAddrs; /* 0x10 */
     ArpEnt *mTable;   /* 0x14 */
+    u8 pad18[4];
+    ArpHold *mHolds;  /* 0x1C */
+    u8 pad20[4];
+    u8 *mPktBuf;      /* 0x24: where ARP packets are built */
 } ArpCacheGlob;
 
 static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
@@ -232,7 +248,7 @@ void AT_ARP_ProbeTimer(void) {
             FIELD(arp_entry_294, s32 *, 8) = 0;
             e = (ArpEnt *)AT_ARP_FindCtrlFromIfnIPOnly((u8 *)&id, ArpProbeIfn);
             if (id != 0xFFFF && e != NULL) {
-                b = AT_ARP_AllocPkt((u8 *)&pk, (u8 *)e);
+                b = AT_ARP_AllocPkt(&pk, e);
                 if (b != NULL) {
                     *(s16 *)(pk.mHdr + 6) = 1;
                     AT_memcpy(pk.mSpa, e->mProto, e->mPLen);
@@ -505,7 +521,7 @@ s32 AT_ARP_Recv(pkt, len, ifn, h)
         AT_ARP_SetInfo(e->mIf, e->m4, e->mPLen, (u32)in.mSpa, e->mHwLen, (u32)in.mSha, 2);
     }
     if (*(u16 *)(pkt + 6) == 1 && AT_ARP_IsNeedReply((u8 *)e, (u8 *)&in, (s32)hw) > 0) {
-        q = AT_ARP_AllocPkt((u8 *)&out, (u8 *)e);
+        q = AT_ARP_AllocPkt(&out, e);
         if (q != NULL) {
             *(u16 *)(out.mHdr + 6) = 2;
             AT_memcpy(out.mSha, hw, e->mHwLen);
@@ -533,10 +549,15 @@ s32 AT_ARP_Recv(pkt, len, ifn, h)
     }
 
 /* Drops the packet held while an address resolves. */
+static inline void ArpFreeHold(ArpCache *c) {
+    ARP_BUF_FREE(c->mPending);
+    c->mPending = NULL;
+}
+
+/* Drops the packet held while an address resolves, if any. */
 static inline void ArpDropPending(ArpCache *c) {
     if (c->mPending != NULL) {
-        ARP_BUF_FREE(c->mPending);
-        c->mPending = NULL;
+        ArpFreeHold(c);
     }
 }
 
@@ -580,7 +601,7 @@ static inline void ArpSendReply(ArpEnt *e, u8 *addr) {
     ArpParts pk;
     u8 *b;
 
-    b = AT_ARP_AllocPkt((u8 *)&pk, (u8 *)e);
+    b = AT_ARP_AllocPkt(&pk, e);
     if (b != NULL) {
         *(s16 *)(pk.mHdr + 6) = 1;
         AT_memcpy(pk.mSha, e->mHw, e->mHwLen);
@@ -616,14 +637,14 @@ s16 AT_ARP_Resolve(s16 arg0, u8 *arg1, u8 *arg2) {
             r = AT_DL_RawSend(e->mIf, e->m4, 0, c->mHw, arg2);
         } else {
             ArpDropPending(c);
-            AT_ARP_PutPending((u8 *)c, arg2);
+            AT_ARP_PutPending(c, (IoList *)arg2);
             ArpSendReply(e, arg1);
             c->mTimer = g->mTimeoutB;
         }
     } else {
         AT_memset(hw, 0, 6);
         nc = (ArpCache *)AT_ARP_SetInfo(e->mIf, e->m4, e->mPLen, (u32)arg1, e->mHwLen, (u32)hw, 1);
-        AT_ARP_PutPending((u8 *)nc, arg2);
+        AT_ARP_PutPending(nc, (IoList *)arg2);
         ArpSendReply(e, arg1);
         nc->mTimer = g->mTimeoutB;
     }
@@ -854,107 +875,84 @@ found:
 
 
 
-void AT_ARP_PutPending(u8 *arg0, u8 *arg1) {
-    u8 **var_r31;
-    u8 * var_r27;
-    u8 **var_r6;
-    s16 var_r26;
-    s16 var_r30;
-    s16 var_r7;
-    s32 var_r25;
-    s32 sp10;
-    u8 **var_r5;
-    s16 temp_r0;
-    u8 *temp_r3;
-    u8 *temp_r4;
+void AT_ARP_PutPending(ArpCache *c, IoList *pkt) {
+    ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
+    BufCursor cur;
+    s16 i;
+    u32 buf;
+    ArpHold *free;
+    s16 total;
+    ArpHold *h;
+    ArpHold *oldest;
+    s16 n;
 
-    var_r30 = 0;
-    var_r31 = NULL;
-    var_r6 = FIELD(AT_ArpParam, u8 ***, 0x1C);
-    var_r7 = FIELD(AT_ArpParam, s16 *, 4);
-    var_r5 = NULL;
-loop_8:
-    if (var_r7 > 0) {
-        if ((s16) FIELD(var_r6, s16 *, 4) == 0) {
-            var_r31 = var_r6;
-        } else {
-            if (var_r5 == NULL) {
-                var_r5 = var_r6;
-            } else if ((s16) FIELD(FIELD(var_r6, u8 **, 0), s16 *, 2) < (s16) FIELD(*var_r5, s16 *, 2)) {
-                var_r5 = var_r6;
-            }
-            var_r6 += 0x10;
-            var_r7 -= 1;
-            goto loop_8;
+    total = 0;
+    free = NULL;
+    oldest = NULL;
+    for (h = g->mHolds, n = g->mHoldCount; n > 0; h++, n--) {
+        if (h->mUsed == 0) {
+            free = h;
+            break;
+        }
+        if (oldest == NULL) {
+            oldest = h;
+        } else if (h->mOwner->mTimer < oldest->mOwner->mTimer) {
+            oldest = h;
         }
     }
-    if (var_r31 == NULL) {
-        temp_r4 = *var_r5;
-        temp_r3 = FIELD(temp_r4, u8 **, 8);
-        if (temp_r3 != NULL) {
-            FIELD(temp_r3, s32 *, 0) = 0;
-            FIELD(FIELD(temp_r4, u8 **, 8), s16 *, 6) = 0;
-            FIELD(FIELD(temp_r4, u8 **, 8), s16 *, 4) = 0;
-        }
-        FIELD(temp_r4, u8 **, 8) = NULL;
-        var_r31 = var_r5;
+    if (free == NULL) {
+        ArpFreeHold(oldest->mOwner);
+        free = oldest;
     }
-    if ((s16) FIELD(var_r31, s16 *, 8) >= (s16) FIELD(arg1, s32 *, 8)) {
-        FIELD(var_r31, s16 *, 4) = 1;
-        var_r25 = FIELD(var_r31, s32 *, 0xC);
-        var_r26 = (s16) FIELD(arg1, s32 *, 4);
-        var_r27 = arg1 + (var_r26 * 0xC);
-loop_16:
-        if (var_r26 > 0) {
-            AT_VP_SetVptrLocal(&sp10, var_r25);
-            AT_VP_Vmemcpy((BufCursor*)((u8*)&sp10), (BufCursor*)(arg1 + (((var_r26 - 1) * 0xC) + 0x10)), (u32)(*var_r27));
-            temp_r0 = *var_r27;
-            var_r27 -= 0xC;
-            var_r26 -= 1;
-            var_r25 += temp_r0;
-            var_r30 += temp_r0;
-            goto loop_16;
+    if (free->mSize >= (s16)pkt->unk8) {
+        free->mUsed = 1;
+        buf = free->mBuf;
+        for (i = (s16)pkt->mCount; i > 0; i--) {
+            AT_VP_SetVptrLocal(&cur, buf);
+            AT_VP_Vmemcpy(&cur, &pkt->mVecs[i - 1].mCur, pkt->mVecs[i - 1].mLen);
+            buf += pkt->mVecs[i - 1].mLen;
+            total += pkt->mVecs[i - 1].mLen;
         }
-        FIELD(var_r31, s16 *, 6) = var_r30;
-        FIELD(var_r31, u8 **, 0) = arg0;
-        FIELD(arg0, u8 ***, 8) = var_r31;
+        free->mLen = total;
+        free->mOwner = c;
+        c->mPending = (u8 *)free;
     }
 }
 
 
 
-u8 *AT_ARP_AllocPkt(u8 *arg0, u8 *arg1) {
-    s16 temp_r27;
-    s32 temp_r29;
-    s32 temp_r4;
-    s32 temp_r4_2;
-    s32 temp_r4_3;
-    u8 *temp_r3;
+/* Builds an ARP packet for socket e in AT_ArpParam's packet buffer: the
+ * header template (hardware and protocol type, address lengths) and room
+ * for the four addresses, located in pk. */
+u8 *AT_ARP_AllocPkt(ArpParts *pk, ArpEnt *e) {
+    IoList *l;
+    u8 *p;
+    s16 len;
 
-    temp_r27 = (FIELD(arg1, u8 *, 0xE) * 2) + 8 + (FIELD(arg1, u8 *, 0xF) * 2);
-    if ((u32) temp_r27 > 0x1CU) {
+    len = e->mHwLen * 2 + 8 + e->mPLen * 2;
+    if ((u32)len > 0x1C) {
         return NULL;
     }
-    temp_r3 = AT_VP_AllocBuffs();
-    if (temp_r3 == NULL) {
+    l = (IoList *)AT_VP_AllocBuffs();
+    if (l == NULL) {
         return NULL;
     }
-    FIELD(temp_r3, s32 *, 4) = 1;
-    FIELD(temp_r3, s32 *, 8) = (s32) temp_r27;
-    FIELD(temp_r3, s16 *, 0xC) = temp_r27;
-    AT_VP_SetVptrLocal(temp_r3 + 0x10, FIELD(AT_ArpParam, s32 *, 0x24));
-    temp_r29 = FIELD(AT_ArpParam, s32 *, 0x24);
-    AT_memset(temp_r29, 0, temp_r27);
-    AT_memcpy((void*)(temp_r29), (const void*)(arg1 + 0xA), (u32)(6));
-    FIELD(arg0, s32 *, 0) = temp_r29;
-    temp_r4 = temp_r29 + 8;
-    FIELD(arg0, s32 *, 4) = temp_r4;
-    temp_r4_2 = temp_r4 + FIELD(arg1, u8 *, 0xE);
-    FIELD(arg0, s32 *, 8) = temp_r4_2;
-    temp_r4_3 = temp_r4_2 + FIELD(arg1, u8 *, 0xF);
-    FIELD(arg0, s32 *, 0xC) = temp_r4_3;
-    FIELD(arg0, s32 *, 0x10) = (s32) (temp_r4_3 + FIELD(arg1, u8 *, 0xE));
-    return temp_r3;
+    l->mCount = 1;
+    l->unk8 = len;
+    l->mVecs[0].mLen = len;
+    AT_VP_SetVptrLocal(&l->mVecs[0].mCur, ((ArpCacheGlob *)AT_ArpParam)->mPktBuf);
+    p = ((ArpCacheGlob *)AT_ArpParam)->mPktBuf;
+    AT_memset(p, 0, len);
+    AT_memcpy(p, &e->mA, 6);
+    pk->mHdr = p;
+    p += 8;
+    pk->mSha = p;
+    p += e->mHwLen;
+    pk->mSpa = p;
+    p += e->mPLen;
+    pk->mTha = p;
+    pk->mTpa = p + e->mHwLen;
+    return (u8 *)l;
 }
 
 
