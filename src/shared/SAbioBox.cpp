@@ -150,6 +150,8 @@ void SAbioBox::Configure(s8 kind, u16 lo, u16 hi) {
     case 4:
     case 0:
         break;
+    default:
+        HANG();
     }
 }
 
@@ -165,6 +167,13 @@ void SAbioBox::OnAsk(SCreature* asker) {
     } else if (TryOpen(asker)) {
         OnOpen(asker);
     }
+}
+
+// The angle from one creature to another (as MoveAlgorithmRunAway.cpp has it).
+static inline f32 AngleTo(SCreature* from, SCreature* to) {
+    f32 a;
+    AngleBetween(&a, from->Base(), to->Base());
+    return a;
 }
 
 // Whether it may open for the asker (kind 2: a new opener while any are
@@ -213,8 +222,7 @@ u8 SAbioBox::TryOpen(SCreature* asker) {
         }
         break;
     case 4: {
-        f32 away;
-        AngleBetween(&away, asker->Base(), Base());
+        f32 away = AngleTo(asker, this);
         int frames = mZone->mFrames;
         f32 step = Base()->WalkSpeed(0) * (f32)frames;
         for (i = 0; i < 5; i++) {
@@ -232,8 +240,9 @@ u8 SAbioBox::TryOpen(SCreature* asker) {
                 }
                 mActionPending = 0;
                 Facing facing = *(const Facing*)&mFacing;
+                f32 y;
                 f32 x = mPos.x;
-                f32 y = mPos.y;
+                y = mPos.y;
                 u16 id = mId;
                 if (BeginHostMsg(0x188)) {
                     HostWriteU16(id);
@@ -472,16 +481,32 @@ struct MonsterDrops {
         u8 unk6[2];
     } mDrops[8];
 };
+// The drops that can fall, with their running weights.
+struct DropList {
+    void Add(const DropChoice& c) {
+        DropChoice* d = &mChoices[mCount++];
+        d->mItem = c.mItem;
+        d->mUpTo = c.mUpTo;
+        if (mCount > 8) {
+            HANG();
+        }
+    }
+
+    DropChoice& At(int i) {
+        if (i >= mCount) {
+            HANG();
+        }
+        return mChoices[i];
+    }
+
+    int mCount;
+    DropChoice mChoices[8];
+};
 extern const u8 lbl_4_rodata_17A58[]; // the monster table (0x4A bytes each)
 
-#pragma push
-#pragma opt_dead_assignments off
 u16 MonsterItem(int monster) {
     const MonsterDrops* m = (const MonsterDrops*)(lbl_4_rodata_17A58 + (s16)MonsterStat28(monster) * 0x4A);
-    struct {
-        int mCount;
-        DropChoice mChoices[8];
-    } list;
+    DropList list;
     list.mCount = 0;
     u8 prev = 0;
     u8 total = 0;
@@ -493,14 +518,9 @@ u16 MonsterItem(int monster) {
         if (fn_4_118C(item)) {
             DropChoice c = {0};
             u8 upTo = total + m->mDrops[i].mWeight - prev;
-            DropChoice* d = &list.mChoices[list.mCount++];
-            d->mItem = item;
-            d->mUpTo = upTo;
             c.mItem = item;
             c.mUpTo = upTo;
-            if (list.mCount > 8) {
-                HANG();
-            }
+            list.Add(c);
             total = upTo;
         }
         prev = (u8)m->mDrops[i].mWeight;
@@ -510,16 +530,13 @@ u16 MonsterItem(int monster) {
     }
     u8 roll = fn_8001A830(&lbl_801ACAA4, 0, total - 1);
     for (u8 i = 0; i < list.mCount; i++) {
-        if (i >= list.mCount) {
-            HANG();
-        }
-        if (roll < list.mChoices[i].mUpTo) {
-            if (i >= list.mCount) {
-                HANG();
-            }
-            return list.mChoices[i].mItem;
+        if (roll < list.At(i).mUpTo) {
+            return list.At(i).mItem;
         }
     }
-    return 0;
+    // No return here: the original falls off the end (the roll is always
+    // below the last running weight, so it never gets here).
+    // NONMATCHING: the drop's item lands in r31 (r26 in the original) and
+    // the roll compare is cmplw (cmpw); the open-coded copy under
+    // opt_dead_assignments off scored 96.3 but kept a dead local.
 }
-#pragma pop
