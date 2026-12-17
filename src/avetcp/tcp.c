@@ -1006,6 +1006,7 @@ u8 *AT_TCP_TcbDelete(u8 *arg0) {
     s16 temp_r3_2;
     u8 temp_r3;
     u8 *temp_r4;
+    u8 unused0[8]; /* sizes the original frame */
 
     if (arg0 == NULL) {
         return NULL;
@@ -1019,7 +1020,8 @@ u8 *AT_TCP_TcbDelete(u8 *arg0) {
         AT_TCP_SendWindowFree(arg0);
         AT_TCP_RecvWindowFree(arg0);
         temp_r3_2 = *(s16 *)(arg0 + 8);
-        if ((u32) temp_r3_2 != -1U) {
+        /* as in the original: an s16 is never 0xFFFF, so this always holds */
+        if (temp_r3_2 != 0xFFFF) {
             {
                 Tcb *t_ = gTcbTable;
                 t_ += temp_r3_2;
