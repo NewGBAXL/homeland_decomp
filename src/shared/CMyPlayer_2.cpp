@@ -3475,7 +3475,9 @@ public:
     /* 0x10 */ u8 unk10[0x14]; // its strategy (MenuWorldChargeSheetStrategy.cpp; placeholder)
 };
 
+#ifndef MODULE_ALONE
 static const MenuGrid sSheetGrid = {0, 0x14, 0x22C, 0, 0, 1};
+#endif
 
 // Opens the charge sheet at its last line.
 extern "C" void fn_3_31F90(CMyPlayer* p, const s16* msg) {
@@ -3652,19 +3654,30 @@ u8 IsTechniqueFlagged(int id);                          // (CAbio.cpp)
 extern "C" double pow(double x, double y);
 extern const char* const lbl_3_rodata_A284[]; // the technique names (placeholder)
 
+// The level read as an int (the original narrows it back to a u8).
+static inline int LevelOf(CCreature* c) {
+    return c->mLevel;
+}
+
+// The base of the extra cost: 14 up to level 3.
+static inline int BaseCost(int level) {
+    switch (level) {
+    case 1:
+    case 2:
+    case 3:
+        return 14;
+    }
+    return (int)(13.5 * (level - 1) - 23.5);
+}
+
 // The extra power a flagged technique costs at the player's level and m20.
 static inline int ExtraCost(CMyPlayer* p) {
-    int n = (s8)p->m20;
-    int level = p->mLevel;
+    int n = p->m20;
+    u8 level = LevelOf(p);
     if (!n) {
         return 0;
     }
-    int base;
-    if (level < 4 && level >= 1) {
-        base = 14;
-    } else {
-        base = (int)(13.5 * (level - 1) - 23.5);
-    }
+    int base = BaseCost(level);
     f32 t = (n - 1) / 33.0;
     f32 curve = pow(t, 0.26f);
     int extra = (int)(base * (1.0 + n / 12.0f) / (37.0 + 3.0 * (1.0 - curve)));
