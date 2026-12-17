@@ -116,42 +116,44 @@ s32 dns_term(void) {
 
 
 s32 dns_init(void) {
-    DnsBuf* b;
     AveAddr* s;
     DnsRecord* k;
     DnsName* n;
     DnsRequest* rq;
     DnsQuery* q;
     s16 i;
+    DnsState* d;
+    DnsBuf* b;
 
     if (AT_GC_CheckCfgFlag(8) != 0) {
         return -9;
     }
-    AT_memset(&gDns, 0, 0x40);
-    AT_DNS_Assign(&gDns);
-    for (i = 0, b = gDns.mBufs; i < gDns.mBufCount; b++) {
+    d = &gDns;
+    AT_memset(d, 0, 0x40);
+    AT_DNS_Assign(d);
+    for (i = 0, b = d->mBufs; i < d->mBufCount; i++, b++) {
         b->mUsed = 0;
-        b->mData = gDns.mBufBase + gDns.mBufSize * i++;
+        b->mData = d->mBufBase + d->mBufSize * i;
     }
-    for (i = 0, s = gDns.mServers; i < gDns.mServerCount; i++, s++) {
+    for (i = 0, s = d->mServers; i < d->mServerCount; i++, s++) {
         s->mFamily = 0;
     }
-    for (i = 0, k = gDns.mRecords; i < gDns.mRecordCount; i++, k++) {
+    for (i = 0, k = d->mRecords; i < d->mRecordCount; i++, k++) {
         k->mUsed = 0;
         k->mNext = 0;
     }
-    for (i = 0, n = gDns.mNames; i < gDns.mNameCount; i++, n++) {
+    for (i = 0, n = d->mNames; i < d->mNameCount; i++, n++) {
         n->mUsed = 0;
         n->mCanon[0] = 0;
         n->mCount = 0;
         n->mRecords = 0;
     }
-    for (i = 0, rq = gDns.mRequests; i < gDns.mRequestCount; i++, rq++) {
+    for (i = 0, rq = d->mRequests; i < d->mRequestCount; i++, rq++) {
         rq->mUsed = 0;
         rq->mTimer = 0;
         rq->m1C[0] = 0;
     }
-    for (i = 0, q = gDns.mQueries; i < gDns.mQueryCount; q++) {
+    for (i = 0, q = d->mQueries; i < d->mQueryCount; q++) {
         q->mIndex = i++;
         q->mUsed = 0;
         q->mSock = -1;
@@ -162,9 +164,9 @@ s32 dns_init(void) {
         q->mBuf = 0;
         q->mRecvBuf = 0;
         q->u.r.mCallback = 0;
-        q->u.r.mCount = 0;
+        q->u.v.mCallback = 0;
     }
-    gDns.mActive = 1;
+    d->mActive = 1;
     return set_at_timer(AT_DNS_Timer, 1000);
 }
 
