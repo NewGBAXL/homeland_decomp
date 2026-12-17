@@ -66,46 +66,6 @@ static u8 * arp_ctrl_293;
 static u8 * arp_entry_294;
 static s16 timeout_295;
 
-s32 AT_ARP_ProbeCancel(s16 arg0) {
-    s16 temp_r31;
-    s16 var_r0;
-    u8 *var_r4;
-
-    if ((s16) ArpProbePhase == 3) {
-        AT_TASK_ResetTimer(AT_ARP_ProbeTimer);
-        return -9;
-    }
-    if (arg0 != (s16) ArpProbeIfn) {
-        return -2;
-    }
-    if ((s16) ArpProbePhase != 2) {
-        if ((s16) ArpProbePhase < 2) {
-
-        }
-    } else {
-        temp_r31 = ArpProbeAh;
-        if ((temp_r31 >= 0) && (temp_r31 < (s16) FIELD(AT_ArpParam, s16 *, 2))) {
-            var_r0 = 1;
-        } else {
-            var_r0 = -1;
-        }
-        if (var_r0 >= 0) {
-            var_r4 = (u8 *) (FIELD(AT_ArpParam, s32 *, 0x14) + (temp_r31 << 5));
-        } else {
-            var_r4 = NULL;
-        }
-        if ((var_r4 != NULL) && ((s16) FIELD(var_r4, s16 *, 0) != 0)) {
-            AT_DL_Close(FIELD(var_r4, s16 *, 2), FIELD(var_r4, s16 *, 6));
-            AT_ARP_FreeCtrl(temp_r31);
-        }
-    }
-    ArpProbeNotify(-0xA, 0);
-    ArpProbePhase = 3;
-    AT_TASK_ResetTimer(AT_ARP_ProbeTimer);
-    return 0;
-}
-
-
 /* An ARP cache entry (0x20 bytes) in AT_ArpParam's table. */
 typedef struct {
     s16 mUsed;    /* 0x00 */
@@ -204,6 +164,32 @@ static inline void ArpClose(ArpCacheGlob *g, s16 n) {
         AT_DL_Close(e->mIf, e->mH);
         AT_ARP_FreeCtrl(n);
     }
+}
+
+
+s32 AT_ARP_ProbeCancel(s16 ifn) {
+    if (ArpProbePhase == 3) {
+        AT_TASK_ResetTimer(AT_ARP_ProbeTimer);
+        return -9;
+    }
+    if (ifn != ArpProbeIfn) {
+        return -2;
+    }
+    switch (ArpProbePhase) {
+    case 0:
+        break;
+    case 1:
+        break;
+    case 3: /* (returned above; the original lists it) */
+        break;
+    case 2:
+        ArpClose((ArpCacheGlob *)AT_ArpParam, ArpProbeAh);
+        break;
+    }
+    ArpProbeNotify(-0xA, 0);
+    ArpProbePhase = 3;
+    AT_TASK_ResetTimer(AT_ARP_ProbeTimer);
+    return 0;
 }
 
 
@@ -537,46 +523,41 @@ s32 AT_ARP_Recv(pkt, len, ifn, h)
 
 
 
-void AT_ARP_Timer(void) {
-    s16 temp_r0;
-    s16 temp_r3;
-    s16 var_r30;
-    s32 temp_cr0_eq;
-    u8 *temp_r3_2;
-    u8 *var_r31;
+/* Releases a packet buffer (its use count at 0, lengths at 4 and 6). A
+ * macro: the original re-reads the pointer for every store. */
+#define ARP_BUF_FREE(b)                \
+    if ((b) != NULL) {                 \
+        *(s32 *)(b) = 0;               \
+        *(s16 *)((b) + 6) = 0;         \
+        *(s16 *)((b) + 4) = 0;         \
+    }
 
-    var_r30 = FIELD(AT_ArpParam, s16 *, 0);
-    var_r31 = FIELD(AT_ArpParam, u8 **, 0x10);
-loop_13:
-    if (var_r30 > 0) {
-        if ((s16) FIELD(var_r31, s16 *, 0) != 0) {
-            temp_r3 = FIELD(var_r31, s16 *, 2);
-            if (temp_r3 != 0) {
-                FIELD(var_r31, s16 *, 2) = (s16) (temp_r3 - 1);
+/* Drops the packet held while an address resolves. */
+static inline void ArpDropPending(ArpCache *c) {
+    if (c->mPending != NULL) {
+        ARP_BUF_FREE(c->mPending);
+        c->mPending = NULL;
+    }
+}
+
+void AT_ARP_Timer(void) {
+    ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
+    ArpCache *c;
+    s16 n;
+
+    for (n = g->mAddrCount, c = g->mAddrs; n > 0; n--, c++) {
+        if (c->mUsed != 0) {
+            if (c->mTimer != 0) {
+                c->mTimer--;
             }
-            if ((s16) FIELD(var_r31, s16 *, 2) == 0) {
-                temp_r0 = FIELD(var_r31, s16 *, 0);
-                if ((temp_r0 != 4) && (temp_r0 != 8)) {
-                    temp_r3_2 = FIELD(var_r31, u8 **, 8);
-                    temp_cr0_eq = temp_r3_2 == NULL;
-                    if (temp_cr0_eq == 0) {
-                        if (temp_cr0_eq == 0) {
-                            FIELD(temp_r3_2, s32 *, 0) = 0;
-                            FIELD(FIELD(var_r31, u8 **, 8), s16 *, 6) = 0;
-                            FIELD(FIELD(var_r31, u8 **, 8), s16 *, 4) = 0;
-                        }
-                        FIELD(var_r31, u8 **, 8) = NULL;
-                    }
-                    FIELD(var_r31, s16 *, 0) = 0;
-                    FIELD(var_r31, s16 *, 2) = 0;
-                    AT_memset(var_r31 + 0xC, 0, 6);
-                    AT_memset(var_r31 + 0x12, 0, 4);
-                }
+            if (c->mTimer == 0 && c->mUsed != 4 && c->mUsed != 8) {
+                ArpDropPending(c);
+                c->mUsed = 0;
+                c->mTimer = 0;
+                AT_memset(c->mHw, 0, 6);
+                AT_memset(c->mAddr, 0, 4);
             }
         }
-        var_r30 -= 1;
-        var_r31 += 0x18;
-        goto loop_13;
     }
 }
 
@@ -634,14 +615,7 @@ s16 AT_ARP_Resolve(s16 arg0, u8 *arg1, u8 *arg2) {
         if (c->mUsed != 1) {
             r = AT_DL_RawSend(e->mIf, e->m4, 0, c->mHw, arg2);
         } else {
-            if (c->mPending != NULL) {
-                if (c->mPending != NULL) {
-                    *(s32 *)c->mPending = 0;
-                    *(s16 *)(c->mPending + 6) = 0;
-                    *(s16 *)(c->mPending + 4) = 0;
-                }
-                c->mPending = NULL;
-            }
+            ArpDropPending(c);
             AT_ARP_PutPending((u8 *)c, arg2);
             ArpSendReply(e, arg1);
             c->mTimer = g->mTimeoutB;
