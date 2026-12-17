@@ -505,7 +505,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         while (true) {
         }
     }
-    u32 slot = (12 - (i & 7)) & 7;
+    u32 slot = Slot(i);
     f32 d = (f32)i - f->mPos;
     f32 ad = __fabs(d);
     f32 scale = 1.0f;
@@ -550,8 +550,7 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         if (i > (u32)f->mTimer) {
             return;
         }
-        f32 t = 4.0f - f->mTimer;
-        d += MaxOf(t, 0.0f);
+        d += MaxOf(4.0f - f->mTimer, 0.0f);
         ad = __fabs(d);
         break;
     }
@@ -569,21 +568,16 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         break;
     }
     if (ad > 3.0f) {
-        f32 e = (ad - 3.0f) * 0.5f;
-        e = e < 0.5f ? e : 0.5f;
-        e = e > 0.0f ? e : 0.0f;
+        f32 e = MaxOf(MinOf((ad - 3.0f) / 2.0f, 0.5f), 0.0f);
         alpha = alpha * (1.0f - e);
     }
     u8 a = 255.0f * alpha;
     text.a = a;
     plate.a = a;
     f32 dd = MaxOf(MinOf(d, 4.0f), -3.0f);
-    f32 size;
-    if (dd >= 0.0f) {
-        size = 1.0f + -0.4f * (dd / 4.0f);
-    } else {
-        size = 1.0f + 0.12f * (dd / -3.0f);
-    }
+    // 1 at the selection, down to 0.6 four ahead, up to 1.12 three behind
+    // (the pool holds 0.6f - 1.0f and 1.12f - 1.0f, not -0.4f and 0.12f).
+    f32 size = 1.0f + (dd >= 0.0f ? (0.6f - 1.0f) * (dd / 4.0f) : (1.12f - 1.0f) * (dd / -3.0f));
     size *= scale;
     f32 angle = 0.7853982f * slot;
     if (slot & 1) {
@@ -595,12 +589,14 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         } else {
             base = 0.0f;
         }
-        f32 bend = acos(0.53333336);
+        f32 bend = acos(0.53333336f);
         f32 sign = (slot & 3) == 3 ? -1.0f : 1.0f;
         angle = sign * bend + base;
     }
-    f32 x = f->mX + reach * (160.0f * (f32)sin(angle));
-    f32 y = f->mY + reach * (60.0f * (f32)cos(angle));
+    f32 s = sin(angle);
+    f32 x = f->mX + reach * (160.0f * s);
+    f32 c = cos(angle);
+    f32 y = f->mY + reach * (60.0f * c);
     f32 wx;
     f32 sx = 116.0f * (size - 1.0f);
     if (Between(slot, 1, 3)) {
@@ -622,14 +618,13 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
         wy = 0.0f;
     }
     y += sy * wy;
-    f32 left;
+    f32 left = x - 116.0f * size;
     f32 top = y - 20.0f * size;
-    left = x - 116.0f * size;
     f32 box[4];
     box[1] = top;
     box[0] = left + 16.0f * size;
-    box[3] = top + 40.0f * size;
     box[2] = box[0] + 200.0f * size;
+    box[3] = top + 40.0f * size;
     int font = size * f->mFontSize;
     lbl_804D7CDC = (s16)font << 4;
     lbl_804D7CE6 = 2;
@@ -641,15 +636,15 @@ extern "C" void fn_3_7A18(MenuFrameSpiral* f, u32 i) {
     fn_80030388(box, 3, &sPlateM, 900.0f);
     f32 right = left + 216.0f * size;
     fn_8003040C(right, top, 900.0f, size, size, 3, &sPlateR);
-    u8 lit = 0;
+    bool lit = false;
     switch (f->mState) {
     case 0:
     case 1:
     case 2:
-        lit = i == f->mSel ? 1 : 0;
+        lit = i == f->mSel;
         break;
     case 3:
-        lit = i == f->mChosen ? 1 : 0;
+        lit = i == f->mChosen;
         break;
     }
     Color light;
