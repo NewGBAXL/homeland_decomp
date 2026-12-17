@@ -45,7 +45,6 @@ s32 AT_ARP_Close(s16 n, u8 *addr);
 s32 AT_ARP_AddAddr(s16 arg0, s32 arg1);
 s16 AT_ARP_Open();
 void AT_ARP_PutPending(struct ArpCache *c, IoList *pkt);
-s16 AT_ARP_IsNeedReply(u8 *arg0, u8 *arg1, s32 arg2);
 s32 AT_ARP_FreeCtrl(s16 arg0);
 u8 *AT_ARP_FindCtrlFromIfnIPOnly(u8 *arg0, s16 arg1);
 u8 *AT_ARP_SetInfo(s32 arg0, s32 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16 arg6);
@@ -105,6 +104,7 @@ typedef struct {
     u8 *mTpa;
 } ArpParts;
 u8 *AT_ARP_AllocPkt(ArpParts *pk, ArpEnt *e);
+s16 AT_ARP_IsNeedReply(ArpEnt *e, ArpParts *in, u8 *hw);
 
 
 /* A packet held while its destination resolves (0x10 bytes, in the table
@@ -122,7 +122,7 @@ typedef struct ArpHold {
 typedef struct ArpCache {
     s16 mUsed;     /* 0x00: 1 while resolving */
     s16 mTimer;    /* 0x02 */
-    u8 pad4;
+    u8 mHwLen;     /* 0x04 */
     u8 mLen;       /* 0x05 */
     u8 pad6[2];
     u8 *mPending;  /* 0x08: an ArpHold */
@@ -147,6 +147,7 @@ typedef struct {
 
 static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
     s16 ok;
+    ArpEnt *tab = g->mTable;
 
     if (n >= 0 && n < g->mCount) {
         ok = 1;
@@ -154,7 +155,7 @@ static inline ArpEnt *ArpCacheIf(ArpCacheGlob *g, s16 n) {
         ok = -1;
     }
     if (ok >= 0) {
-        return &g->mTable[n];
+        return &tab[n];
     }
     return NULL;
 }
@@ -520,7 +521,7 @@ s32 AT_ARP_Recv(pkt, len, ifn, h)
     if (ArpFindAddr(g, e->mPLen, in.mSpa) != NULL) {
         AT_ARP_SetInfo(e->mIf, e->m4, e->mPLen, (u32)in.mSpa, e->mHwLen, (u32)in.mSha, 2);
     }
-    if (*(u16 *)(pkt + 6) == 1 && AT_ARP_IsNeedReply((u8 *)e, (u8 *)&in, (s32)hw) > 0) {
+    if (*(u16 *)(pkt + 6) == 1 && AT_ARP_IsNeedReply(e, &in, hw) > 0) {
         q = AT_ARP_AllocPkt(&out, e);
         if (q != NULL) {
             *(u16 *)(out.mHdr + 6) = 2;
@@ -587,9 +588,8 @@ static inline ArpCache *ArpCacheFind(ArpCacheGlob *g, u8 len, u8 *addr) {
     ArpCache *c;
     s16 k;
 
-    c = g->mAddrs;
-    for (k = g->mAddrCount; k > 0; k--, c++) {
-        if (c->mLen == len && c->mUsed != 0 && AT_memcmp(c->mAddr, addr) == 0) {
+    for (k = g->mAddrCount, c = g->mAddrs; k > 0; k--, c++) {
+        if (c->mLen == len && c->mUsed != 0 && AT_memcmp(c->mAddr, addr, c->mLen) == 0) {
             return c;
         }
     }
@@ -732,8 +732,10 @@ static inline s16 ArpIfValid(ArpPendGlob *g, s16 n) {
 }
 
 static inline ArpEnt *ArpIfGet(ArpPendGlob *g, s16 n) {
+    ArpEnt *tab = g->mTable;
+
     if (ArpIfValid(g, n) >= 0) {
-        return &g->mTable[n];
+        return &tab[n];
     }
     return NULL;
 }
@@ -759,42 +761,40 @@ static inline ArpPend *ArpPendAlloc(ArpPendGlob *g) {
 
 
 s32 AT_ARP_AddAddr(s16 arg0, s32 arg1) {
-    ArpPendGlob *g;
     ArpEnt *e;
     ArpPend *a;
     ArpPend *p;
     ArpPend *q;
     s16 i;
 
-    g = (ArpPendGlob *)AT_ArpParam;
-    e = ArpIfGet(g, arg0);
+    e = ArpIfGet((ArpPendGlob *)AT_ArpParam, arg0);
     if (e == NULL) {
         return -1;
     }
     if (e->mUsed == 0) {
         return -1;
     }
-    a = ArpPendAlloc(g);
+    a = ArpPendAlloc((ArpPendGlob *)AT_ArpParam);
     if (a == NULL) {
         return -1;
     }
     AT_memcpy(a->mAddr, (const void *)arg1, 4);
     a->mUsed = 1;
     a->mNext = NULL;
-    p = (ArpPend *)e->m1C;
-    if (p == NULL) {
+    if ((ArpPend *)e->m1C == NULL) {
         e->m1C = (s32)a;
-        return 0;
-    }
-    i = 0;
-    while ((q = p->mNext) != NULL) {
-        i++;
-        if (g->mPendCount <= i) {
-            return -1;
+    } else {
+        p = (ArpPend *)e->m1C;
+        i = 0;
+        while ((q = p->mNext) != NULL) {
+            i++;
+            if (((ArpPendGlob *)AT_ArpParam)->mPendCount <= i) {
+                return -1;
+            }
+            p = q;
         }
-        p = q;
+        p->mNext = a;
     }
-    p->mNext = a;
     return 0;
 }
 
@@ -957,35 +957,29 @@ u8 *AT_ARP_AllocPkt(ArpParts *pk, ArpEnt *e) {
 
 
 
-s16 AT_ARP_IsNeedReply(u8 *arg0, u8 *arg1, s32 arg2) {
-    s32 *temp_r0;
-    s32 *var_r29;
-    s16 var_r30;
+/* Whether a request for in's target address is ours to answer: socket
+ * e's own address or one of its aliases (up to the table's limit). Puts
+ * our hardware address in hw. */
+s16 AT_ARP_IsNeedReply(ArpEnt *e, ArpParts *in, u8 *hw) {
+    s16 n;
+    ArpPend *a;
 
-    if (AT_memcmp(arg0 + 0x18, FIELD(arg1, s32 *, 0x10), FIELD(arg0, u8 *, 0xF)) == 0) {
-        AT_memcpy((void*)(arg2), (const void*)(arg0 + 0x12), (u32)(FIELD(arg0, u8 *, 0xE)));
+    if (AT_memcmp(e->mProto, in->mTpa, e->mPLen) == 0) {
+        AT_memcpy(hw, e->mHw, e->mHwLen);
         return 1;
     }
-    temp_r0 = FIELD(arg0, s32 **, 0x1C);
-    if (temp_r0 != NULL) {
-        var_r29 = temp_r0;
-        var_r30 = 0;
-loop_9:
-        if (var_r29 == NULL) {
-            goto block_10;
+    if ((ArpPend *)e->m1C != NULL) {
+        for (a = (ArpPend *)e->m1C, n = 0; a != NULL; a = a->mNext) {
+            n++;
+            if (((ArpPendGlob *)AT_ArpParam)->mPendCount <= n) {
+                return -1;
+            }
+            if (AT_memcmp(a->mAddr, in->mTpa, e->mPLen) == 0) {
+                AT_memcpy(hw, e->mHw, e->mHwLen);
+                return 1;
+            }
         }
-        var_r30 += 1;
-        if ((s16) FIELD(AT_ArpParam, s16 *, 8) <= var_r30) {
-            return -1;
-        }
-        if (AT_memcmp(var_r29 + 6, FIELD(arg1, s32 *, 0x10), FIELD(arg0, u8 *, 0xF)) == 0) {
-            AT_memcpy((void*)(arg2), (const void*)(arg0 + 0x12), (u32)(FIELD(arg0, u8 *, 0xE)));
-            return 1;
-        }
-        var_r29 = (s32 *) *var_r29;
-        goto loop_9;
     }
-block_10:
     return -1;
 }
 
@@ -1040,95 +1034,70 @@ u8 *AT_ARP_FindCtrlFromIfnIPOnly(u8 *arg0, s16 id) {
 
 
 
-u8 *AT_ARP_SetInfo(s32 arg0, s32 arg1, u8 arg2, u32 arg3, u8 arg4, u32 arg5, s16 arg6) {
-    s16 var_r21_2;
-    s32 temp_cr0_eq;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *temp_r3_3;
-    u8 *var_r21;
-    u8 *var_r30;
+/* Records hw as proto's hardware address (state: 1 resolving, 2 learnt,
+ * 4 static) and returns the cache entry. A known entry is refreshed; one
+ * that was resolving sends its held packet. Otherwise a free entry is
+ * taken, or the oldest dynamic one (state 4 first) is reused; without hw
+ * only a lookup is done. */
+u8 *AT_ARP_SetInfo(s32 ifn, s32 h, u8 plen, u32 proto, u8 hwlen, u32 hw, s16 state) {
+    ArpCacheGlob *g = (ArpCacheGlob *)AT_ArpParam;
+    ArpCache *c;
+    IoList *l;
 
-    var_r21_2 = FIELD(AT_ArpParam, s16 *, 0);
-    var_r30 = FIELD(AT_ArpParam, u8 **, 0x10);
-loop_6:
-    if (var_r21_2 <= 0) {
-        var_r30 = NULL;
-    } else if (((u8) FIELD(var_r30, u8 *, 5) == arg2) && ((s16) FIELD(var_r30, s16 *, 0) != 0) && (AT_memcmp(var_r30 + 0x12, arg3) == 0)) {
-
-    } else {
-        var_r21_2 -= 1;
-        var_r30 += 0x18;
-        goto loop_6;
-    }
-    if (var_r30 != NULL) {
-        FIELD(var_r30, s16 *, 2) = (s16) FIELD(AT_ArpParam, s16 *, 0xA);
-        if (arg5 == 0U) {
-            return var_r30;
+    c = ArpCacheFind(g, plen, (u8 *)proto);
+    if (c != NULL) {
+        c->mTimer = g->mTimeoutA;
+        if (hw == 0) {
+            return (u8 *)c;
         }
-        if ((s16) FIELD(var_r30, s16 *, 0) != 1) {
-            if (AT_memcmp(var_r30 + 0xC, arg5, arg4) != 0) {
-                AT_memcpy((void*)(var_r30 + 0xC), (const void*)(arg5), (u32)(arg4));
-                FIELD(var_r30, s16 *, 0) = arg6;
+        if (c->mUsed != 1) {
+            if (AT_memcmp(c->mHw, (u8 *)hw, hwlen) != 0) {
+                AT_memcpy(c->mHw, (u8 *)hw, hwlen);
+                c->mUsed = state;
             }
-            return var_r30;
+            return (u8 *)c;
         }
-        AT_memcpy((void*)(var_r30 + 0xC), (const void*)(arg5), (u32)(arg4));
-        FIELD(var_r30, s16 *, 0) = arg6;
-        if ((void *) FIELD(var_r30, u8 **, 8) != NULL) {
-            temp_r3 = AT_VP_AllocBuffs();
-            if (temp_r3 != NULL) {
-                FIELD(temp_r3, s32 *, 4) = 1;
-                FIELD(temp_r3, s32 *, 8) = (s32) FIELD(FIELD(var_r30, u8 **, 8), s16 *, 6);
-                FIELD(temp_r3, s16 *, 0xC) = (s16) FIELD(FIELD(var_r30, u8 **, 8), s16 *, 6);
-                AT_VP_SetVptrLocal(temp_r3 + 0x10, FIELD(FIELD(var_r30, u8 **, 8), s32 *, 0xC));
-                AT_DL_RawSend(arg0, arg1, 0, var_r30 + 0xC, temp_r3);
-                AT_VP_FreeBuffs(temp_r3);
+        AT_memcpy(c->mHw, (u8 *)hw, hwlen);
+        c->mUsed = state;
+        if (c->mPending != NULL) {
+            l = (IoList *)AT_VP_AllocBuffs();
+            if (l != NULL) {
+                l->mCount = 1;
+                l->unk8 = ((ArpHold *)c->mPending)->mLen;
+                l->mVecs[0].mLen = ((ArpHold *)c->mPending)->mLen;
+                AT_VP_SetVptrLocal(&l->mVecs[0].mCur, ((ArpHold *)c->mPending)->mBuf);
+                AT_DL_RawSend(ifn, h, 0, c->mHw, l);
+                AT_VP_FreeBuffs(l);
             }
         }
-        temp_r3_2 = FIELD(var_r30, u8 **, 8);
-        if (temp_r3_2 != NULL) {
-            FIELD(temp_r3_2, s32 *, 0) = 0;
-            FIELD(FIELD(var_r30, u8 **, 8), s16 *, 6) = 0;
-            FIELD(FIELD(var_r30, u8 **, 8), s16 *, 4) = 0;
-        }
-        FIELD(var_r30, u8 **, 8) = NULL;
-        return var_r30;
+        ArpFreeHold(c);
+        return (u8 *)c;
     }
-    if (arg5 == 0U) {
+    if (hw == 0) {
         return NULL;
     }
-    var_r21 = AT_ARP_FindFreeEntry();
-    if (var_r21 == NULL) {
-        var_r21 = AT_ARP_FindMinTtlEntry((s16)(4));
-        if (var_r21 == NULL) {
-            var_r21 = AT_ARP_FindMinTtlEntry((s16)(0));
+    c = (ArpCache *)AT_ARP_FindFreeEntry();
+    if (c == NULL) {
+        c = (ArpCache *)AT_ARP_FindMinTtlEntry(4);
+        if (c == NULL) {
+            c = (ArpCache *)AT_ARP_FindMinTtlEntry(0);
         }
-        temp_r3_3 = FIELD(var_r21, u8 **, 8);
-        temp_cr0_eq = temp_r3_3 == NULL;
-        if (temp_cr0_eq == 0) {
-            if (temp_cr0_eq == 0) {
-                FIELD(temp_r3_3, s32 *, 0) = 0;
-                FIELD(FIELD(var_r21, u8 **, 8), s16 *, 6) = 0;
-                FIELD(FIELD(var_r21, u8 **, 8), s16 *, 4) = 0;
-            }
-            FIELD(var_r21, u8 **, 8) = NULL;
-        }
-        FIELD(var_r21, s16 *, 0) = 0;
-        FIELD(var_r21, s16 *, 2) = 0;
-        AT_memset(var_r21 + 0xC, 0, 6);
-        AT_memset(var_r21 + 0x12, 0, 4);
+        ArpDropPending(c);
+        c->mUsed = 0;
+        c->mTimer = 0;
+        AT_memset(c->mHw, 0, 6);
+        AT_memset(c->mAddr, 0, 4);
     }
-    if (arg5 != 0U) {
-        AT_memcpy((void*)(var_r21 + 0xC), (const void*)(arg5), (u32)(arg4));
+    if (hw != 0) {
+        AT_memcpy(c->mHw, (u8 *)hw, hwlen);
     }
-    AT_memcpy((void*)(var_r21 + 0x12), (const void*)(arg3), (u32)(arg2));
-    FIELD(var_r21, u8 *, 4) = arg4;
-    FIELD(var_r21, u8 *, 5) = arg2;
-    FIELD(var_r21, s16 *, 0) = arg6;
-    FIELD(var_r21, s16 *, 2) = (s16) FIELD(AT_ArpParam, s16 *, 0xA);
-    FIELD(var_r21, s32 *, 8) = 0;
-    return var_r21;
+    AT_memcpy(c->mAddr, (u8 *)proto, plen);
+    c->mHwLen = hwlen;
+    c->mLen = plen;
+    c->mUsed = state;
+    c->mTimer = g->mTimeoutA;
+    c->mPending = NULL;
+    return (u8 *)c;
 }
 
 
