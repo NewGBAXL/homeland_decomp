@@ -141,8 +141,8 @@ void dhcp_timer(void) {
         dhcp_request();
     } else if (dhcp_state == 6) {
         dhcp_release();
-    } else if (dhcp_state == 3 || dhcp_state == 4 || dhcp_state == 5) {
-        if (dhcp_leaseTime == -1) {
+    } else {
+        if (!(dhcp_state == 3 || dhcp_state == 4 || dhcp_state == 5) || dhcp_leaseTime == -1) {
             return;
         }
         AT_GetCurrentMiliSec(&now);
