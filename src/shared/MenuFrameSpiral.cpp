@@ -2,7 +2,20 @@
 // that turns to the selection (stick directions pick the item that way),
 // fading in and out, with the selection's help in a box. Placeholder
 // names.
-// NONMATCHING: draft.
+// NONMATCHING: Init (69%) and fn_3_7A18 (99.85%).
+// - Init: the original loads layout's three fields with no ordering against
+//   the stores to this (lwz 4 before stw 0x44, lwz 8 before stw 0x48), keeps
+//   this in r29 and layout in r28, and reads b's two halves after mState=1
+//   and after mTimer=0. Member copies, a SpiralLayout member assigned whole,
+//   a by-value or by-reference inline setter and a SpiralLayout local all
+//   keep the loads serialised (or add dead stack stores); scalar locals read
+//   after mUser = user fix the saved registers (73-81%) only with an odd
+//   statement order, so not kept.
+// - fn_3_7A18: ad = __fabs(d) goes straight into ad's register (the original
+//   has a temp), angle shares f29 with base (the original keeps it in f26),
+//   and the int/float conversion temps use other stack slots. __fabsf,
+//   fabs(), an Abs inline, a ternary base and moving angle's declaration
+//   don't help.
 #include "game/RelMenu.h"
 #include "game/main/Pad.h"
 #include "game/common.h"
