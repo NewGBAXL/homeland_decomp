@@ -969,18 +969,20 @@ s32 AT_TCP_Connect(s32 n, AveAddr* addr, s32 a);
 
 
 s32 tcp_connect(s32 h, AveAddr* addr, s32 a, AveAddr* opts) {
-    u32 none[4];
-    u32 noTimeouts[4];
+    u32 none[4]; /* all zero: a family word, then 12 bytes */
     s32 r;
     void* o;
     void* tm;
-    s32 unused0; /* frame filler */
 
     if (h & 0xC00) {
         return -4;
     }
     h &= ~0xC00;
-    if (addr == 0 || addr->mFamily == 0) {
+    if (addr != 0) {
+        if (addr->mFamily == 0) {
+            return -2;
+        }
+    } else {
         return -2;
     }
     AT_memset(none, 0, 0x10);
@@ -994,10 +996,10 @@ s32 tcp_connect(s32 h, AveAddr* addr, s32 a, AveAddr* opts) {
     switch (addr->mFamily) {
     case 4:
         o = opts->mAddr;
-        tm = noTimeouts;
+        tm = none + 1;
         break;
     case 6:
-        o = noTimeouts;
+        o = none + 1;
         tm = opts->mAddr;
         break;
     case 5:
