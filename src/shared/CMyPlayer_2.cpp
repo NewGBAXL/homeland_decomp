@@ -602,6 +602,11 @@ extern int lbl_804D6DA4;          // (main.dol)
 
 int ItemPowerCost(int id); // Item.cpp
 
+// The power read as an int (the original narrows it back to an s16).
+static inline int PowerOf(CCreature* c) {
+    return c->mPower;
+}
+
 // Whether the player can use an item now.
 extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
     u8 held = 0;
@@ -657,7 +662,7 @@ extern "C" u8 fn_3_2C5B0(CMyPlayer* p, const ItemUse* use, CItem* item) {
             }
             break;
         default:
-            s16 power = p->mPower;
+            s16 power = PowerOf(p);
             if (power < (s16)ItemPowerCost(item->mId)) {
                 return 0;
             }
