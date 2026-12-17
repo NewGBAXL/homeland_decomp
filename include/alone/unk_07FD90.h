@@ -123,6 +123,7 @@
 #define lbl_3_bss_5B754 lbl_2_bss_49340
 #define lbl_3_bss_5B784 lbl_2_bss_49370
 #define lbl_3_bss_5B788 lbl_2_bss_49374
+#define lbl_3_bss_5B789 lbl_2_bss_49375
 #define lbl_3_bss_5B78A lbl_2_bss_49376
 #define lbl_3_bss_5B78B lbl_2_bss_49377
 #define lbl_3_bss_5B78C lbl_2_bss_49378
