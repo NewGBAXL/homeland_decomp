@@ -821,7 +821,7 @@ public:
     /* 0x365 */ s8 mSunk;  // sunk into the ground (fn_3_213D4)
     /* 0x366 */ s8 mDodgeFree; // cleared while dodging (placeholder)
     /* 0x367 */ s8 mTurnFree; // cleared while a feat spins the model (placeholder)
-    /* 0x368 */ u8 unk368;
+    /* 0x368 */ s8 unk368;
     /* 0x369 */ s8 m369; // delete at the end of the frame (placeholder)
     /* 0x36A */ u8 unk36A;
     /* 0x36B */ u8 m36B; // the name may show (placeholder)
