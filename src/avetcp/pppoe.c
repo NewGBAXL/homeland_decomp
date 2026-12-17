@@ -105,6 +105,8 @@ s16 createHeader(u8* frame, u8* dst, u8* src, u16 ethertype, u8 code, u16 sessio
 
 s16 createPADR(PppoeSession* s);
 s16 createPADI(PppoeSession* s);
+s32 pppoendi_ethSend(void* frame, u16 len); /* ethif.c */
+void pppoendi_dispEthernet(int a); /* ethif.c; given 0, as in pppoe_2 */
 
 /* The end-of-list tag at p (4 bytes). */
 static inline s16 PutEndTag(u8* p) {
@@ -503,7 +505,7 @@ s16 discoveryRecv(u8* frame, u16 len) {
                 if (result < 0) {
                     s->mTimeout = 0;
                     if (s->mState != -1) {
-                        pppoendi_dispEthernet();
+                        pppoendi_dispEthernet(0);
                     }
                     s->mState = -1;
                 } else {
@@ -530,7 +532,7 @@ s16 discoveryRecv(u8* frame, u16 len) {
                 }
             } else {
                 if (s->mState != -1) {
-                    pppoendi_dispEthernet();
+                    pppoendi_dispEthernet(0);
                 }
                 s->mState = -1;
                 result = 0;

@@ -103,6 +103,7 @@ s16 AT_VP_Init(void);
 s16 AT_TCP_Init(void);
 s16 AT_REASM_Init(void);
 s16 AT_UDP_Init(void);
+s32 AT_UDP_Term(void);
 s16 AT_IP4_Init(void);
 s16 AT_IP6_Init(void);
 s16 AT_IP4_RouteInit(void);
