@@ -57,11 +57,10 @@ public:
 };
 
 inline void CreatureInit(Creature* cr, int type, int a, int b, const f32* facing) {
-    CCreature* c = (CCreature*)cr;
     for (int i = 2; i >= 0; i--) {
-        (&c->mFlags21)[i] = 0;
+        (&cr->mFlags21)[i] = 0;
     }
-    fn_3_85308(c, type, a, b, facing);
+    fn_3_85308((CCreature*)cr, type, a, b, facing);
 }
 
 CCreature::CCreature(int id, int type, int a, int b, int c, int d, int e, s16 f)
@@ -2075,8 +2074,6 @@ extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b
 
 // The facing arc a held or holding creature may turn within (none: the
 // 31.415928 sentinel).
-#pragma push
-#pragma opt_common_subs off
 extern "C" void fn_3_2360C(CCreature* c) {
     f32 holdLo = 31.415928f;
     f32 holdHi = holdLo;
@@ -2108,7 +2105,6 @@ extern "C" void fn_3_2360C(CCreature* c) {
         c->mFacingHi = 31.415928f;
     }
 }
-#pragma pop
 
 // Intersects the arcs [a0, a1] and [b0, b1] (either may be none).
 extern "C" void fn_3_2385C(CCreature* c, f32* lo, f32* hi, f32 a0, f32 a1, f32 b0, f32 b1) {
@@ -2368,14 +2364,13 @@ extern "C" void fn_3_1F928(CCreature* c, s16 hp, int frames);
 extern const int lbl_3_rodata_26C94; // (placeholder)
 
 // HP taken (shown after a delay); a zombie's charm glows.
-#pragma push
-#pragma optimization_level 1
 extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, int frames) {
     fn_3_1F928(c, hp, frames);
     if (((u8*)c->GetStatus())[0xB] == 0x21 && c->mHp > 0 && c->GetWeapon() &&
         *(u16*)((u8*)c->GetWeapon() + 4) == 0x66) {
         EffectParam param(0x63, 0x21);
-        int at = frames + 1;
+        s16 delay = frames; // (the original narrows it first)
+        int at = delay + 1;
         param.unk4 = at;
         param.unk8 = 0xB5;
         param.unkC = lbl_3_rodata_26C94;
@@ -2386,7 +2381,6 @@ extern "C" void fn_3_24114(CCreature* c, int a, int amount, s16 hp, int frames) 
         c->mLevelDelay = at;
     }
 }
-#pragma pop
 
 
 // Dies.
@@ -2491,7 +2485,7 @@ void CCreature::StartEffect(const EffectParam* param) {
 // Whether the creature can warp out with its own motion (alive, and not
 // of kinds 3 or 4).
 #pragma push
-#pragma optimization_level 1
+#pragma opt_propagation off
 extern "C" u8 fn_3_2469C(CCreature* c) {
     u8 can = 0;
     u8 alive = 0;
