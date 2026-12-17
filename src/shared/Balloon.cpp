@@ -14,17 +14,18 @@
 #include "types.h"
 
 // The view the balloons are drawn with, set by the draw pass (after
-// common.h's statics in .bss).
-static struct BalloonView {
-    /* 0x00 */ u8 unk0[0x28];
-    /* 0x28 */ f32 mProjection[7];
-    /* 0x44 */ f32 mViewport[6];
-    /* 0x5C */ u8 unk5C[4];
-    /* 0x60 */ f32 mUp[3];     // the camera's up vector
-    /* 0x6C */ f32 mPlane[4];  // through the eye, facing sideways
-    /* 0x7C */ f32 mPlaneD;    // the camera target's side of it
-    /* 0x80 */ u8 unk80[4];
-} sView;
+// common.h's statics in .bss). Separate objects, not one struct: the
+// original addresses them from the section base (...bss.0 + offset), which
+// mwcc does for several pooled statics but not for one struct's members.
+// The sUnk objects hold the layout; this file never reads them.
+static u8 sUnk2C[0x28];
+static f32 sProjection[7];
+static f32 sViewport[6];
+static u8 sUnk5C[4];
+static f32 sUp[3];     // the camera's up vector
+static f32 sPlane[4];  // through the eye, facing sideways
+static f32 sPlaneD;    // the camera target's side of it
+static u8 sUnk80[4];
 
 #include "game/CCreature.h"
 #include "game/Camera.h"
@@ -196,7 +197,7 @@ void fn_8002FAA4(int count, int a, TextColor color);
 void fn_8002FC3C(const TexRect* uv, s16 x0, s16 y0, s16 x1, s16 y1, s16 z);
 void fn_8002FC38();
 int fn_8002D72C(const char* text); // its width
-int fn_8002DF28(s16 x, s16 y, int color, const char* format, ...);
+int fn_8002DF28(s16 x, int y, int color, const char* format, ...);
 void GXSetTevOp(int stage, int mode);
 void GXSetAlphaCompare(int comp0, u8 ref0, int op, int comp1, u8 ref1);
 void GXSetChanMatColor(int chan, TextColor color);
@@ -214,7 +215,7 @@ extern TextColor lbl_804D5C9C;
 extern const TexRect lbl_800F47C8; // the wait mark
 }
 extern f32 gTFHViewMtx[3][4];
-extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH,
+extern "C" void fn_3_99D4(int x, int y, int w, int h, bool tail, const TextColor* color, int tabW, int tabH,
                           u32 tailX);
 #define CAM(T, off) (*(T*)((u8*)&gCamera + CAM_OFS(off)))
 #ifndef MODULE_SERVER // (not in the server's copy)
@@ -237,10 +238,8 @@ void Balloon::Draw(CCreature* owner, int height) {
         if (mF8 != 0) {
             if (mF8 / 4 == height / 4) {
                 mF8 = height;
-            } else if (height > mF8) {
-                mF8 = mF8 + 2;
             } else {
-                mF8 = mF8 - 2;
+                mF8 = height > mF8 ? mF8 + 2 : mF8 - 2;
             }
         } else {
             mF8 = height;
@@ -251,7 +250,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         mF8 = 0;
     }
     int rows = (h - 32) / 16;
-    int nameSize = (0.5f + 0.8f * (h - 32)) * 0.0625f;
+    int nameSize = (0.5f + 0.8f * (h - 32)) / 16.0f;
     if (nameSize < 4) {
         nameSize = 4;
     }
@@ -281,27 +280,28 @@ void Balloon::Draw(CCreature* owner, int height) {
     f32 sx;
     f32 sy;
     f32 sz;
-    GXProject(mPos18[0], mPos18[1], mPos18[2], gTFHViewMtx, sView.mProjection, sView.mViewport, &sx, &sy, &sz);
+    GXProject(mPos18[0], mPos18[1], mPos18[2], gTFHViewMtx, sProjection, sViewport, &sx, &sy, &sz);
     u8 visible = 1;
+    u16 off = fn_3_B714(&sx, &sy, &visible);
     u8 behind = 0;
-    if (fn_3_B714(&sx, &sy, &visible)) {
-        f32 side = mPos18[0] * sView.mPlane[0] + mPos18[1] * sView.mPlane[1] + mPos18[2] * sView.mPlane[2] +
-                   sView.mPlane[3];
-        if ((sView.mPlaneD <= 0.0f && side > 0.0f) || (sView.mPlaneD >= 0.0f && side < 0.0f)) {
+    if (off) {
+        f32 side = mPos18[0] * sPlane[0] + mPos18[1] * sPlane[1] + mPos18[2] * sPlane[2] +
+                   sPlane[3];
+        if ((sPlaneD <= 0.0f && side > 0.0f) || (sPlaneD >= 0.0f && side < 0.0f)) {
             behind = 1;
         }
     }
     Vec3 up;
-    PSVECScale(sView.mUp, &up, mHeight);
+    PSVECScale(sUp, &up, mHeight);
     f32 bx;
     f32 by;
     f32 bz;
     if (!behind) {
-        GXProject(mPos[0] + up.x, mPos[1] + up.y, mPos[2] + up.z, gTFHViewMtx, sView.mProjection, sView.mViewport,
+        GXProject(mPos[0] + up.x, mPos[1] + up.y, mPos[2] + up.z, gTFHViewMtx, sProjection, sViewport,
                   &bx, &by, &bz);
     } else {
-        GXProject(mPos[0] + up.x, mPos[1] + up.y, up.z + CAM(f32, 0x130), gTFHViewMtx, sView.mProjection,
-                  sView.mViewport, &bx, &by, &bz);
+        GXProject(mPos[0] + up.x, mPos[1] + up.y, up.z + CAM(f32, 0x130), gTFHViewMtx, sProjection,
+                  sViewport, &bx, &by, &bz);
     }
     int boxW = width;
     if (width < rows * 5) {
@@ -347,7 +347,10 @@ void Balloon::Draw(CCreature* owner, int height) {
         edges |= sEdgeRight;
     }
     f32 left = bx;
-    u8 right = left > 304.0f;
+    u8 right = 0;
+    if (left > 304.0f) {
+        right = 1;
+    }
     if (offScreen) {
         tabH = 0;
         tabW = 0;
@@ -388,11 +391,8 @@ void Balloon::Draw(CCreature* owner, int height) {
         }
         u32 boxH = boxHeight;
         u32 boxWW = boxWidth;
-        u8 tail = 0;
-        if (visible && !offScreen && line < 3) {
-            tail = 1;
-        }
-        fn_3_99D4((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, tail, &color, tabW, tabH, tailX);
+        fn_3_99D4((int)(left - 8.0f), (int)(top - 8.0f), boxWW, boxH, visible && !offScreen && line < 3, &color,
+                  tabW, tabH, tailX);
     }
     fn_8002FFD4();
     if (owner->unk2 == 8 && fn_3_21618(owner)) {
@@ -402,14 +402,14 @@ void Balloon::Draw(CCreature* owner, int height) {
     }
     lbl_804D7CDC = h - 32;
     for (int i = 0; i < line; i++) {
-        fn_8002DF28((int)left, (int)(top + i * lineH), 0, Line(i));
+        fn_8002DF28(left, top + i * lineH, 0, Line(i));
     }
     GXSetChanMatColor(4, lbl_804D5C9C);
     int k = mLogPos;
     for (int i = 0; i < logCount;) {
         char* l = LogLine(k);
         if (l[0]) {
-            fn_8002DF28((int)left, (int)(top + i * lineH), 0, l);
+            fn_8002DF28(left, top + i * lineH, 0, l);
             i++;
         }
         k = (k + 1) % 3;
@@ -418,7 +418,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         fn_8002FFD4();
         GXSetChanMatColor(4, lbl_804D5C98);
         lbl_804D7CDC = nameSize * 16;
-        fn_8002DF28((int)left, (int)(top - nameSize - 2.0f), 0, mName);
+        fn_8002DF28(left, top - nameSize - 2.0f, 0, mName);
     }
     if (unk104 && (mFlags & 1) && mMode == 0) {
         bx = (left - 8.0f) + boxWidth / 2.0f;
@@ -426,8 +426,7 @@ void Balloon::Draw(CCreature* owner, int height) {
         fn_8002FF78();
         fn_8002F108();
         fn_8002FAA4(1, 3, sColorMark);
-        fn_8002FC3C(&lbl_800F47C8, (int)(bx - 12.0f), (int)((by - 12.0f) + mBlinkFrame), (int)(12.0f + bx),
-                    (int)((12.0f + by) + mBlinkFrame), 0);
+        fn_8002FC3C(&lbl_800F47C8, bx - 12.0f, (by - 12.0f) + mBlinkFrame, 12.0f + bx, (12.0f + by) + mBlinkFrame, 0);
         fn_8002FC38();
     }
 }
@@ -456,7 +455,7 @@ extern const TexRect lbl_800F4A78; // inside
 }
 
 // The balloon's frame, with the name's tab on top and the tail below.
-extern "C" void fn_3_99D4(int x, int y, int w, int h, u8 tail, const TextColor* color, int tabW, int tabH,
+extern "C" void fn_3_99D4(int x, int y, int w, int h, bool tail, const TextColor* color, int tabW, int tabH,
                           u32 tailX) {
     int count = 9;
     if (tail) {
@@ -654,10 +653,10 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     struct {
         f32 x, y, z;
     } up = {0.0f, 1.0f, 0.0f};
-    PSMTXMultVecSR(inverse, &up, sView.mUp);
+    PSMTXMultVecSR(inverse, &up, sUp);
     GXSetProjection(gTFHProjMtx, gTFHProjection);
-    GXGetProjectionv(sView.mProjection);
-    GXGetViewportv(sView.mViewport);
+    GXGetProjectionv(sProjection);
+    GXGetViewportv(sViewport);
     fn_8002FF78();
     Vec3 eye(CAM(f32, 0x128), CAM(f32, 0x12C), CAM(f32, 0x130));
     f32 yaw = CAM(f32, 0x1F4);
@@ -683,9 +682,9 @@ extern "C" void fn_3_9EA0(f32 x, f32 z, f32 range, f32 nearHeight, f32 farHeight
     above.x = eye.x;
     above.y = 100.0f + eye.y;
     above.z = eye.z;
-    MakePlane((Plane*)sView.mPlane, &eye, &side, &above);
-    sView.mPlaneD = sView.mPlane[0] * CAM(f32, 0x134) + sView.mPlane[1] * CAM(f32, 0x138) +
-                    sView.mPlane[2] * CAM(f32, 0x13C) + sView.mPlane[3];
+    MakePlane((Plane*)sPlane, &eye, &side, &above);
+    sPlaneD = sPlane[0] * CAM(f32, 0x134) + sPlane[1] * CAM(f32, 0x138) +
+                    sPlane[2] * CAM(f32, 0x13C) + sPlane[3];
     for (int i = 0; i < count; i++) {
         entries[i].mBalloon->Draw(entries[i].mOwner, (int)entries[i].mHeight);
     }
