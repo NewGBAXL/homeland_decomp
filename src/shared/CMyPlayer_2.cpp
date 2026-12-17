@@ -1772,12 +1772,15 @@ static inline MenuStack* MenuStackOf(Menu* menu) { return menu->mStack; }
 static MoneySpec sGiveMoney = {0x10, 8, fn_3_2F2C0, fn_3_2F51C};
 static MoneySpec sDropMoney = {0x10, 8, fn_3_2F3F8, fn_3_2F51C};
 
-static inline void AskYesNo(CMyPlayer* p, Menu* menu, const char* question) {
-    MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1, 0,
-                                         MenuPoint(0, 0), question);
-    fn_80012418(m->mFrame);
+// The technique class of an item kind.
+static inline int ItemTechniqueClass(int id) {
+    int cls = gItemKind[id].mTechniqueClass;
+    if (cls >= 0x1F) {
+        while (true) {
+        }
+    }
+    return cls;
 }
-
 
 // An item menu's choice: use, equip, take off, throw away, give or drop.
 extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choice) {
@@ -1790,7 +1793,9 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
         }
         if (id == 0x8E) {
             if (!lbl_3_data_1B0F0) {
-                AskYesNo(p, menu, lbl_3_rodata_26BC8);
+                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+                                                     0, MenuPoint(0, 0), lbl_3_rodata_26BC8);
+                fn_80012418(m->mFrame);
                 return 0;
             }
             p->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
@@ -1798,22 +1803,30 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
         }
         if (id == 0x8F) {
             if (lbl_3_data_1B0F0 == 1) {
-                AskYesNo(p, menu, lbl_3_rodata_26BC4);
+                MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+                                                     0, MenuPoint(0, 0), lbl_3_rodata_26BC4);
+                fn_80012418(m->mFrame);
                 return 0;
             }
             p->mFloatText.ShowColored(fn_3_205EC(), gFloatTextColor);
             return 0;
         }
         if (id == 0x90) {
-            AskYesNo(p, menu, lbl_3_rodata_26BCC);
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+                                                 0, MenuPoint(0, 0), lbl_3_rodata_26BCC);
+            fn_80012418(m->mFrame);
             return 0;
         }
         if (id == 0x33) {
-            AskYesNo(p, menu, lbl_3_rodata_26C64);
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+                                                 0, MenuPoint(0, 0), lbl_3_rodata_26C64);
+            fn_80012418(m->mFrame);
             return 0;
         }
         if (id == 0x55) {
-            AskYesNo(p, menu, lbl_3_rodata_26C6C);
+            MenuRingYesNo* m = new MenuRingYesNo(sYesNoCenter, p, MenuStackOf(menu), (MenuRingYesNoCallback)fn_3_2EF38, 1,
+                                                 0, MenuPoint(0, 0), lbl_3_rodata_26C6C);
+            fn_80012418(m->mFrame);
             return 0;
         }
         if (item->mFlags & 0x80) {
@@ -1824,11 +1837,7 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
             p->UseItemTechnique(p, item, 1, 0);
             return 3;
         }
-        int cls = gItemKind[id].mTechniqueClass;
-        if (cls >= 0x1F) {
-            while (true) {
-            }
-        }
+        int cls = ItemTechniqueClass(id);
         if (fn_3_84C70(&cls)) {
             MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
             void* m = fn_80013694(0x2C);
@@ -1841,8 +1850,6 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
         p->UseItemTechnique((CControllablePlayer*)target, item, cls, 0);
         return 3;
     }
-    case 1:
-        return 1;
     case 2: {
         u16 itemId = item->mNetId;
         u16 id = p->mId;
@@ -1889,6 +1896,8 @@ extern "C" int fn_3_2E758(CMyPlayer* p, Menu* menu, CItem* item, const int* choi
             fn_3_2F3F8(0, p);
         }
         return 0;
+    case 1:
+        return 1;
     }
     return 0;
 }
@@ -1968,11 +1977,7 @@ extern "C" int fn_3_2EF38(CMyPlayer* p, int choice, MenuRingYesNo* menu) {
                     ShowText(p, lbl_3_rodata_26C68);
                     return 1;
                 }
-                int cls = gItemKind[item->mId].mTechniqueClass;
-                if (cls >= 0x1F) {
-                    while (true) {
-                    }
-                }
+                int cls = ItemTechniqueClass(item->mId);
                 int arg = cls;
                 if (fn_3_84C70(&arg)) {
                     MenuCallbacks callbacks = {fn_3_2F24C, fn_3_2F2B8};
