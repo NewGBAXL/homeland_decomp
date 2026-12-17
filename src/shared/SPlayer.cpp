@@ -10,6 +10,15 @@
 // return, nested if, else return, do/while(0) with break, goto end, and
 // #pragma peephole off. (They used to hang there, which scored higher only
 // because the instruction count matched.)
+// Open (2026-12-16): SendJumpPoints sign-extends its s8 argument again
+// before HostWriteS8, and the server copy keeps id/data in the other
+// registers (declaring data first fixes server, breaks alone). fn_2_BC208's
+// alone copy and fn_2_BC8A4 want a different local order per module. The
+// ChainRing loops re-read the index for At's check (getter on ChainIter: no
+// change). MakeAttack: the original passes GetAttack's int and the int
+// flags to SWeapon::MakeDamage (s16, u8) without narrowing. VA0 calls
+// GetMaxHp before GetMaxPower and extends its result at each use (an int
+// return), but making GetMaxHp int lowers VA0 and three exact functions.
 #include "game/MaxPlayers.h"
 #include "types.h"
 // The unit's .rodata (both modules): the host blocks, then more
