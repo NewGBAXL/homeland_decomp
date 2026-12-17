@@ -5,9 +5,6 @@
 // - fn_3_6CA70/6CC50 (SlideOffset, curve 3): the original sign-extends the
 //   frame before 6 - frame (extsb; subfic; extsb). (s8) casts, an s8 or
 //   const s8& parameter and split locals all fold it away or cost more.
-// - fn_3_6D5B4: the original adds 1 to mLevel after LevelExp's kind check;
-//   ours adds it before the call. A u8 local, a (u8) cast at the call and an
-//   int parameter narrowed inside don't move the addi.
 #include "game/RelMenu.h"
 #include "game/CCreature.h"
 #include "game/main/Pad.h"
@@ -787,11 +784,13 @@ extern "C" void fn_3_6CFD4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     CheckText(text);
 }
 
-static inline u32 LevelExp(int kind, u8 level) {
+// The experience the level after level needs.
+static inline u32 NextLevelExp(int kind, u8 level) {
     if (kind < 1 || kind > 0x20) {
         while (true) {
         }
     }
+    level++;
     if (level < 1 || level > 50) {
         while (true) {
         }
@@ -823,7 +822,7 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     int left = 0;
     if (p->mLevel < 50) {
         u32 exp = p->mExp;
-        left = LevelExp(p->unk2, p->mLevel + 1) - exp;
+        left = NextLevelExp(p->unk2, p->mLevel) - exp;
     }
     fn_8001B68C(left, text, 8);
     fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x1E, 0, text);
@@ -834,11 +833,9 @@ extern "C" void fn_3_6D5B4(const MenuStrategyStatusMy* s, const MenuPoint& pos) 
     strcpy(text + 6, "\x81\x93");
     fn_8002DF28(pos.x + 0x118 - fn_8002D72C(text), pos.y + 0x32, 0, text);
     CheckText(text);
-    MenuPoint at(pos.x, pos.y + 0x50);
-    fn_3_6D830(s, at);
+    fn_3_6D830(s, MenuPoint(pos.x, pos.y + 0x50));
     if (lbl_3_bss_5B78D) {
-        MenuPoint more(pos.x, pos.y + 0x50);
-        fn_3_6DAA0(s, more);
+        fn_3_6DAA0(s, MenuPoint(pos.x, pos.y + 0x50));
     }
 }
 
