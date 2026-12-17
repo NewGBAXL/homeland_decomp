@@ -5,7 +5,19 @@
 // Placeholder names. The server builds the host's parts (CREATURE_HOST)
 // without the small virtuals its copy lacks (include/server/Creature_2.h
 // maps the client names, generated through the alone ones).
-// NONMATCHING: draft.
+// NONMATCHING: draft. Notes from the 2026-12-16 pass:
+// - GetMaxHp, ConditionKind (fn_3_85644), GetBaseForce/Agility/Mind and
+//   GetAgility/GetMind: the original schedules the first load into the
+//   prologue (before stw r31 / mr r31,r3, or before the stb of the local);
+//   ours keeps it after. A wrapper for the first read, a local copy of this,
+//   restructured ifs, and optimize_for_size off / scheduling 603 / 750 did
+//   not move it.
+// - Client text and .rodata order: ours emits fn_3_8614C, fn_3_8621C and
+//   fn_3_86564 late (after the next functions, last first), which puts 0.1f
+//   after fn_3_86658's constants and shifts fn_3_86658's pool offsets by 4.
+//   They are extern "C" here; with C++ linkage (as alone's names
+//   GroundType__FP9CCreature and IsBlockedAt__FP9SCreatureP4Vec2 show) the
+//   order and the pool match. Needs the client symbols renamed.
 #include "game/CCreature.h"
 #include "game/StateCC.h"
 #include "game/Camera.h"
@@ -182,6 +194,10 @@ extern "C" int fn_3_85644(CCreature* c) {
 
 #ifdef CREATURE_HOST
 // Adds to the HP within 0 and the maximum: the new HP.
+// NONMATCHING (86%): the original compares hp without extending it again and
+// does not extend the clamped value before SetHp. Typing the second
+// ternary's 0 as s16 gives 94% (not kept: a cast only for codegen); int
+// locals, if-forms, MinOf/MaxOf templates and levels 2-4 do worse.
 #pragma push
 #pragma optimization_level 1
 int AddHp(SCreature* creature, s16 amount) {
@@ -464,6 +480,10 @@ extern "C" void fn_3_85F64(CCreature* c, s16 power) {
     c->mPower = c->mPower < (s16)max ? c->mPower : max;
 }
 
+// NONMATCHING (77%): the original converts m20 first and keeps the int-to-
+// float constant's address in r7, base in r8 and its xoris in r6. Tried
+// base * (m20 / 12.0f) as one expression, a float local for the ratio, the
+// operands swapped, int/s16 locals, power read straight from m18.
 int CCreature::GetMaxPower() {
     s16 base = m18;
     int v = base * (m20 / 12.0f);
@@ -745,6 +765,9 @@ extern "C" int fn_3_87014(CCreature* c, Camera* area, const Vec2* to, int mode, 
 
 // A free way to step along: sweeps the facing either side (how far and in
 // what steps by kind) and takes the side that gets furthest.
+// NONMATCHING (98.8%): register colouring. Calling with (Camera*)area_ in
+// place of the area local puts the parameters in the original's registers
+// but the pool base and skipAllies then swap (98.45).
 #pragma push
 #pragma opt_lifetimes off
 u8 Creature::V54(void* area_, f32 range, f32* facing, f32* turn, f32* distance, int kind, int mode) {
