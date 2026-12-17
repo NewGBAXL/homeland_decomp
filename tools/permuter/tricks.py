@@ -85,9 +85,20 @@ def t_half(b):
     return v
 
 
+_CMP_BEFORE = re.compile(r'(?:[(,?:]|&&|\|\||(?<![=!<>])=|\breturn)\s*$')
+_CMP_AFTER = re.compile(r'^\s*(?:[),?:;]|&&|\|\|)')
+
+
 def t_swap_cmp(b):
-    return sub_each(b, r'(?<![\w.>\]])(%s) (==|!=) (%s)(?![\w(\[.-])' % (SIMPLE, SIMPLE),
-                    lambda m: '%s %s %s' % (m.group(3), m.group(2), m.group(1)))
+    # Swap only when both operands are whole: `a + b == c`, `++x == y`, `*p == y`
+    # or `a == b + 1` would otherwise be rewritten into a different comparison.
+    def swap(m):
+        if not _CMP_BEFORE.search(m.string[max(0, m.start() - 16):m.start()]):
+            return None
+        if not _CMP_AFTER.match(m.string[m.end():m.end() + 4]):
+            return None
+        return '%s %s %s' % (m.group(3), m.group(2), m.group(1))
+    return sub_each(b, r'(?<![\w.>\]])(%s) (==|!=) (%s)(?![\w(\[.-])' % (SIMPLE, SIMPLE), swap)
 
 
 def t_compound(b):
