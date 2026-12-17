@@ -3323,7 +3323,11 @@ extern "C" void fn_3_268F4(CCreature* c, const u8* msg) {
 // (The hit's effect is EffectCCrFeatBlockGas.)
 
 // A hit of a kind (2-6): the attacker's effect and motion, the flying
-// effect, then the target's damage when it lands.
+// effect, then the target's damage when it lands. Kinds 3 and 4 get no
+// flying effect: the original's switch handles 2, 5 and 6 only.
+// NONMATCHING (95.8%): register and scheduling differences remain. Until
+// 2026-12-16 3 and 4 shared case 6, which scored 96.1% but ran the gas effect
+// for them; the behaviour fix was taken over the score (maintainer approved).
 extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
     EffectParam param;
     int kind = msg[2];
@@ -3341,11 +3345,9 @@ extern "C" void fn_3_269BC(CCreature* c, const u8* msg) {
     param.unk18 = 0;
     param.unk8 = motion;
     c->StartEffect(&param);
-    int length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
+    s16 length = MotionLength(motion, *(int*)((u8*)c->mModel + 0xBC44));
     CCreature* other = FindCreature(target.mId);
     switch (kind) {
-    case 3:
-    case 4:
     case 6: {
         f32 scale[3] = {1.0f, 1.0f, 1.0f};
         EffectSpec spec = {0x5FB, 0, -1, 1.0f, 4, 1, 1, 0, 1, 0};
