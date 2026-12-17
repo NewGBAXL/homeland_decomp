@@ -288,58 +288,60 @@ s32 AT_TerminateRTOS(void) {
 }
 
 
-/* A buffer block (0x330 bytes): a list head at its start. */
-typedef struct AveBlk {
-    /* 0x0 */ u32 mHead;
-    /* 0x4 */ u32 *mTail;
-    /* 0x8 */ u32 mFirst;
-    /* 0xC */ u8 unkC[0x330 - 0xC];
-} AveBlk;
+/* The stack's tasks, semaphores and mailboxes are slots in tables: each
+ * has an in-use word and an id, which is the address of the OS object
+ * right after it (an OSThread, OSSemaphore or OSMessageQueue). */
+typedef struct AveTask {
+    /* 0x000 */ s32 mUsed;
+    /* 0x004 */ s32 mId;
+    /* 0x008 */ u8 mThread[0x318];   /* an OSThread */
+    /* 0x320 */ s32 mArg;
+    /* 0x324 */ s32 mStackSize;
+    /* 0x328 */ s32 mStack;
+    /* 0x32C */ u8 unk32C[4];
+} AveTask;
 
-/* A queue (0x20 bytes): its head and a pointer to the last link. */
-typedef struct AveQueue {
-    /* 0x00 */ u32 mHead;
-    /* 0x04 */ u32 *mTail;
-    /* 0x08 */ u32 mFirst;
-    /* 0x0C */ u8 unkC[0x14];
-} AveQueue;
+typedef struct AveSem {
+    /* 0x0 */ u32 mUsed;
+    /* 0x4 */ void *mId;
+    /* 0x8 */ u8 mSem[0x18];
+} AveSem;
 
-/* The stack's pools (AlarmInfo). */
-typedef struct AvePools {
-    /* 0x0000 */ struct { u8 unk0[0x2C]; u32 m2C; } mSlots[64];
-    /* 0x0C00 */ AveQueue mQueues[9];
-    /* 0x0D20 */ u8 unkD20[0x10A8 - 0xD20];
-    /* 0x10A8 */ AveQueue mFree;
-} AvePools;
+typedef struct AveMbox {
+    /* 0x0 */ u32 mUsed;
+    /* 0x4 */ void *mId;
+    /* 0x8 */ u8 mQueue[0x3A8 - 8];
+} AveMbox;
 
-static __inline void QueueInit(AveQueue *q) {
-    q->mHead = 0;
-    q->mTail = &q->mFirst;
-}
+/* An alarm (AlarmInfo holds 64). */
+typedef struct AveAlarm {
+    /* 0x00 */ u8 unk0[0x2C];
+    /* 0x2C */ u32 m2C;
+} AveAlarm;
 
-
-/* Resets the buffer blocks, the pools and the connection slots, then
- * starts the layers. */
+/* NONMATCHING (90%): the original keeps the 0 it stores in r30 (saving
+ * r30/r31 in a 40-byte frame); the stores and loops are otherwise the same. */
 s32 AT_InitializeRTOS(void) {
-    AvePools *p = (AvePools *)AlarmInfo;
     s32 i;
-    s32 j;
-    s32 k;
 
     if (TaskInfo == 0 || Hbuf == 0) {
         return -1;
     }
     for (i = 0; i < TaskNum; i++) {
-        ((AveBlk *)TaskInfo)[i].mHead = 0;
-        ((AveBlk *)TaskInfo)[i].mTail = &((AveBlk *)TaskInfo)[i].mFirst;
+        ((AveTask *)TaskInfo)[i].mUsed = 0;
+        ((AveTask *)TaskInfo)[i].mId = (s32)((AveTask *)TaskInfo)[i].mThread;
     }
-    for (j = 0; j < 64; j++) {
-        p->mSlots[j].m2C = 0;
+    for (i = 0; i < 64; i++) {
+        ((AveAlarm *)AlarmInfo)[i].m2C = 0;
     }
-    for (k = 0; k < 9; k++) {
-        QueueInit(&p->mQueues[k]);
+    for (i = 0; i < 8; i++) {
+        ((AveSem *)SemInfo)[i].mUsed = 0;
+        ((AveSem *)SemInfo)[i].mId = ((AveSem *)SemInfo)[i].mSem;
     }
-    QueueInit(&p->mFree);
+    for (i = 0; i < 2; i++) {
+        ((AveMbox *)MboxInfo)[i].mUsed = 0;
+        ((AveMbox *)MboxInfo)[i].mId = ((AveMbox *)MboxInfo)[i].mQueue;
+    }
     for (i = 0; i < HbufNum; i++) {
         *(u32 *)(Hbuf + i * 0xC) = 0;
     }
@@ -716,16 +718,6 @@ void AT_DeleteTask(u32 arg0) {
     }
 }
 
-
-typedef struct AveTask {
-    /* 0x000 */ s32 mUsed;
-    /* 0x004 */ s32 mId;
-    /* 0x008 */ u8 mThread[0x318];   /* an OSThread */
-    /* 0x320 */ s32 mArg;
-    /* 0x324 */ s32 mStackSize;
-    /* 0x328 */ s32 mStack;
-    /* 0x32C */ u8 unk32C[4];
-} AveTask;
 
 
 /* Start a task on a free thread slot; its id goes to *id. */
