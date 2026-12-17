@@ -85,7 +85,9 @@ typedef struct ReasmFrag {
     u8 mTag[4];                /* 0x00: 'F' 'R' 'G' and its index */
     s16 mUsed;                 /* 0x04 */
     u8 unk6[2];
-    u8 mBuf[0xC];              /* 0x08: the fragment's buffer */
+    u8 mBuf[8];                /* 0x08: the fragment's buffer (a BufCursor) */
+    u16 mOffset;               /* 0x10: in 8-byte units */
+    u16 mLen;                  /* 0x12 */
     struct ReasmFrag *mNext;   /* 0x14 */
 } ReasmFrag;
 
@@ -95,20 +97,21 @@ typedef struct ReasmEntry {
     u8 unk6[2];
     u8 mAddr[0x14];            /* 0x08: the sender (an AveAddr) */
     u32 mId;                   /* 0x1C */
-    s16 m20;                   /* 0x20 */
+    u16 m20;                   /* 0x20: the first fragment's header length */
     u8 mTtl;                   /* 0x22: the timer ticks left */
-    u8 m23;                    /* 0x23 */
+    u8 m23;                    /* 0x23: the last fragment has come */
     s16 m24;                   /* 0x24 */
     u8 unk26[2];
     struct ReasmEntry *mNext;  /* 0x28 */
-    ReasmFrag *mFrags;         /* 0x2C */
-    s32 m30;                   /* 0x30 */
+    ReasmFrag *mFrags;         /* 0x2C: sorted by offset */
+    ReasmFrag *m30;            /* 0x30: the last of them */
 } ReasmEntry;
 
 typedef struct ReasmState {
     s16 mCount;                /* 0x00 */
     s16 mFragCount;            /* 0x02 */
-    u8 unk4[4];
+    s16 mMaxFrags;             /* 0x04: per datagram */
+    u8 unk6[2];
     ReasmEntry *mEntries;      /* 0x08 */
     ReasmFrag *mFragPool;      /* 0x0C */
     ReasmEntry *mHead;         /* 0x10 */
@@ -286,228 +289,191 @@ u8 *AT_REASM_Reassemble(u8 *arg0, u16 arg1, u16 arg2, s8 arg3, u32 arg4, s32 arg
 
 
 
-u8 *AT_REASM_InsFragment(u8 *arg0, u8 *arg1, u16 arg2, u16 arg3, u16 arg4, u8 arg5, s16 arg6) {
-    s32 sp1C;
-    s16 temp_r23;
-    s16 var_r0;
-    s16 var_r25;
-    s16 var_r27_2;
-    s16 var_r28;
-    s16 var_r4;
-    s16 var_r4_2;
-    s16 var_r4_4;
-    s16 var_r5;
-    s16 var_r7;
-    u8 *var_r22;
-    u16 temp_r0_2;
-    u16 temp_r3_3;
-    u16 temp_r5;
-    u16 var_r6_2;
-    u8 *temp_r0;
-    u8 *temp_r26;
-    u8 *temp_r3;
-    u8 *temp_r3_2;
-    u8 *temp_r3_4;
-    u8 *var_r27;
-    u8 *var_r29;
-    u8 *var_r3;
-    u8 *var_r3_2;
-    u8 *var_r4_3;
-    u8 *var_r6;
-    u8 *var_r7_2;
+/* Takes a free fragment record from the pool. */
+static inline ReasmFrag *ReasmAllocFrag(ReasmState *st) {
+    ReasmFrag *f = st->mFragPool;
+    s16 i;
 
-    var_r22 = arg1;
-    if (arg3 == 0) {
-        FIELD(arg0, u16 *, 0x20) = arg2;
-        FIELD(arg0, s16 *, 0x24) = arg6;
-    } else {
-        var_r22 += arg2;
-    }
-    var_r3 = FIELD(AT_ReasmParam, u8 **, 0xC);
-    var_r4 = 0;
-loop_7:
-    if (var_r4 >= (s16) FIELD(AT_ReasmParam, s16 *, 2)) {
-        var_r3 = NULL;
-    } else if ((s16) FIELD(var_r3, s16 *, 4) == 0) {
-        FIELD(var_r3, s16 *, 4) = 1;
-        FIELD(var_r3, s16 *, 0x10) = 0;
-        FIELD(var_r3, s16 *, 0x12) = 0;
-        FIELD(var_r3, s32 *, 0x14) = 0;
-    } else {
-        var_r3 += 0x18;
-        var_r4 += 1;
-        goto loop_7;
-    }
-    var_r27 = var_r3;
-    if (var_r27 == NULL) {
-        AT_REASM_CleanFragment(arg0);
-        var_r3_2 = FIELD(AT_ReasmParam, u8 **, 0xC);
-        var_r4_2 = 0;
-loop_14:
-        if (var_r4_2 >= (s16) FIELD(AT_ReasmParam, s16 *, 2)) {
-            var_r3_2 = NULL;
-        } else if ((s16) FIELD(var_r3_2, s16 *, 4) == 0) {
-            FIELD(var_r3_2, s16 *, 4) = 1;
-            FIELD(var_r3_2, s16 *, 0x10) = 0;
-            FIELD(var_r3_2, s16 *, 0x12) = 0;
-            FIELD(var_r3_2, s32 *, 0x14) = 0;
-        } else {
-            var_r3_2 += 0x18;
-            var_r4_2 += 1;
-            goto loop_14;
+    for (i = 0; i < st->mFragCount; f++, i++) {
+        if (f->mUsed == 0) {
+            f->mUsed = 1;
+            f->mOffset = 0;
+            f->mLen = 0;
+            f->mNext = NULL;
+            return f;
         }
-        var_r27 = var_r3_2;
-        if (var_r27 == NULL) {
+    }
+    return NULL;
+}
+
+/* Whether e's fragments run from offset 0 without a gap: 0 if so, else -1. */
+static inline s16 ReasmIsComplete(ReasmState *st, ReasmEntry *e) {
+    u16 next = 0;
+    ReasmFrag *f = e->mFrags;
+    s16 n = st->mFragCount;
+    s16 k = 0;
+
+    while (f != NULL && n > 0) {
+        if (f->mOffset != next) {
+            return -1;
+        }
+        if (++k > st->mMaxFrags) {
+            return -1;
+        }
+        n--;
+        next += f->mLen / 8;
+        f = f->mNext;
+    }
+    return 0;
+}
+
+/* Adds a fragment (offset off in 8-byte units, len bytes after the hlen-byte
+ * header at data) to datagram e. Once every fragment is in, returns the
+ * datagram as a list of buffer pieces (the header, then each fragment) and
+ * frees the fragment records; until then NULL.
+ * NONMATCHING (94%): register allocation. The original keeps
+ * AT_ReasmParam's address and the pool and count fields' addresses in
+ * r28-r30 for the whole function; a local state pointer, the global in
+ * the helpers, or a mix of the two each give a different allocation. */
+u8 *AT_REASM_InsFragment(u8 *arg0, u8 *data, u16 hlen, u16 off, u16 len, u8 more, s16 arg6) {
+    ReasmEntry *e = (ReasmEntry *)arg0;
+    ReasmState *st = (ReasmState *)AT_ReasmParam;
+    BufCursor cur;
+    ReasmFrag *f;
+    ReasmFrag *p;
+    ReasmFrag *q;
+    u16 o;
+    s16 n;
+    s16 size;
+    IoList *io;
+    IoVec *v;
+    s16 i;
+    s16 j;
+
+    if (off == 0) {
+        e->m20 = hlen;
+        e->m24 = arg6;
+    } else {
+        data += hlen;
+    }
+    f = ReasmAllocFrag((ReasmState *)AT_ReasmParam);
+    if (f == NULL) {
+        AT_REASM_CleanFragment((u8 *)e);
+        f = ReasmAllocFrag((ReasmState *)AT_ReasmParam);
+        if (f == NULL) {
             return NULL;
         }
-        goto block_18;
     }
-block_18:
-    FIELD(var_r27, u16 *, 0x10) = arg3;
-    FIELD(var_r27, u16 *, 0x12) = arg4;
-    AT_VP_SetVptrLocal(&sp1C, var_r22);
-    if (arg3 == 0) {
-        temp_r23 = arg4 + arg2;
-        if (AT_MP_Alloc(var_r27 + 8, temp_r23, 2) < 0) {
-            AT_REASM_CleanFragment(arg0);
-            if (AT_MP_Alloc(var_r27 + 8, temp_r23, 2) < 0) {
-                FIELD(var_r27, s16 *, 4) = 0;
-                FIELD(var_r27, u8 **, 0x14) = NULL;
+    f->mOffset = off;
+    f->mLen = len;
+    AT_VP_SetVptrLocal(&cur, data);
+    if (off == 0) {
+        size = len + hlen;
+        if (AT_MP_Alloc(f->mBuf, size, 2) < 0) {
+            AT_REASM_CleanFragment((u8 *)e);
+            if (AT_MP_Alloc(f->mBuf, size, 2) < 0) {
+                f->mUsed = 0;
+                f->mNext = NULL;
                 return NULL;
             }
         }
-        AT_VP_Vmemcpy(var_r27 + 8, &sp1C, temp_r23);
-        goto block_27;
-    }
-    if (AT_MP_Alloc(var_r27 + 8, (s16) arg4, 2) < 0) {
-        AT_REASM_CleanFragment(arg0);
-        if (AT_MP_Alloc(var_r27 + 8, (s16) arg4, 2) < 0) {
-            FIELD(var_r27, s16 *, 4) = 0;
-            FIELD(var_r27, u8 **, 0x14) = NULL;
-            return NULL;
-        }
-    }
-    AT_VP_Vmemcpy(var_r27 + 8, &sp1C, (s16) arg4);
-block_27:
-    FIELD(var_r27, u8 **, 0x14) = NULL;
-    var_r4_3 = FIELD(arg0, u8 **, 0x2C);
-    if (var_r4_3 == NULL) {
-        FIELD(arg0, u8 **, 0x30) = var_r27;
-        FIELD(arg0, u8 **, 0x2C) = var_r27;
-        goto block_44;
-    }
-    temp_r3_2 = FIELD(arg0, u8 **, 0x30);
-    if ((temp_r5 = FIELD(var_r27, u16 *, 0x10)) > (u16) FIELD(temp_r3_2, u16 *, 0x10)) {
-        FIELD(temp_r3_2, u8 **, 0x14) = var_r27;
-        FIELD(arg0, u8 **, 0x30) = var_r27;
-        goto block_44;
-    }
-    if (temp_r5 < (u16) FIELD(var_r4_3, u16 *, 0x10)) {
-        FIELD(var_r27, u8 **, 0x14) = var_r4_3;
-        FIELD(arg0, u8 **, 0x2C) = var_r27;
-        goto block_44;
-    }
-    temp_r0 = FIELD(var_r4_3, u8 **, 0x14);
-    var_r7 = FIELD(AT_ReasmParam, s16 *, 2);
-    var_r6 = temp_r0;
-    if (temp_r0 == NULL) {
-        AT_VP_FreeMempool(var_r27 + 8);
-        FIELD(var_r27, s16 *, 4) = 0;
-        FIELD(var_r27, u8 **, 0x14) = NULL;
-        return NULL;
-    }
-loop_42:
-    if ((var_r6 != NULL) && (var_r7 > 0)) {
-        temp_r3_3 = FIELD(var_r4_3, u16 *, 0x10);
-        if ((temp_r5 > temp_r3_3) && (temp_r5 < (u16) FIELD(var_r6, u16 *, 0x10))) {
-            FIELD(var_r27, u8 **, 0x14) = var_r6;
-            FIELD(var_r4_3, u8 **, 0x14) = var_r27;
-        } else if (temp_r5 == temp_r3_3) {
-            AT_VP_FreeMempool(var_r27 + 8);
-            FIELD(var_r27, s16 *, 4) = 0;
-            FIELD(var_r27, u8 **, 0x14) = NULL;
-        } else {
-            var_r4_3 = FIELD(var_r4_3, u8 **, 0x14);
-            var_r7 -= 1;
-            var_r6 = FIELD(var_r6, u8 **, 0x14);
-            goto loop_42;
-        }
-    }
-block_44:
-    if ((u8) FIELD(arg0, u8 *, 0x23) == 0) {
-        if (arg5 != 0) {
-            return NULL;
-        }
-        FIELD(arg0, u8 *, 0x23) = 1U;
-        goto block_48;
-    }
-block_48:
-    var_r6_2 = 0;
-    var_r7_2 = FIELD(arg0, u8 **, 0x2C);
-    var_r4_4 = FIELD(AT_ReasmParam, s16 *, 2);
-    var_r5 = 0;
-loop_54:
-    if ((var_r7_2 == NULL) || (var_r4_4 <= 0)) {
-        var_r0 = 0;
-    } else if ((u16) FIELD(var_r7_2, u16 *, 0x10) != var_r6_2) {
-        var_r0 = -1;
+        AT_VP_Vmemcpy(f->mBuf, &cur, size);
     } else {
-        var_r5 += 1;
-        if (var_r5 > (s16) FIELD(AT_ReasmParam, s16 *, 4)) {
-            var_r0 = -1;
-        } else {
-            temp_r0_2 = FIELD(var_r7_2, u16 *, 0x12);
-            var_r4_4 -= 1;
-            var_r7_2 = FIELD(var_r7_2, u8 **, 0x14);
-            var_r6_2 += (s32) temp_r0_2 / 8;
-            goto loop_54;
+        if (AT_MP_Alloc(f->mBuf, len, 2) < 0) {
+            AT_REASM_CleanFragment((u8 *)e);
+            if (AT_MP_Alloc(f->mBuf, len, 2) < 0) {
+                f->mUsed = 0;
+                f->mNext = NULL;
+                return NULL;
+            }
+        }
+        AT_VP_Vmemcpy(f->mBuf, &cur, (s16)len);
+    }
+    f->mNext = NULL;
+
+    /* into the list, in offset order */
+    p = e->mFrags;
+    if (p == NULL) {
+        e->m30 = f;
+        e->mFrags = f;
+    } else if ((o = f->mOffset) > e->m30->mOffset) {
+        e->m30->mNext = f;
+        e->m30 = f;
+    } else if (o < p->mOffset) {
+        f->mNext = p;
+        e->mFrags = f;
+    } else {
+        n = st->mFragCount;
+        q = p->mNext;
+        if (q == NULL) {
+            AT_VP_FreeMempool(f->mBuf);
+            f->mUsed = 0;
+            f->mNext = NULL;
+            return NULL;
+        }
+        for (; q != NULL && n > 0; p = p->mNext, n--, q = q->mNext) {
+            if (o > p->mOffset && o < q->mOffset) {
+                f->mNext = q;
+                p->mNext = f;
+                break;
+            }
+            if (o == p->mOffset) {
+                /* a duplicate: drop it */
+                AT_VP_FreeMempool(f->mBuf);
+                f->mUsed = 0;
+                f->mNext = NULL;
+                break;
+            }
         }
     }
-    if (var_r0 < 0) {
+
+    if (e->m23 == 0) {
+        if (more != 0) {
+            return NULL;
+        }
+        e->m23 = 1;
+    }
+    if (ReasmIsComplete(st, e) < 0) {
         return NULL;
     }
-    temp_r3 = AT_VP_AllocBuffs();
-    if (temp_r3 == NULL) {
+
+    io = (IoList *)AT_VP_AllocBuffs();
+    if (io == NULL) {
         AT_REASM_CleanFragmentAll();
         return NULL;
     }
-    FIELD(temp_r3, s32 *, 4) = 0;
-    temp_r26 = temp_r3 + 0x18;
-    var_r25 = 0;
-    FIELD(temp_r3, s32 *, 8) = 0;
-    var_r27_2 = 0;
-    var_r29 = FIELD(arg0, u8 **, 0x2C);
-    var_r28 = FIELD(AT_ReasmParam, s16 *, 2);
-loop_66:
-    if ((var_r29 != NULL) && (var_r28 > 0)) {
-        if (var_r27_2 == 0) {
-            AT_memcpy(temp_r3 + 0x10, var_r29 + 8, 8);
-            FIELD(temp_r3, s32 *, 4) = 1;
-            var_r27_2 += 1;
-            FIELD(temp_r3, s32 *, 8) = (s32) FIELD(arg0, u16 *, 0x20);
-            FIELD(temp_r3, s16 *, 0xC) = (s16) FIELD(arg0, u16 *, 0x20);
-            AT_memcpy(temp_r26 + 4, var_r29 + 8, 8);
-            var_r25 = 2;
-            FIELD(temp_r3, s32 *, 4) += 1;
-            FIELD(temp_r3, s32 *, 8) += FIELD(var_r29, u16 *, 0x12);
-            FIELD(temp_r3, s16 *, 0x18) = (s16) FIELD(var_r29, u16 *, 0x12);
-            AT_VP_IncVptr(temp_r26 + 4, FIELD(arg0, u16 *, 0x20));
+    io->mCount = 0;
+    v = &io->mVecs[1];
+    j = 0;
+    io->unk8 = 0;
+    i = 0;
+    for (f = e->mFrags, n = st->mFragCount; f != NULL && n > 0; n--, i++) {
+        if (i == 0) {
+            /* the first fragment gives the header and its own data */
+            AT_memcpy(&io->mVecs[0].mCur, f->mBuf, 8);
+            io->mCount = 1;
+            i++;
+            io->unk8 = e->m20;
+            io->mVecs[0].mLen = e->m20;
+            AT_memcpy(&v->mCur, f->mBuf, 8);
+            j = 2;
+            io->mCount++;
+            io->unk8 += f->mLen;
+            v->mLen = f->mLen;
+            AT_VP_IncVptr(&v->mCur, e->m20);
         } else {
-            AT_memcpy(temp_r3 + ((var_r25 * 0xC) + 0x10), var_r29 + 8, 8);
-            FIELD(temp_r3, s32 *, 4) += 1;
-            var_r25 += 1;
-            FIELD(temp_r3, s32 *, 8) += FIELD(var_r29, u16 *, 0x12);
-            *(temp_r3 + ((var_r27_2 * 0xC) + 0xC)) = (s16) FIELD(var_r29, u16 *, 0x12);
+            AT_memcpy(&io->mVecs[j].mCur, f->mBuf, 8);
+            io->mCount++;
+            j++;
+            io->unk8 += f->mLen;
+            io->mVecs[i].mLen = f->mLen;
         }
-        temp_r3_4 = var_r29;
-        var_r29 = FIELD(var_r29, u8 **, 0x14);
-        FIELD(temp_r3_4, s16 *, 4) = 0;
-        var_r28 -= 1;
-        var_r27_2 += 1;
-        FIELD(temp_r3_4, s32 *, 0x14) = 0;
-        goto loop_66;
+        p = f;
+        f = f->mNext;
+        p->mUsed = 0;
+        p->mNext = NULL;
     }
-    return temp_r3;
+    return (u8 *)io;
 }
 
 
