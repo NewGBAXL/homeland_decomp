@@ -859,11 +859,6 @@ void CModeGameFigure::StartTake() {
     mTakeTime = 0;
 }
 
-// How far a 5-frame step has got, 0 to 1.
-static inline f32 StepRatio(int t) {
-    return t / 5.0f;
-}
-
 void CModeGameFigure::Take() {
     if (mTakeTime < 40) {
         if (mTakeTime == 0) {
@@ -898,7 +893,7 @@ void CModeGameFigure::Take() {
         }
         if (mTakeTime >= 5) {
             if (mTakeTime < 10) {
-                f32 s = sFigures[mCursor].mScale * (1.0f - StepRatio(mTakeTime - 5));
+                f32 s = sFigures[mCursor].mScale * (1.0f - (mTakeTime - 5) / 5.0f);
                 EffectModelInstance* inst = mFigures[mCursor]->Instance();
                 inst->mScale.x = s;
                 inst->mScale.y = s;
@@ -908,7 +903,7 @@ void CModeGameFigure::Take() {
             } else if (mTakeTime <= 15) {
                 EffectModelInstance* inst = mTaken->Instance();
                 inst->mShown = 1;
-                f32 s = StepRatio(mTakeTime - 10);
+                f32 s = (mTakeTime - 10) / 5.0f;
                 inst->mScale.x = s;
                 inst->mScale.y = s;
                 inst->mScale.z = s;
