@@ -117,7 +117,7 @@ void fn_8001DCD0(void* ctx);
 void fn_8001DD4C(void* ctx);
 void fn_8001DE04(void* ctx);
 void fn_8001DE58(void* ctx);
-u16 fn_8001DEEC(void);
+u16 fn_8001DEEC(void* ctx);
 void fn_8001DF18(void* ctx, int mode);
 void fn_8001DFDC(void* ctx);
 void fn_8001E0C0(void* ctx);
@@ -435,8 +435,6 @@ struct KUVTable {
     KUV e[4];
 };
 extern const KUVTable lbl_800E2898; // the mode panel's texture origins
-extern const KTexRect lbl_800E28B8;
-extern const KTexRect lbl_800E28C8;
 extern const KTexRect lbl_800E28D8;
 extern const KTexRect lbl_800E2948;
 extern s32 lbl_800E2958;
@@ -1453,14 +1451,13 @@ void fn_8001DCD0(void* ctx) {
     }
 }
 void fn_8001DD4C(void* ctx) {
-    u16 spaces[0x110];
+    u16 spaces[0x100];
     int n = 0;
     while (lbl_804D7636 > 0) {
-        if (fn_8001DEEC() != 0x8140) {
+        if (fn_8001DEEC(ctx) != 0x8140) {
             break;
         }
-        n++;
-        spaces[n - 1] = 0xFFFF;
+        spaces[n++] = 0xFFFF;
         lbl_804D7636--;
         lbl_80304B4C[lbl_804D7636] = 0;
     }
@@ -1481,7 +1478,7 @@ void fn_8001DE04(void* ctx) {
     }
 }
 void fn_8001DE58(void* ctx) {
-    if (fn_8001C40C(fn_8001DEEC()) > 1) {
+    if (fn_8001C40C(fn_8001DEEC(ctx)) > 1) {
         fn_8001C2A8(&lbl_80304B4C[lbl_804D7636 - 1]);
         u16 m = fn_8001C478(lbl_80304B4C[lbl_804D7636 - 1]);
         fn_8001FDFC(ctx, m);
@@ -1490,7 +1487,7 @@ void fn_8001DE58(void* ctx) {
         }
     }
 }
-u16 fn_8001DEEC(void) {
+u16 fn_8001DEEC(void* ctx) {
     if (lbl_804D7636 > 0) {
         return lbl_80304B4C[lbl_804D7636 - 1];
     }
@@ -1594,7 +1591,7 @@ u16* fn_8001E178(void* ctx) {
 #pragma opt_common_subs off
 void fn_8001E218(void* ctx, u16* text) {
     fn_8001E144();
-    u32 len = 0;
+    int len = 0;
     u16* last = 0;
     if (text != 0) {
         u32 n = strlen((u8*)text);
@@ -1859,7 +1856,7 @@ void fn_8001EB9C(void* ctx) {
 }
 #pragma pop
 void fn_8001EDC8(void* ctx) {
-    KTexRect uv = lbl_800E28B8;
+    KTexRect uv = {0.75f, 0.8125f, 0.875f, 0.9375f};
     s16 x;
     s16 y;
     fn_8001EEE4(ctx, &x, &y);
@@ -1917,7 +1914,7 @@ void fn_8001F010(void* ctx, s16* x, s16* y) {
 }
 // Draws the cursor mark over the selected reel.
 void fn_8001F044(void* ctx) {
-    KTexRect uv = lbl_800E28C8;
+    KTexRect uv = {0.75f, 0.8125f, 0.875f, 0.9375f};
     s16 x;
     s16 y;
     fn_8001FC88(ctx, &x, &y);
