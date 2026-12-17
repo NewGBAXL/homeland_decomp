@@ -125,6 +125,7 @@ typedef struct Dle {
 /* Sets up the three tables (tagged "PEN", "DLE", "NCE") and starts the
  * one-second ager. */
 s32 AT_NDP_Init(void) {
+    s16 step;
     u8 *both[2];
     u8 *one[2];
     s16 i;
@@ -133,7 +134,6 @@ s32 AT_NDP_Init(void) {
     Nce *n;
     u8 *found;
     u8 *tab = AT_NdpParam;
-    s16 step;
 
     AT_memset(tab, 0, 0x30);
     AT_NDP_Assign(tab);
@@ -728,16 +728,14 @@ static inline Nd6Router *Nd6RouterDrop(Nd6Glob *g, u8 *addr) {
 /* A neighbour advertisement arrived (RFC 4861 7.2.5): arg0 is the message,
  * link/linklen its target link-address option. Updates the target's
  * neighbour entry and its router flag, and sends the packet that waited for
- * the address.
- * NONMATCHING (99.97%): one and both sit 4 bytes higher on the stack than
- * in the original; declaration order and block scope don't move them. */
+ * the address. */
 s16 AT_NDP_ProcNA(u8 *arg0, u8 *link, s16 linklen, s32 arg3, u8 *arg4, s32 ifc) {
+    Nd6Router *r;
     NaMsg *na = (NaMsg *)arg0;
     Nd6Glob *g = (Nd6Glob *)AT_NdpParam;
     u8 *one;
     u8 *both[2];
     Nce *n;
-    Nd6Router *r;
     Nd6Router *other;
     IoList *io;
     s16 ret;

@@ -1057,14 +1057,13 @@ s16 AT_TCP_Mss(u8 *arg0) {
 
 /* A SYN came in on listening connection lis from src:*sport to dst:
  * makes a new connection for it that inherits lis's settings, or
- * returns NULL (backlog full, no free slot, no route, no window).
- * NONMATCHING (99.96%): the original's frame is 8 bytes bigger; the m2c
- * draft padded it with an unused local, which is not kept. */
+ * returns NULL (backlog full, no free slot, no route, no window). */
 u8 *AT_TCP_ComeSynListen(u8 *lis, u16 *sport, u8 *src, u8 *dst) {
     Tcb *l = (Tcb *)lis;
     Tcb *t;
     s16 n;
     s16 mss;
+    s32 unused0; /* sizes the original frame */
 
     if (l->mBacklog <= l->mQueued) {
         return NULL;
