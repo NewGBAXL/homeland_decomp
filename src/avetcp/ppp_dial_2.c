@@ -361,7 +361,6 @@ s32 go_dial(u8 *arg0) {
     u8 *g;
     u8 *ent;
     s32 k;
-    char **key;
     s32 pos;
     s32 len;
     u8 c;
@@ -386,25 +385,19 @@ s32 go_dial(u8 *arg0) {
     len = AT_strlen(CFG_OUT(g));
     pos = 0;
     while ((*CFG_TMPL(g))[pos] != 0) {
-        k = 0;
-        key = CFG_KEYS;
-        key += k;
-        while (*key != NULL) {
-            if (AT_strncmp(*key, *CFG_TMPL(g) + pos, AT_strlen(*key)) == 0) {
+        for (k = 0; CFG_KEYS[k] != NULL; k++) {
+            if (AT_strncmp(CFG_KEYS[k], *CFG_TMPL(g) + pos, AT_strlen(CFG_KEYS[k])) == 0) {
                 break;
             }
-            key++;
-            k++;
         }
-        key = &CFG_KEYS[k];
-        if (*key == NULL) {
+        if (CFG_KEYS[k] == NULL) {
             CFG_OUT(g)[len] = (*CFG_TMPL(g))[pos];
             pos++;
             len++;
         } else {
             AT_strcat(CFG_OUT(g) + len, CFG_VALUES(g)[k]);
             len += AT_strlen(CFG_VALUES(g)[k]);
-            pos += AT_strlen(*key);
+            pos += AT_strlen(CFG_KEYS[k]);
         }
     }
     if (len > 0) {
