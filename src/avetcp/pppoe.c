@@ -298,17 +298,12 @@ s16 createPADI(PppoeSession* s) {
 
 
 
-/* The end-of-list tag.
- * Note: timeoutproc's call in the original passes the session as a second
- * argument (r4), so the real signature is probably (u8** p, PppoeSession* s)
- * like createAcNameTag. With that signature and without the two unused
- * locals below (which only keep the frame layout), this function scores
- * 99.87 (t/n sit 2 bytes low) and timeoutproc gains 0.7. */
-s16 createEndOfListTag(u8** p) {
+/* The end-of-list tag (s unused; the tag writers share a signature, and
+ * timeoutproc passes it). */
+s16 createEndOfListTag(u8** p, PppoeSession* s) {
     u16 t;
     u16 n;
-    s16 unused1;
-    s32 unused0;
+    s16 unused0; /* sizes the original frame */
 
     t = 0;
     AT_memcpy(*p, &t, 2);
@@ -376,7 +371,7 @@ static inline void PoeSendPadt(PppoeSession* s) {
     s16 len;
 
     p = s->mFrame + 0x14;
-    len = createEndOfListTag(&p);
+    len = createEndOfListTag(&p, s);
     if (len < 0) {
         len = -1;
     }
@@ -387,8 +382,7 @@ static inline void PoeSendPadt(PppoeSession* s) {
 }
 
 /* The discovery timer: resends the session's frame or gives up.
- * NONMATCHING (94%): the original passes s to createEndOfListTag (see
- * there) and its frame is 8 bytes bigger. */
+ * NONMATCHING (94%): its frame is 8 bytes bigger in the original. */
 void timeoutproc(PppoeSession* s) {
     switch (s->mState) {
     case 0:

@@ -27,6 +27,11 @@ sources, the tools, and how to land work. This file lists the rules that matter 
 - **No fake matches.** No do-nothing code, dead stores or meaningless casts added only to steer
   the compiler. If a function only matches that way, leave it NonMatching and record what was
   tried in its `NONMATCHING` comment.
+- **Unused locals that size the frame are allowed, within limits.** MWCC keeps a stack slot
+  for every declared local, so a frame or stack offsets that are too big show the original
+  declared something the optimizer dropped. You may declare unused locals to reproduce that,
+  but only when the frame size or offsets show the gap. Never add statements, stores or calls
+  for it. Name them plainly (`unused0`) and comment why (`/* sizes the original frame */`).
 - **Keep behaviour.** Automated rewrites (statement swaps, tricks.py, rsearch.py) can change
   what non-matching code does. Review every kept change in a function that isn't exact yet.
 - **Don't force data.** No new `.data`/`.rodata` objects the original doesn't have.

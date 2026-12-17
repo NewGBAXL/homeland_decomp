@@ -1,5 +1,9 @@
 /* AVE-TCP: ppp_md5 (see docs/avetcp.md). MD5 in the shape of the RFC 1321
- * reference code, Encode and Decode as inline loops. */
+ * reference code, Encode and Decode as inline loops.
+ *
+ * The original library ships the MD5 reference implementation, so this file is
+ * derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm
+ * (RFC 1321, Copyright (C) 1991-2, RSA Data Security, Inc.). */
 #include "avetcp/avetcp.h"
 
 /* still largely m2c output: fields are reached by offset */
