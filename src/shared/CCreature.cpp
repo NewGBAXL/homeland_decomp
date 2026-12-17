@@ -3725,20 +3725,16 @@ extern const char* const lbl_3_rodata_269C0; // (placeholder)
 extern const u32 lbl_3_rodata_367D8;         // (placeholder colour)
 
 // A word over each creature listed.
-#pragma push
-#pragma opt_dead_assignments off
 extern "C" void fn_3_27A54(CCreature* c, const u8* msg) {
     u32 color = lbl_3_rodata_367D8;
-    u32 count = *(const u32*)(msg + 4);
-    for (u32 i = 0; i < count; i++) {
-        CCreature* other = FindCreature(((const u16*)(msg + 8))[i]);
+    for (u32 i = 0; i < *(const u32*)(msg + 4); i++) {
+        CCreature* other = FindCreature(((const u16*)msg)[i + 4]);
         if (other) {
             FloatText* text = &other->mFloatText;
             text->ShowColored(lbl_3_rodata_269C0, color);
         }
     }
 }
-#pragma pop
 
 extern "C" void fn_3_27AE8(CCreature* c, const u8* msg) {
     c->m3E = *(const u16*)(msg + 2);
