@@ -6,7 +6,27 @@
 // mCallRange join its fights. When it falls it shares its exp (and money)
 // among the players near it (message 0x26E) and may drop a box holding
 // what it stole. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: draft. Notes for the rest:
+// - V10C, V114, V120, V128, CanGuard, V70 and GetWatchers match exactly once
+//   they are const methods (SCreature.h; the original hoists the first load
+//   from this above the prologue stores, which MWCC only does for a const
+//   this), and RelationC6550 once its parameters are const pointers. Their
+//   mangled names are placeholders, so that is a header and symbols change.
+// - FaceTarget: the original keeps the watcher list in memory (store of 0,
+//   copy, reload); SCreatureList::operator[] returning a reference plus
+//   "SCreatureList list(0); list = GetWatchers(3);" gives ~98.5%. The
+//   "if (V4C()->IsActionBlocked()) return;" branch is still laid out
+//   differently (beq over a b); nested ifs, a combined condition, early
+//   returns and an inline helper did not change it.
+// - V90: the registers are the original's cycle shifted by 7 (alone); the
+//   declaration order here gives the right order, the starting register is
+//   still off. The 0x1F4 locals want team first in alone, id first on the
+//   server (as SAccountPlayer::SendAppear has it per module).
+// - ShareExp: the original reads the first mMoney through a base pointer
+//   (lwzx), ours folds the offset; Stats/StatsDirect swaps and a local for
+//   the value made it worse.
+// - SMonsterLeft, fn_2_C6D84: alone only, register swaps; the server copies
+//   are exact with this source.
 #include "game/MaxPlayers.h"
 #include "types.h"
 #include "game/HostRodata.h"
