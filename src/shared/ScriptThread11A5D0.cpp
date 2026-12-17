@@ -4,11 +4,20 @@
 // calls its handler through a member-function table. gScriptManager is the
 // running thread; beside it are a running flag and the jump buffer that
 // script errors longjmp to. Names are placeholders.
-// NONMATCHING: all functions are written; the remaining misses are mostly
-// the forms of value temporaries in the pop/store opcodes and the frame
-// layout of a few larger functions. The handler table is a member-pointer
-// array with an initializer, which MWCC fills in __sinit; that also makes
-// it address this file's statics from one base, as the original does.
+// NONMATCHING: all functions are written. The handler table is a
+// member-pointer array with an initializer, which MWCC fills in __sinit;
+// that also makes it address this file's statics from one base, as the
+// original does. Left (both copies):
+// - OpStoreArg, OpStoreLocal: the original keeps the default -1 store of v
+//   and pops straight into the v it passes to Set, as when v's address is
+//   taken; ours pops into a temporary. Tried: Pop returning a reference,
+//   an out-parameter Pop, PopValue in each form, copy-initialising v.
+// - OpStoreGlobal: the popped temporary is stored before the check.
+// - OpEnd: the original reloads mTop after the pop and computes top - top;
+//   ours folds it to 0. Tried = 0, a local, a stack pointer.
+// - PopArgCount: the copy loop addresses both slots as base + 0xC(reg);
+//   ours folds 0xC into an indexed load/store.
+// - ScriptCallAll, Unwind, FillArray: register or stack-slot order only.
 #include "types.h"
 
 extern "C" {
@@ -1233,7 +1242,8 @@ void ScriptCallAll(AmeThreadArray* threads, void* selfp, int argc, ScriptValue* 
     }
     SaveFrame(t);
     ScriptMemberRef ref;
-    if (!((ScriptInstanceView*)self)->mClass->FindVariableByName(ScriptValueString(&argv[0], t->mStrings), &ref)) {
+    const char* name = ScriptValueString(&argv[0], t->mStrings);
+    if (!((ScriptInstanceView*)self)->mClass->FindVariableByName(name, &ref)) {
         while (true) {
         }
     }
