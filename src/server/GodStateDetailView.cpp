@@ -2,9 +2,11 @@
 // scrolled after the cursor (or a picked creature), the creatures marked on
 // it, a count of the players there, and the way back to the world or
 // dungeon map. Names are placeholders.
-// NONMATCHING: PickNext (93%): register allocation only (the original
-// colours this/sound into r30/r31 and the slot walk's pointer into r3;
-// reordering the locals or the sound test does not move them).
+// NONMATCHING: PickNext (95%): register allocation only. The original
+// colours this/sound into r30/r31 (ours: r23/r24, the rest shifted up) and
+// the slot walk's pointer into r3. Declaring sc/v at the top fixes the
+// volatile registers but adds two pool registers; reordering the locals,
+// the sound test or the if/switch does not move this/sound.
 #include "types.h"
 #include "game/common.h"
 #include "game/GodState.h"
@@ -600,12 +602,12 @@ void GodStateDetailView::PickNext(u8 sound) {
         p.x = at.x;
         p.y = at.y - 0.3;
         SetTarget(&p, PickedValue());
+        ScreenPos* sc = &lbl_4_bss_695A4;
+        GodView* v = &lbl_4_bss_69588;
         sHasTarget = 1;
         sCursor = sTarget;
         FocusOn(mFocus);
         sHasTarget = 0;
-        ScreenPos* sc = &lbl_4_bss_695A4;
-        GodView* v = &lbl_4_bss_69588;
         ScrollToCursor(v, sc);
         if (sound && old != mPicked) {
             fn_80029A78(0x21A, 0x64, 0x40, 0, 0, 0);
