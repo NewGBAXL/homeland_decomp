@@ -6,11 +6,6 @@
 // the clients and passed on to the subclass. MonsterItem picks a monster's
 // drop by weight. Placeholder names.
 // NONMATCHING: what is left.
-// - fn_4_173B0/fn_4_174F0/fn_4_17328/WorldStateQuery13C: the original passes
-//   the code as an int (zero-extended only for WriteU8, not for OnPhenomenon
-//   or by the callers), so OnPhenomenon's code is likely an int; retyping it
-//   (header, SAbioBoxStable/Unstable and their symbols) makes the first three
-//   exact.
 // - Configure/TryOpen switch on the kind with no extsb: mKind (and the
 //   parameter) look unsigned, a header change.
 // - V90: the original keeps the look word in a register (a copy local does
@@ -294,8 +289,8 @@ u8 fn_4_1702C(SAbioBox* box, SCreature* by);
 void fn_4_17124(SAbioBox* box, SAccountPlayer* by, u16 score);
 u8 fn_4_17214(SAbioBox* box, SCreature* by, u16 amount);
 u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount);
-u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code);
-u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code);
+u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, int code);
+u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, int code);
 u8 fn_4_174F0(SAbioBox* box, SCreature* by, int kind, u16 amount, s16 power);
 }
 
@@ -417,7 +412,7 @@ extern "C" u8 fn_4_172A8(SAbioBox* box, SCreature* by, u16 amount) {
     return done;
 }
 
-extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
+extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, int code) {
     Phenomenon* p = new PhenomenonCondition(condition, 3);
     u8 done = fn_4_173B0(box, by, p, code);
     if (p) {
@@ -427,7 +422,7 @@ extern "C" u8 fn_4_17328(SAbioBox* box, SCreature* by, int condition, u8 code) {
 }
 
 // Applies a phenomenon to the opener and sends the result (0x275).
-extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, u8 code) {
+extern "C" u8 fn_4_173B0(SAbioBox* box, SCreature* by, Phenomenon* p, int code) {
     u8 done = 0;
     TechniqueMsg msg;
     if (p) {

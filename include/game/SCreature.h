@@ -1314,7 +1314,7 @@ public:
     virtual void OnItem(SCreature* by, int item, int result) = 0;   // slot 0x158
     virtual void OnSpawn(SCreature* by, SCreature* spawned) = 0;    // slot 0x15C
     virtual void OnScore(SCreature* by, u16 score) = 0;             // slot 0x160
-    virtual void OnPhenomenon(SCreature* by, u8 code, u8 done) = 0; // slot 0x164
+    virtual void OnPhenomenon(SCreature* by, int code, u8 done) = 0; // slot 0x164
     virtual int V168() = 0;                                         // slot 0x168
 
     void Init();
@@ -1343,7 +1343,7 @@ public:
     virtual void OnItem(SCreature* by, int item, int result);
     virtual void OnSpawn(SCreature* by, SCreature* spawned);
     virtual void OnScore(SCreature* by, u16 score);
-    virtual void OnPhenomenon(SCreature* by, u8 code, u8 done);
+    virtual void OnPhenomenon(SCreature* by, int code, u8 done);
     virtual int V168() { return 1; }
     void Close();
 
@@ -1364,7 +1364,7 @@ public:
     virtual void OnItem(SCreature* by, int item, int result);
     virtual void OnSpawn(SCreature* by, SCreature* spawned);
     virtual void OnScore(SCreature* by, u16 score);
-    virtual void OnPhenomenon(SCreature* by, u8 code, u8 done);
+    virtual void OnPhenomenon(SCreature* by, int code, u8 done);
     virtual int V168() { return 0; }
     void SetKind(int kind);
     void Vanish();

@@ -125,7 +125,7 @@ void SAbioBoxUnstable::OnScore(SCreature* by, u16 score) {
     Use();
 }
 
-void SAbioBoxUnstable::OnPhenomenon(SCreature* by, u8 code, u8 done) {
+void SAbioBoxUnstable::OnPhenomenon(SCreature* by, int code, u8 done) {
     if (done) {
         Use();
     }

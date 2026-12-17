@@ -87,7 +87,7 @@ void SAbioBoxStable::OnScore(SCreature* by, u16 score) {
     Close();
 }
 
-void SAbioBoxStable::OnPhenomenon(SCreature* by, u8 code, u8 done) {
+void SAbioBoxStable::OnPhenomenon(SCreature* by, int code, u8 done) {
     if (done) {
         Close();
     }
