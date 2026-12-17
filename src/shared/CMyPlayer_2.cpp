@@ -2192,7 +2192,7 @@ int ImbibeItem(BackpackOwner* owner, Item* item) {
         while (true) {
         }
     }
-    u16 id = owner->mId;
+    const u16 id = owner->mId;
     u16 target = id;
     u32 itemId = item->mNetId;
     if (NetMsgBegin(0x14B)) {
@@ -2238,7 +2238,7 @@ int DuplicateItem(BackpackOwner* owner, Item* item, Menu* menu) {
 extern "C" int fn_3_2F998(void* user, int choice) {
     if (choice == 1) {
         CMyPlayer* p = (CMyPlayer*)gLocalPlayer;
-        u16 id = p->mId;
+        const u16 id = p->mId;
         u32 item = p->mDuplicated;
         u16 target = id;
         if (NetMsgBegin(0x14B)) {
