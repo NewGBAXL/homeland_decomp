@@ -1,7 +1,13 @@
 // CCondition, the client's status conditions (client and alone): a
 // creature's conditions, the text that floats up when one starts or ends,
 // and the conditions' names. Placeholder names.
-// NONMATCHING: draft.
+// NONMATCHING: Play only (91%). The original copies amount to r0 with a
+// plain mr and sign-extends it at every use; ours extends once where n is
+// set, which frees r0 and shifts the registers of the whole table setup.
+// Writing (s8)n at the first compare and the first ItemFormat argument
+// reaches 98.5% (only that mr/extsb left), but those casts do nothing on an
+// s8, so they are not kept. An int copy with (s8) casts at each use, the
+// casts on amount itself, char, and moving lowered first all score lower.
 #include "types.h"
 #ifdef MODULE_ALONE
 #include "alone/CCondition.h"
@@ -116,6 +122,7 @@ struct ConditionText {
 // The text when a condition starts (the STR/AGI/INT changes with their
 // amount).
 void CCondition::Play(int id, int amount) {
+    s8 n = amount;
     ConditionText names[CONDITION_COUNT] = {
         {lbl_3_rodata_26CCC, 1}, {lbl_3_rodata_26CD0, 1}, {lbl_3_rodata_26CD4, 1}, {lbl_3_rodata_26CD8, 1},
         {lbl_3_rodata_26CDC, 1}, {"", 0},                 {lbl_3_rodata_26CE4, 1}, {lbl_3_rodata_26CE8, 1},
@@ -126,7 +133,6 @@ void CCondition::Play(int id, int amount) {
         {"", 0},                 {"", 0},                 {"", 0},
     };
     const char* lowered[3] = {lbl_3_rodata_26D18, lbl_3_rodata_26D1C, lbl_3_rodata_26D20};
-    s8 n = amount;
     if (id >= 13 && id <= 15) {
         char text[0x100];
         if (n >= 0) {
