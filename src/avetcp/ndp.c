@@ -1342,7 +1342,7 @@ s16 AT_NDP_SendNA(u8 *arg0, u8 *target, s32 flags, u8 *hdr, s32 ifno) {
             i = list->mCount;
             data = pend->mData;
             pend->mTotal = 0;
-            for (v = (IoVec *)(arg0 + i * 0xC); i != 0; i--, v--) {
+            for (v = (IoVec *)(arg0 + i * 0xC); i != 0; v--, i--) {
                 n = v->mLen;
                 pend->mTotal += n;
                 if (pend->mTotal > FIELD(tab, s16 *, 0x14)) {

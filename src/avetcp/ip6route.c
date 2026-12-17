@@ -598,7 +598,8 @@ s32 AT_IP6_RouteIer(s16 idx, u32 event, u8 *info) {
     if (idx < 0 || idx >= st->mIfCount) {
         return -0x10A;
     }
-    ifp = &st->mIfs[idx];
+    ifp = st->mIfs;
+    ifp += idx;
     if (ifp->mState != 1) {
         return -2;
     }

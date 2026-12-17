@@ -387,7 +387,8 @@ s32 go_dial(u8 *arg0) {
     pos = 0;
     while ((*CFG_TMPL(g))[pos] != 0) {
         k = 0;
-        key = &CFG_KEYS[k];
+        key = CFG_KEYS;
+        key += k;
         while (*key != NULL) {
             if (AT_strncmp(*key, *CFG_TMPL(g) + pos, AT_strlen(*key)) == 0) {
                 break;

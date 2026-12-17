@@ -445,7 +445,8 @@ void AT_SendMessage(u32 id, void *data, u32 len) {
             }
         }
         if (i < 32) {
-            msg = &b->mSlots[i];
+            msg = b->mSlots;
+            msg += i;
             p->mMboxes[n].mSlots[i].mUsed = 1;
             AT_memcpy(msg->mData, data, len);
             OSSendMessage(b->mQueue, msg, 0);

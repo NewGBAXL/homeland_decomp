@@ -627,7 +627,7 @@ s16 AT_IP4_RouteAdd(u32 arg0, u32 arg1, u32 arg2, s16 arg3, u8 arg4, u16 arg5) {
     }
     e = *(u8 **)(t + 8);
     slot = NULL;
-    for (i = 0; i < *(s16 *)t; i++, e += 0x14) {
+    for (i = 0; i < *(s16 *)t; e += 0x14, i++) {
         if (*(u16 *)e & 1) {
             if (*(u32 *)(e + 4) == arg0 && (arg0 != 0 || arg1 != 0 || arg2 != 0 || arg4 != 1)) {
                 return -2;

@@ -160,7 +160,8 @@ s16 AT_UDP_Send(s16 n, IoList* list, AveAddr* from, AveAddr* to, u16 port, AveAd
     if (n < 0 || n >= gUdp.mCount) {
         return -4;
     }
-    u = &gUdp.mUcbs[n];
+    u = gUdp.mUcbs;
+    u += n;
     if (u->mUsed == 0) {
         return -4;
     }

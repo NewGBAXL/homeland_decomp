@@ -1413,14 +1413,14 @@ void AT_DNS_CallUser(DnsQuery* q, s32 irq) {
         if (r->mCallback == 0) {
             if (irq != 0) {
                 DISABLE();
-                if (q->mWait != -1) {
+                if (q->mWait != 0xFFFFFFFF) {
                     AT_WakeUpTask(q->mWait);
                     q->mWait = -1;
                 }
                 ENABLE();
                 return;
             }
-            if (q->mWait != -1) {
+            if (q->mWait != 0xFFFFFFFF) {
                 AT_WakeUpTask(q->mWait);
                 q->mWait = -1;
                 return;
@@ -1449,14 +1449,14 @@ void AT_DNS_CallUser(DnsQuery* q, s32 irq) {
         if (v->mCallback == 0) {
             if (irq != 0) {
                 DISABLE();
-                if (q->mWait != -1) {
+                if (q->mWait != 0xFFFFFFFF) {
                     AT_WakeUpTask(q->mWait);
                     q->mWait = -1;
                 }
                 ENABLE();
                 return;
             }
-            if (q->mWait != -1) {
+            if (q->mWait != 0xFFFFFFFF) {
                 AT_WakeUpTask(q->mWait);
                 q->mWait = -1;
                 return;

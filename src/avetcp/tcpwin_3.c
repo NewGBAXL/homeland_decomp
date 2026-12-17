@@ -310,7 +310,8 @@ s32 AT_TCP_PutRecvWindowDisorder(IoList *list, u16 off, Tcb *t, TcpSeqHdr *seg) 
             }
             for (k = 1; k <= last; k++) {
                 if ((s32)(start - t->mOoo[k].mStart) <= 0) {
-                    r = &t->mOoo[k - 1];
+                    r = t->mOoo;
+                    r += k - 1;
                     if ((s32)(start - r->mEnd) <= 0) {
                         d = end - r->mEnd;
                         if (d < 0) {
@@ -326,7 +327,8 @@ s32 AT_TCP_PutRecvWindowDisorder(IoList *list, u16 off, Tcb *t, TcpSeqHdr *seg) 
                 }
             }
             if (k == t->mOooCount + 1) {
-                r = &t->mOoo[k - 1];
+                r = t->mOoo;
+                r += k - 1;
                 if ((s32)(start - r->mEnd) <= 0) {
                     d = end - r->mEnd;
                     if (d < 0) {
@@ -544,7 +546,7 @@ s32 AT_TCP_FreeSendWindow(u32 n, Tcb *t) {
             v = t->mSegs;
             t->mSendRead = t->mSendWrite;
             t->mSegBytes -= n;
-            for (i = 0; (u32)i < t->mSegCount && n != 0; v++, i++) {
+            for (i = 0; (u32)i < t->mSegCount && n != 0; i++, v++) {
                 len = v->mLen;
                 if (n >= (u32)len) {
                     v->mLen = 0;
@@ -750,7 +752,7 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
     } else {
         off -= cnt;
         p = t->mSegs;
-        for (k = 0; k < t->mSegCount; k++, p++) {
+        for (k = 0; k < t->mSegCount; p++, k++) {
             if (off < p->mLen) {
                 out->mCount = 1;
                 first = k;
@@ -803,7 +805,7 @@ s32 AT_TCP_GetSendWindow(u32 off, u32 len, IoList* out, Tcb* t) {
     }
 
     p = &t->mSegs[i = 0];
-    for (; i < t->mSegCount; i++, p++) {
+    for (; i < t->mSegCount; p++, i++) {
         if (len <= p->mLen) {
             out->mCount = 1;
             AT_memcpy(&out->mVecs[0].mCur, &p->mCur, 8);

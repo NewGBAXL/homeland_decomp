@@ -237,7 +237,7 @@ s16 lcp_request(u8 *arg0, u8 *arg1, s32 arg2) {
     if (res == 3) {
         if (self[6] != 0) {
             p = lcp_option_length + 1;
-            for (i = 1; i <= 8; i++, p++) {
+            for (i = 1; i <= 8; p++, i++) {
                 if (mask & (1 << i)) {
                     lcp_option(&out, st + 0x50, i, *p, 0);
                 }

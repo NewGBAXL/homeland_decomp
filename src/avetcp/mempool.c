@@ -626,7 +626,7 @@ s32 AT_MP_Free(u8 *ref) {
     } else {
         j = k + 1;
     }
-    for (i = j - 1; i >= 0; i--, j--) {
+    for (i = j - 1; i >= 0; j--, i--) {
         if (b->mSlot[i].mState == 0) {
             b->mSlot[i].mState = -1;
             b->mSlot[j].mState = 0;

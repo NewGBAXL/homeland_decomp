@@ -695,7 +695,7 @@ void AT_TCP_SackdUpdate(u8 *arg0, u8 *arg1, u8 *arg2, s16 count) {
         b->mAckEnd = h->mAck;
     }
 
-    for (r = (TcbRange *)arg2, n = 0; n < count; r++, n++) {
+    for (r = (TcbRange *)arg2, n = 0; n < count; n++, r++) {
         end = r->mEnd;
         start = r->mStart;
         if ((s32)(start - end) >= 0) {

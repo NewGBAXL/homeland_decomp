@@ -277,7 +277,7 @@ s32 AT_IP4_Recv(IpHdr *pkt, s16 len, s16 ifno) {
     }
     ip = (IpState *) AT_Ip4Param;
     e = ip->mRaw;
-    for (i = 0; i < ip->mRawCount; i++, e++) {
+    for (i = 0; i < ip->mRawCount; e++, i++) {
         if (e->mUsed == 1 && (e->mAddr == 0 || e->mAddr == *(u32 *) from.mAddr) && e->mProto == pkt->mProto &&
             e->mCallback != 0) {
             AT_API_Ip4Recv(list, *(u32 *) from.mAddr, *(u32 *) to.mAddr, e->mCallback, i);
