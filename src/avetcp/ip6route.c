@@ -93,7 +93,7 @@ s16 AT_IP6_AutoAlias();
 s16 AT_IP6_IfUp(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4);
 s32 AT_IP6_IsReachable(u8 *arg0, s32 arg1);
 u8 *AT_IP6_RouteSearch(u8 *arg0, s32 arg1);
-s16 AT_IP6_RouteAdd(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5);
+s16 AT_IP6_RouteAdd(u8 *addr, s16 plen, u8 *gw, s16 ifn, s16 kind, s16 origin);
 s16 AT_IP6_NeedRD(s32 n);
 s32 AT_IP6_NeedND(s32 n);
 s16 AT_IP6_IsMyAddr(s32 arg0);
@@ -577,7 +577,7 @@ loop_29:
     case 5:
         if (var_r3 == 1) {
             AT_memset(&sp5C, 0, 0x10);
-            AT_IP6_RouteAdd((s32)((u8*)&sp5C), (s16)(0), (u8 *)(FIELD_B(arg2, s32 **, 0)), (s16)(arg0), (s16)(2), (s16)(4));
+            AT_IP6_RouteAdd((u8 *)&sp5C, (s16)(0), (u8 *)(FIELD_B(arg2, s32 **, 0)), (s16)(arg0), (s16)(2), (s16)(4));
         }
         break;
     case 6:
@@ -666,7 +666,7 @@ block_76:
                     goto loop_77;
                 }
             }
-            AT_IP6_RouteAdd((s32)((u8*)&sp5C), (s16)(0), (u8 *)((s32 *) FIELD_B(arg2, s16 *, 4)), (s16)(arg0), (s16)(2), (s16)(4));
+            AT_IP6_RouteAdd((u8 *)&sp5C, (s16)(0), (u8 *)((s32 *) FIELD_B(arg2, s16 *, 4)), (s16)(arg0), (s16)(2), (s16)(4));
         }
         break;
     case 9:
@@ -755,7 +755,7 @@ block_116:
                     goto loop_117;
                 }
             }
-            AT_IP6_RouteAdd((s32)(FIELD_B(arg2, s32 **, 0)), (s16)(0x80), (u8 *)(FIELD_B(arg2, s32 **, 0xC)), (s16)(arg0), (s16)(3), (s16)(4));
+            AT_IP6_RouteAdd((u8 *)(FIELD_B(arg2, s32 **, 0)), (s16)(0x80), (u8 *)(FIELD_B(arg2, s32 **, 0xC)), (s16)(arg0), (s16)(3), (s16)(4));
         }
         break;
     case 12:
@@ -1438,7 +1438,7 @@ loop_57:
         AT_memcpy(&sp44, FIELD(AT_Ip6RouteParam, s16 **, 0x1C) + 4, 0x10);
         var_r0_3 = 1;
     }
-    if ((var_r0_3 == 0) || (var_r22 = AT_IP6_RouteAdd((s32)((u8*)&sp54), (s16)(0x80), (u8 *)((u8*)&sp44), (s16)(0), (s16)(3), (s16)(1)), ((var_r22 < 0) == 0))) {
+    if ((var_r0_3 == 0) || (var_r22 = AT_IP6_RouteAdd((u8 *)&sp54, (s16)(0x80), (u8 *)((u8*)&sp44), (s16)(0), (s16)(3), (s16)(1)), ((var_r22 < 0) == 0))) {
         temp_r3_5 = AT_IP6_RouteSearch((u8 *)((u8*)&sp54), (s32)((u8*)&sp54));
         if ((temp_r3_5 != NULL) && ((s16) FIELD(temp_r3_5, s16 *, 0x28) == (s16) FIELD(arg0, s16 *, 4))) {
             if ((s16) FIELD(temp_r3_5, s16 *, 6) == arg1) {
@@ -1446,7 +1446,7 @@ loop_57:
             }
             goto block_92;
         }
-        var_r22 = AT_IP6_RouteAdd((s32)((u8*)&sp54), (s16)(FIELD(arg0, s16 *, 4)), (u8 *)((u8*)&sp54), (s16)(arg1), (s16)(var_r21_2), (s16)(1));
+        var_r22 = AT_IP6_RouteAdd((u8 *)&sp54, (s16)(FIELD(arg0, s16 *, 4)), (u8 *)((u8*)&sp54), (s16)(arg1), (s16)(var_r21_2), (s16)(1));
         if (var_r22 >= 0) {
 block_72:
             AT_IP6_GetSolicited((u8 *)((u8*)&sp34), (u8 *)((u8*)&sp54));
@@ -1659,8 +1659,8 @@ block_12:
             AT_memcpy(&sp4C, FIELD(gb, s16 **, 0x1C) + 4, 0x10);
             var_r23 = 1;
         }
-        if ((var_r23 == 0) || (var_r26 = AT_IP6_RouteAdd((s32)((u8*)&sp5C), (s16)(0x80), (u8 *)((u8*)&sp4C), (s16)(0), (s16)(3), (s16)(1)), ((var_r26 < 0) == 0))) {
-            var_r26 = AT_IP6_RouteAdd((s32)((u8*)&sp5C), (s16)(arg1), (u8 *)((u8*)&sp5C), (s16)(arg3), (s16)(var_r25), (s16)(1));
+        if ((var_r23 == 0) || (var_r26 = AT_IP6_RouteAdd((u8 *)&sp5C, (s16)(0x80), (u8 *)((u8*)&sp4C), (s16)(0), (s16)(3), (s16)(1)), ((var_r26 < 0) == 0))) {
+            var_r26 = AT_IP6_RouteAdd((u8 *)&sp5C, (s16)(arg1), (u8 *)((u8*)&sp5C), (s16)(arg3), (s16)(var_r25), (s16)(1));
             if (var_r26 >= 0) {
                 goto block_33;
             }
@@ -1668,7 +1668,7 @@ block_12:
         }
         goto block_74;
     }
-    var_r26 = AT_IP6_RouteAdd((s32)((u8*)&sp5C), (s16)(arg1), (u8 *)((u8*)&sp5C), (s16)(arg3), (s16)(var_r25), (s16)(1));
+    var_r26 = AT_IP6_RouteAdd((u8 *)&sp5C, (s16)(arg1), (u8 *)((u8*)&sp5C), (s16)(arg3), (s16)(var_r25), (s16)(1));
     if (var_r26 >= 0) {
 block_33:
         AT_IP6_GetAllNode((u8 *)((u8*)&sp3C), (s8)(1));
@@ -1789,14 +1789,15 @@ s32 AT_IP6_IsReachable(u8 *arg0, s32 arg1) {
 typedef struct {
     s16 mUsed;      /* 0x00 */
     s16 mType;      /* 0x02: 1 on-link, 2 router, 3 host */
-    u8 pad4[2];
+    s16 mOrigin;    /* 0x04: 1..4 */
     s16 mIf;        /* 0x06 */
     u8 mAddr[0x20]; /* 0x08 */
     s16 mPrefix;    /* 0x28 */
 } Rt6Ent;
 typedef struct {
     s16 mCount;     /* 0x00 */
-    u8 pad2[0x18 - 2];
+    s16 mNumIf;     /* 0x02 */
+    u8 pad4[0x18 - 4];
     Rt6Ent *mRoutes; /* 0x18 */
 } Rt6Glob;
 
@@ -1889,91 +1890,65 @@ u8 *AT_IP6_RouteSearch(u8 *dst, s32 ifp) {
 
 
 
-s16 AT_IP6_RouteAdd(s32 arg0, s16 arg1, u8 *arg2, s16 arg3, s16 arg4, s16 arg5) {
-    u8 sp1C;
-    s16 var_r0;
-    s16 var_r0_2;
-    s16 var_r0_3;
-    s16 var_r29;
-    s32 temp_r3;
-    s32 temp_r3_2;
-    u8 *var_r27;
-    u8 *var_r28;
+/* memcmp's sign as -1, 0 or 1. */
+static inline s16 Ip6Cmp(const void *a, const void *b) {
+    s32 r = AT_memcmp(a, b, 16);
 
-    if ((arg1 < 0) || (arg1 > 0x80)) {
+    if (r < 0) {
+        return -1;
+    } else if (r > 0) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Adds the route to addr/plen through gw on interface ifn. A route to
+ * the same network is refused (-2), except a link-local one through
+ * another gateway. -0x108: the table is full. */
+s16 AT_IP6_RouteAdd(u8 *addr, s16 plen, u8 *gw, s16 ifn, s16 kind, s16 origin) {
+    Rt6Glob *st = (Rt6Glob *)AT_Ip6RouteParam;
+    u8 net[16];
+    s16 i;
+    Rt6Ent *e;
+    Rt6Ent *free;
+
+    if (plen < 0 || plen > 128) {
         return -2;
     }
-    if ((arg3 < 0) || (arg3 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 2))) {
+    if (ifn < 0 || ifn >= st->mNumIf) {
         return -2;
     }
-    if ((arg4 != 1) && (arg4 != 2) && (arg4 != 3) && (arg4 != 0)) {
+    if (kind != 1 && kind != 2 && kind != 3 && kind != 0) {
         return -2;
     }
-    if ((arg5 != 1) && (arg5 != 2) && (arg5 != 3) && (arg5 != 4)) {
+    if (origin != 1 && origin != 2 && origin != 3 && origin != 4) {
         return -2;
     }
-    AT_IP6_MakeNetAddr((u8 *)((u8*)&sp1C), (s16)(arg1), (u8 *)(arg0));
-    var_r28 = FIELD(AT_Ip6RouteParam, u8 **, 0x18);
-    var_r27 = NULL;
-    var_r29 = 0;
-loop_41:
-    if (var_r29 >= (s16) FIELD(AT_Ip6RouteParam, s16 *, 0)) {
-        goto block_42;
-    }
-    if ((s16) FIELD(var_r28, s16 *, 0) == 1) {
-        if ((s16) FIELD(var_r28, s16 *, 0x28) == arg1) {
-            temp_r3 = AT_memcmp(var_r28 + 8, &sp1C, 0x10);
-            if (temp_r3 < 0) {
-                var_r0 = -1;
-            } else if (temp_r3 > 0) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 0;
-            }
-            if (var_r0 == 0) {
-                if (sp1C != 0xFE) {
-                    var_r0_2 = 0;
-                } else if (!(((u8*)&sp1C)[1] & 0x80) || (((u8*)&sp1C)[1] & 0x40)) {
-                    var_r0_2 = 0;
-                } else {
-                    var_r0_2 = 1;
+    AT_IP6_MakeNetAddr(net, plen, addr);
+    e = st->mRoutes;
+    free = NULL;
+    for (i = 0; i < st->mCount; i++, e++) {
+        if (e->mUsed == 1) {
+            if (e->mPrefix == plen && Ip6Cmp(e->mAddr, net) == 0) {
+                if (!Rt6IsLinkLocal(net) || Ip6Cmp(e->mAddr + 16, gw) == 0) {
+                    return -2;
                 }
-                if (var_r0_2 != 0) {
-                    temp_r3_2 = AT_memcmp(var_r28 + 0x18, arg2, 0x10);
-                    if (temp_r3_2 < 0) {
-                        var_r0_3 = -1;
-                    } else if (temp_r3_2 > 0) {
-                        var_r0_3 = 1;
-                    } else {
-                        var_r0_3 = 0;
-                    }
-                    if (var_r0_3 == 0) {
-                        goto block_38;
-                    }
-                    goto block_40;
-                }
-block_38:
-                return -2;
             }
-            goto block_40;
+        } else {
+            free = e;
+            break;
         }
-block_40:
-        var_r29 += 1;
-        var_r28 += 0x2A;
-        goto loop_41;
     }
-    var_r27 = var_r28;
-block_42:
-    if (var_r27 == NULL) {
+    if (free == NULL) {
         return -0x108;
     }
-    FIELD(var_r27, s16 *, 0) = 1;
-    AT_memcpy(var_r27 + 8, &sp1C, 0x10);
-    AT_memcpy(var_r27 + 0x18, arg2, 0x10);
-    FIELD(var_r27, s16 *, 2) = arg4;
-    FIELD(var_r27, s16 *, 4) = arg5;
-    FIELD(var_r27, s16 *, 0x28) = arg1;
-    FIELD(var_r27, s16 *, 6) = arg3;
+    free->mUsed = 1;
+    AT_memcpy(free->mAddr, net, 16);
+    AT_memcpy(free->mAddr + 16, gw, 16);
+    free->mType = kind;
+    free->mOrigin = origin;
+    free->mPrefix = plen;
+    free->mIf = ifn;
     return 0;
 }
 
@@ -2723,99 +2698,53 @@ s16 AT_IP6_AddrCmp(s32 a, s32 b) {
 
 
 
-void AT_IP6_MakeNetAddr(u8 *arg0, s16 arg1, u8 *arg2) {
-    s16 temp_r6;
-    s16 var_r4;
-    s16 var_r7;
-    u8 *var_r3;
-    u8 *var_r5;
-    u8 temp_r0;
-    u8 temp_r6_2;
+/* Writes to net the first plen bits of the IPv6 address addr, the rest
+ * zero (plen 0..128). */
+void AT_IP6_MakeNetAddr(u8 *net, s16 plen, u8 *addr) {
+    s16 n;
+    s16 i;
+    s16 bits;
 
-    var_r3 = arg0;
-    var_r5 = arg2;
-    if (arg1 >= 0) {
-        if (arg1 > 0x80) {
-            return;
-        }
-        var_r4 = (s16) (arg1 / 8);
-        temp_r6 = arg1 % 8;
-        var_r7 = 0;
-        if (var_r4 > 0) {
-            if (var_r4 > 8) {
-loop_7:
-                if (var_r7 < (s16) (var_r4 - 8)) {
-                    var_r7 += 8;
-                    FIELD(var_r3, u8 *, 0) = FIELD(var_r5, u8 *, 0);
-                    FIELD(var_r3, u8 *, 1) = (u8) FIELD(var_r5, u8 *, 1);
-                    FIELD(var_r3, u8 *, 2) = (u8) FIELD(var_r5, u8 *, 2);
-                    FIELD(var_r3, u8 *, 3) = (u8) FIELD(var_r5, u8 *, 3);
-                    FIELD(var_r3, u8 *, 4) = (u8) FIELD(var_r5, u8 *, 4);
-                    FIELD(var_r3, u8 *, 5) = (u8) FIELD(var_r5, u8 *, 5);
-                    FIELD(var_r3, u8 *, 6) = (u8) FIELD(var_r5, u8 *, 6);
-                    temp_r6_2 = FIELD(var_r5, u8 *, 7);
-                    var_r5 += 8;
-                    FIELD(var_r3, u8 *, 7) = temp_r6_2;
-                    var_r3 += 8;
-                    goto loop_7;
-                }
-            }
-loop_10:
-            if (var_r7 < var_r4) {
-                temp_r0 = *var_r5;
-                var_r5 += 1;
-                var_r7 += 1;
-                *var_r3 = temp_r0;
-                var_r3 += 1;
-                goto loop_10;
-            }
-        }
-        if ((u32) temp_r6 <= 7U) {
-            switch (temp_r6) {
-            case 7:
-                var_r4 += 1;
-                *var_r3 = *var_r5 & 0xFE;
-                var_r3 += 1;
-                break;
-            case 6:
-                var_r4 += 1;
-                *var_r3 = *var_r5 & 0xFC;
-                var_r3 += 1;
-                break;
-            case 5:
-                var_r4 += 1;
-                *var_r3 = *var_r5 & 0xF8;
-                var_r3 += 1;
-                break;
-            case 4:
-                var_r4 += 1;
-                *var_r3 = *var_r5 & 0xF0;
-                var_r3 += 1;
-                break;
-            case 3:
-                var_r4 += 1;
-                *var_r3 = *var_r5 & 0xE0;
-                var_r3 += 1;
-                break;
-            case 2:
-                var_r4 += 1;
-                *var_r3 = *var_r5 & 0xC0;
-                var_r3 += 1;
-                break;
-            case 1:
-                var_r4 += 1;
-                *var_r3 = *var_r5 & 0x80;
-                var_r3 += 1;
-                break;
-            }
-        }
-loop_22:
-        if (var_r4 < 0x10) {
-            *var_r3 = 0;
-            var_r3 += 1;
-            var_r4 += 1;
-            goto loop_22;
-        }
+    if (plen < 0 || plen > 128) {
+        return;
+    }
+    n = plen / 8;
+    bits = plen % 8;
+    for (i = 0; i < n; i++) {
+        *net++ = *addr++;
+    }
+    switch (bits) {
+    case 7:
+        n++;
+        *net++ = *addr & 0xFE;
+        break;
+    case 6:
+        n++;
+        *net++ = *addr & 0xFC;
+        break;
+    case 5:
+        n++;
+        *net++ = *addr & 0xF8;
+        break;
+    case 4:
+        n++;
+        *net++ = *addr & 0xF0;
+        break;
+    case 3:
+        n++;
+        *net++ = *addr & 0xE0;
+        break;
+    case 2:
+        n++;
+        *net++ = *addr & 0xC0;
+        break;
+    case 1:
+        n++;
+        *net++ = *addr & 0x80;
+        break;
+    }
+    for (; n < 16; n++) {
+        *net++ = 0;
     }
 }
 
