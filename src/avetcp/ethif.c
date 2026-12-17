@@ -292,11 +292,15 @@ void module_terminate(EtherIf* e) {
 
 
 /* Starts: the adapter, its MAC and multicast addresses, the queues, the
- * send thread and the link poll. */
+ * send thread and the link poll.
+ * NONMATCHING (97%): q's address goes through a scratch register
+ * (addi r4,r4,0; addi r31,r4,0) where the original builds it in r31, and
+ * the constant 1 at the end sits in r7, not r6. */
 s16 module_initialize(EtherIf* e) {
+    EtherQueues* q = &gEthQ;
     s16 result;
-    s32 i;
     EtherMulti* m;
+    s32 i;
 
     if (gModuleInitFlag == 1) {
         return 0;
@@ -327,9 +331,9 @@ s16 module_initialize(EtherIf* e) {
     if (AT_GC_BufferInit() < 0) {
         return -1;
     }
-    OSInitMessageQueue(&gEthQ.mSendQ, gEthQ.mSendMsgs, 0x800);
-    OSInitMessageQueue(&gEthQ.mRecvQ, gEthQ.mRecvMsgs, 0x800);
-    OSInitMessageQueue(&gEthQ.mDoneQ, gEthQ.mDoneMsgs, 0xA);
+    OSInitMessageQueue(&q->mSendQ, q->mSendMsgs, 0x800);
+    OSInitMessageQueue(&q->mRecvQ, q->mRecvMsgs, 0x800);
+    OSInitMessageQueue(&q->mDoneQ, q->mDoneMsgs, 0xA);
     if (AT_CreateTask(ether_send_thread, &gSendThreadId) < 0) {
         return -1;
     }
