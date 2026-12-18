@@ -21,8 +21,7 @@ OUT = os.path.join(ROOT, "docs", "code_index.md")
 EXTS = (".c", ".cpp", ".inc")
 # Directories that are imported libraries: listed by count only.
 LIBS = {"MSL_C", "Runtime.PPCEABI.H", "TRK_MINNOW_DOLPHIN", "dolphin", "musyx", "linkall"}
-ORDER = ["shared", "game", "alone", "client", "server", "start", "avetcp", "eth", "mdm",
-         "netcfg", "hvqm4"]
+ORDER = ["shared", "game", "alone", "client", "server", "start", "avetcp", "hvqm4"]
 DIR_NOTE = {
     "shared": "Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).",
     "game": "main.dol's game code: the engine the RELs run on.",
@@ -31,9 +30,6 @@ DIR_NOTE = {
     "server": "server.rel only (the built-in host and the god view).",
     "start": "start.rel: boot, title and the save-file screens.",
     "avetcp": "The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.",
-    "eth": "The broadband adapter driver (main.dol).",
-    "mdm": "The modem driver (main.dol).",
-    "netcfg": "Reading the system's network configuration (main.dol).",
     "hvqm4": "The HVQM4 movie player (start.rel).",
 }
 

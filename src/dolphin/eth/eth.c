@@ -13,7 +13,7 @@
  * nothing calls (PhyRead, ETHGetNWAYMode, ETHGetStatus, ...). */
 #include <string.h>
 
-#include <eth/eth.h>
+#include <dolphin/eth/eth.h>
 #include <dolphin/exi.h>
 #include <dolphin/hw_regs.h>
 #include <dolphin/os.h>

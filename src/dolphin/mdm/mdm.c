@@ -17,7 +17,7 @@
 
 #include <dolphin/exi.h>
 #include <dolphin/os.h>
-#include <mdm/mdm.h>
+#include <dolphin/mdm/mdm.h>
 
 #include "types.h"
 

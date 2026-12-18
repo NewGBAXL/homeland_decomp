@@ -1911,17 +1911,17 @@ dolphin/texPalette/texPalette.c:
 dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x8006CDC8 end:0x8006CDF8
 
-netcfg/NETCFG.c:
+dolphin/netcfg/NETCFG.c:
 	.text       start:0x8006CDF8 end:0x8006D228
 	.data       start:0x80175B68 end:0x80175BB0
 	.bss        start:0x80488478 end:0x80488640
 	.sdata      start:0x804D6A60 end:0x804D6A78
 	.sbss       start:0x804D89F8 end:0x804D8A00
 
-netcfg/NETCFGBba.c:
+dolphin/netcfg/NETCFGBba.c:
 	.text       start:0x8006D228 end:0x8006D534
 
-netcfg/NETCFGEtc.c:
+dolphin/netcfg/NETCFGEtc.c:
 	.text       start:0x8006D534 end:0x8006D98C
 	.rodata     start:0x800F4F28 end:0x800F5328
 	.data       start:0x80175BB0 end:0x80175BC0
@@ -2270,7 +2270,7 @@ avetcp/at_debug.c:
 	.text       start:0x800A58C0 end:0x800A5970
 	.sbss       start:0x804D8CF8 end:0x804D8D48
 
-mdm/mdm.c:
+dolphin/mdm/mdm.c:
 	.text       start:0x800A5970 end:0x800A8364
 	.rodata     start:0x800F57F0 end:0x800F5838
 	.data       start:0x801765C0 end:0x801766B8
@@ -2278,7 +2278,7 @@ mdm/mdm.c:
 	.sdata      start:0x804D6B08 end:0x804D6C68
 	.sbss       start:0x804D8D48 end:0x804D8D68
 
-eth/eth.c:
+dolphin/eth/eth.c:
 	.text       start:0x800A8364 end:0x800AC970
 	.data       start:0x801766B8 end:0x80176730
 	.bss        start:0x804A92A0 end:0x804A9EE0

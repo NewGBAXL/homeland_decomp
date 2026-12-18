@@ -1,7 +1,7 @@
 /* Dolphin SDK NETCFG, the network settings library (Aug 2004). It reads the
  * "__NETCONFIG.INF" memory card file that the system's network setup disc
  * writes. No public header: the names are descriptive, taken from what each
- * function reads (see src/netcfg/NETCFG.c). */
+ * function reads (see src/dolphin/netcfg/NETCFG.c). */
 #ifndef _NETCFG_NETCFG_H_
 #define _NETCFG_NETCFG_H_
 

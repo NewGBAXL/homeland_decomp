@@ -8,7 +8,7 @@
 #include <string.h>
 
 #include <dolphin/os.h>
-#include <netcfg/netcfg.h>
+#include <dolphin/netcfg/netcfg.h>
 
 const char* __NETCFGVersion = "<< Dolphin SDK - NETCFG\trelease build: Aug  2 2004 09:58:44 (0x2301) >>";
 

@@ -1,5 +1,5 @@
 /* Dolphin SDK MDM, the modem adapter driver (Aug 2004). No public header
- * (see src/mdm/mdm.c). */
+ * (see src/dolphin/mdm/mdm.c). */
 #ifndef _MDM_MDM_H_
 #define _MDM_MDM_H_
 

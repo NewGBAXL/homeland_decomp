@@ -704,7 +704,7 @@ config.libs += [
         "cflags": [*cflags_dolphin, "-inline noauto", "-char signed"],
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "mdm/mdm.c"),
+            Object(NonMatching, "dolphin/mdm/mdm.c"),
         ],
     },
     {
@@ -713,9 +713,9 @@ config.libs += [
         "cflags": cflags_dolphin,
         "progress_category": "sdk",
         "objects": [
-            Object(Matching, "netcfg/NETCFG.c"),
-            Object(Matching, "netcfg/NETCFGBba.c"),
-            Object(NonMatching, "netcfg/NETCFGEtc.c"),
+            Object(Matching, "dolphin/netcfg/NETCFG.c"),
+            Object(Matching, "dolphin/netcfg/NETCFGBba.c"),
+            Object(NonMatching, "dolphin/netcfg/NETCFGEtc.c"),
         ],
     },
     {
@@ -724,7 +724,7 @@ config.libs += [
         "cflags": cflags_dolphin,
         "progress_category": "sdk",
         "objects": [
-            Object(Matching, "eth/eth.c"),
+            Object(Matching, "dolphin/eth/eth.c"),
         ],
     },
 ]

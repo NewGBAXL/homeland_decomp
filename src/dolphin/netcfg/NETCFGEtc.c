@@ -2,7 +2,7 @@
  * functions are AVE-TCP's (src/avetcp/ppp_md5.c). */
 #include <string.h>
 
-#include <netcfg/netcfg.h>
+#include <dolphin/netcfg/netcfg.h>
 
 /* AVE-TCP's MD5: init, update, final. */
 void MD5Init(u8* ctx);

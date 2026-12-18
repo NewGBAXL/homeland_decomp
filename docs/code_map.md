@@ -76,7 +76,7 @@ its unit; the server's copy sits at another address, which the header comment gi
 | Sound | `sound.cpp` (sound groups on MusyX), `sound_3d.cpp` (positional effects), `bgm_track.cpp` to `bgm_stream.cpp` (streamed music) | MusyX itself is in `src/musyx/` ([musyx.md](musyx.md)). |
 | Save data | `system_save.cpp` (system save data), `save_buffer.cpp` (the save buffer), `memory_card.cpp` and `memory_card_driver.cpp` (memory card), `MemoryCardStateCreate.cpp` to `MemoryCardStateNetConfigLoad.cpp` (one `MemoryCardState*` per operation) | |
 | Maths | `angle.cpp`, `vec2.cpp` and `vec_helpers.cpp` (vectors), `catmull_rom.cpp` (splines), `random.cpp` (random numbers), `color.cpp` (colours) | |
-| Network settings | `net_settings.cpp`, `net_constants.cpp`, `src/netcfg/` | The stack itself is under Network, below. |
+| Network settings | `net_settings.cpp`, `net_constants.cpp`, `src/dolphin/netcfg/` | The stack itself is under Network, below. |
 
 ### Creatures (`src/shared/`)
 
@@ -155,7 +155,7 @@ Zones and events run scripts compiled to bytecode: the CNDY event scripts in `al
 The layers, from the bottom up. [NETWORK.md](NETWORK.md) describes them, and
 [PROTOCOL_PS.md](PROTOCOL_PS.md) lists the messages.
 
-1. Drivers: `src/eth/` (broadband adapter) and `src/mdm/` (modem).
+1. Drivers: `src/dolphin/eth/` (broadband adapter) and `src/dolphin/mdm/` (modem).
 2. `src/avetcp/`: the TCP/IP stack, including PPP, DHCP and DNS ([avetcp.md](avetcp.md)).
 3. `mps*.cpp` and `mt*.cpp` in `src/shared/`: the game's network library. `mpsNetwork.cpp`
    brings the network up, `mpsCipherManager.cpp` encrypts, and the `mtStream*` files read and

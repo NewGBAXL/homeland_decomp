@@ -5,8 +5,8 @@ ACCESS's AVE-TCP/IP stack from Nintendo's GameCube Network SDK
 0x80071F20–0x800A5970 (211 KB, 768 functions). It has TCP/UDP, PPP, DNS,
 DHCP, a dial-script interpreter ("dix") and IPv6. There is no public
 source. The SDK MDM and ETH code that follows it (0x800A5970–0x800AC970) is not
-covered here: it is src/eth/eth.c (Matching) and src/mdm/mdm.c (99.8%), with
-include/eth/eth.h (host lane, 9aea23ae). ether.c calls ETH by its SDK names
+covered here: it is src/dolphin/eth/eth.c (Matching) and src/dolphin/mdm/mdm.c (99.8%), with
+include/dolphin/eth/eth.h (host lane, 9aea23ae). ether.c calls ETH by its SDK names
 (ETHInit, ETHSetMACAddr, ETHSendAsync, ...) with eth.h's signatures.
 
 ## Compiler and flags

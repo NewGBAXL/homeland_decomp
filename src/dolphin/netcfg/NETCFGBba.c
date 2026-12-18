@@ -1,6 +1,6 @@
 /* Dolphin SDK NETCFG: the getters for the selected copy's settings (see
  * NETCFG.c). Each returns NETCFG_RESULT_NOT_INIT before NETCFGSetConfigData. */
-#include <netcfg/netcfg.h>
+#include <dolphin/netcfg/netcfg.h>
 
 s32 NETCFGGetConnectionType(u8* type) {
     s32 result = NETCFG_RESULT_READY;

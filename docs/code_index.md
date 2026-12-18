@@ -5,7 +5,7 @@ sentence of its header comment. The overview by game system is
 [code_map.md](code_map.md). Thin wrapper files (a single `#include` of a shared
 source) are not listed; the shared source names the units that build it.
 
-Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (85), `linkall` (3), `musyx` (25).
+Imported libraries, not listed: `MSL_C` (59), `Runtime.PPCEABI.H` (8), `TRK_MINNOW_DOLPHIN` (28), `dolphin` (90), `linkall` (3), `musyx` (25).
 
 ## src/shared (681 files)
 
@@ -1194,32 +1194,6 @@ The AVE-TCP network stack in main.dol (C). See docs/avetcp.md.
 | `tcpwin_3.c` | 898 |  |
 | `udp.c` | 375 |  |
 | `vptr.c` | 365 |  |
-
-## src/eth (1 files)
-
-The broadband adapter driver (main.dol).
-
-| File | Lines | What it is |
-|---|---|---|
-| `eth.c` | 1063 |  |
-
-## src/mdm (1 files)
-
-The modem driver (main.dol).
-
-| File | Lines | What it is |
-|---|---|---|
-| `mdm.c` | 978 |  |
-
-## src/netcfg (3 files)
-
-Reading the system's network configuration (main.dol).
-
-| File | Lines | What it is |
-|---|---|---|
-| `NETCFG.c` | 122 |  |
-| `NETCFGBba.c` | 173 |  |
-| `NETCFGEtc.c` | 151 |  |
 
 ## src/hvqm4 (10 files)
 
