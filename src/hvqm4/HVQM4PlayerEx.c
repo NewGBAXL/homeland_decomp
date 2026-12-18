@@ -3,10 +3,10 @@
  * linked into start.rel. Based on ShulkMaster/mk-da (CC0-1.0), commit
  * 3d6f17751309eb5e7cb5b6162c21360cbb5a35bf, src/hvqm4/HVQM4PlayerEx.c (API
  * names from there); Homeland's is a different version: its player struct
- * is larger, it streams through HVQM4Dvd.c and allocates through HVQM4Alloc.
+ * is larger, it streams through seqfile.c and allocates through HVQM4Alloc.
  * Built with deferred inlining, so functions come out in reverse order.
  * Homeland's additions: a cancel flag (sPaused[0], cleared with
- * SeqFileClearCancel), looping (the thread restarts at the first GOP) and
+ * SeqFileClrCancel), looping (the thread restarts at the first GOP) and
  * an A/V sync in HVQM4PlayerExViRetrace that shortens or stretches the
  * frame time when video runs ahead of or behind audio.
  */
@@ -24,8 +24,8 @@ u32 SeqFileGetPos(SeqFile* file);
 s32 SeqFileSeek(SeqFile* file, u32 pos);
 s32 SeqFileCheckBusy(SeqFile* file);
 s32 SeqFileClose(SeqFile* file);
-void SeqFileClearCancel(void);
-void SeqFileShutdown(void);
+void SeqFileClrCancel(void);
+void SeqFileSetShutdown(void);
 
 typedef struct SeqObj {
   void* ws;
@@ -147,7 +147,6 @@ static void* _HVQM4PlayerExThread(void* argument);
 static s32 gop_decode(HVQM4PlayerEx* player, const MovieGop* gop);
 static s32 decv_decode(HVQM4PlayerEx* player, u16 type, u32* payload);
 static s32 decv_init(HVQM4PlayerEx* player, s32* error);
-u32 HVQM4PlayerExSoundBufferSize(const u8* info, u32 samples, u32 frames);
 
 s32 HVQM4PlayerExControlExit(HVQM4PlayerEx* player)
 {
@@ -163,7 +162,7 @@ s32 HVQM4PlayerExControlCheckNormal(HVQM4PlayerEx* player)
 
 #pragma push
 #pragma dont_inline on
-u32 HVQM4PlayerExGetSoundFormat(HVQM4PlayerEx* player)
+u32 HVQM4PlayerExGetMaxAudioTrack(HVQM4PlayerEx* player)
 {
   return ((u8*)&player->header)[0x3F] & 0xF;
 }
@@ -284,7 +283,7 @@ s32 HVQM4PlayerExClose(HVQM4PlayerEx* player, s32* error)
   return success;
 }
 
-void HVQM4PlayerExSetLoop(HVQM4PlayerEx* player, s32 loop)
+void HVQM4PlayerExSetRepeatMode(HVQM4PlayerEx* player, s32 loop)
 {
   player->loop = loop;
 }
@@ -302,7 +301,7 @@ HVQM4PlayerEx* HVQM4PlayerExCreate(const char* filename, s32 buffers, s32 priori
   s32 success;
   enabled = OSDisableInterrupts();
   sPaused[0] = 0;
-  SeqFileClearCancel();
+  SeqFileClrCancel();
   OSRestoreInterrupts(enabled);
   if (error == NULL) {
     error = &localError;
@@ -415,8 +414,8 @@ HVQM4PlayerEx* HVQM4PlayerExCreate(const char* filename, s32 buffers, s32 priori
     *error = 11;
     success = 0;
   } else {
-    u32 samples = HVQM4PlayerExSoundBufferSize((u8*)player->sound, player->header.sampleCount,
-                                               HVQM4PlayerExGetSoundFormat(player) + 1);
+    u32 samples = HVQM4DecSoundMaxDecodeSize((u8*)player->sound, player->header.sampleCount,
+                                               HVQM4PlayerExGetMaxAudioTrack(player) + 1);
     if (samples == 0) {
       samples = player->header.sound.sampleRate;
       samples *= player->header.frameTime;
@@ -903,59 +902,13 @@ s32 HVQM4PlayerExViRetrace(HVQM4PlayerEx* player)
   return 0;
 }
 
-s32 HVQM4PlayerExIsActive(void)
+s32 HVQM4PlayerExCheckShutdown(void)
 {
   return lib_link_counter > 0;
 }
 
-void HVQM4PlayerExShutdown(void)
+void HVQM4PlayerExSetShutdown(void)
 {
   shutdown_request = 1;
-  SeqFileShutdown();
+  SeqFileSetShutdown();
 }
-
-/* The sound buffer size for samples samples of a stream (header at info). */
-#pragma push
-#pragma dont_inline on
-u32 HVQM4PlayerExSoundBufferSize(const u8* info, u32 samples, u32 frames)
-{
-  u32 bits;
-  u32 size;
-  if (info == NULL) {
-    return 0;
-  }
-  if (samples == 0) {
-    return 0;
-  }
-  if (frames == 0) {
-    return 0;
-  }
-  switch (*(u32*)(info + 0x20) & 0x7F) {
-  case 0:
-    bits = 4;
-    break;
-  case 1:
-    bits = 16;
-    break;
-  case 4:
-    bits = 8;
-    break;
-  default:
-    bits = 4;
-    break;
-  }
-  size = samples * 8 / bits;
-  size += 2;
-  size /= frames;
-  if (info[0] == 1) {
-    size *= 2;
-  }
-  size *= 2;
-  size += 31;
-  size &= ~31;
-  if (*(u32*)(info + 0x20) & 0x80) {
-    size *= 2;
-  }
-  return size;
-}
-#pragma pop

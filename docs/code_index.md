@@ -33,7 +33,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `BindCCrIteratorPl.cpp` | 73 | alone/BindCCrIteratorPl, client/BindCCrIteratorPl | Walking the creatures that bind a player (alone and client): all of one kind of binding, near (1) or remote (2). |
 | `BrainScript1402A8.cpp` | 176 | alone/unk_1402A8, server/unk_0D4FD8 | Script builtins on the current creature's AI state (alone unk_1402A8, server unk_0D4FD8): its home point, relations to other creatures, flags and timers. |
 | `CAbio.cpp` | 209 | alone/Creature, client/CAbio, server/SAbio | Technique helpers (client, alone Creature.cpp and server SAbio.cpp): names, the MP cost after the equipment's discount, the sort order (not in the server) and the... |
-| `CAbio_2.cpp` | 1858 | alone/CAbio, client/CAbio_2 | Applying an action's targets on the client (alone and client; the splitter's unit name): each kind of target has a handler, run when the host's action reaches the frame. |
+| `CAbio_2.cpp` | 1883 | alone/CAbio, client/CAbio_2 | Applying an action's targets on the client (alone and client; the splitter's unit name): each kind of target has a handler, run when the host's action reaches the frame. |
 | `CAbio_3.cpp` | 493 | alone/CAbio_2, client/CAbio_3 | An abio (a non-player creature that isn't a monster; the splitter's unit name), its host messages, and CCreature's default virtuals (they live in this file). |
 | `CBackpack.cpp` | 120 | alone/CBackpack, client/CBackpack | CBackpack (client and alone): the bag item, holding up to 14 items in a list over its slot block; deleting it deletes its contents. |
 | `CCitizen.cpp` | 83 | alone/CCitizen, client/CCitizen | A townsperson (alone and client): an NPC with a name, either picked from the citizen name table or set later, shown over its head. |
@@ -402,7 +402,7 @@ Sources compiled for more than one module (`-DMODULE_ALONE/CLIENT/SERVER`).
 | `SAbioBox.cpp` | 553 | alone/SAbioBox, server/SAbioBox | SAbioBox (server and alone; type 0x8081): a box players ask to open, the base of SAbioBoxStable/SAbioBoxUnstable. |
 | `SAbioBoxStable.cpp` | 125 | alone/SAbioBoxStable, server/SAbioBoxStable | SAbioBoxStable (server and alone): one of 250 boxes whose state (0: shut, 1: opened, 2: broken) is kept in a table that is saved with the game. |
 | `SAbioBoxUnstable.cpp` | 140 | alone/SAbioBoxUnstable, server/SAbioBoxUnstable | SAbioBoxUnstable (server and alone): a box of a kind from the box table (0x4A bytes each). |
-| `SAccountPlayer.cpp` | 2791 | alone/SAccountPlayer, server/SAccountPlayer | An account player on the host (alone and server): a player with an account (money), a look, its jump slots, its pending script request and the request replies from... |
+| `SAccountPlayer.cpp` | 2817 | alone/SAccountPlayer, server/SAccountPlayer | An account player on the host (alone and server): a player with an account (money), a look, its jump slots, its pending script request and the request replies from... |
 | `SAccountPlayerAppear.inc` | 44 | alone/SAccountPlayer, server/SAccountPlayer | Message 0x17C: an account player appears (SAccountPlayer.cpp includes this before SendAppear on the server, where it is inlined, and after it in alone, where it stays... |
 | `SActionQueue.cpp` | 306 | alone/unk_0CA068, server/unk_03B364 | stores and the pair's loads); the rest exact. |
 | `SBackpack.cpp` | 328 | alone/SBackpack, server/SBackpack | SBackpack (server and alone): a host player's bag, an item holding up to 14 items in a list over its slot block. |
@@ -730,7 +730,7 @@ main.dol's game code: the engine the RELs run on.
 | `MenuFix.cpp` | 9 | MenuFix, a fixed list of items, each with a handler (TMenuStrategyFix<void, MenuFix>). |
 | `MenuFrame.cpp` | 210 | MenuFrame, the window of a menu: its opening animation, item text setup, caption and auto-close timeout. |
 | `MenuFrameDiscrete.cpp` | 110 | MenuFrameDiscrete, a row/column frame whose cursor skips the empty cells of its shortcut grid and which slides between two positions. |
-| `MenuFrameRing.cpp` | 579 | MenuFrameRing, the window of a ring menu (MenuRing, MenuRing.cpp): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
+| `MenuFrameRing.cpp` | 608 | MenuFrameRing, the window of a ring menu (MenuRing, MenuRing.cpp): up to eight items around a ring, one per direction pair of the stick, with the selection grown and... |
 | `MenuFrameRowCol.cpp` | 319 | MenuFrameRowCol, a menu window whose items sit in a grid of rows and columns, with a pad-driven cursor. |
 | `MenuFrameScroll.cpp` | 235 | MenuFrameScroll, a row/column frame that shows mRows of its mLines rows and scrolls (smoothly) to follow the cursor, with a scroll bar. |
 | `MenuFrameWorldCreate.cpp` | 327 | MenuFrameWorldCreate, the shortcut frame of the server's world creation menu. |
@@ -1223,17 +1223,17 @@ Reading the system's network configuration (main.dol).
 
 ## src/hvqm4 (10 files)
 
-The HVQM4 movie player (main.dol).
+The HVQM4 movie player (start.rel).
 
 | File | Lines | What it is |
 |---|---|---|
 | `HVQM4Adp8x.c` | 176 |  |
 | `HVQM4Adpcm.c` | 375 |  |
+| `HVQM4Alloc.c` | 28 |  |
 | `HVQM4Bufa.c` | 132 |  |
 | `HVQM4Bufv.c` | 159 |  |
-| `HVQM4DecSnd.c` | 81 |  |
-| `HVQM4Dvd.c` | 330 |  |
-| `HVQM4Mem.c` | 29 |  |
+| `HVQM4DecSnd.c` | 127 |  |
 | `HVQM4Pcm16.c` | 35 |  |
-| `HVQM4PlayerEx.c` | 961 |  |
+| `HVQM4PlayerEx.c` | 914 |  |
 | `hvqm4dec.c` | 2426 |  |
+| `seqfile.c` | 330 |  |

@@ -53,19 +53,19 @@ A scan on 2026-11-17 compared these ranges against 18 reference symbol maps. It 
   - 2 are game additions, used only by `heaps.cpp`: `OSReferentCellSize` (whole cell size) and `OSAllocFromHeapTail` (searches the free list from its end and carves from the top of the cell). The names are guesses.
 - **HVQM4 1.5 in `start.rel` (was `unk_007DC4`).** Sources are based on ShulkMaster/mk-da `src/hvqm4` (CC0-1.0, commit 3d6f177), the same code that SomeJakeGuy/lm-decomp `libs/hvqm4` (from projectPiki/pikmin, CC0) and ellierocks767/lsw1-decomp carry. They build with GC/1.3.2 and mk-da's SDK-style flags (`-O4,p`, `-fp_contract off`) plus the REL's `-sdata 0 -sdata2 0` (`cflags_hvqm4`). `HVQM4Pcm16` matches with GC/1.3.2 but not with GC/1.2.5 or GC/2.6. GC/1.3.2–2.7 score the same on the decoder.
   - **`hvqm4/hvqm4dec.c`** (0x7DC4–0xD584, 22 KB): NonMatching, **27/36 functions, 0x3C04/0x57C0 bytes**. Homeland's build is a variant of 1.5:
-    - `VideoState` is 0x81A0 bytes, with two more 70×38 tables `nestMin`/`nestMax` built by the new `MakeNestMinMax`. `GetAotBasis`/`GetAotSumOne` read the basis range from them instead of scanning the 16 samples.
-    - `IntraAotBlock`, `GetAotSum`, `GetMCAotSum` and `GetMCAotSumOne` are out-of-line functions again. `GetAotSum` needs an old-style definition to reproduce how `IntraAotBlock` passes `nbasis`.
+    - `VideoState` is 0x81A0 bytes, with two more 70×38 tables `nestMin`/`nestMax` built by the new `MakeNestMinMax`. `GetAotBasis`/`GetAot1` read the basis range from them instead of scanning the 16 samples.
+    - `IntraAotBlock`, `GetAotSum`, `GetMCAotSum` and `GetMCAot1` are out-of-line functions again. `GetAotSum` needs an old-style definition to reproduce how `IntraAotBlock` passes `nbasis`.
     - The four `_MotionComp_xx` copies are hand-written word-wise assembly (written as `asm` functions).
     - `MCBlockDecMCNest` picks the nest window by orientation.
     - `spread_PB_descMap` needs a volatile read in `initMCBproc`/`initMCBtype` to reload the stream pointer.
-    - Not matching yet (all equivalent apart from register allocation or scheduling): `IpicDcvDec` (0.20), `GetAotBasis` (0.83), `GetAotSumOne` (0.64), `IpicPlaneDec` (0.52, two extra register copies), `PrediAotBlock` (0.41), `MCBlockDecMCNest` (0.58), `MCBlockDecDCNest` (0.44), `HVQM4InitDecoder` (0.88), `HVQM4SetBuffer` (0.96, a u8 mask on the `h_shift` compare).
-  - **Sound decoders** (0xD584–0xDE88), four TUs as in mk-da:
-    - `HVQM4Pcm16.c` and `HVQM4DecSnd.c` are **Matching** (2/2 and 3/3).
-    - `HVQM4DecSnd` allocates a 0x24-byte context through `HVQM4Alloc`/`HVQM4Free` (0x10BFC/0x10C28, hooks at the end of the player code; the names are guesses) and keeps a copy of the format byte at +0x20.
+    - Not matching yet (all equivalent apart from register allocation or scheduling): `IpicDcvDec` (0.20), `GetAotBasis` (0.83), `GetAot1` (0.64), `IpicPlaneDec` (0.52, two extra register copies), `PrediAotBlock` (0.41), `MCBlockDecMCNest` (0.58), `MCBlockDecDCNest` (0.44), `HVQM4InitDecoder` (0.88), `HVQM4SetBuffer` (0.96, a u8 mask on the `h_shift` compare).
+  - **Sound decoders** (0xD584–0xDF3C), four TUs as in mk-da:
+    - `HVQM4Pcm16.c` and `HVQM4DecSnd.c` are **Matching** (2/2 and 4/4).
+    - `HVQM4DecSnd` allocates a 0x24-byte context through `HVQM4Alloc`/`HVQM4Free` (0x10BFC/0x10C28, hooks at the end of the player code; the names are the library's) and keeps a copy of the format byte at +0x20.
     - `HVQM4Adpcm.c` (0/2) and `HVQM4Adp8x.c` (0/1) are mk-da's source, NonMatching on register allocation.
-  - **Player** (0xDE88–0x10C54, ~11 KB), five TUs built with `-inline auto,deferred` (their functions come out in reverse source order; mk-da's player is an older version):
-    - `HVQM4PlayerEx.c` (0xDE88–0xF73C), the player thread and its API. `HVQM4Dvd.c` (0xFE54–0x10BAC), the streaming DVD reader (in place of mk-da's SeqFile).
-    - `HVQM4Bufa.c` and `HVQM4Bufv.c` (mk-da's, plus a queued-node count) and `HVQM4Mem.c` (the `HVQM4Alloc`/`HVQM4Free` hooks, default OS heap 3, not deferred) are **Matching**.
+  - **Player** (0xDF3C–0x10C54, ~11 KB), five TUs built with `-inline auto,deferred` (their functions come out in reverse source order; mk-da's player is an older version):
+    - `HVQM4PlayerEx.c` (0xDF3C–0xF73C), the player thread and its API. `seqfile.c` (0xFE54–0x10BAC), the streaming DVD reader (in place of mk-da's SeqFile).
+    - `HVQM4Bufa.c` and `HVQM4Bufv.c` (mk-da's, plus a queued-node count) and `HVQM4Alloc.c` (the `HVQM4Alloc`/`HVQM4Free` hooks, default OS heap 3, not deferred) are **Matching**.
 - **Minor:** `Font.cpp` (`Font.cpp`) contains a near-copy of DEMOPuts `LoadSheet` (0x8002D390).
 - **Nothing else.** The TFH* model/f-curve system and TCellArray are Chunsoft's own code. The alone, client and server RELs contain no library code.
 

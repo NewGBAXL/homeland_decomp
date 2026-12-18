@@ -9,7 +9,7 @@ typedef struct HVQM4SoundInfo {
   u8 channels;
   u8 unknown01;
   u8 format;
-  u8 unknown03;
+  u8 maxAudioTrack;
   u32 sampleRate;
 } HVQM4SoundInfo;
 
@@ -47,5 +47,6 @@ int HVQM4DecSoundClose(HVQM4SoundContext* context);
 int HVQM4DecSoundDecode(HVQM4SoundContext* context,
                        const HVQM4SoundFrameHeader* header, u32 samples,
                        const u8* code, int track, void* out);
+u32 HVQM4DecSoundMaxDecodeSize(const u8* info, u32 samples, u32 tracks);
 
 #endif

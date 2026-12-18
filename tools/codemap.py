@@ -34,7 +34,7 @@ DIR_NOTE = {
     "eth": "The broadband adapter driver (main.dol).",
     "mdm": "The modem driver (main.dol).",
     "netcfg": "Reading the system's network configuration (main.dol).",
-    "hvqm4": "The HVQM4 movie player (main.dol).",
+    "hvqm4": "The HVQM4 movie player (start.rel).",
 }
 
 

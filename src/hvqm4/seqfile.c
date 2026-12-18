@@ -38,9 +38,9 @@ static s32 shutdown_request;
 static void callback(s32 result, DVDFileInfo* fileInfo);
 s32 SeqFileRead(void* arg0, u32 count, SeqFile* file);
 
-static void update_status(SeqFile* file);
+static void fstat_update(SeqFile* file);
 
-static inline void update_status_inline(SeqFile* file)
+static inline void fstat_update_inline(SeqFile* file)
 {
   s32 status;
   BOOL enabled = OSDisableInterrupts();
@@ -57,7 +57,7 @@ static inline void update_status_inline(SeqFile* file)
 }
 
 
-static inline s32 seqfile_prefetch(SeqFile* file)
+static inline s32 fread_entry(SeqFile* file)
 {
   s32 result = 0;
   if (file->seeking != 0) {
@@ -98,7 +98,7 @@ static inline s32 seqfile_prefetch(SeqFile* file)
   return result;
 }
 
-void SeqFileClearCancel(void)
+void SeqFileClrCancel(void)
 {
   cancel_request = 0;
 }
@@ -128,7 +128,7 @@ s32 SeqFileSeek(SeqFile* file, u32 pos)
   }
   file->seeking = 1;
   while (file->state == 0) {
-    update_status_inline(file);
+    fstat_update_inline(file);
   }
   file->seeking = 0;
   start = (pos / 0x18000) * 0x18000;
@@ -158,9 +158,9 @@ s32 SeqFileRead(void* arg0, u32 count, SeqFile* file)
     if (amount > (s32)count - total) {
       amount = (s32)count - total;
     }
-    update_status_inline(file);
+    fstat_update_inline(file);
     if (file->state == 1) {
-      seqfile_prefetch(file);
+      fread_entry(file);
     }
     if (file->state == -1) {
       return -1;
@@ -202,18 +202,18 @@ s32 SeqFileRead(void* arg0, u32 count, SeqFile* file)
     }
   }
   if (file->state == 1) {
-    seqfile_prefetch(file);
+    fread_entry(file);
   }
   if (file->state == -1) {
     return -1;
   }
-  update_status_inline(file);
+  fstat_update_inline(file);
   return total;
 }
 
 s32 SeqFileCheckBusy(SeqFile* file)
 {
-  update_status_inline(file);
+  fstat_update_inline(file);
   if (file->state == 0) {
     return 1;
   }
@@ -222,12 +222,12 @@ s32 SeqFileCheckBusy(SeqFile* file)
 
 s32 SeqFileClose(SeqFile* file)
 {
-  update_status_inline(file);
+  fstat_update_inline(file);
   while (file->state == 0) {
     if (shutdown_request || cancel_request) {
       DVDCancel(&file->info.cb);
     }
-    update_status_inline(file);
+    fstat_update_inline(file);
   }
   DVDClose(&file->info);
   HVQM4Free(file->raw);
@@ -275,17 +275,17 @@ SeqFile* SeqFileOpen(const char* filename, SeqFileCallback callbackArg, HVQM4Pla
   file->callback = callbackArg;
   file->player = player;
   file->argument = argument;
-  if (!seqfile_prefetch(file)) {
+  if (!fread_entry(file)) {
     HVQM4Free(file->raw);
     HVQM4Free(file);
     return 0;
   }
-  update_status_inline(file);
+  fstat_update_inline(file);
   return file;
 }
 
 #pragma auto_inline off
-static void update_status(SeqFile* file)
+static void fstat_update(SeqFile* file)
 {
   s32 status;
   BOOL enabled = OSDisableInterrupts();
@@ -305,7 +305,7 @@ static void update_status(SeqFile* file)
 static void callback(s32 result, DVDFileInfo* fileInfo)
 {
   SeqFile* file = (SeqFile*)fileInfo;
-  update_status(file);
+  fstat_update(file);
   if (file->state != 0) {
     return;
   }
@@ -321,10 +321,10 @@ static void callback(s32 result, DVDFileInfo* fileInfo)
     return;
   }
   file->loaded = file->readEnd;
-  seqfile_prefetch(file);
+  fread_entry(file);
 }
 
-void SeqFileShutdown(void)
+void SeqFileSetShutdown(void)
 {
   shutdown_request = 1;
 }

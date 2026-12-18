@@ -1051,8 +1051,8 @@ config.libs += [
             Object(Matching, "hvqm4/HVQM4PlayerEx.c", extra_cflags=cflags_hvqm4player),
             Object(Matching, "hvqm4/HVQM4Bufa.c", extra_cflags=cflags_hvqm4player),
             Object(Matching, "hvqm4/HVQM4Bufv.c", extra_cflags=cflags_hvqm4player),
-            Object(Matching, "hvqm4/HVQM4Dvd.c", extra_cflags=cflags_hvqm4player),
-            Object(Matching, "hvqm4/HVQM4Mem.c"),
+            Object(Matching, "hvqm4/seqfile.c", extra_cflags=cflags_hvqm4player),
+            Object(Matching, "hvqm4/HVQM4Alloc.c"),
         ],
     },
 ]

@@ -6,7 +6,7 @@
  *
  * Homeland's build differs from the published ones: VideoState carries two
  * extra nest tables (nestMin/nestMax, see MakeNestMinMax) that GetAotBasis and
- * GetAotSumOne use for the basis range; IntraAotBlock, GetAotSum and the MC
+ * GetAot1 use for the basis range; IntraAotBlock, GetAotSum and the MC
  * sums are separate functions again; the motion compensation copies are
  * word-wise assembly; MCBlockDecMCNest picks the nest window by orientation.
  * Functions still marked NONMATCHING in docs/code_scope.md are equivalent
@@ -23,13 +23,13 @@
 
 static s32 GetMCAotSum(VideoState* ws, s32 sum[16], u8 nbasis, u8* nestTop, int nestWidth, int p);
 static s32 GetMCAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, u8* nestTop, int nestWidth, int p);
-static s32 GetMCAotSumOne(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, int p);
+static s32 GetMCAot1(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, int p);
 
 char HVQM4_FILEVERSION[] = "HVQM4 1.5";
 
 static s32 GetAotSum();
 static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p);
-static s32 GetAotSumOne(VideoState* ws, long sum[16], int p);
+static s32 GetAot1(VideoState* ws, long sum[16], int p);
 
 static u8 clipTable[0x200];
 static int divTable[0x10];
@@ -645,7 +645,7 @@ static void IntraAotBlock(VideoState* ws, u8* blk, int blkWidth, u8 dcv, u8 nbas
     // block types 1..5 serve as number of bases to use, 9..15 are unused
     avr = dcv << mns;
     if (nbasis == 1) {
-      avr -= GetAotSumOne(ws, sum, p);
+      avr -= GetAot1(ws, sum, p);
     } else {
       avr -= GetAotSum(ws, sum, nbasis, p);
     }
@@ -812,7 +812,7 @@ static s32 GetAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, int p)
   return scl;
 }
 
-static s32 GetAotSumOne(VideoState* ws, long sum[16], int p)
+static s32 GetAot1(VideoState* ws, long sum[16], int p)
 {
   int nestWidth;
   u16 code;
@@ -1553,7 +1553,7 @@ static void PrediAotBlock(VideoState* ws, u8* blk, u8* mblk, int blkWidth, u8 nb
 
   nbasis--;
   if (nbasis == 1) {
-    avr = GetMCAotSumOne(ws, sum, nestPtr, nestWidth, p);
+    avr = GetMCAot1(ws, sum, nestPtr, nestWidth, p);
   } else {
     avr = GetMCAotSum(ws, sum, nbasis, nestPtr, nestWidth, p);
   }
@@ -1953,7 +1953,7 @@ static s32 GetMCAotBasis(VideoState* ws, u8 basisOut[16], s32* pscl, u8* nestTop
   return scl;
 }
 
-static s32 GetMCAotSumOne(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, int p)
+static s32 GetMCAot1(VideoState* ws, s32 sum[16], u8* nestTop, int nestWidth, int p)
 {
   s32 prev_scl;
   s32 scl;

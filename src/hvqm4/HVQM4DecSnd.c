@@ -79,3 +79,49 @@ int HVQM4DecSoundDecode(HVQM4SoundContext* context,
   }
   return size;
 }
+
+/* The sound buffer size for samples samples of a stream (header at info). */
+#pragma push
+#pragma dont_inline on
+u32 HVQM4DecSoundMaxDecodeSize(const u8* info, u32 samples, u32 tracks)
+{
+  u32 bits;
+  u32 size;
+  if (info == NULL) {
+    return 0;
+  }
+  if (samples == 0) {
+    return 0;
+  }
+  if (tracks == 0) {
+    return 0;
+  }
+  switch (*(u32*)(info + 0x20) & 0x7F) {
+  case 0:
+    bits = 4;
+    break;
+  case 1:
+    bits = 16;
+    break;
+  case 4:
+    bits = 8;
+    break;
+  default:
+    bits = 4;
+    break;
+  }
+  size = samples * 8 / bits;
+  size += 2;
+  size /= tracks;
+  if (info[0] == 1) {
+    size *= 2;
+  }
+  size *= 2;
+  size += 31;
+  size &= ~31;
+  if (*(u32*)(info + 0x20) & 0x80) {
+    size *= 2;
+  }
+  return size;
+}
+#pragma pop

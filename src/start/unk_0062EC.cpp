@@ -46,7 +46,7 @@ typedef struct HVQM4BufaNode HVQM4BufaNode;
 HVQM4PlayerEx* HVQM4PlayerExCreate(const char* filename, s32 buffers, s32 priority, u32 stackSize, s32 field,
                          void (*callback)(HVQM4PlayerEx*, s32, s32), s32 callbackArgument,
                          s32* error);
-void HVQM4PlayerExSetLoop(HVQM4PlayerEx* player, u8 loop);               // sets looping
+void HVQM4PlayerExSetRepeatMode(HVQM4PlayerEx* player, u8 loop);         // sets looping
 s32 HVQM4PlayerExClose(HVQM4PlayerEx* player, s32* error);
 s32 HVQM4PlayerExStart(HVQM4PlayerEx* player);
 s32 HVQM4PlayerExCheckExecute(HVQM4PlayerEx* player);
@@ -62,8 +62,8 @@ HVQM4BufaNode* HVQM4PlayerExBufaGetSend(HVQM4PlayerEx* player);
 s32 HVQM4PlayerExControlCheckNormal(HVQM4PlayerEx* player);
 void HVQM4PlayerExControlExit(HVQM4PlayerEx* player);
 s32 HVQM4PlayerExViRetrace(HVQM4PlayerEx* player);
-void HVQM4PlayerExShutdown();
-s32 HVQM4PlayerExIsActive();
+void HVQM4PlayerExSetShutdown();
+s32 HVQM4PlayerExCheckShutdown();
 
 void fn_1_62EC(u8* src, u8* dst, u32 width, u32 height);
 void fn_1_65A0();
@@ -472,7 +472,7 @@ s8 fn_1_737C(const char* path, int loop) {
         sTexRaw = 0;
         return 0;
     }
-    HVQM4PlayerExSetLoop(sPlayer, loop);
+    HVQM4PlayerExSetRepeatMode(sPlayer, loop);
     HVQM4PlayerExStart(sPlayer);
     sStarted = 0;
     return 1;
@@ -507,9 +507,9 @@ bool fn_1_7550() {
 }
 
 void fn_1_7594() {
-    HVQM4PlayerExShutdown();
+    HVQM4PlayerExSetShutdown();
 }
 
 bool fn_1_75B4() {
-    return HVQM4PlayerExIsActive() == 0;
+    return HVQM4PlayerExCheckShutdown() == 0;
 }
